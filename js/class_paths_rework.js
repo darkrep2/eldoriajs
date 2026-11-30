@@ -490,8 +490,8 @@
    if(['crit','critd','spd','eva'].includes(stat))return '+'+v.toFixed(1)+(stat==='crit'||stat==='eva'?' puan':'');
    return '+'+(v*100).toFixed(1)+'%';
   };
-  const scaled=Object.fromEntries(Object.entries(N._reforgeFx).map(([k,v])=>[k,typeof v==='number'?v*rank:v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([a,b])=>[a,b*rank])):v]));
-  const extra='<p class="mt">Şu an: '+(rank?show(scaled):'0')+'<br>Sonraki kademe: '+show(N._reforgeFx)+'</p>';
+  const scaled=(r)=>Object.fromEntries(Object.entries(N._reforgeFx).map(([k,v])=>[k,typeof v==='number'?v*r:v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([a,b])=>[a,b*r])):v]));
+  const extra='<p class="mt">Şu an: '+(rank?show(scaled(rank)):'0')+'<br>Sonraki kademe: '+(rank>=N.max?'Maksimum kademede':show(scaled(next)))+'</p>';
   const at=h.lastIndexOf('</div>');return at>=0?h.slice(0,at)+extra+h.slice(at):h+extra;
  };
  // Existing skills with placeholder-sized descriptions receive a concise, mechanic-aware explanation.
