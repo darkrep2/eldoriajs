@@ -54,7 +54,9 @@
   for(let i=0;i<3;i++){prop('td_table',cx+A-265+i*95,cy+plaza+100,1.1,10);prop('td_firewood',cx+A-265+i*95,cy+plaza+75,1,8)}
   // Güneybatı: tapınak ve hikâye NPC'si.
   building(tier===2?b('chapel_great'):b('chapel'),cx-A+145,cy+B-65,tier===0?1.2:1.35);
-  set('lore',cx-A+145,cy+B+8);set('rift',cx-A+45,cy+B+8);set('ally',cx+25,cy+B+8);
+  set('lore',cx-A+145,cy+B+8);set('ally',cx+25,cy+B+8);
+  // Rift / Sonsuz Kule NPC'si özel kule yapısının girişinde durur.
+  building(b('tower'),cx-A+145,cy+B-265,tier===0?1.35:1.55);set('rift',cx-A+145,cy+B-180);
   // Kervanbaşı: tek, kompakt kervan alanı. At arabası NPC'nin hemen arkasında; samanlık dekoru da bu alana ait.
   set('caravan',cx+A+145,cy+plaza+10);
   prop('td_wagon',cx+A+145,cy+plaza-95,1.25,24);
