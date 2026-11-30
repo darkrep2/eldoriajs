@@ -101,9 +101,11 @@ function drawEvent(c,ev,hv){
  else{drawShadow(c,ev.x,ev.y,13);drawProp(c,'crate',ev.x+22,ev.y+4,1);drawProp(c,'barrel',ev.x-24,ev.y+2,1);if(ev.ch)drawChar(c,ev.ch,'walk',2,0,ev.x,ev.y,1);label(c,'Gezgin Tüccar',ev.x,ev.y-58,'#6cd06c',11)}
 }
 function drawChest(c,ch,hv){
+ const r=ch.rar||0,cols=['#b69b70','#ffd27a','#7fd8ff','#c58cff'];
  drawShadow(c,ch.x,ch.y,12);
- if(hv)glowXY(c,ch.x,ch.y-10,36,'rgba(255,210,80,.4)');
- drawProp(c,ch.gold?'chest2':'chest',ch.x,ch.y,1);
+ if(r>0||hv)glowXY(c,ch.x,ch.y-10,32+r*9,cols[r]+(hv?'bb':r>=2?'77':'44'));
+ drawProp(c,r>=1?'chest2':'chest',ch.x,ch.y,1);
+ if(r>=2){c.save();c.globalAlpha=.75+Math.sin(G.t*3+r)*.2;c.fillStyle=cols[r];c.font='bold 12px Cinzel,serif';c.textAlign='center';c.shadowColor=cols[r];c.shadowBlur=8;c.fillText(r===3?'✦':'◆',ch.x,ch.y-31);c.restore()}
 }
 function drawEnemyMap(c,e,show){
  const s=e.boss?1.25:1;drawShadow(c,e.x,e.y,e.boss?30:14);
@@ -121,7 +123,7 @@ function drawMini(){
  a=m(W.camp.x,W.camp.y);mc.strokeStyle='rgba(255,220,150,.8)';mc.lineWidth=1.5;mc.beginPath();mc.arc(a[0],a[1],W.camp.r/TS*k,0,TAU);mc.stroke();
  for(const v of (W.towns||[]))dot(v.x,v.y,'#e8c48a',4,1);if(G.car)dot(G.car.x,G.car.y,'#ffb04a',3);for(const q of G.portals)dot(q.x,q.y,q.dir==='next'&&!p.bossK[G.zi]?'#ff6a5a':'#7ab8ff',4,1);
  if(W.way)dot(W.way.x,W.way.y,'#9cf0ff',3.5);
- for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch))dot(ch.x,ch.y,'#ffd24a',2.2,1);
+ for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch))dot(ch.x,ch.y,['#b69b70','#ffd27a','#7fd8ff','#c58cff'][ch.rar||0],(ch.rar||0)>=2?3:2.2,1);
  for(const e of G.enemies){if(e.boss){dot(e.x,e.y,'#ff2020',5)}else if(e.d.fb){dot(e.x,e.y,'#ff8a30',4.2)}else if(e.d.rare){const pu=4+Math.sin(G.t*6)*1.5;dot(e.x,e.y,'#d8a0ff',pu)}else dot(e.x,e.y,e.elite?'#ffa030':'#e05050',2)}
  for(const n of G.npcs)dot(n.x,n.y,'#ffe38a',2.2);
  for(const z of (W.puz||[]))if(!(p.puz&&p.puz[z.id]))dot(z.x,z.y,PZT[z.type].c,3.5,1);
