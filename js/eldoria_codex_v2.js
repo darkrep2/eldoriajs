@@ -541,6 +541,50 @@
    case'shaman_ash_sprinkle':for(const t of allFriends)addBuff(t,'defup',2);break;
    case'shaman_fire_circle':for(const t of allFriends)for(const k of ['freeze','slow'])delete t.st[k];break;
   }
+  const opEvents={
+   warrior_siege:['on_multi_fracture','on_front_hit','on_defence_strip'],warrior_last_breath:['on_failed_execute'],
+   warrior_interpose:['on_team_support','on_intervene'],warrior_iron_gate:['on_team_support','on_cover_block'],
+   warrior_feint:['on_duel_attacked'],warrior_duel_claim:['on_duel_attacked'],warrior_charge_order:['on_team_support'],
+   warrior_second_line:['on_team_support'],warrior_break_cast:['on_interrupt'],warrior_execution_window:['on_execute_window'],
+   mage_ash_screen:['on_buff_strip'],mage_rune_shift:['on_rune_burst'],mage_zero_point:['on_shatter','on_freeze_shatter'],
+   mage_thunderwell:['on_lightning_chain'],mage_phoenix_ash:['on_team_support'],mage_rewind:['on_rewind'],
+   mage_broken_clock:['on_interrupt'],mage_rune_gate:['on_rune_burst'],
+   ranger_false_trail:['on_trap_escape','on_trap_interrupt'],ranger_companion_guard:['on_companion_guard','on_team_support'],
+   ranger_pack_tactics:['on_pack_focus'],ranger_cut_route:['on_interrupt'],ranger_antidote_trap:['on_cleanse'],
+   ranger_venom_weave:['on_toxin_spread'],ranger_wounded_scent:['on_low_target_mark'],ranger_migration_mark:['on_mark_buff'],
+   rogue_read_pulse:['on_interrupt'],rogue_single_breath:['on_phantom_hit'],rogue_extinguish_light:['on_buff_strip','on_defence_strip'],
+   rogue_mirror_swap:['on_redirect'],rogue_acid_solution:['on_defence_strip'],rogue_alchemy_trap:['on_dual_debuff'],
+   rogue_wrist_cut:['on_mechanism_break','on_interrupt'],rogue_perfect_reply:['on_counter_success'],
+   cleric_confession:['on_buff_strip'],cleric_fate_knot:['on_team_support'],cleric_overheal_weave:['on_overheal'],
+   cleric_intervene:['on_intervene','on_team_support'],cleric_life_network:['on_team_support'],cleric_take_wounds:['on_cleanse'],
+   cleric_last_appeal:['on_redemption'],cleric_foresight:['on_omen_burst'],cleric_spirit_unbind:['on_cleanse'],
+   cleric_final_exile:['on_interrupt'],cleric_fortress_prayer:['on_team_support'],cleric_vow:['on_team_support'],
+   cleric_last_devotion:['on_redemption'],
+   lancer_grounding_strike:['on_interrupt'],lancer_hold_passage:['on_cover_block','on_team_support'],
+   lancer_arc_return:['on_lightning_chain'],lancer_storm_breach:['on_defence_strip'],lancer_gallop:['on_gallop'],
+   lancer_cavalry_ring:['on_team_support'],lancer_flank_pierce:['on_front_hit'],lancer_break_formation:['on_multi_fracture'],
+   lancer_wound_angle:['on_defence_strip'],lancer_bloodline:['on_line_entry'],
+   druid_underground_vine:['on_root_trigger','on_repeat_root'],druid_wind_shift:['on_field_switch'],
+   druid_nourish_rain:['on_team_support','on_overheal'],druid_grove_life:['on_team_support'],
+   druid_claw_form:['on_form_switch'],druid_feather_form:['on_form_switch','on_air_prepare'],druid_primal_aspect:['on_form_switch'],
+   druid_poison_bloom:['on_poison_bloom','on_toxin_spread'],druid_dark_moon:['on_moon_echo'],druid_eclipse:['on_moon_echo'],
+   druid_leaf_armor:['on_leaf_block'],druid_forest_snare:['on_trap_interrupt'],
+   monk_inner_calm:['on_cleanse'],monk_quake_wave:['on_stagger_combo'],monk_void_step:['on_hold_breath_hit'],
+   monk_hold_breath:['on_hold_breath_hit'],monk_perfect_flow:['on_whirl_hit'],monk_redirect:['on_redirect'],
+   monk_catch_miss:['on_counter_success'],monk_nerve_cut:['on_pressure_strip'],monk_silent_nerve:['on_pressure_strip'],
+   blood_reaver_hook:['on_lifesteal'],blood_last_drop:['on_oath_rescue'],blood_vein_shield:['on_hp_cost'],
+   blood_pain_share:['on_pain_share','on_team_support'],blood_hunger_tongue:['on_lifesteal'],
+   blood_sated_heart:['on_leech_kill'],blood_rune_inscribe:['on_hp_cost','on_rune_burst'],
+   blood_vein_network:['on_rune_burst'],blood_cold_grave:['on_regen_strip'],
+   blood_dead_debt:['on_leech_kill'],blood_oath:['on_hp_cost','on_team_support'],
+   shaman_totem_link:['on_team_support'],shaman_ancient_pillar:['on_team_support'],
+   shaman_spirit_gate:['on_cleanse'],shaman_lineage_chain:['on_team_support'],
+   shaman_storm_drum:['on_storm_combo'],shaman_thunder_ritual:['on_lightning_chain'],
+   shaman_frost_breath:['on_cleanse'],shaman_silent_snow:['on_freeze_shatter'],
+   shaman_earth_cover:['on_cover_block','on_team_support'],shaman_mountain_awake:['on_earth_stun'],
+   shaman_ash_sprinkle:['on_team_support'],shaman_fire_circle:['on_team_support']
+  };
+  for(const ev of opEvents[x.op]||[])triggerPassives(u,ev,{target:foes[0]||friends[0],targets,skill:spec,op:x.op});
  }
  function triggerTextPassive(trigger){return trigger.replace(/^on_/,'').replaceAll('_',' ')}
  function passiveNodes(u){
@@ -621,6 +665,13 @@
  }
  function applyField(u,t,ed){
   if(!t||!t.alive)return;t._edFields=t._edFields||{};
+  if(ed.key==='hunter_snare'&&t.hp/t.maxHp<.55)triggerPassives(u,'on_low_target_mark',{target:t,field:ed});
+  if(ed.key==='impaler_pin')triggerPassives(u,'on_pin_hold',{target:t,field:ed});
+  if(ed.key==='pack_mark')triggerPassives(u,'on_pack_focus',{target:t,field:ed});
+  if(ed.key==='duel_mark')triggerPassives(u,'on_duel_attacked',{target:t,field:ed});
+  if(ed.key==='druid_root'&&t._edFields.druid_root)triggerPassives(u,'on_repeat_root',{target:t,field:ed});
+  if(ed.key==='druid_thorn')triggerPassives(u,'on_thorn_react',{target:t,field:ed});
+  if(ed.key==='druid_moon')triggerPassives(u,'on_moon_echo',{target:t,field:ed});
   t._edFields[ed.key]={key:ed.key,family:ed.family||fieldFamilyFor(ed.key),turns:ed.extra.turns||3,stacks:ed.extra.stacks||1,owner:u};
   if(ed.extra.mark&&ed.extra.mark!==ed.key)t._edFields[ed.extra.mark]={key:ed.extra.mark,family:ed.family,turns:3,stacks:1,owner:u};
   triggerPassives(u,'on_field',{target:t,field:t._edFields[ed.key]});
@@ -638,7 +689,20 @@
    }
   }
   if(ed.kind==='stance'){u._edStance={name:ed.extra.stance||ed.branch,turns:ed.extra.turns||2,branch:ed.branch};}
-  if(ed.kind==='sacrifice'&&ed.extra.hpCost){const pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*ed.extra.hpCost));u.hp-=pay;u._edBloodPool=(u._edBloodPool||0)+pay;popup(u,'-'+pay,'#c65b70',15)}
+  if(ed.kind==='sacrifice'&&ed.extra.hpCost){const pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*ed.extra.hpCost));u.hp-=pay;u._edBloodPool=(u._edBloodPool||0)+pay;popup(u,'-'+pay,'#c65b70',15);triggerPassives(u,'on_hp_cost',{target:targets[0],skill:spec,amount:pay})}
+  if(spec.cure)triggerPassives(u,'on_cleanse',{target:targets[0],skill:spec});
+  if(spec.drain)triggerPassives(u,'on_lifesteal',{target:targets[0],skill:spec});
+  if(spec.tgt==='allies'||spec.tgt==='ally')triggerPassives(u,'on_team_support',{target:targets[0],skill:spec});
+  if(ed.kind==='finisher'&&ed.finisher==='execution'&&targets[0]&&targets[0].hp/targets[0].maxHp>.45)triggerPassives(u,'on_failed_execute',{target:targets[0],skill:spec});
+  if(ed.kind==='finisher'&&ed.finisher==='chain')triggerPassives(u,'on_chain_hit',{target:targets[0],skill:spec});
+  if(ed.family==='storm'&&ed.kind==='finisher')triggerPassives(u,'on_storm_combo',{target:targets[0],skill:spec});
+  if(ed.family==='rune'&&ed.kind==='finisher')triggerPassives(u,'on_rune_burst',{target:targets[0],skill:spec});
+  if(ed.family==='frost'&&ed.kind==='finisher')triggerPassives(u,'on_freeze_shatter',{target:targets[0],skill:spec});
+  if(ed.finisher==='echo')triggerPassives(u,'on_echo',{target:targets[0],skill:spec});
+  if(ed.family==='spirit'&&ed.kind==='finisher')triggerPassives(u,'on_ancestor_echo',{target:targets[0],skill:spec});
+  if(ed.finisher==='riposte')triggerPassives(u,'on_riposte',{target:targets[0],skill:spec});
+  if(ed.finisher==='whirl'||ed.finisher==='wind_vortex')triggerPassives(u,'on_whirl_hit',{target:targets[0],skill:spec});
+  if(ed.kind==='finisher'&&ed.family==='steel')triggerPassives(u,'on_stagger_combo',{target:targets[0],skill:spec});
   if(ed.kind==='resource'){u.mp=Math.min(u.maxMp,u.mp+(ed.extra.amount||5));}
   if(spec._eldoria.extra&&spec._eldoria.extra.op)await runSpecial(u,spec,targets);
   const last=u._edLastBranch,lastEl=u._edLastElement;if(spec.el==='fire'&&lastEl==='water'||spec.el==='water'&&lastEl==='fire')triggerPassives(u,'on_fire_water_combo',{target:targets[0],skill:spec});if(last&&last!==ed.branch){u._edFlowBranches=Math.min(5,(u._edFlowBranches||0)+1);triggerPassives(u,'on_cross_branch',{target:targets[0],skill:spec});triggerPassives(u,'on_branch_chain',{target:targets[0],skill:spec});if(lastEl&&lastEl!==spec.el)triggerPassives(u,'on_element_weave',{target:targets[0],skill:spec})}else if(last===ed.branch)u._edFlowBranches=0;
@@ -655,12 +719,18 @@
  dealRaw=async function(t,d,col,label){
   if(t&&t._edForesight){d=Math.round(d*.55);delete t._edForesight;triggerPassives(t,'on_intercept',{target:t,intercept:1})}
   if(t&&t._edLeafArmor){t._edLeafArmor--;t._edStoredHeal=(t._edStoredHeal||0)+Math.round(d*.08)}
+  if(t&&t.isP&&t._edStance&&t._edStance.name==='ice_shell'){t._edStance.turns=0;triggerPassives(t,'on_ice_shell_break',{target:t});triggerPassives(t,'on_shield_break',{target:t})}
+  if(t&&t.isP&&t._edPhantomTurns>0){t._edPhantomTurns--;triggerPassives(t,'on_phantom_guard',{target:t})}
+  if(t&&t.isP&&t._edLifeNetwork&&t._edLifeNetwork>0&&t.hp<=d)triggerPassives(t,'on_linked_death',{target:t});
+  if(t&&t._edLeafArmor)triggerPassives(t,'on_leaf_block',{target:t});
   if(t&&t._edProtectedBy&&t._edProtectedBy.turns>0&&t._edProtectedBy.guard&&t._edProtectedBy.guard.alive){
    const g=t._edProtectedBy.guard,portion=Math.min(d,Math.round(d*t._edProtectedBy.ratio));if(portion>0){t._edProtectedBy.turns--;triggerPassives(g,'on_intercept',{target:t,intercept:1});triggerPassives(g,'on_damage_share',{target:t,intercept:1});await oldDealRaw.apply(this,[g,portion,'#c4a6b8','Koruma']);d-=portion}
   }
   if(t&&t.isP)t._edDamageTaken=(t._edDamageTaken||0)+d;
   const result=await oldDealRaw.apply(this,[t,d,col,label]);
   if(t&&t.isP&&t._edStoredHeal){const amount=t._edStoredHeal;t._edStoredHeal=0;await oldHealUnit.apply(this,[t,amount])}
+  if(t&&t.isP&&t.hp<=0)triggerPassives(t,'on_ally_death',{target:t});
+  if(t&&t.isP&&t._edProtectedBy&&t._edProtectedBy.turns<=0)triggerPassives(t,'on_cover_block',{target:t});
   if(t&&t.isP&&t.guard)triggerPassives(t,'on_block',{target:t,block:1});
   if(t&&t.isP&&t.hp/t.maxHp<.36)triggerPassives(t,'on_low_health',{target:t});
   if(t&&t.isP&&t._edCounter&&t._edCounter.turns>0&&G.bt){t._edCounter.turns--;const target=(G.bt.foes||[]).find(x=>x.alive);if(target)await oldDealRaw.apply(this,[target,Math.max(1,Math.round(t.atk*t._edCounter.power)),'#e7d19a','Karşılık'])}
@@ -672,6 +742,7 @@
  calcHit=function(a,t,spec,el){
   const r=oldCalc.apply(this,arguments);if(r&&r.miss&&r.evade&&a&&a.isP)triggerPassives(a,'on_dodge',{target:t,skill:spec});if(!r||r.miss||!a||!a.isP||!spec)return r;
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
+  if(r.crit&&t&&t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]))triggerPassives(a,'on_mark_crit',{target:t,skill:spec});
   if(a._edPierceNext){r.d=Math.round(r.d*(1+a._edPierceNext));a._edPierceNext=0}
   if(a._edMomentum){r.d=Math.round(r.d*1.1);a._edMomentum--}
   if(a._edExecuteReady&&t.hp/t.maxHp<.5){r.d=Math.round(r.d*1.2);a._edExecuteReady=0}
@@ -693,7 +764,9 @@
    if(killed)triggerPassives(u,'on_kill',{targets:before.map(x=>x.t),skill:spec});
    if(spec.st&&spec.st.length){triggerPassives(u,'on_status',{targets,skill:spec});for(const x of targets){if(x.st&&x.st.stun&&x.boss)triggerPassives(u,'on_boss_stun',{target:x,skill:spec});if(x.st&&x.st.poison&&spec.st.some(a=>a[0]==='slow'||a[0]==='stun'))triggerPassives(u,'on_control_poison',{target:x,skill:spec})}}
    if(u._edFreeNext&&u._edFreeNext>0){u._edFreeNext=0;u._edNextCostFree=1}
-   if(u._edEchoNext&&spec.pow>0&&!spec._edEchoCopy){u._edEchoNext=0;const echo=Object.assign({},spec,{_edEchoCopy:1,_eldoria:null,pow:spec.pow*.35,st:null,buff:null,cost:0});await oldDoSpec.apply(this,[u,echo,spec.n+' · Yankı',picked])}
+   if(u._edEchoNext&&spec.pow>0&&!spec._edEchoCopy){u._edEchoNext=0;const echo=Object.assign({},spec,{_edEchoCopy:1,_eldoria:null,pow:spec.pow*.35,st:null,buff:null,cost:0});await oldDoSpec.apply(this,[u,echo,spec.n+' · Yankı',picked]);triggerPassives(u,'on_echo',{target:targets[0],skill:spec})}
+   if(spec.drain)triggerPassives(u,'on_lifesteal',{target:targets[0],skill:spec});
+   if(spec.buff)triggerPassives(u,'on_team_support',{target:targets[0],skill:spec});
   }
   ED_ACTOR=priorActor;return res;
  };
