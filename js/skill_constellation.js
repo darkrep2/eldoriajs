@@ -252,9 +252,9 @@ function detail(n){const p=G.p,r=p.tal[n.id]||0,st=t9Can(p,n),s=n.act&&SKX[n.act
 const W=4800,H=4800,CX=2400,CY=2400;
 function loc(n){const a=-Math.PI/2+n.theme*Math.PI*2/10,r=235+n.order*43,z=Math.sin(n.order*.43)*82;return{x:Math.round(CX+Math.cos(a)*r+Math.cos(a+Math.PI/2)*z),y:Math.round(CY+Math.sin(a)*r+Math.sin(a+Math.PI/2)*z)}}
 for(const c of CLASSES)for(const n of T9[c][0].nodes){const q=loc(n);n.x=q.x;n.y=q.y}
-function map(p,sel){const ns=T9[p.cls][0].nodes,edges=[];for(const n of ns)for(const id of n.parents||[]){const q=N[id];if(q)edges.push('<path d="M '+q.x+' '+q.y+' Q '+((q.x+n.x)/2)+' '+(((q.y+n.y)/2)-22)+' '+n.x+' '+n.y+'" class="ct-edge'+(p.tal[q.id]&&p.tal[n.id]?' lit':'')+'"/>')}
+function map(p,sel){const ns=T9[p.cls][0].nodes,edges=[];for(const n of ns)if(!n.parents||!n.parents.length)edges.push('<path d="M '+CX+' '+CY+' Q '+Math.round((CX+n.x)/2)+' '+Math.round((CY+n.y)/2)+' '+n.x+' '+n.y+'" class="ct-edge root"/>');for(const n of ns)for(const id of n.parents||[]){const q=N[id];if(q)edges.push('<path d="M '+q.x+' '+q.y+' Q '+((q.x+n.x)/2)+' '+(((q.y+n.y)/2)-22)+' '+n.x+' '+n.y+'" class="ct-edge'+(p.tal[q.id]&&p.tal[n.id]?' lit':'')+'"/>')}
  let h='<div class="ct-map" style="width:'+W+'px;height:'+H+'px"><svg class="ct-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'+edges.join('')+'</svg><div class="ct-core" style="left:'+(CX-52)+'px;top:'+(CY-52)+'px"><b>'+C[p.cls][1]+'</b><small>'+C[p.cls][0]+'</small></div>';
- for(const n of ns){const rank=p.tal[n.id]||0,state=t9Can(p,n),s=n.act&&SKX[n.act],cl='ct-node '+(s?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(n.id===sel?' selected':'');const glyph=s?(s._pic==='S_Magic01'?'✧':s._pic==='S_Holy01'?'✚':s._pic==='S_Bow01'?'➶':s._pic==='S_Dagger02'?'†':'⚔'):'◆';h+='<button class="'+cl+'" data-act="t9n:'+n.id+'" title="'+esc(n.n)+' · Seviye '+n.lv+'" style="left:'+n.x+'px;top:'+n.y+'px"><span>'+glyph+'</span><small>'+n.n.split(' · ').slice(-1)[0]+'</small>'+(rank?'<i>✓</i>':'')+'</button>'}
+ for(const n of ns){const rank=p.tal[n.id]||0,state=t9Can(p,n),s=n.act&&SKX[n.act],cl='ct-node '+(s?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(n.id===sel?' selected':'');const glyph=s?(s._pic==='S_Magic01'?'✧':s._pic==='S_Holy01'?'✚':s._pic==='S_Bow01'?'➶':s._pic==='S_Dagger02'?'†':'⚔'):'◆';h+='<button class="'+cl+'" data-act="t9n:'+n.id+'" title="'+esc(n.n)+' · Seviye '+n.lv+'" style="left:'+n.x+'px;top:'+n.y+'px;--node:'+C[p.cls][2]+'"><span>'+glyph+'</span><small>'+n.n.split(' · ').slice(-1)[0]+'</small>'+(rank?'<i>✓</i>':'')+'</button>'}
  return h+'</div>'}
 function view(){if(!G.csView)G.csView={x:-870,y:-980,s:.55};return G.csView}
 talHTML=function(){const p=G.p;if(!p||!C[p.cls])return'';ensure(p);let sel=G.t9n;if(!N[sel]||N[sel].cls!==p.cls)sel='csn_'+p.cls+'_a0_0';G.t9n=sel;const B=T9[p.cls][0],V=view(),free=talPts(p)-talSpent(p),n=N[sel],ac=B.nodes.filter(x=>x.kind==='act').length,pa=B.nodes.length-ac;
@@ -280,6 +280,7 @@ doSpec=async function(u,spec,label,picked){
  return result;
 };
 const link=document.createElement('link');link.rel='stylesheet';link.href='css/constellation.css';document.head.appendChild(link);
-if(typeof classQuestHTML==='function')classQuestHTML=function(){return''};if(G.p&&C[G.p.cls])ensure(G.p);
+if(typeof classQuestHTML==='function')classQuestHTML=function(){return''};
+if(typeof trainerHTML==='function')trainerHTML=function(){return '<div class="qcard"><h6>Yetenek Ustalığı</h6><p class="mt">Tüm aktif yetenekler ve pasif ustalıklar tek sınıf haritasından açılır. Yetenek ekranındaki Yetenek Ağacı sekmesini kullan.</p></div>'};if(G.p&&C[G.p.cls])ensure(G.p);
 console.info('[Constellation] 10 class trees loaded',counts);
 })();
