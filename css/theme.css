@@ -1783,3 +1783,11 @@ body.pzmode #hud,body.pzmode #ui .ntr{filter:brightness(.35)}
 #dg14 .dgbar{position:absolute;top:.8em;left:50%;transform:translateX(-50%);display:flex;gap:1.2em;align-items:center;padding:.55em 1.2em;border-image:url(../assets/ui/ad_panel.png) 10 fill/calc(var(--px)*7);color:#f3e6c8;z-index:2;pointer-events:auto;white-space:nowrap}
 #dg14 .dgbar b{font-family:var(--display);color:#ffb070;letter-spacing:.08em}#dg14 .dgbar span{color:#bda882;font-size:.9em}
 body.indg #ui .mmring,body.indg #ui #mm,body.indg #ui .mmbtns,body.indg #ui #tracker,body.indg #ui #zplate,body.indg #ui #clock,body.indg #ui #feed{visibility:hidden}
+
+
+/* ==== Kaynak çubukları: temiz, kesintisiz WoW tarzı ==== */
+#ui #pf .bar.mp{border:0!important;border-radius:2px!important;box-shadow:none!important;background:#090b10}
+#ui #pf .bar.mp i{background:linear-gradient(180deg,#9bcaff 0%,#347bd8 52%,#17427f 100%)}
+#ui #pf .bar.mp.rage i{background:linear-gradient(180deg,#ff8b78 0%,#e33135 52%,#8e171e 100%)}
+#ui #pf .bar.mp.energy i{background:linear-gradient(180deg,#fff18a 0%,#e9b92e 52%,#9a6712 100%)}
+#ui #pf .bar.mp span{text-shadow:0 1px 2px #000,0 0 3px #000}
