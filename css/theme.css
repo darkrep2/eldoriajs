@@ -1794,3 +1794,44 @@ body.indg #ui .mmring,body.indg #ui #mm,body.indg #ui .mmbtns,body.indg #ui #tra
 
 /* Oyuncu kaynak barinda bolmeli/kesikli gorunumu kaldir. */
 #ui #pf .bar.mp::after{background:linear-gradient(#ffffff22,#ffffff05 45%,#0000 50%,#0002)!important}
+
+/* Eldoria 19 — savaş kaynak barlarında da kesik segmentleri kaldır */
+#ui #bt .hci .bar::after,#ui #bt .hc .bar::after,#ui #bt .pc5 .bar::after{
+ background:linear-gradient(180deg,#ffffff22,#ffffff05 48%,#0000 50%,#0002)!important;
+}
+/* Meslek defteri: atölye odaklı, okunaklı ve kaynak ihtiyacını öne çıkaran görünüm */
+#ui .prof19-head{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.9em 1em;margin-bottom:.8em;background:linear-gradient(110deg,#382719,#21170f 72%,#17110c);border:1px solid #80613b;border-radius:8px}
+#ui .prof19-head small{color:#d9b777;letter-spacing:.16em;font-size:.68em}
+#ui .prof19-head h2{font:700 1.25em Cinzel,serif;color:#f2dfbd;margin:.2em 0}
+#ui .prof19-head p{margin:.2em 0 0;color:#c4b096;font-size:.84em}
+#ui .prof19-badge{padding:.5em .7em;border:1px solid #a47b43;border-radius:5px;color:#f0d08c;white-space:nowrap;font-size:.78em}
+#ui .prof19-skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45em;margin:.6em 0 .9em}
+#ui .prof19-skill{padding:.55em .65em;background:linear-gradient(145deg,#2c2118,#1b1510);border:1px solid #59432d;border-radius:6px;min-width:0}
+#ui .prof19-skilltop{display:flex;justify-content:space-between;gap:.3em;font-size:.8em}
+#ui .prof19-skilltop b{color:#e5d2b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ui .prof19-skilltop strong{color:#e8bd70;white-space:nowrap}
+#ui .prof19-skill small{display:block;text-align:right;color:#a99578;font-size:.68em;margin-top:.18em}
+#ui .prof19-track{height:5px;background:#100d0a;border-radius:5px;overflow:hidden;margin-top:.4em}
+#ui .prof19-track i{display:block;height:100%;background:linear-gradient(90deg,#9c6a35,#e6c078);border-radius:5px}
+#ui .prof19-tabs{display:flex;gap:.35em;flex-wrap:wrap;margin:.5em 0 .8em;padding-bottom:.55em;border-bottom:1px solid #60482f}
+#ui .prof19-tabs .tab{font-size:.82em;padding:.5em .75em}
+#ui .prof19-content{min-height:8em}
+#ui .prof19-intro{display:flex;justify-content:space-between;align-items:center;gap:.5em;margin:.2em 0 .7em;padding:.55em .7em;background:#21180f;border-left:3px solid #b58a4c}
+#ui .prof19-intro b{font:700 .95em Cinzel,serif;color:#f0d7a8}
+#ui .prof19-intro span{font-size:.75em;color:#b9a58a;text-align:right}
+#ui .prof19-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+#ui .prof19-card{padding:.7em;background:linear-gradient(145deg,#292016,#1b1510);border:1px solid #58432d;border-radius:7px;min-width:0}
+#ui .prof19-card.ready{border-color:#9a7848;box-shadow:inset 0 0 0 1px #b28b4a22}
+#ui .prof19-cardtop{display:flex;justify-content:space-between;gap:.5em}
+#ui .prof19-cardtop small{color:#b99b6e;font-size:.64em;letter-spacing:.07em}
+#ui .prof19-card h3{font:700 .96em Cinzel,serif;color:#f0dfbf;margin:.2em 0}
+#ui .prof19-mark{color:#d5ad67;font-size:1.2em}
+#ui .prof19-card p{color:#bca98d;font-size:.78em;margin:.35em 0 .55em;min-height:2em}
+#ui .prof19-cost{display:flex;flex-wrap:wrap;gap:.3em .55em;padding:.45em 0;border-top:1px solid #4b3826;border-bottom:1px solid #4b3826;font-size:.72em}
+#ui .prof19-cost .gold{color:#e6c06e}
+#ui .prof19-cardfoot{display:flex;justify-content:flex-end;align-items:center;min-height:2.2em;padding-top:.35em}
+#ui .prof19-cardfoot em{color:#c18b62;font-size:.74em;margin-right:auto}
+#ui .prof19-slots{display:flex;flex-wrap:wrap;gap:.25em;margin:-.35em 0 .55em;padding:.35em .45em;background:#15100c;border:1px solid #4a3827;border-top:0;border-radius:0 0 6px 6px}
+#ui .prof19-slots .btn{font-size:.68em;padding:.28em .45em}
+#ui .prof19-foot{margin:.75em 0 .2em;padding:.55em .7em;background:#1d1711;border:1px solid #493724;border-radius:5px;color:#bca98d;font-size:.76em}
+@media(max-width:620px){#ui .prof19-skills{grid-template-columns:repeat(2,minmax(0,1fr))}#ui .prof19-grid{grid-template-columns:1fr}#ui .prof19-intro{align-items:flex-start;flex-direction:column}#ui .prof19-intro span{text-align:left}}
