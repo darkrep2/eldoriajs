@@ -341,6 +341,7 @@
   if(a.wrBloodT>0)m*=1+wpValue(a,'bloodPower');
   if(a.wrComboT>0)m*=1+wpValue(a,'comboPower');
   if(a.hp<a.maxHp*.35)m*=1+wpValue(a,'lowHealthPower');
+  if(t.isP&&t.cls==='warrior'&&t.hp/t.maxHp<.35)r.d=Math.max(1,Math.round(r.d*(1-wpValue(t,'lowHealthGuard'))));
   if(t.boss)m*=1+wpValue(a,'bossPower');
   if(t.wrMark&&t.wrMarkT>0&&spec&&spec.wr&&spec.wr.type==='burstMark')m*=1+(spec.wr.factor||.35)*t.wrMark;
   if(spec&&spec.wr&&['detonateRune','detonateAll'].includes(spec.wr.type)&&t.wrRune){
@@ -503,16 +504,17 @@
      wpEvent(u,'onHit',{target:t,damage,spec});
      if(q.bleed){wpEvent(u,'onBleed',{target:t,damage});const heal=Math.round(damage*wpValue(u,'bleedHeal'));if(heal>0)u.hp=Math.min(u.maxHp,u.hp+heal);if(t.st&&t.st.bleed)t.st.bleed+=wpValue(u,'bleedDuration');}
      if(t.hp<=0)wpEvent(u,'onKill',{target:t,damage});
-     if(targets.length>1)wpEvent(u,'onMultiHit',{target:t,damage});
+     if(targets.length>1||(spec&&spec.hits||1)>1)wpEvent(u,'onMultiHit',{target:t,damage});
     }else if(u.side==='e'&&t.isP&&t.cls==='warrior'){
      wpEvent(t,'onTakeHit',{target:u,damage,spec});
-     if(G.bt.heroes.some(h=>!h.isP&&h===t)){const owner=G.bt.heroes.find(h=>h.isP&&h.cls==='warrior');if(owner)wpEvent(owner,'onAllyHit',{target:t,damage,spec})}
      if(t.wrCounterCharges>0&&t.wrCounterT>0&&u.alive){
       const pow=(t.wrCounterPow||.55)*(1+wpValue(t,'counterPower'));t.wrCounterCharges--;
       const rr=calcHit(t,u,{pow,tgt:'one',pierce:.08},'phys');
       if(!rr.miss&&rr.d>0)await dealRaw(u,rr.d,'#d7c5a1','Karşılık');
       if(t.wrCounterCharges<=0)t.wrCounterT=0;
      }
+    }else if(u.side==='e'&&t.side==='p'&&!t.isP){
+     const owner=G.bt.heroes.find(h=>h.isP&&h.cls==='warrior');if(owner)wpEvent(owner,'onAllyHit',{target:t,damage,spec});
     }
    }
   }
