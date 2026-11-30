@@ -10,6 +10,7 @@
   duelist:'#d7a6ff',bulwark:'#91c9e8',lancer:'#e1c17b',tactician:'#93c9a6',
   blood:'#d85e68',gladiator:'#e7a26b',banner:'#e3d38a',rune:'#77cfe1',hunter:'#9bc57c'
  };
+ const PATH_RUNES={duelist:'⚔',bulwark:'⛨',lancer:'➶',tactician:'♜',blood:'♥',gladiator:'✹',banner:'⚑',rune:'✧',hunter:'➴'};
 
  const PATHS=[
  {k:'duelist',n:'Düellocu',c:COLORS.duelist,d:'Tek hedefe odaklan. Rakibin hamlesini oku, açık yarat, karşılık ver ve işaretlediğin rakibi kusursuz bir bitirişle indir.',
@@ -234,7 +235,7 @@
    for(const k of ['pow','hits','cd','critB','pierce','exec','drain','st','buff','heal','cure','revive','mpgain','rand','det','bonus','proj','limit','anim'])if(A[k]!==undefined)s[k]=A[k];
    setSkill(id,s);
    B.nodes.push({id:'wp_'+P.k+'_a'+i,kind:'act',act:id,n:A.n,lv:LEVELS[i],max:1,tier:i,req:REQS[i],b:P.k,cls:'warrior',pos:i,big:i===8,d:A.d});
-   const V=P.p[i],N={id:'wp_'+P.k+'_p'+i,kind:'pas',n:V[0],lv:LEVELS[i],max:1,tier:i,req:REQS[i],b:P.k,cls:'warrior',pos:i,fx:{},wrp:V[2],d:V[1],rune:'✦'};
+   const V=P.p[i],N={id:'wp_'+P.k+'_p'+i,kind:'pas',n:V[0],lv:LEVELS[i],max:1,tier:i,req:REQS[i],b:P.k,cls:'warrior',pos:i,fx:{},wrp:V[2],d:V[1],rune:PATH_RUNES[P.k]||'✦'};
    B.nodes.push(N);
   }
   B.nodes.sort((a,b)=>a.tier-b.tier||(a.kind==='act'?0:1)-(b.kind==='act'?0:1));
