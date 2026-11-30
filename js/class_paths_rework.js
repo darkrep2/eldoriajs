@@ -459,7 +459,7 @@
    const tr=N._reforgeTrait;if(!tr||tr.key!==key||(state&&tr.state!==state))continue;
    total+=Math.min(N.max||1,tal[N.id]||0)*tr.value;
   }
-  return Math.min(.45,total);
+  const cap=key==='statusDuration'||key==='totemDuration'?3:.45;return Math.min(cap,total);
  }
  function pathTraitEntries(u,key){
   if(!u)return [];
