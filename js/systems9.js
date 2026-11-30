@@ -123,7 +123,7 @@ for(const cls in CTAL)T9[cls]=t9Build(cls);
 /* ---------- 3) PUAN, KADEME VE KAYIT MANTIĞI ---------- */
 talPts=p=>Math.max(0,p.lvl-1)+(p.talB||0);
 const t9Free=(p,id)=>p.talFree&&p.talFree[id];
-talSpent=(p,b)=>{let s=0;for(const id in p.tal||{}){const N=CTALN[id];if(!N||N.cls!==p.cls)continue;if(b){if(N.b===b)s+=p.tal[id]}else if(!t9Free(p,id))s+=p.tal[id]}return s};
+talSpent=(p,b)=>{let s=0;for(const id in p.tal||{}){const N=CTALN[id];if(!N||N.cls!==p.cls||(b&&N.b!==b))continue;const freeRank=t9Free(p,id)?1:0;s+=Math.max(0,(p.tal[id]||0)-freeRank)}return s};
 const t9BrOpen=(p,B)=>!B.sub||p.sub===B.sub;
 function t9NodeOpen(p,N){if(N.awk&&!p.awk)return false;const B=T9[p.cls].find(x=>x.k===N.b);return t9BrOpen(p,B)}
 const t9AutoRank=(p,s)=>Math.max(1,Math.min(SKRANK,1+Math.floor(Math.max(0,p.lvl-s.lv)/8)));
@@ -139,7 +139,20 @@ function t9Ensure(p){if(!p||!p.cls||!T9[p.cls])return;p.tal=p.tal||{};p.talFree=
  // başlangıç yetenekleri ücretsiz
  for(const B of T9[p.cls])for(const N of B.nodes)if(N.act&&SKX[N.act].lv<=1&&SKX[N.act].group==='base'&&!p.tal[N.id]){p.tal[N.id]=1;p.talFree[N.id]=1;t9Grant(p,N)}
  // yetenek kademeleri seviyeyle gelir
- for(const id in p.sk){const s=SKX[id];if(s)p.sk[id]=Math.max(p.sk[id],t9AutoRank(p,s))}}
+ for(const id in p.sk){const s=SKX[id];if(s)p.sk[id]=Math.max(p.sk[id],t9AutoRank(p,s))}
+  // Eski sürümde ücretsiz başlangıç düğümlerinin yükseltmeleri puan harcamıyordu.
+  // Fazla yükseltmeleri mevcut puan bütçesine sığdır; ücretsiz ilk kademe korunur.
+  if(!p._t9FreeRankFix){
+   let over=Math.max(0,talSpent(p)-talPts(p));
+   if(over>0)for(const id in p.tal){
+    if(!t9Free(p,id))continue;
+    const extra=Math.max(0,(p.tal[id]||0)-1),cut=Math.min(extra,over);
+    if(cut){p.tal[id]-=cut;over-=cut}
+    if(!over)break;
+   }
+   p._t9FreeRankFix=1;
+  }
+ }
 {const _rc=recalc;recalc=function(p){try{t9Ensure(p)}catch(e){console.warn(e)}return _rc.apply(this,arguments)}}
 function talMigrate(p){t9Ensure(p)}
 // sınıf listesi: ağaçtaki tüm yetenekler (uzmanlık sadece seçilene)
