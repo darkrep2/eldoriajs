@@ -8,7 +8,7 @@
  Object.keys(tierNames).forEach(k=>{NODEK[k].mats=tierNames[k]});
  const zoneTier19=()=>Math.min(7,1+Math.floor((G.zi||0)/2));
  const oldSpawnNodes=spawnNodes;
- spawnNodes=function(){oldSpawnNodes.apply(this,arguments);for(const n of G.nodes||[])n.tier=Math.min(7,zoneTier19()+(Math.random()<.14?1:0))};
+ spawnNodes=function(){oldSpawnNodes.apply(this,arguments);for(const n of G.nodes||[])n.tier=Math.min(7,zoneTier19()+(G.zi>=2&&Math.random()<.14?1:0))};
  // Meslekler seviye başına daha sık ilerler; toplama, balıkçılık ve üretim aynı XP eğrisini kullanır.
  profXp=function(k,n,label){
   const P=profGet(k),gain=Math.max(1,Math.round((Number(n)||1)*3+8));
