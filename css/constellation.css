@@ -22,14 +22,16 @@
 #ui .ct-map{position:relative;background:radial-gradient(circle at 50% 50%,rgba(154,122,103,.06),transparent 42%)}
 #ui .ct-lines{position:absolute;inset:0;overflow:visible;pointer-events:none}
 #ui .ct-edge{fill:none;stroke:rgba(151,157,173,.19);stroke-width:3;stroke-linecap:round}
+#ui .ct-edge.root{stroke:rgba(216,182,126,.54);stroke-width:4}
 #ui .ct-edge.lit{stroke:rgba(231,185,115,.72);stroke-width:4;filter:drop-shadow(0 0 5px rgba(230,177,103,.3))}
 #ui .ct-core{position:absolute;width:104px;height:104px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em;background:radial-gradient(circle,#5b3d2e 0,#27232d 65%,#13151e 100%);border:3px solid #d1ad77;box-shadow:0 0 0 10px rgba(207,168,111,.08),0 0 42px rgba(210,166,101,.42);color:#fff;font-size:1.7em;z-index:2}
 #ui .ct-core small{font-size:9px;color:#efd4a4;letter-spacing:.12em;text-transform:uppercase}
 #ui .ct-node{position:absolute;transform:translate(-50%,-50%);width:32px;height:32px;padding:0;border:2px solid rgba(190,168,139,.65);background:radial-gradient(circle at 35% 25%,#5a4c43,#1b1b25 75%);color:#e7dfd3;display:grid;place-items:center;cursor:pointer;z-index:3;transition:filter .12s,transform .12s,box-shadow .12s}
 #ui .ct-node>span{font-size:15px;line-height:1}
-#ui .ct-node small{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);width:112px;text-align:center;font-size:9px;line-height:1.1;color:#aca7a1;text-shadow:0 1px 3px #07090e;pointer-events:none;white-space:normal}
-#ui .ct-node.active{border-radius:50%;border-color:#d79666}
-#ui .ct-node.passive{width:24px;height:24px;border-color:#78b7b7;transform:translate(-50%,-50%) rotate(45deg);border-radius:3px}
+#ui .ct-node small{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);width:112px;text-align:center;font-size:9px;line-height:1.1;color:#aca7a1;text-shadow:0 1px 3px #07090e;pointer-events:none;white-space:normal;opacity:0;transition:opacity .12s}
+#ui .ct-node:hover small,#ui .ct-node.selected small{opacity:1}
+#ui .ct-node.active{border-radius:50%;border-color:var(--node,#d79666)}
+#ui .ct-node.passive{width:24px;height:24px;border-color:var(--node,#78b7b7);transform:translate(-50%,-50%) rotate(45deg);border-radius:3px}
 #ui .ct-node.passive>span{transform:rotate(-45deg);font-size:11px}
 #ui .ct-node.passive small{transform:translateX(-50%) rotate(-45deg);top:calc(100% + 12px)}
 #ui .ct-node.keystone{width:42px;height:42px;border-color:#e6c17c;clip-path:polygon(50% 0,88% 12%,100% 50%,88% 88%,50% 100%,12% 88%,0 50%,12% 12%);box-shadow:0 0 10px rgba(229,188,111,.25)}
