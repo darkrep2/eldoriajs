@@ -698,6 +698,7 @@
   if(spec.drain)triggerPassives(u,'on_lifesteal',{target:targets[0],skill:spec});
   if(spec.tgt==='allies'||spec.tgt==='ally')triggerPassives(u,'on_team_support',{target:targets[0],skill:spec});
   if(ed.kind==='finisher'&&ed.finisher==='execution'&&targets[0]&&targets[0].hp/targets[0].maxHp>.45)triggerPassives(u,'on_failed_execute',{target:targets[0],skill:spec});
+  if(ed.kind==='finisher'&&ed.finisher==='detonate'&&targets.length>1)triggerPassives(u,'on_multi_detonation',{target:targets[0],targets,skill:spec});
   if(ed.kind==='finisher'&&ed.finisher==='chain')triggerPassives(u,'on_chain_hit',{target:targets[0],skill:spec});
   if(ed.family==='storm'&&ed.kind==='finisher')triggerPassives(u,'on_storm_combo',{target:targets[0],skill:spec});
   if(ed.family==='rune'&&ed.kind==='finisher')triggerPassives(u,'on_rune_burst',{target:targets[0],skill:spec});
