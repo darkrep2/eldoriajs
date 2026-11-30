@@ -107,7 +107,7 @@
   shadow:[{key:'condDamage',state:'blind',value:.025,desc:'Kör hedeflere gölge hasarın artar.'},{key:'statusLeech',state:'blind',value:.012,desc:'Kör hedefe vurduğunda az miktarda can kazanırsın.'},{key:'statusDuration',state:'blind',value:.25,desc:'Körlük etkilerin daha uzun sürer.'}],
   curse:[{key:'condDamage',state:'atkdn',value:.025,desc:'Lanetlenmiş ve zayıflamış hedeflere daha sert vurursun.'},{key:'statusLeech',state:'atkdn',value:.012,desc:'Zayıflamış hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'atkdn',value:.25,desc:'Lanet ve zayıflatmalar daha uzun sürer.'}],
   mark:[{key:'condDamage',state:'defdn',value:.025,desc:'Savunması açılmış hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'defdn',value:.012,desc:'Açık hedefe vurduğunda ek kaynak kazanırsın.'},{key:'statusDuration',state:'defdn',value:.25,desc:'İşaret ve savunma açıkları daha uzun sürer.'}],
-  rune:[{key:'condDamage',state:'slow',value:.025,desc:'Rünle yavaşlatılmış hedeflere element hasarın artar.'},{key:'statusLeech',state:'slow',value:.012,desc:'Rünlü hedefe vurduğunda kaynak kazanırsın.'},{key:'statusDuration',state:'slow',value:.25,desc:'Element mühürlerin daha uzun sürer.'}],
+  rune:[{key:'condDamage',state:'*',value:.025,desc:'Rün taşıyan hedeflere element hasarın artar.'},{key:'statusLeech',state:'*',value:.012,desc:'Rünlü hedefe vurduğunda can ve kaynak kazanırsın.'},{key:'statusDuration',state:'*',value:.25,desc:'Element mühürlerin daha uzun sürer.'}],
   ward:[{key:'damageReduction',value:.012,desc:'Aldığın doğrudan hasarı azaltırsın.'},{key:'counterDamage',value:.02,desc:'Savunma duruşundan sonra karşı vuruşun güçlenir.'},{key:'resourceOnBlock',value:.015,desc:'Kalkanla karşıladığın darbeler kaynak kazandırır.'}],
   heal:[{key:'healAmp',value:.02,desc:'Yaptığın tüm iyileştirmeler güçlenir.'},{key:'shieldOnHeal',value:.02,desc:'İyileştirdiğin müttefiğe küçük bir kalkan verirsin.'},{key:'resourceOnHeal',value:.015,desc:'Bir müttefiği iyileştirdiğinde kaynak kazanırsın.'}],
   totem:[{key:'regenAmp',value:.02,desc:'Yenilenme etkilerin daha fazla can kazandırır.'},{key:'resourcePerTurn',value:.012,desc:'Her tam turda ek ruh kaynağı yenilersin.'},{key:'totemDuration',value:.25,desc:'Totem alanların bir tur daha uzun kalır.'}],
@@ -456,7 +456,7 @@
   const p=u.ref||u,cls=p.cls||u.cls,tal=u.tal||p.tal||{};
   let total=0;
   for(const B of T9[cls]||[])for(const N of B.nodes||[]){
-   const tr=N._reforgeTrait;if(!tr||tr.key!==key||(state&&tr.state!==state))continue;
+   const tr=N._reforgeTrait;if(!tr||tr.key!==key||(state&&tr.state!==state&&tr.state!=='*'))continue;
    total+=Math.min(N.max||1,tal[N.id]||0)*tr.value;
   }
   const cap=key==='statusDuration'||key==='totemDuration'?3:.45;return Math.min(cap,total);
