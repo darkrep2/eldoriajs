@@ -18,10 +18,10 @@ const TREQ=[0,5,10,18,27,37,48];
 const CTAL={
  warrior:[
   {k:'arm',n:'Silah Ustalığı',c:'#ff7a5a',p:[['a','Ağır El'],['cr','Kemik Kıran'],['cd','Vahşet'],['pi','Zırh Yarıcı'],['ex','Cellat'],['dt','Derin Yaralar'],['fi','İlk Kan'],['bo','Dev Avcısı'],['phys','Çelik Disiplini'],['li','Kan Susuzluğu']],
-   a1:['Yarma Darbesi','one',{pow:1.9,st:[['bleed',.8,3]]},'Kanayan derin bir yarık açar.'],a2:['Ölüm Hükmü','one',{pow:3.6,bonus:['bleed',1.5]},'Kanayan hedefe ×1.5 yıkıcı infaz.']},
-  {k:'fury',n:'Öfke',c:'#ffb050',p:[['sp','Kızgın Kan'],['a','Hiddet'],['lo','Çaresiz Öfke'],['cr','Kör Öfke'],['li','Kana Doymayan'],['ki','Zafer Sarhoşluğu'],['fire','Alevli Ruh'],['cd','Katliam'],['mt','Bitmeyen Öfke'],['a','Savaş Çılgını']],
-   a1:['Kükreyen Hiddet','self',{buff:[['atkup',4],['haste',3],['critup',3]]},'Güç, hız ve keskinlik kazanır.'],a2:['Kızıl Kasırga','all',{pow:1.6,hits:2,el:'fire',st:[['burn',.5,3]]},'Alevler içinde iki tur döner.']},
-  {k:'prot',n:'Koruma',c:'#8ac8ff',p:[['hp','Kalın Deri'],['df','Demir Duruş'],['th','Diken Zırh'],['ct','Karşı Saldırı'],['rg','Yaralara Alışkın'],['po','Sahra Hekimi'],['ev','Kalkan Refleksi'],['hp','Dağ Gibi'],['df','Kale Duvarı'],['lo','Son Direniş']],
+   a1:['Savunma Yarığı','one',{pow:1.7,st:[['defdn',.8,3]]},'Tek hedefin savunmasını derin biçimde kırar.'],a2:['Cellat Hükmü','one',{pow:3.8,bonus:['bleed',1.5]},'Kanayan hedefe karşı ölümcül bitirici.']},
+  {k:'fury',n:'Berserker',c:'#ffb050',p:[['sp','Kızgın Kan'],['a','Hiddet'],['lo','Çaresiz Öfke'],['cr','Kör Öfke'],['li','Kana Doymayan'],['ki','Zafer Sarhoşluğu'],['fire','Alevli Ruh'],['cd','Katliam'],['mt','Bitmeyen Öfke'],['a','Savaş Çılgını']],
+   a1:['Kanlı Hiddet','self',{buff:[['atkup',4],['haste',3],['critup',3]]},'Öfkeyi saldırı gücüne dönüştürür.'],a2:['Kızıl Kasırga','all',{pow:1.6,hits:2,el:'fire',st:[['bleed',.7,3]]},'Öfkesini iki kez savurduğu kanlı kasırgaya dönüştürür.']},
+  {k:'prot',n:'Muhafız',c:'#8ac8ff',p:[['hp','Kalın Deri'],['df','Demir Duruş'],['th','Diken Zırh'],['ct','Karşı Saldırı'],['rg','Yaralara Alışkın'],['po','Sahra Hekimi'],['ev','Kalkan Refleksi'],['hp','Dağ Gibi'],['df','Kale Duvarı'],['lo','Son Direniş']],
    a1:['Kalkan Duvarı','allies',{buff:[['shield',3],['defup',3]]},'Tüm takımı kalkanla korur.'],a2:['Yıkılmaz Bekçi','self',{buff:[['taunt',3],['defup',4],['regen',4],['shield',4]]},'Tüm saldırıları üstüne çeker ve dayanır.']}],
  mage:[
   {k:'fire',n:'Ateş',c:'#ff7a3a',p:[['fire','Kor Kalp'],['cr','Kıvılcım'],['dt','Yakıcı Alev'],['fire','Alev Ustası'],['cd','Patlama'],['st','Tutuşturucu'],['fi','Ateş Topu Açılışı'],['fire','Cehennem Ateşi'],['bo','Ejder Avcısı'],['cd','Süpernova']],
