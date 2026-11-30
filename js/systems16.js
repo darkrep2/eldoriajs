@@ -119,7 +119,7 @@ function dgFight(D,m,adv){D.fight=m;if(G.Z&&!D.th0){D.th0=G.Z.theme;G.Z.theme='c
 function dgUse(D,o){const p=G.p;
  if(o.k==='exit'){askConfirm('Zindandan çıkmak istiyor musun?'+(D.done?'':'<br><small>Temizlenmemiş odalar kalır.</small>'),()=>dgClose(D.done?null:'Zindandan çıktın.'));return}
  if(o.k==='portal'){dgClose('⛫ '+D.E.name+' temizlendi!');return}
- if(o.k==='shrine'){if(o.used){toast('Sunak sönmüş.');return}o.used=1;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.5));p.mp=Math.min(p.maxMp,p.mp+Math.round(p.maxMp*.5));sfx('k2:lvl',.4);dgPop(D,'+%50 can','#7be07b');updHUD();return}
+ if(o.k==='shrine'){if(o.used){toast('Sunak sönmüş.');return}o.used=1;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.5));if(p.cls!=='warrior')p.mp=Math.min(p.maxMp,p.mp+Math.round(p.maxMp*.5));sfx('k2:lvl',.4);dgPop(D,'+%50 can','#7be07b');updHUD();return}
  if(o.k==='seal'){if(o.done)return;openPuzzle({id:D.runId+'_'+o.tx,type:o.pz,d:Math.min(5,2+D.E.tier+Math.floor(G.zi/8)),x:p.x,y:p.y});return}
  if(o.k==='chest'){if(o.open)return;o.open=1;const lv=D.E.lv,g=Math.round((40+lv*14)*(1+D.E.tier*.5));p.gold+=g;D.got.gold+=g;let m='+'+fmtN(g)+' altın';
   if(o.key){D.key++;m+=', 🗝 Paslı Anahtar'}else{const it=genItem(lv,o.rar,undefined,p.cls);giveItem(it);D.got.items.push(it);m+=', <span style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</span>'}
