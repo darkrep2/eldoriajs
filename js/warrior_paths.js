@@ -11,6 +11,17 @@
   blood:'#d85e68',gladiator:'#e7a26b',banner:'#e3d38a',rune:'#77cfe1',hunter:'#9bc57c'
  };
  const PATH_RUNES={duelist:'⚔',bulwark:'⛨',lancer:'➶',tactician:'♜',blood:'♥',gladiator:'✹',banner:'⚑',rune:'✧',hunter:'➴'};
+ const PATH_SKILL_ICONS={
+  duelist:['S_Sword15','S_Sword16','S_Sword17','S_Sword18','S_Sword19','S_Sword20','S_Sword21','W_Dagger001','W_Dagger002'],
+  bulwark:['S_Buff07','S_Buff08','S_Buff09','S_Buff10','S_Buff11','S_Buff12','S_Buff13','S_Buff14','W_Mace001'],
+  lancer:['W_Spear001','W_Spear002','W_Spear003','W_Spear004','W_Spear005','W_Spear006','W_Spear007','W_Spear008','W_Spear009'],
+  tactician:['S_Magic01','S_Magic02','S_Magic03','S_Magic04','S_Magic05','S_Magic06','S_Magic07','S_Magic08','S_Magic09'],
+  blood:['S_Poison01','S_Poison02','S_Poison03','S_Poison04','S_Poison05','S_Poison06','S_Poison07','S_Poison08','S_Poison09'],
+  gladiator:['W_Axe001','W_Axe002','W_Axe003','W_Axe004','W_Axe005','W_Axe006','W_Axe007','W_Axe008','W_Axe009'],
+  banner:['S_Holy01','S_Holy02','S_Holy03','S_Holy04','S_Holy05','S_Holy06','S_Holy07','S_Holy08','S_Holy09'],
+  rune:['S_Fire01','S_Fire02','S_Fire03','S_Fire04','S_Fire05','S_Fire06','S_Fire07','S_Fire08','S_Light01'],
+  hunter:['S_Bow01','S_Bow02','S_Bow03','S_Bow04','S_Bow05','S_Bow06','S_Bow07','S_Bow08','S_Bow09']
+ };
 
  const PATHS=[
  {k:'duelist',n:'Düellocu',c:COLORS.duelist,d:'Tek hedefe odaklan. Rakibin hamlesini oku, açık yarat, karşılık ver ve işaretlediğin rakibi kusursuz bir bitirişle indir.',
@@ -231,7 +242,7 @@
   const B={k:P.k,n:P.n,c:P.c,d:P.d,nodes:[],tiers:LEVELS.map((_,i)=>i)};
   for(let i=0;i<9;i++){
    const A=P.a[i],id='wp_'+P.k+'_'+i;
-   const s={id,n:A.n,lv:LEVELS[i],cost:A.cost||16,tgt:A.tgt||'one',el:A.el||'phys',d:A.d,cls:'warrior',wr:A.wr};
+   const s={id,n:A.n,lv:LEVELS[i],cost:A.cost||16,tgt:A.tgt||'one',el:A.el||'phys',d:A.d,cls:'warrior',wr:A.wr,_pic:PATH_SKILL_ICONS[P.k][i]};
    for(const k of ['pow','hits','cd','critB','pierce','exec','drain','st','buff','heal','cure','revive','mpgain','rand','det','bonus','proj','limit','anim'])if(A[k]!==undefined)s[k]=A[k];
    setSkill(id,s);
    B.nodes.push({id:'wp_'+P.k+'_a'+i,kind:'act',act:id,n:A.n,lv:LEVELS[i],max:1,tier:i,req:REQS[i],b:P.k,cls:'warrior',pos:i,big:i===8,d:A.d});
