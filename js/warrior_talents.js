@@ -203,7 +203,7 @@
  talSpent=function(p,b){
   if(!p||p.cls!=='warrior')return oldTalSpent(p,b);
   let total=0;
-  for(const id in p.tal||[]){const N=CTALN[id];if(!N||N.cls!=='warrior'||t9Free(p,id))continue;if(!b||N.b===b)total+=p.tal[id]}
+  for(const id in p.tal||[]){const N=CTALN[id];if(!N||N.cls!=='warrior')continue;const rank=Math.max(0,Math.floor(p.tal[id]||0)),freeRank=t9Free(p,id)?1:0;const spent=Math.max(0,rank-freeRank);if(!b||N.b===b)total+=spent}
   return total;
  };
 
