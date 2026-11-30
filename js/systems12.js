@@ -25,7 +25,7 @@ for(const k in TOWNP){const r=TOWNP[k];WA.props[k]=[r[0],r[1],r[2],r[3],r[4],nul
  if(alpha!=null){c.save();c.globalAlpha*=alpha}c.drawImage(im,r[0],r[1],r[2],r[3],Math.round(x-w/2),Math.round(y-h*r[4]),w,h);if(alpha!=null)c.restore()}}
 
 /* ---------- 4) ŞEHİR VE KÖY YERLEŞİMİ ---------- */
-const CITYN=['Kasabası','Şehri','Krallığı'],VILN=['Değirmenköy','Söğütlü','Kuzuluk','Taşpınar','Ardıçlı','Yelkovan','Karaağaç','Gümüşdere','Ilıcak','Kırlangıç','Meşelik','Ballıca','Sazlıdere','Ulupınar','Kayabaşı','Dutluk','Akçakavak','Çamlıbel','Yazlık','Börkçü','Elmalı','Çınarlı','Kuyucak','Altınova','Bozdoğan','Yeşilyurt','Tilkili','Pınarbaşı','Koyunlu','Tepeköy'];
+const CITYN=['Köyü','Kasabası','Kalesi'],VILN=['Değirmenköy','Söğütlü','Kuzuluk','Taşpınar','Ardıçlı','Yelkovan','Karaağaç','Gümüşdere','Ilıcak','Kırlangıç','Meşelik','Ballıca','Sazlıdere','Ulupınar','Kayabaşı','Dutluk','Akçakavak','Çamlıbel','Yazlık','Börkçü','Elmalı','Çınarlı','Kuyucak','Altınova','Bozdoğan','Yeşilyurt','Tilkili','Pınarbaşı','Koyunlu','Tepeköy'];
 const ELDN=['Yaşlı Hamit','Muhtar Sevim','Dede Korkut','Nine Fadime','Muhtar İlyas','Yaşlı Selim','Ana Gülbahar','Muhtar Tahir'];
 const INNN=['Hancı Rıza','Hancı Peri','Hancı Bekir','Hancı Leyla'],VSHN=['Seyyar Tüccar Ali','Tüccar Melek','Tüccar Osman','Tüccar Nazlı'];
 function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawPropG}=o,tier=camp.tier||0,bd=T.bld||'timber',cx=camp.x,cy=camp.y,r=camp.r;
@@ -59,7 +59,7 @@ function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawP
  npcPos.craft=[cx+140,cy+80];npcPos.side=[cx-190,cy+130];npcPos.caravan=[cx+r*.62,cy+r*.45];
  // evler halkası
  const HS=tier===0?['house_cottage','house_gable','house_croft','house_lane']:tier===1?['house_row','house_tall','house_gable','house_wide','house_lane','house_cottage']:['house_manor','house_tall','house_wide','house_row','house_gable','house_lane'];
- const nh=[7,12,18][tier];let placed=0;for(let t=0;t<600&&placed<nh;t++){const a=R()*6.283;if(Math.abs(Math.sin(a)-1)<.12)continue;const d=r*(.62+R()*.4),x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.82;const k=b(HS[Math.floor(R()*HS.length)]);if(bld(k,x,y,tier===2?1.35:1.45,18))placed++}
+ const nh=[7,12,18][tier];for(let i=0;i<nh;i++){const a=i/nh*6.283+.18,d=r*(.68+(i%2)*.16),x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.82,k=b(HS[i%HS.length]);bld(k,x,y,tier===2?1.35:1.45,18)}
  // surlar: kesintisiz halka, doğu/batı/güney kapıları
  const wr=r+80,wry=(r+80)*.82,pier=tier===0?'tb_palisade_pier_tall':tier===1?'tb_stone_pier':'tb_stone_pier_tall',ps=1.5,pwid=32*ps*.92;
  {let a=0,n=0;while(a<6.283){const x=cx+Math.cos(a)*wr,y=cy+Math.sin(a)*wry+10;const gap=Math.abs(Math.cos(a))>.965||Math.abs(a-1.5708)<.2;
@@ -81,7 +81,7 @@ function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawP
   const vx=v.x,vy=v.y;rects.push([vx-70,vy-60,vx+70,vy+50]);
   if(tier===0||R()<.5)prop('td_well_roof',vx,vy-10,1.25,22);else prop('td_well_ring',vx,vy,1.3,22);
   const HV=tier===0?['tc_cot_a','tc_cot_b','tc_cot_c','tc_cot_d','tc_long_e','tc_long_f']:tier===1?['tc_cot_a','tc_cot_d','tc_long_f','tb_timber_house_cottage','tb_timber_house_croft','tb_timber_house_gable']:['tb_stone_house_cottage','tb_stone_house_lane','tb_stone_house_gable','tb_stone_house_croft','tc_cot_b'];
-  let k=0;for(let t=0;t<300&&k<6+Math.floor(R()*3);t++){const a=R()*6.283,d=120+R()*170,x=vx+Math.cos(a)*d,y=vy+Math.sin(a)*d*.75;if(bld(HV[Math.floor(R()*HV.length)],x,y,1.15,16))k++}
+  const VLAY=[[-175,-112],[-55,-158],[75,-158],[185,-105],[-175,48],[-55,112],[78,112],[185,58]],vn=6+Math.floor(R()*3);for(let i=0;i<vn;i++){const [dx,dy]=VLAY[i],key=HV[(i+vi)%HV.length];bld(key,vx+dx,vy+dy,1.15,12)}
   // tarla
   const fa=R()*6.283,fx=vx+Math.cos(fa)*360,fy=vy+Math.sin(fa)*240;for(let i=0;i<6;i++)for(let j=0;j<3;j++)deco('wheat',fx-120+i*44,fy-34+j*32,1);
   prop('scarecrow',fx+150,fy,1,6,0);prop('td_hay_round',fx-170,fy+30,1,16,0);prop(R()<.5?'td_woodshed':'td_haycover',vx+(R()<.5?-1:1)*230,vy+150,1.2,24,8);prop('td_cart_s'+(1+Math.floor(R()*2)),vx+90,vy+70,1.2,14,6);
@@ -89,7 +89,8 @@ function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawP
   if(tier>=1)for(let i=0;i<3;i++){const a=i*2.1+.5;if(prop('td_lamp',vx+Math.cos(a)*100,vy+Math.sin(a)*70,1.3,5,6))lights.push({x:vx+Math.cos(a)*100,y:vy+Math.sin(a)*70-55,r:110})}
   lights.push({x:vx,y:vy-10,r:220});
   const eid='el'+zi+'_'+vi;v.ids=[eid,'in'+zi+'_'+vi,'vs'+zi+'_'+vi];
-  npcPos[eid]=[vx-60,vy+40];npcPos['in'+zi+'_'+vi]=[vx+60,vy+40];npcPos['vs'+zi+'_'+vi]=[vx+150,vy-10];
+  const villageInn=b(tier>=1?'inn_great':'inn');bld(villageInn,vx+250,vy+125,1.05,10);
+  npcPos[eid]=[vx-60,vy+40];npcPos['in'+zi+'_'+vi]=[vx+250,vy+160];npcPos['vs'+zi+'_'+vi]=[vx+150,vy-10];
   vnpcs.push({id:eid,n:ELDN[(zi+vi)%ELDN.length],role:'elder',hi:nm+' köyüne hoş geldin. Burada herkes birbirini tanır; dertlerimizi de.',quests:(Zn.vq&&Zn.vq[vi])||[]},
    {id:'in'+zi+'_'+vi,n:INNN[(zi+vi)%INNN.length],role:'inn',hi:'Sıcak bir yatak ve sıcak bir çorba. Yorgun görünüyorsun, gezgin.'},
    {id:'vs'+zi+'_'+vi,n:VSHN[(zi*2+vi)%VSHN.length],role:'shop',hi:'Şehre gitmene gerek yok, ne lazımsa bende var.'})});
@@ -155,8 +156,18 @@ QEV.caravan='Bir kervanı köye ulaştır';
 /* ---------- 7) KASABA HAYATI: halk, muhafızlar, hayvanlar ---------- */
 const FOLKV=[['c_shirt_white','l_pants_brown','f_shoes_brown'],['c_shirt_forest','l_pants_navy','f_shoes_black'],['c_tabard_yellow','l_pants_brown','f_boots_brown'],['c_shirt_maroon','l_pants_black','f_shoes_brown'],['c_robe_brown','f_shoes_brown'],['c_shirt_navy','l_pants_gray','f_boots_black','h_feather_maroon'],['c_tabard_white','l_pants_navy','f_boots_brown'],['c_leather_brown','l_pants_brown','f_boots_brown']];
 const GUARDV=['c_chain','c_tabard_white','l_pants_gray','f_boots_black','h_mail_steel','sp_spear_iron'];
-const FOLKN=['Kasabalı','Çiftçi','Zanaatkâr','Tüccar Çırağı','Gezgin','Değirmenci','Çoban','Fırıncı','Balıkçı','Dokumacı'];
-const FOLKSAY=['Güzel bir gün, değil mi?','Yollara dikkat et, kurtlar yine azdı.','Pazarda taze ekmek var!','Şehir her geçen yıl büyüyor.','Muhtarla konuştun mu?','Kervanlar geç kaldı bu hafta...','Geceleri dışarı çıkma, tuhaf şeyler dolaşıyor.','Han\'ın çorbası meşhurdur.','Demirci yine sabaha kadar çekiç salladı.','Kahramanlar eskiden çok olurdu.'];
+const FOLKLINES=[
+ {n:'Çiftçi',say:'Bu yıl tarlanın bereketi iyi; yalnız kurtlar sürüye dadandı.'},
+ {n:'Zanaatkâr',say:'İyi işçilik sabır ister. Ucuz malzeme ustanın elinde bile zor şekil alır.'},
+ {n:'Tüccar Çırağı',say:'Kervan yolu açıkken deri, cevher ve kumaşın alıcısı eksik olmaz.'},
+ {n:'Gezgin',say:'Eski taş işaretlerini takip edersen çoğu kişinin bilmediği patikalara çıkarsın.'},
+ {n:'Değirmenci',say:'Un öğütmek kolay sanılır; değirmenin dişlisi bozuldu mu bütün köy bekler.'},
+ {n:'Çoban',say:'Hava kararmadan sürüyü ağıla sokarım. Gece avcıları daha cesur olur.'},
+ {n:'Fırıncı',say:'Pazar sabahı ekmek erken tükeniyor; fırını gün doğmadan yakıyorum.'},
+ {n:'Balıkçı',say:'Sabah sisi dağılmadan kıyıda balık daha bol olur.'},
+ {n:'Dokumacı',say:'Temiz yün ve sağlam keten bulursan atölyeme getir; ziyan etmem.'},
+ {n:'Kasabalı',say:'Kervanlar meydana ulaştığında herkesin yüzü biraz olsun güler.'}
+];
 const FOLKP={};
 async function folkPool(){const tier=(G.W&&G.W.camp.tier)||0,key='t'+tier;if(FOLKP[key])return FOLKP[key];const L=[];
  for(let i=0;i<6;i++){const sex=i%3===1?'f':'m',l={sex,skin:pick(['light','bronze','olive','brown']),hair:pick(['plain','messy1','long','ponytail','bob']),hc:pick(['darkbrown','blonde','black','redhead']),eyes:'brown',vis:FOLKV[(i+tier*2)%FOLKV.length].slice()};try{await preloadLook(l);L.push(charSprite(l))}catch(e){}}
@@ -164,7 +175,7 @@ async function folkPool(){const tier=(G.W&&G.W.camp.tier)||0,key='t'+tier;if(FOL
  return FOLKP[key]=L}
 const ANIMK={cow:.55,sheep:.42,pig:.42,chicken:1,llama:.55};
 async function townLife(){const W=G.W;if(!W)return;G.events=(G.events||[]).filter(e=>!(e.k==='folk'||e.k==='animal'||e.k==='carv'));const pool=await folkPool();if(!pool.length)return;const tier=W.camp.tier||0;
- const add=(x,y,home,hr,o)=>G.events.push(Object.assign({k:'folk',pzo:1,t:1e12,x,y,hx:home.x,hy:home.y,hr,tx:x,ty:y,wait:Math.random()*3,dir:2,ch:pick(pool),n:pick(FOLKN),say:pick(FOLKSAY)},o||{}));
+ const add=(x,y,home,hr,o)=>{const line=pick(FOLKLINES);G.events.push(Object.assign({k:'folk',pzo:1,t:1e12,x,y,hx:home.x,hy:home.y,hr,tx:x,ty:y,wait:Math.random()*3,dir:2,ch:pick(pool),n:line.n,say:line.say},o||{}))};
  const nc=[6,12,18][tier];for(let i=0;i<nc;i++){const a=Math.random()*6.283,d=Math.random()*W.camp.r*.7;add(W.camp.x+Math.cos(a)*d,W.camp.y+Math.sin(a)*d*.8,W.camp,W.camp.r*.75)}
  if(tier>=1&&pool.guard){const wr=W.camp.r+80;for(const [x,y,dir] of [[W.camp.x-wr+40,W.camp.y+60,3],[W.camp.x+wr-40,W.camp.y+60,1],[W.camp.x-40,W.camp.y+(wr*.82)+20,2],[W.camp.x+40,W.camp.y+(wr*.82)+20,2]])G.events.push({k:'folk',pzo:1,t:1e12,x,y,hx:x,hy:y,hr:0,tx:x,ty:y,wait:1e9,dir,ch:pool.guard,n:'Şehir Muhafızı',say:'Şehir güvende. Sorun çıkarma, gezgin.',guard:1})}
  for(const v of (W.towns||[])){for(let i=0;i<3;i++){const a=Math.random()*6.283;add(v.x+Math.cos(a)*90,v.y+Math.sin(a)*60,v,v.r*.8)}
