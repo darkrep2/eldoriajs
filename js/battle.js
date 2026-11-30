@@ -93,7 +93,8 @@ async function takeTurn(u){
  let skip=null;for(const k of ['freeze','stun','sleep'])if(u.st[k])skip=k;
  if(skip){popup(u,ST[skip].n+'!',ST[skip].c,18);setMsg(u.name+' hareket edemiyor ('+ST[skip].n+')');await wait(650);endTurn(u);return}
  if(u.side==='p'){
-  const pv=u.pv||{};if(!(u.isP&&u.cls==='warrior'))u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
+  const freshTurn=u._cpRegenRound!==bt.round;if(freshTurn)u._cpRegenRound=bt.round;
+  const pv=u.pv||{};if(freshTurn&&!(u.isP&&u.cls==='warrior'))u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(freshTurn&&pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
   if(u.isP&&G.p.lfx&&G.p.lfx.storm&&Math.random()<G.p.lfx.storm){const fo=bt.foes.filter(f=>f.alive);if(fo.length){const t=pick(fo),r=calcHit(u,t,{pow:.7,tgt:'one'},'thun');if(!r.miss&&r.d){fxAt(t,'thun',1.2);sfx('lightning',.6);await dealRaw(t,r.d,'#ffe24a','Fırtına Çağrısı');if(checkEnd())return}}}
   const act=G.auto?autoChoose(u):await chooseAction(u);chk();
   await perform(u,act);
@@ -382,9 +383,7 @@ async function endBattle(r){
    if(!f.added){const gc=f.boss?1:f.d.fb?.6:f.d.rare?.45:f.d.evt?.8:f.elite?.12:.012;if(Math.random()<gc){const gn=dropGem(f.d.rare||f.d.evt||f.d.mimic?evLv(f.lvl):f.lvl);mats[gn]=(mats[gn]||0)+1}}
    if(f.d.rare)p.rareK[f.type]=(p.rareK[f.type]||0)+1;
    if(p.bounty&&p.bounty.zi===G.zi&&!f.added)for(const bb of p.bounty.list){if(bb.done)continue;if((bb.kind==='kill'&&bb.en.includes(f.type))||(bb.kind==='elite'&&f.elite)||(bb.kind==='rare'&&f.d.rare))bb.prog++}
-   if(p.cq&&p.cq.st==='kill'&&!f.added&&f.lvl>=28){p.cq.n++;if(p.cq.n>=25){p.cq.st='duel';toast('Sınıf Ustalığı: düello zamanı! Yetenek Ağacı > Uzmanlık dalına bak.')}}
-   if(f.type==='champ_'+p.cls){p.cq={st:'choose'};toast('Şampiyonu yendin! Yetenek Ağacı > Uzmanlık dalından yolunu seç.')}
-   if(f.type==='shadowtwin'){p.awk=true;p.cq=null;for(const s of SK[p.cls].filter(s=>s.group===p.sub+'_awk'))if(!p.sk[s.id]&&s.lv<=p.lvl){p.sk[s.id]=1}recalc(p);setTimeout(()=>{banner('UYANIŞ','Kanatların açıldı, gücün katlandı!');sfx('fanfare-short')},800)}
+   // Uzmanlık ağacı artık görev veya uyanış kilidi kullanmaz.
    if(f.d.wb){if(!p.wbK[f.type])gGrant(5,'dünya bossu');p.wbK[f.type]=1}
    if(f.boss){if(!p.bossK[G.zi])gGrant(G.zi<3?1:3,'ilk boss zaferi');else if(Math.random()<.08)gGrant(1,'boss');p.bossK[G.zi]=(p.bossK[G.zi]||0)+1}
   }
