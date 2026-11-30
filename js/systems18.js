@@ -185,3 +185,114 @@ ZONES.forEach((Zn,zi)=>{
   return _drops.apply(this,arguments);
  };
 }
+
+
+/* ==== v7.6: başlangıç ilerlemesi, ölüm cezası ve kaynak renkleri ==== */
+if(!SAVEF.includes('deathResetAt'))SAVEF.push('deathResetAt');
+
+// Ölüm cezası: 30/45/60 sn; 10 dakika ölmeden kalınca seri tamamen sıfırlanır.
+{
+ const _respawn76=respawn;
+ respawn=function(){
+  const p=G.p,now=Date.now();
+  if(p&&p.deathResetAt&&now>=p.deathResetAt){p.deathCount=0;p.deathResetAt=0}
+  const count=Math.min(2,Math.max(0,p&&p.deathCount||0));
+  const dur=[30,45,60][count];
+  const r=_respawn76.apply(this,arguments);
+  if(p){
+   p.deathT=0;
+   p.deathCount=count+1;
+   p.deathUntil=Date.now()+dur*1000;
+   p.deathResetAt=Date.now()+10*60*1000;
+   recalc(p);saveGame();
+   banner('☠ Dirilme Hastalığı',dur+' saniye · -%20 saldırı ve savunma');
+  }
+  return r;
+ };
+}
+{
+ const _restore76=restorePlayer;
+ restorePlayer=function(o){
+  const p=_restore76.apply(this,arguments),now=Date.now();
+  p.deathT=0;
+  if(p.deathResetAt&&now>=p.deathResetAt){p.deathCount=0;p.deathResetAt=0}
+  if(p.deathUntil&&p.deathUntil<=now)p.deathUntil=0;
+  recalc(p);return p;
+ };
+}
+setInterval(()=>{
+ try{
+  const p=G.p;if(!p)return;let changed=false;
+  if(p.deathUntil&&p.deathUntil<=Date.now()){p.deathUntil=0;recalc(p);toast('Dirilme Hastalığı geçti.');changed=true}
+  if(p.deathResetAt&&p.deathResetAt<=Date.now()){p.deathResetAt=0;p.deathCount=0;changed=true}
+  if(changed)saveGame();
+ }catch(e){console.warn('[death reset]',e)}
+},1000);
+
+// Normal yaratık XP'si en az 12; seviye ilerledikçe bölge seviyesine göre artar.
+xpFor=function(d,L,elite,pl){
+ const base=need(Math.max(1,L))/36*(d&&d.xp||1);
+ let x=base*(elite?2.2:1)*(d&&d.rare?6:1)*(d&&d.fb?8:1)*(d&&d.boss?2.5:1);
+ const diff=(pl||G.p&&G.p.lvl||L)-L;
+ if(diff>5)x*=Math.max(.1,1-(diff-5)*.15);
+ return Math.max(d&&(d.boss||d.fb)?60:12,Math.round(x));
+};
+
+// Ana görevler oyuncuyu ilk bölgenin başında geliştirmeli; yan görevler daha küçük ama anlamlı ödül verir.
+ZONES.forEach((Zn,zi)=>{
+ for(let i=0;i<=5;i++){
+  const q=QS['q'+zi+'_m'+i];if(q)q.xpf=Math.max(q.xpf||0,.65);
+ }
+ const boss=QS['q'+zi+'_m6'];if(boss)boss.xpf=Math.max(boss.xpf||0,1.1);
+ for(let i=0;i<6;i++){
+  const q=QS['q'+zi+'_s'+i];if(q)q.xpf=Math.max(q.xpf||0,.4);
+ }
+});
+if(QS.q0_m0)QS.q0_m0.xpf=0.7;
+
+// Öfke/enerji renklerini CSS seçicisine bırakma: dolum elemanına doğrudan uygula.
+{
+ const _hud76=updHUD;
+ updHUD=function(){
+  const r=_hud76.apply(this,arguments);
+  const p=G.p,C=p&&CLS[p.cls],fill=$('mpf'),bar=fill&&fill.parentElement;
+  if(fill&&bar&&C){
+   bar.classList.remove('rage','energy');
+   let gradient='linear-gradient(180deg,#9bcaff 0%,#347bd8 52%,#17427f 100%)';
+   if(C.res==='Öfke'||C.res==='Kan'){
+    bar.classList.add('rage');
+    gradient='linear-gradient(180deg,#ff9a86 0%,#e33135 52%,#8e171e 100%)';
+   }else if(C.res==='Enerji'){
+    bar.classList.add('energy');
+    gradient='linear-gradient(180deg,#fff18a 0%,#e9b92e 52%,#9a6712 100%)';
+   }
+   fill.style.setProperty('background',gradient,'important');
+  }
+  return r;
+ };
+}
+
+// Yeşilvadi'de kampa yakın yaratıklar ağırlıklı olarak 1-2. seviyede olur.
+{
+ const _mapEnemy76=makeMapEnemy;
+ makeMapEnemy=function(type,x,y,lvl,elite){
+  const d=EN[type],Zn=G.Z;
+  if(G.zi===0&&d&&!d.boss&&!d.fb&&!d.rare&&!d.evt&&!d.mimic){
+   const far=Math.hypot(G.W.boss.x-G.W.camp.x,G.W.boss.y-G.W.camp.y)||1;
+   const t=Math.hypot(x-G.W.camp.x,y-G.W.camp.y)/far;
+   let w,levels;
+   if(t<.55){levels=[1,2,3,4];w=[70,20,8,2]}
+   else if(t<.82){levels=[1,2,3,4,5];w=[40,30,18,9,3]}
+   else{levels=[1,2,3,4,5,6,7];w=[10,20,24,20,14,8,4]}
+   lvl=levels[rollW(w)];
+  }
+  return _mapEnemy76.call(this,type,x,y,lvl,elite);
+ };
+}
+{
+ const _aggro76=aggroR;
+ aggroR=function(e,p){
+  const r=_aggro76.apply(this,arguments);
+  return G.zi===0&&!e.boss&&!e.d.rare?r*.82:r;
+ };
+}
