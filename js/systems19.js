@@ -11,7 +11,7 @@
  spawnNodes=function(){oldSpawnNodes.apply(this,arguments);for(const n of G.nodes||[])n.tier=Math.min(7,zoneTier19()+(G.zi>=2&&Math.random()<.14?1:0))};
  // Meslekler seviye başına daha sık ilerler; toplama, balıkçılık ve üretim aynı XP eğrisini kullanır.
  profXp=function(k,n,label){
-  const P=profGet(k),gain=Math.max(1,Math.round((Number(n)||1)*3+8));
+  const P=profGet(k),gain=Math.max(2,Math.round((Number(n)||1)*1.5+3));
   P.xp=(P.xp||0)+gain;let up=false;
   while(P.lv<50&&P.xp>=8+P.lv*7){P.xp-=8+P.lv*7;P.lv++;up=true}
   if(up){toast((label||PROFN[k]||k)+' seviye '+P.lv+'!',true);sfx('n/virix/Item2A',.45)}
