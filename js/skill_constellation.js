@@ -28,9 +28,18 @@ totem:'Totem süresini ve alanını artırır.',song:'Takım şifasını artır�
 };
 const STAT={atkP:.004,crit:.45,critd:1.5,hpP:.006,defP:.005,mpT:.004,stCh:.006,pierce:.004,eva:.35,dot:.006,spd:.08,life:.18,heal:.006,regen:.004,exP:.004,low:.006,rageP:.006,boss:.004,ctr:.004,dbl:.003,el_fire:.004,el_ice:.004,el_thun:.004,el_dark:.004,el_earth:.004,el_holy:.004};
 const N=Object.create(null),OLD=Object.create(null);for(const id in CTALN)if(CTALN[id])OLD[id]=CTALN[id];for(const id in CTALN)if(CTALN[id]&&C[CTALN[id].cls])delete CTALN[id];
-function passiveFx(cls,b,j){const k=C[cls][7][(b*3+j)%10],f={};f[k]=+((STAT[k]||.004)*(1+(j%5)*.1+(b%3)*.06)).toFixed(4);if(cls==='bloodknight'&&j%4===0)f.life=.16;if(cls==='mage'&&j%4===0)f.mpT=.005;if(cls==='cleric'&&j%4===0)f.heal=.008;return f}
+function passiveFx(cls,b,j){
+ const stats=C[cls][7],k=stats[(b*3+j)%10],k2=stats[(b*7+j*3+1)%10],f={};
+ const put=(key,value)=>{if(key.startsWith('el_')){f.el=f.el||{};f.el[key.slice(3)]=value}else f[key]=value};
+ put(k,+((STAT[k]||.004)*(1+(j%5)*.11+(b%4)*.045)).toFixed(4));
+ if(k2!==k)put(k2,+((STAT[k2]||.004)*(0.45+(j%4)*.07+(b%3)*.04)).toFixed(4));
+ if(cls==='bloodknight'&&j%4===0)f.life=.16;
+ if(cls==='mage'&&j%4===0)f.mpT=.005;
+ if(cls==='cleric'&&j%4===0)f.heal=.008;
+ return f
+}
 function skill(cls,b,j,lv){
- const c=C[cls],style=c[5][b],v=j%10,g=Math.floor(j/10),pw=+(0.68+v*.105+g*.12+(b%4)*.025+lv*.0012).toFixed(3),s={id:'cs_'+cls+'_a'+b+'_'+j,n:c[0]+' · '+c[4][b]+' · '+A[j],cls,group:'constellation',lv,cost:cls==='warrior'?Math.round(5+v*1.15+g*2+b*.35):Math.round(5+v*1.1+g*2+b*.4+lv*.07),tgt:'one',pow:pw,el:'phys',treeFx:{kind:cls,style,variant:v,grade:g,theme:b}};
+ const c=C[cls],T=c[4][b],style=c[5][b],v=j%10,g=Math.floor(j/10),pw=+(0.68+v*.105+g*.12+(b%4)*.025+lv*.0012).toFixed(3),s={id:'cs_'+cls+'_a'+b+'_'+j,n:c[0]+' · '+T[1]+' · '+A[j],cls,group:'constellation',lv,cost:cls==='warrior'?Math.round(5+v*1.15+g*2+b*.35):Math.round(5+v*1.1+g*2+b*.4+lv*.07),tgt:'one',pow:pw,el:'phys',treeFx:{kind:cls,style,variant:v,grade:g,theme:b}};
  const all=()=>{s.tgt='all';s.pow=+(pw*.66).toFixed(3)};
  if(cls==='warrior'){
   if(style==='blade'){s.st=[['bleed',.48+v*.025,2+g]];if(v%3===0)s.pierce=.18+g*.06}
@@ -137,9 +146,64 @@ function skill(cls,b,j,lv){
   if(style==='ancestral'&&v%3===0){delete s.pow;s.tgt='allies';s.buff=[['shield',2],['regen',2]]}
  }
  if(s.tgt==='all'&&s.pow)s.pow=+(s.pow*.78).toFixed(3);if(s.pow&&s.tgt==='one')s.pow=+(s.pow*(1+(v%3)*.035)).toFixed(3);if(v===9){s.cd=Math.max(2,2+g);if(s.pow)s.pow=+(s.pow*1.12).toFixed(3)}
- s.d=T[3]+' '+VTEXT[v]+' (Seviye '+lv+' açılır).';s._pic=cls==='mage'?'S_Magic01':cls==='bloodknight'?'S_Dagger02':cls==='cleric'?'S_Holy01':cls==='ranger'?'S_Bow01':cls==='shaman'?'S_Earth02':'S_Sword01';return s;
+ const mode=(MODE_BY_STYLE[cls]||{})[style]||'combo',meta={cls,path:style,mode,role:v===9?'ultimate':v===8?'delayed':'strike',el:s.el};
+  if(s.pow>0&&[1,4,7].includes(v))meta.applyState=({burn:'burn',frost:'slow',storm:'stun',poison:'poison',bleed:'bleed',trap:'trap',shadow:'blind',curse:'atkdn',mark:'mark',rune:'rune',execute:'mark'})[mode]||null;
+  if(cls==='ranger'&&style==='beast')meta.petStrike='petStrike';
+  if(cls==='ranger'&&['trapper','warden'].includes(style))meta.interrupt=1;
+  if(cls==='mage'&&['runes','prism','elemental'].includes(style)){meta.elementSwitch=1;if(v===9)meta.consumeState='rune'}
+  if(cls==='druid'&&style==='primalist')meta.elementSwitch=1;
+  if(cls==='mage'&&['arcane','chronist'].includes(style)&&v%3===0)meta.echoNext=1;
+  if(cls==='druid'&&style==='mooncaller'&&v%3===0)meta.echoNext=1;
+  if(cls==='shaman'&&style==='spiritwalker'&&v%3===0)meta.echoNext=1;
+  if(cls==='shaman'&&style==='totemist'&&v%3===0)meta.applyState='totem';
+  if(cls==='bloodknight'&&['covenant','bloodlord'].includes(style)&&v%4===0)meta.hpCost=.025;
+  if(cls==='lancer'&&style==='dragonheart'&&v%3===0)meta.hpCost=.02;
+  if(cls==='monk'&&style==='dragonstyle'&&v%3===0)meta.hpCost=.015;
+  meta.resourceReturn=s.treeFx.manaReturn||s.treeFx.bloodGain||s.treeFx.rageGain||0;
+  s._pathMeta=meta;
+  s.d=T[3]+' '+VTEXT[v]+' (Seviye '+lv+' açılır).';s._pic=cls==='mage'?'S_Magic01':cls==='bloodknight'?'S_Dagger02':cls==='cleric'?'S_Holy01':cls==='ranger'?'S_Bow01':cls==='shaman'?'S_Earth02':'S_Sword01';return s;
 }
-function pnode(cls,b,j,lv){const c=C[cls],key=c[6][(b*2+j)%10],val=+(0.008+(j%5)*.002+(b%4)*.001).toFixed(3);return{id:'csn_'+cls+'_p'+b+'_'+j,kind:'pas',n:c[0]+' · '+c[4][b]+' · '+PFX[j],lv,max:1,tier:lv,pos:b*40+j*2+1,req:0,b:'constellation',cls,theme:b,order:j*2+1,d:(TRAIT[key]||'Sınıf ustalığını geliştirir.')+' '+VTEXT[j%10],fx:passiveFx(cls,b,j),passive:{key,value:val,desc:TRAIT[key]||'Sınıf ustalığını geliştirir.'}}}
+
+const MODE_BY_STYLE={
+ warrior:{blade:'bleed',fury:'bleed',guard:'ward',duel:'mark',banner:'ward',breaker:'execute',cleave:'bleed',execute:'execute',fortitude:'stance',champion:'combo'},
+ mage:{pyre:'burn',glacier:'frost',tempest:'storm',runes:'rune',arcane:'echo',chronist:'echo',void:'curse',prism:'rune',elemental:'rune',starweaver:'echo'},
+ ranger:{deadeye:'mark',trapper:'trap',beast:'companion',pathfinder:'combo',venom:'poison',warden:'trap',skirmisher:'combo',stormshot:'storm',huntmaster:'mark',ghosttrail:'shadow'},
+ rogue:{assassin:'execute',shadow:'shadow',venom:'poison',duelist:'combo',saboteur:'trap',cutthroat:'bleed',gambler:'mark',phantom:'shadow',executioner:'execute',nightblade:'shadow'},
+ cleric:{inquisitor:'mark',oracle:'ward',lifebinder:'heal',exorcist:'curse',templar:'ward',dawn:'heal',martyr:'sacrifice',arbiter:'execute',apothecary:'heal',sunbearer:'ward'},
+ lancer:{dragoon:'sacrifice',spearwall:'ward',impaler:'bleed',skirmisher:'combo',tempest:'storm',forgeguard:'ward',cavalry:'combo',bannerman:'ward',dragonheart:'sacrifice',linebreaker:'execute'},
+ druid:{rootwarden:'trap',stormcaller:'storm',lifegrower:'heal',wildshaper:'stance',thornkeeper:'poison',grovekeeper:'totem',mooncaller:'echo',plaguebloom:'poison',primalist:'rune',eldergrove:'totem'},
+ monk:{flow:'combo',ironfist:'stance',windwalker:'combo',breathkeeper:'ward',spiritfist:'rune',countermaster:'ward',palmweaver:'curse',serenity:'heal',dragonstyle:'sacrifice',emptypalm:'combo'},
+ bloodknight:{reaver:'drain',bloodguard:'ward',leech:'drain',hemomancer:'rune',gravebrand:'curse',crimsonduelist:'bleed',predator:'execute',covenant:'sacrifice',deathspiral:'drain',bloodlord:'execute'},
+ shaman:{totemist:'totem',spiritwalker:'echo',stormcaller:'storm',frostcaller:'frost',earthspeaker:'ward',flamekeeper:'burn',lifesinger:'heal',hexweaver:'curse',soulbinder:'echo',ancestral:'totem'}
+};
+const TRAIT_EFFECTS={
+ burn:[{key:'condDamage',state:'burn',value:.012,desc:'Yanmakta olan hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'burn',value:.008,desc:'Yanık hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'burn',value:1,desc:'Yanma etkilerin bir tur daha uzun sürer.'}],
+ frost:[{key:'condDamage',state:'slow',value:.012,desc:'Yavaşlamış hedeflere buz hasarın artar.'},{key:'statusLeech',state:'slow',value:.008,desc:'Yavaş hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'freeze',value:1,desc:'Donma etkilerin bir tur daha uzun sürer.'}],
+ storm:[{key:'condDamage',state:'stun',value:.012,desc:'Sersemlemiş hedeflere şimşek hasarın artar.'},{key:'resourceOnStatus',state:'stun',value:.008,desc:'Sersemlettiğin hedeflerden kaynak kazanırsın.'},{key:'statusDuration',state:'slow',value:1,desc:'Fırtına yavaşlatmaları bir tur daha sürer.'}],
+ poison:[{key:'condDamage',state:'poison',value:.012,desc:'Zehirli hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'poison',value:.008,desc:'Zehirli hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'poison',value:1,desc:'Zehir etkilerin bir tur daha uzun sürer.'}],
+ bleed:[{key:'condDamage',state:'bleed',value:.012,desc:'Kanayan hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'bleed',value:.01,desc:'Kanayan hedefe vurdukça can kazanırsın.'},{key:'statusDuration',state:'bleed',value:1,desc:'Kanama etkilerin bir tur daha uzun sürer.'}],
+ trap:[{key:'condDamage',state:'slow',value:.012,desc:'Kapanla yavaşlayan hedeflere hasarın artar.'},{key:'resourceOnStatus',state:'slow',value:.008,desc:'Kapan etkisindeki hedeflerden kaynak kazanırsın.'},{key:'statusDuration',state:'slow',value:1,desc:'Kapan yavaşlatmaları bir tur daha sürer.'}],
+ shadow:[{key:'condDamage',state:'blind',value:.012,desc:'Kör hedeflere gölge hasarın artar.'},{key:'statusLeech',state:'blind',value:.008,desc:'Kör hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'blind',value:1,desc:'Körlük etkilerin bir tur daha uzun sürer.'}],
+ curse:[{key:'condDamage',state:'atkdn',value:.012,desc:'Zayıflatılmış hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'atkdn',value:.008,desc:'Zayıflamış hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'atkdn',value:1,desc:'Lanetlerin bir tur daha uzun sürer.'}],
+ mark:[{key:'condDamage',state:'defdn',value:.012,desc:'Savunması açılmış hedeflere hasarın artar.'},{key:'resourceOnStatus',state:'defdn',value:.008,desc:'Açık hedefe vurduğunda kaynak kazanırsın.'},{key:'statusDuration',state:'defdn',value:1,desc:'İşaret ve savunma açıkları bir tur daha sürer.'}],
+ rune:[{key:'condDamage',state:'*',value:.012,desc:'Rün taşıyan hedeflere element hasarın artar.'},{key:'statusLeech',state:'*',value:.008,desc:'Rünlü hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'*',value:1,desc:'Element mühürlerin bir tur daha uzun sürer.'}],
+ ward:[{key:'damageReduction',value:.008,desc:'Aldığın doğrudan hasarı azaltırsın.'},{key:'counterDamage',value:.012,desc:'Savunma sonrası karşı vuruşun güçlenir.'},{key:'resourceOnBlock',value:.008,desc:'Kalkanla karşıladığın darbeler kaynak kazandırır.'}],
+ heal:[{key:'healAmp',value:.012,desc:'Yaptığın iyileştirmeler güçlenir.'},{key:'shieldOnHeal',value:.012,desc:'İyileştirdiğin dosta küçük bir kalkan verirsin.'},{key:'resourceOnHeal',value:.008,desc:'Bir müttefiği iyileştirdiğinde kaynak kazanırsın.'}],
+ totem:[{key:'regenAmp',value:.012,desc:'Yenilenme etkilerin daha fazla can kazandırır.'},{key:'resourcePerTurn',value:.008,desc:'Her tur ek ruh kaynağı yenilersin.'},{key:'totemDuration',value:1,desc:'Totem alanların bir tur daha uzun kalır.'}],
+ echo:[{key:'echoDamage',value:.012,desc:'Yankı vuruşların daha fazla hasar verir.'},{key:'resourceOnEcho',value:.008,desc:'Yankı tetiklendiğinde kaynak kazanırsın.'},{key:'critAfterEcho',value:.008,desc:'Yankıdan sonraki saldırının kritik şansı yükselir.'}],
+ combo:[{key:'comboDamage',value:.012,desc:'Farklı dalları zincirlediğinde kombo hasarın artar.'},{key:'resourceOnCombo',value:.008,desc:'Dal değiştirerek kombo kurduğunda kaynak kazanırsın.'},{key:'multiHitDamage',value:.008,desc:'Çok vuruşlu yeteneklerin ek hasar kazanır.'}],
+ drain:[{key:'drainAmp',value:.015,desc:'Can çalma yeteneklerin daha fazla can geri kazandırır.'},{key:'lowHealthDamage',value:.012,desc:'Canın azaldıkça saldırıların güçlenir.'},{key:'resourceOnKill',value:.008,desc:'Düşman öldürdüğünde kaynak ve can kazanırsın.'}],
+ stance:[{key:'damageReduction',value:.008,desc:'Duruştayken aldığın hasar azalır.'},{key:'counterDamage',value:.012,desc:'Karşı saldırıların daha ağır vurur.'},{key:'lowHealthGuard',value:.012,desc:'Canın kritik seviyeye indiğinde savunman artar.'}],
+ companion:[{key:'companionDamage',value:.018,desc:'Yoldaş ve birlikte saldırı hasarın artar.'},{key:'resourceOnPet',value:.008,desc:'Yoldaşın vurduğunda kaynak kazanırsın.'},{key:'petHeal',value:.008,desc:'Yoldaş saldırıları canını yeniler.'}],
+ sacrifice:[{key:'hpCostReduction',value:.015,desc:'Can bedelli yetenekler daha az can harcar.'},{key:'bloodDamage',value:.012,desc:'Canını feda ettiğinde kan saldırın güçlenir.'},{key:'lowHealthDamage',value:.012,desc:'Canın azaldıkça saldırıların güçlenir.'}],
+ execute:[{key:'executeThreshold',value:.012,desc:'İnfaz yeteneklerin daha yüksek can eşiğinde çalışır.'},{key:'executeDamage',value:.012,desc:'İnfaz vuruşların daha fazla hasar verir.'},{key:'killHeal',value:.012,desc:'İnfazla düşman öldürdüğünde can yenilersin.'}]
+};
+
+function pnode(cls,b,j,lv){
+ const c=C[cls],key=c[6][(b*2+j)%10],val=+(0.008+(j%5)*.002+(b%4)*.001).toFixed(3),fx=passiveFx(cls,b,j),mode=(MODE_BY_STYLE[cls]||{})[c[5][b]]||'combo',pool=TRAIT_EFFECTS[mode]||TRAIT_EFFECTS.combo,tr=j<3?Object.assign({},pool[j]):null,title=c[4][b][1];
+ return{id:'csn_'+cls+'_p'+b+'_'+j,kind:'pas',n:c[0]+' · '+title+' · '+PFX[j],lv,max:1,tier:lv,pos:b*40+j*2+1,req:0,b:'constellation',cls,theme:b,order:j*2+1,d:(TRAIT[key]||'Sınıf ustalığını geliştirir.')+' '+VTEXT[j%10],fx,_reforgeFx:fx,_reforgeTrait:tr,passive:{key,value:val,desc:TRAIT[key]||'Sınıf ustalığını geliştirir.'}}
+}
+{const c=C[cls],key=c[6][(b*2+j)%10],val=+(0.008+(j%5)*.002+(b%4)*.001).toFixed(3);return{id:'csn_'+cls+'_p'+b+'_'+j,kind:'pas',n:c[0]+' · '+c[4][b]+' · '+PFX[j],lv,max:1,tier:lv,pos:b*40+j*2+1,req:0,b:'constellation',cls,theme:b,order:j*2+1,d:(TRAIT[key]||'Sınıf ustalığını geliştirir.')+' '+VTEXT[j%10],fx:passiveFx(cls,b,j),passive:{key,value:val,desc:TRAIT[key]||'Sınıf ustalığını geliştirir.'}}}
 function anode(cls,b,j,lv){const s=skill(cls,b,j,lv);SKX[s.id]=s;return{id:'csn_'+cls+'_a'+b+'_'+j,kind:'act',act:s.id,n:s.n,lv,max:1,tier:lv,pos:b*40+j*2,req:0,b:'constellation',cls,theme:b,order:j*2,d:s.d,big:j===9||j===19,free:(b===0&&j===0)||(b===1&&j===0)}}
 const counts={};
 function build(cls){
@@ -169,7 +233,7 @@ const prevRestore=restorePlayer;restorePlayer=function(o){const p=prevRestore.ap
 function statusName(k){return (ST[k]&&ST[k].n)||k}
 function detail(n){const p=G.p,r=p.tal[n.id]||0,st=t9Can(p,n),s=n.act&&SKX[n.act],used=r>0;let h='<div class="ct-detail"><div class="ct-dhead"><span class="ct-kind">'+(s?'AKTİF YETENEK':'PASİF USTALIK')+'</span><small>Seviye '+n.lv+' · '+C[n.cls][0]+'</small></div><h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p>';
  if(s){if(s.pow)h+='<div class="ct-stat">Hasar <b>%'+Math.round(s.pow*100)+(s.hits>1?' · '+s.hits+' vuruş':'')+'</b></div>';if(s.heal)h+='<div class="ct-stat">Şifa <b>%'+Math.round(s.heal*100)+'</b></div>';if(s.drain)h+='<div class="ct-stat">Can çalma <b>Hasarın yüzde kırkı</b></div>';if(s.pierce)h+='<div class="ct-stat">Zırh delme <b>%'+Math.round(s.pierce*100)+'</b></div>';if(s.st)h+='<div class="ct-stat">Durum <b>'+s.st.map(x=>statusName(x[0])+' · %'+Math.round(x[1]*100)+' · '+x[2]+' tur').join(' / ')+'</b></div>';if(s.buff)h+='<div class="ct-stat">Destek <b>'+s.buff.map(x=>statusName(x[0])+' · '+x[1]+' tur').join(' / ')+'</b></div>';h+='<div class="ct-stat">Bedel <b>'+s.cost+'</b></div>'}
- else{const fx=n.fx||[],parts=Object.keys(fx).map(k=>k+' +'+(fx[k]*100).toFixed(2)+'%'),t=n.passive;if(parts.length)h+='<div class="ct-stat">İstatistik <b>'+esc(parts.join(' · '))+'</b></div>';if(t)h+='<div class="ct-stat">'+esc(t.desc)+' <b>Şu an %'+(used?(t.value*100).toFixed(1):'0.0')+' · Sonraki kademe %'+(t.value*100).toFixed(1)+'</b></div>'}
+ else{const fx=n.fx||{},parts=Object.keys(fx).flatMap(k=>k==='el'?Object.keys(fx.el).map(e=>e+' +'+(fx.el[e]*100).toFixed(2)+'%'):[k+' +'+(fx[k]*100).toFixed(2)+'%']),t=n.passive;if(parts.length)h+='<div class="ct-stat">İstatistik <b>'+esc(parts.join(' · '))+'</b></div>';if(t)h+='<div class="ct-stat">'+esc(t.desc)+' <b>Şu an %'+(used?(t.value*100).toFixed(1):'0.0')+' · Sonraki kademe %'+(t.value*100).toFixed(1)+'</b></div>'}
  const msg={lv:'Seviye '+n.lv+' olduğunda açılır.',req:'Bağlı önceki düğümü veya komşu yolu aç.',pt:'Yetenek puanın kalmadı.',max:'Bu düğüm zaten açık.'};h+='<div class="ct-detailfoot">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+n.id+'">Aç · 1 puan</button>':used?'<span class="ok">Açıldı</span>':'<span class="mt">'+(msg[st]||'Açılamıyor')+'</span>');if(s&&used)h+='<button class="btn sm ghost" data-act="ldo:'+s.id+'">'+(p.load.includes(s.id)?'Yuvadan çıkar':'Yuvaya koy')+'</button>';return h+'</div></div>'}
 const W=4800,H=4800,CX=2400,CY=2400;
 function loc(n){const a=-Math.PI/2+n.theme*Math.PI*2/10,r=235+n.order*43,z=Math.sin(n.order*.43)*82;return{x:Math.round(CX+Math.cos(a)*r+Math.cos(a+Math.PI/2)*z),y:Math.round(CY+Math.sin(a)*r+Math.sin(a+Math.PI/2)*z)}}
@@ -192,6 +256,15 @@ function bind(){const vp=$('ctViewport'),wrap=$('ctMapWrap');if(!vp||!wrap||vp._
  const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,z=cl(V.s*(e.deltaY<0?1.09:.917),.28,1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')'},{passive:false})}
 const prevRender=renderSkills;renderSkills=function(){prevRender.apply(this,arguments);if(G.skTab==='tal')bind()};
+const prevConstellationDo=doSpec;
+doSpec=async function(u,spec,label,picked){
+ const result=await prevConstellationDo.apply(this,arguments),meta=spec&&spec._pathMeta;
+ if(u&&u.isP&&meta&&meta.resourceReturn>0){
+  if(u.cls==='warrior'&&typeof gainWarriorRage==='function')gainWarriorRage(u,meta.resourceReturn,'talent');
+  else if(u.mp!==undefined)u.mp=Math.min(u.maxMp||u.mp,u.mp+meta.resourceReturn);
+ }
+ return result;
+};
 const link=document.createElement('link');link.rel='stylesheet';link.href='css/constellation.css';document.head.appendChild(link);
 if(typeof classQuestHTML==='function')classQuestHTML=function(){return''};if(G.p&&C[G.p.cls])ensure(G.p);
 console.info('[Constellation] 10 class trees loaded',counts);
