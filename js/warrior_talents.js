@@ -222,6 +222,14 @@
    p.talFree=p.talFree||{};p.sk=p.sk||{};p.load=p.load||[];
    for(const S of starterNodes()){if(!p.tal[S.id])p.tal[S.id]=1;p.talFree[S.id]=1;}if(!p.load.includes('w2'))p.load.push('w2');
   }
+  // Önceki sürümde ücretsiz başlangıç düğümleri puansızca yükseltilebiliyordu.
+  // Eski kayıttaki bu fazladan kademeleri, mevcut puan bütçesine sığana kadar geri al.
+  let over=Math.max(0,talSpent(p)-talPts(p));
+  if(over>0)for(const S of starterNodes()){
+   const rank=Math.max(1,Math.floor(p.tal[S.id]||1)),cut=Math.min(rank-1,over);
+   if(cut){p.tal[S.id]=rank-cut;over-=cut}
+   if(!over)break;
+  }
   for(const B of WBRANCHES)for(const N of B.nodes)if(N.act){
    const rank=Math.max(0,Math.min(N.max,Math.floor(p.tal[N.id]||0)));
    if(rank)p.sk[N.act]=rank;else delete p.sk[N.act];
