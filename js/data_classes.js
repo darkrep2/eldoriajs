@@ -18,7 +18,7 @@ const CLS={
  monk:{name:'Keşiş',res:'Ki',col:'#e09a50',primary:'agi',base:{str:8,agi:11,int:3,vit:8},hp:125,mp:65,atk:10,spd:14,style:'melee',arm:'monk',wpn:['fist'],off:'beads',
   desc:'Bedenini silaha çeviren dövüşçü. Hızlı yumruk zincirleri, sersemletme ve iç enerji.',limit:{n:'Yüz Yumruk',tgt:'one',pow:.6,hits:8,anim:'melee'}}
 };
-const mpRef=(cls,L)=>{const C=CLS[cls],ig=C.primary==='int'?2:1;return C.mp+(C.base.int+(L-1)*ig)*3.5+(L-1)*4};
+const mpRef=(cls,L)=>{if(cls==='warrior')return 100;const C=CLS[cls],ig=C.primary==='int'?2:1;return C.mp+(C.base.int+(L-1)*ig)*3.5+(L-1)*4};
 // yetenek: [id, ad, seviye, mana oranı, hedef, seçenekler, açıklama]
 const SKX={};
 const S=(id,n,lv,cost,tgt,o)=>Object.assign({id,n,lv,cost,tgt,el:'phys',pow:0},o||{});
@@ -485,3 +485,28 @@ for(const k in NEWC){const N=NEWC[k],B=N.base;CLS[k]=Object.assign(JSON.parse(JS
   const nid=N.px+'_'+id,c=Object.assign(clRenOpt(k,s),{id:nid,cls:k,group:g,n:clRenName(k,s.n),d:clRenName(k,s.d)});if(N.drain&&c.pow&&c.tgt==='one'&&!c.drain&&(i++)%3===0)c.drain=1;delete c._b9;SKX[nid]=c}
  for(const id of Object.keys(PSX)){const s=PSX[id];if(s.cls!==B)continue;const nid=id.startsWith(B+'_')?k+id.slice(B.length):N.px+'_'+id;PSX[nid]=Object.assign(clRenOpt(k,s),{id:nid,cls:k,n:clRenName(k,s.n),d:clRenName(k,s.d)})}}
 for(const c in CLS)if(!SK[c])SK[c]=[];for(const c in SK)SK[c].length=0;for(const id in SKX){const s=SKX[id];(SK[s.cls]=SK[s.cls]||[]).push(s)}for(const c in SK)SK[c].sort((a,b)=>a.lv-b.lv);
+
+
+// ==== Savaşçı yeniden tasarımı: Öfke ekonomisi ve kombolu yetenek seti ====
+Object.assign(CLS.warrior,{
+ desc:'Öfke biriktirerek savaşan ön saf ustası. Düşman savunmasını parçalar, kanama açar ve açığı bitirici darbelerle değerlendirir.',
+ limit:{n:'Savaş Alanının Hükmü',tgt:'all',pow:2.8,st:[['bleed',.8,3]],anim:'melee'}
+});
+const WARRIOR_REWORK={
+ w1:{n:'Kalkan Kıran',lv:1,cost:20,tgt:'one',pow:1.0,pierce:.2,st:[['defdn',.7,2]],d:'Hedefin savunmasını parçalar. Savunması Kırılmış etkisini başlatır.'},
+ w2:{n:'Yarma',lv:3,cost:22,tgt:'one',pow:1.05,st:[['bleed',.7,3]],bonus:['defdn',1.35],d:'Kanama açar; savunması kırılmış hedefe daha ağır vurur.'},
+ w3:{n:'Savaş Narası',lv:6,cost:25,tgt:'allies',buff:[['atkup',3]],d:'Tüm takımın saldırısını artırır.'},
+ w4:{n:'Karşı Duruş',lv:8,cost:18,tgt:'self',buff:[['defup',3],['shield',2]],d:'Darbeyi karşılamaya hazırlanır. Savaşçı savunma yaparken Öfke de kazanır.'},
+ w5:{n:'Omuz Darbesi',lv:10,cost:24,tgt:'one',pow:1.25,bonus:['defdn',1.5],st:[['stun',.25,1]],d:'Savunması kırılmış hedefi sarsar ve sersemletme şansı taşır.'},
+ w6:{n:'Öfke Topla',lv:13,cost:0,tgt:'self',mpgain:.32,buff:[['atkup',2]],d:'Bir turunu harcayarak Öfke toplar ve saldırı gücünü kısa süre artırır.'},
+ w7:{n:'Kalkan Savuruşu',lv:15,cost:30,tgt:'all',pow:.72,st:[['defdn',.35,2]],d:'Birden fazla düşmanın savunmasını zayıflatır.'},
+ w8:{n:'Parçala',lv:18,cost:35,tgt:'one',pow:1.8,bonus:['defdn',1.55],st:[['bleed',.45,3]],d:'Savunması kırılmış hedefe ağır hasar verir ve yarayı derinleştirir.'},
+ w9:{n:'Sarsıcı Darbe',lv:22,cost:38,tgt:'one',pow:1.65,bonus:['defdn',1.35],st:[['stun',.35,1]],d:'Açılmış savunmaya ağır darbe indirir.'},
+ w10:{n:'Kanlı Kasırga',lv:26,cost:42,tgt:'all',pow:.78,st:[['bleed',.55,3]],d:'Tüm düşmanları biçerek kanatır.'},
+ w11:{n:'Kılıç Fırtınası',lv:32,cost:45,tgt:'one',pow:.58,hits:4,bonus:['bleed',1.18],d:'Kanayan hedefe art arda dört kesik indirir.'},
+ w12:{n:'İnfaz',lv:40,cost:58,tgt:'one',pow:2.35,exec:.3,bonus:['bleed',1.35],d:'Canı azalmış veya kanayan hedefe karşı bitirici saldırı.'},
+ w13:{n:'Savaş Tanrısı',lv:48,cost:55,tgt:'self',buff:[['atkup',4],['critup',3],['haste',3]],d:'Kısa süreli savaş transına girer.'},
+ w14:{n:'Kıyamet Darbesi',lv:58,cost:70,tgt:'one',pow:3.6,det:['bleed',.45],d:'Hedefteki kanamayı tüketerek yıkıcı bir son darbe indirir.'}
+};
+for(const [id,patch] of Object.entries(WARRIOR_REWORK))Object.assign(SKX[id],patch,{cls:'warrior',group:'base'});
+for(let i=15;i<=28;i++){const s=SKX['w'+i];if(s){s.lv=101;s.cost=999;s.d='Eski yetenek; yeni Savaşçı ilerleme setinde kullanılmıyor.'}}
