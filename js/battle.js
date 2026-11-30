@@ -87,13 +87,15 @@ function chk(){if(!G.bt||G.bt.abort)throw ABORT}
 function checkEnd(){const bt=G.bt;if(!bt.heroes.some(h=>h.alive))return 'lose';if(!bt.heroes[0].alive&&!bt.heroes.some(h=>h.alive))return 'lose';if(!bt.foes.some(f=>f.alive))return 'win';return null}
 async function takeTurn(u){
  const bt=G.bt;u.guard=false;if(u.side==='p')cdTick(u);
- for(const k of ['burn','poison','bleed']){if(u.st[k]){const d=Math.max(1,Math.ceil(u.maxHp*ST[k].dot*(u.boss?.4:1)*(u.side==='e'&&G.p.pv&&G.p.pv.dot?1+G.p.pv.dot:1)));await dealRaw(u,d,ST[k].c,ST[k].n);if(!u.alive)return}}
- if(u.st.regen){await healUnit(u,Math.ceil(u.maxHp*ST.regen.hot))}
- if(u.regenF&&u.alive&&u.hp<u.maxHp){u.hp=Math.min(u.maxHp,u.hp+u.regenF)}
+ const freshTurn=u._cpUnitRound!==bt.round;if(freshTurn)u._cpUnitRound=bt.round;
+ if(freshTurn){
+  for(const k of ['burn','poison','bleed']){if(u.st[k]){const d=Math.max(1,Math.ceil(u.maxHp*ST[k].dot*(u.boss?.4:1)*(u.side==='e'&&G.p.pv&&G.p.pv.dot?1+G.p.pv.dot:1)));await dealRaw(u,d,ST[k].c,ST[k].n);if(!u.alive)return}}
+  if(u.st.regen){await healUnit(u,Math.ceil(u.maxHp*ST.regen.hot))}
+  if(u.regenF&&u.alive&&u.hp<u.maxHp){u.hp=Math.min(u.maxHp,u.hp+u.regenF)}
+ }
  let skip=null;for(const k of ['freeze','stun','sleep'])if(u.st[k])skip=k;
  if(skip){setMsg(u.name+' bu tur eylem yapamıyor.');await wait(650);endTurn(u);return}
  if(u.side==='p'){
-  const freshTurn=u._cpRegenRound!==bt.round;if(freshTurn)u._cpRegenRound=bt.round;
   const pv=u.pv||{};if(freshTurn&&!(u.isP&&u.cls==='warrior'))u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(freshTurn&&pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
   if(u.isP&&G.p.lfx&&G.p.lfx.storm&&Math.random()<G.p.lfx.storm){const fo=bt.foes.filter(f=>f.alive);if(fo.length){const t=pick(fo),r=calcHit(u,t,{pow:.7,tgt:'one'},'thun');if(!r.miss&&r.d){fxAt(t,'thun',1.2);sfx('lightning',.6);await dealRaw(t,r.d,'#ffe24a','Fırtına Çağrısı');if(checkEnd())return}}}
   const act=G.auto?autoChoose(u):await chooseAction(u);chk();
