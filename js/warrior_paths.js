@@ -14,12 +14,12 @@
  const PATHS=[
  {k:'duelist',n:'Düellocu',c:COLORS.duelist,d:'Tek hedefe odaklan. Rakibin hamlesini oku, açık yarat, karşılık ver ve işaretlediğin rakibi kusursuz bir bitirişle indir.',
   a:[
-   {n:'Gölge Adım',d:'Rakibinin menzilinden sıyrılıp akıcı bir dövüş ritmine girersin. Sonraki hamlelerin daha rahat akar.',tgt:'self',cost:8,wr:{type:'stance',stance:'flow',turns:3}},
+   {n:'Gölge Adım',d:'Rakibinin menzilinden sıyrılıp akıcı bir dövüş ritmine girersin. Sonraki hamlelerin daha rahat akar.',tgt:'self',cost:8,buff:[['haste',1]],wr:{type:'stance',stance:'flow',turns:3}},
    {n:'Sahte Açık',d:'Bilerek açık veriyormuş gibi yapar, rakibin savunmasını yanlış yöne çevirirsin. Hedef düellocu işareti taşır.',pow:.72,cost:14,wr:{type:'mark',stacks:2,turns:3}},
-   {n:'Ayna Kırışı',d:'Gelen darbeyi kılıcının sırtıyla yön değiştirerek karşılamaya hazırlanırsın.',tgt:'self',cost:18,wr:{type:'parry',charges:1,reduce:.72,counter:.85}},
+   {n:'Ayna Kırışı',d:'Gelen darbeyi kılıcının sırtıyla yön değiştirerek karşılamaya hazırlanırsın.',tgt:'self',cost:18,buff:[['shield',1]],wr:{type:'parry',charges:1,reduce:.72,counter:.85}},
    {n:'Nabız Kes',d:'Önceden işaretlediğin hedefin savunma ritmini bozup işareti tek darbede tüketirsin.',pow:1.05,cost:24,wr:{type:'burstMark',factor:.42}},
-   {n:'İnce Denge',d:'Ayak oyunlarını değiştirerek saldırı ile savunma arasında anında geçiş yaparsın.',tgt:'self',cost:15,wr:{type:'stance',stance:'flow',turns:4}},
-   {n:'Çapraz Cevap',d:'Bir sonraki rakip hamlesini karşı saldırı fırsatına çevirirsin.',tgt:'self',cost:22,wr:{type:'counter',charges:2,pow:.72}},
+   {n:'İnce Denge',d:'Ayak oyunlarını değiştirerek saldırı ile savunma arasında anında geçiş yaparsın.',tgt:'self',cost:15,buff:[['evade',1]],wr:{type:'stance',stance:'flow',turns:4}},
+   {n:'Çapraz Cevap',d:'Bir sonraki rakip hamlesini karşı saldırı fırsatına çevirirsin.',tgt:'self',cost:22,buff:[['defup',1]],wr:{type:'counter',charges:2,pow:.72}},
    {n:'İnce Çizgi',d:'Zırhın birleşim yerini keserek hedefi kısa süreliğine tüm saldırılara açık bırakırsın.',pow:.92,cost:26,wr:{type:'expose',turns:3,v:.18}},
    {n:'Kılıç Oyunu',d:'İlk kesik rakibin gardını yoklar, ikinci kesik açılan boşluğu arar. Önceki hamlen farklıysa kombo büyür.',pow:.54,hits:2,cost:30,wr:{type:'combo',tag:'duelist-flow',factor:.36}},
    {n:'Son Nokta',d:'İşaretli ve yaralı rakibin kaçış yolunu kapatıp düelloyu bitirmeye çalışırsın.',pow:1.38,cost:38,exec:.3,wr:{type:'finishMark',factor:.5}}
@@ -37,12 +37,12 @@
   ]},
  {k:'bulwark',n:'Siper Ustası',c:COLORS.bulwark,d:'Kalkanı yalnızca hasar emmek için değil, savaşın şeklini değiştirmek için kullan. Takımı koru, darbeyi karşılığa dönüştür.',
   a:[
-   {n:'Kalkan Nöbeti',d:'Kalkanını kilitleyip birkaç darbeyi göğüslemeye hazırlanırsın.',tgt:'self',cost:12,wr:{type:'guard',charges:2,reduce:.58}},
+   {n:'Kalkan Nöbeti',d:'Kalkanını kilitleyip birkaç darbeyi göğüslemeye hazırlanırsın.',tgt:'self',cost:12,buff:[['shield',1]],wr:{type:'guard',charges:2,reduce:.58}},
    {n:'Siper Ol',d:'Bir müttefikin önüne geçer, gelen darbeyi kendi kalkanında karşılarsın.',tgt:'allies',cost:20,buff:[['shield',2]],wr:{type:'intercept',charges:1,reduce:.5}},
    {n:'Çınlayan Kenar',d:'Kalkanının kenarıyla düşmanın savunma büyülerini çatlatırsın.',pow:.88,cost:18,wr:{type:'shatter',bonus:.42}},
-   {n:'Taş Duruş',d:'Ağırlığını yere vererek savunma duruşuna geçersin. Saldırı gücünden vazgeçip gelen darbeyi azaltırsın.',tgt:'self',cost:16,wr:{type:'stance',stance:'guard',turns:4}},
+   {n:'Taş Duruş',d:'Ağırlığını yere vererek savunma duruşuna geçersin. Saldırı gücünden vazgeçip gelen darbeyi azaltırsın.',tgt:'self',cost:16,buff:[['defup',1]],wr:{type:'stance',stance:'guard',turns:4}},
    {n:'Kırılmaz Hat',d:'Takımın çevresinde geçici bir savunma hattı kurarsın.',tgt:'allies',cost:26,buff:[['defup',3],['shield',2]],wr:{type:'rally',turns:3}},
-   {n:'Yankı Kalkanı',d:'Kalkanına çarpan ilk saldırı, saldırana geri dönecek bir darbe biriktirir.',tgt:'self',cost:24,wr:{type:'parry',charges:2,reduce:.66,counter:.68}},
+   {n:'Yankı Kalkanı',d:'Kalkanına çarpan ilk saldırı, saldırana geri dönecek bir darbe biriktirir.',tgt:'self',cost:24,buff:[['shield',1]],wr:{type:'parry',charges:2,reduce:.66,counter:.68}},
    {n:'Sancak Duvarı',d:'Siperin etrafında bir savunma alanı kurar, takımın cesaretini yükseltirsin.',tgt:'allies',cost:30,buff:[['shield',3]],wr:{type:'banner',turns:3}},
    {n:'Kale Cevabı',d:'Üzerine gelen düşmana kalkanını çarpar; kışkırtılan hedef seni görmezden gelemez.',pow:1.12,cost:32,st:[['stun',.28,1]],wr:{type:'tauntTarget',turns:2}},
    {n:'Son Siper',d:'Yıkılmak üzereyken bütün gücünü kalkanına verirsin. Kendini toparlar ve düşmanları üzerine çekersin.',tgt:'self',cost:42,cd:4,buff:[['regen',3],['defup',3],['taunt',3]],wr:{type:'lastStand',charges:3,reduce:.42}}
@@ -180,7 +180,7 @@
    {n:'Çatlak Rün',d:'Hedefin üzerindeki koruma işaretlerini kırıp savunma büyülerini dağıtırsın.',pow:.84,cost:22,wr:{type:'shatter',bonus:.36}},
    {n:'Rün Patlat',d:'Hedefte biriken rünü tüketerek kendi elementinin gücüyle patlatırsın.',pow:1.02,cost:28,wr:{type:'detonateRune',factor:.5}},
    {n:'Gök Gürültüsü',d:'Şimşek işaretini yere bağlar; element tepkimesi gibi ani bir kırılma yaratır.',pow:.88,cost:29,el:'thun',st:[['stun',.24,1]],wr:{type:'rune',el:'thun',stacks:1,turns:3}},
-   {n:'Element Değiştir',d:'Silahının özünü geçici olarak değiştirir; sonraki darbelerin seçtiğin elementle vurur.',tgt:'self',cost:20,wr:{type:'elementShift',el:'earth',turns:3}},
+   {n:'Element Değiştir',d:'Silahının özünü geçici olarak değiştirir; sonraki darbelerin seçtiğin elementle vurur.',tgt:'self',cost:20,buff:[['critup',1]],wr:{type:'elementShift',el:'earth',turns:3}},
    {n:'Mühür Zinciri',d:'Rünlü hedefe vurduğunda patlama yakındaki ikinci hedefe sıçrar.',pow:.78,cost:32,wr:{type:'runeChain',ratio:.46}},
    {n:'Kadim Yazıt',d:'Bütün düşmanlara farklı bir rün kazır; sonraki rün kırıcı hamleler hepsini etkiler.',pow:.34,cost:36,tgt:'all',wr:{type:'rune',el:'dark',stacks:1,turns:4}},
    {n:'Yok Edici Glyph',d:'Savaş alanındaki bütün rünleri aynı anda tüketip büyük bir patlama zinciri başlatırsın.',pow:.96,cost:48,tgt:'all',wr:{type:'detonateAll',factor:.42}}
@@ -316,7 +316,7 @@
   let m=1;
   if(a.wrStanceT>0){
    if(a.wrStance==='assault')m*=1.12+wpValue(a,'stancePower');
-   else if(a.wrStance==='flow'){m*=1.04+wpValue(a,'stancePower');if(Math.random()<.08)r.crit=true}
+   else if(a.wrStance==='flow'){m*=1.04+wpValue(a,'stancePower');if(Math.random()<.08){m*=1.5;r.crit=true}}
    else if(a.wrStance==='blood')m*=1.14+wpValue(a,'bloodPower');
   }
   if(a.wrDuelTarget===t&&a.wrDuelT>0)m*=1.18+wpValue(a,'duelPower');
@@ -384,13 +384,13 @@
    case 'bleedHarvest':
     if(target&&target.st&&target.st.bleed){
      const stacks=target.st.bleed;delete target.st.bleed;
-     skill.pow=(skill.pow||.7)+stacks*(wr.perStack||.25);
+     skill.pow=(skill.pow||.7)+stacks*((wr.perStack||.25)+wpValue(u,'bleedPower')*.35);
      u.wrHarvestHeal=wr.heal||.02;
      wpEvent(u,'onBleedConsume',{target});
     }
     break;
    case 'burstMark':case 'finishMark':
-    if(target&&target.wrMark&&target.wrMarkT>0){skill.pow=(skill.pow||.8)+(wr.factor||.35)*target.wrMark;target.wrMark=0;target.wrMarkT=0}
+    if(target&&target.wrMark&&target.wrMarkT>0){skill.pow=(skill.pow||.8)+((wr.factor||.35)+wpValue(u,'markPower'))*target.wrMark;target.wrMark=0;target.wrMarkT=0}
     break;
    case 'shatter':
     if(target&&target.st){
