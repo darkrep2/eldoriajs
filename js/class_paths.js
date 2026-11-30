@@ -224,7 +224,7 @@
   const mode=p[4];
   for(let i=0;i<9;i++){
    const lv=LEVELS[i],id='cp_'+cls+'_'+p[0]+'_'+i,spec=baseSpec(cls,p,i,lv);
-   const skill=Object.assign({id,n:p[1]+' · '+(PHASE_NAMES[mode]||VERBS[mode]||VERBS.combo)[i],cls,group:'base',tgt:'one'},spec);
+   const skill=Object.assign({id,n:p[1]+' · '+(PHASE_NAMES[mode]||VERBS[mode]||VERBS.combo)[i],cls,group:'base',tgt:'one'},spec);skill._eldoriaOriginal=JSON.parse(JSON.stringify(skill));
    SKX[id]=skill;(SK[cls]=SK[cls]||[]).push(skill);
    const N={id:'n_'+id,kind:'act',act:id,n:skill.n,lv,max:1,tier:i,pos:i,req:REQS[i],b:B.k,cls,d:skill.d,big:i===8,cp:1};
    B.nodes.push(N);CTALN[N.id]=N;
