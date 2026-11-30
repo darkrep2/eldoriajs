@@ -274,7 +274,7 @@
  function warriorTalHTML(){
   const p=G.p;t9Ensure(p);
   const free=talPts(p)-talSpent(p);
-  let bk=G.t9b;if(!WBRANCHES.some(b=>b.k===bk))bk='arm';
+  let bk=G.t9b;if(!WBRANCHES.some(b=>b.k===bk&&(!b.sub||!p.sub||b.sub===p.sub)))bk='arm';
   let B=WBRANCHES.find(b=>b.k===bk);G.t9b=bk;
   let h='<div class="t9"><div class="t9top"><div class="t9pt"><b>'+free+'</b><span>boş yetenek puanı</span></div><div class="t9tx mt">Her seviye <b>2 yetenek puanı</b> kazandırır. Aktif yeteneklerin kademesi yalnızca buraya verdiğin puanlarla yükselir; karakter seviyesi tek başına yetenek gücünü artırmaz.</div>';
   const rc=typeof brResetCost==='function'?brResetCost(p,bk):0;
