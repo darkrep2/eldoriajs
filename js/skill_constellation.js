@@ -227,7 +227,14 @@ function build(cls){
  const groups=Array.from({length:10},()=>({a:[],p:[]}));for(let b=0;b<10;b++){groups[b].a.push(anode(cls,b,0,1));groups[b].p.push(pnode(cls,b,0,1))}
  let ai=0,pi=0;for(let tier=1;tier<=33;tier++){const n=tier<=31?6:2,lv=Math.min(100,1+tier*3);for(let k=0;k<n;k++){const b=ai%10;groups[b].a.push(anode(cls,b,groups[b].a.length,lv));ai++}for(let k=0;k<n;k++){const b=pi%10;groups[b].p.push(pnode(cls,b,groups[b].p.length,lv));pi++}}
  const all=[];for(const g of groups)all.push(...g.a,...g.p);
- for(let b=0;b<10;b++)for(const t of ['a','p'])for(let j=1;j<groups[b][t].length;j++){const x=groups[b][t][j],alt=groups[(b+1)%10][t][j-1],parents=[groups[b][t][j-1].id];if(alt&&alt.lv<=x.lv)parents.push(alt.id);x.parents=parents}
+ for(let b=0;b<10;b++)for(const t of ['a','p'])for(let j=1;j<groups[b][t].length;j++){
+  const x=groups[b][t][j],parents=[];
+  const add=q=>{if(q&&q!==x&&q.lv<=x.lv&&!parents.includes(q.id)&&parents.length<3)parents.push(q.id)};
+  add(groups[b][t][j-1]);
+  if(j%4===2||j%4===0)add(groups[b][t==='a'?'p':'a'][j-1]);
+  if(j%5===3)add(groups[(b+1)%10][t][Math.max(0,j-2)]);
+  x.parents=parents
+}
  const nodes=all.sort((a,b)=>a.lv-b.lv||a.pos-b.pos);T9[cls]=[{k:'constellation',n:C[cls][0]+' · Tek Yetenek Haritası',c:C[cls][2],d:C[cls][3],nodes,tiers:[...new Set(nodes.map(x=>x.lv))],constellation:1}];
  for(const x of nodes){CTALN[x.id]=x;N[x.id]=x}
  SK[cls]=[];for(const g of groups)for(const x of g.a)SK[cls].push(SKX[x.act]);SK[cls].sort((a,b)=>a.lv-b.lv);counts[cls]={active:SK[cls].length,passive:nodes.length-SK[cls].length};
@@ -258,21 +265,51 @@ function detail(n){const p=G.p,r=p.tal[n.id]||0,st=t9Can(p,n),s=n.act&&SKX[n.act
  }}
  const msg={lv:'Seviye '+n.lv+' olduğunda açılır.',req:'Bağlı önceki düğümü veya komşu yolu aç.',pt:'Yetenek puanın kalmadı.',max:'Bu düğüm zaten açık.'};h+='<div class="ct-detailfoot">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+n.id+'">Aç · 1 puan</button>':used?'<span class="ok">Açıldı</span>':'<span class="mt">'+(msg[st]||'Açılamıyor')+'</span>');if(s&&used)h+='<button class="btn sm ghost" data-act="ldo:'+s.id+'">'+(p.load.includes(s.id)?'Yuvadan çıkar':'Yuvaya koy')+'</button>';return h+'</div></div>'}
 const W=4800,H=4800,CX=2400,CY=2400;
-function loc(n){const a=-Math.PI/2+n.theme*Math.PI*2/10,r=235+n.order*43,z=Math.sin(n.order*.43)*82;return{x:Math.round(CX+Math.cos(a)*r+Math.cos(a+Math.PI/2)*z),y:Math.round(CY+Math.sin(a)*r+Math.sin(a+Math.PI/2)*z)}}
+function loc(n){
+ const b=n.theme,j=Math.floor(n.order/2),cluster=Math.floor(j/4),slot=j%4,lane=n.kind==='act'?0:1;
+ const base=-Math.PI/2+b*Math.PI*2/10;
+ const bend=Math.sin((cluster+1)*.83+b*1.17)*.17+Math.cos((cluster+2)*.57+b*.71)*.055;
+ const a=base+bend,r=390+cluster*315+Math.sin(cluster*1.31+b*.63)*32;
+ const drift=Math.sin(cluster*.9+b*1.4)*48;
+ const cx=CX+Math.cos(a)*r+Math.cos(a+Math.PI/2)*drift;
+ const cy=CY+Math.sin(a)*r+Math.sin(a+Math.PI/2)*drift;
+ const orbit=88+((slot+lane+cluster)%2)*15,oa=(slot*2+lane)*Math.PI/4+b*.19+cluster*.23;
+ return{x:Math.round(cx+Math.cos(oa)*orbit),y:Math.round(cy+Math.sin(oa)*orbit)}
+}
 for(const c of CLASSES)for(const n of T9[c][0].nodes){const q=loc(n);n.x=q.x;n.y=q.y}
 function map(p,sel){const ns=T9[p.cls][0].nodes,edges=[];for(const n of ns)if(!n.parents||!n.parents.length)edges.push('<path d="M '+CX+' '+CY+' Q '+Math.round((CX+n.x)/2)+' '+Math.round((CY+n.y)/2)+' '+n.x+' '+n.y+'" class="ct-edge root"/>');for(const n of ns)for(const id of n.parents||[]){const q=N[id];if(q)edges.push('<path d="M '+q.x+' '+q.y+' Q '+((q.x+n.x)/2)+' '+(((q.y+n.y)/2)-22)+' '+n.x+' '+n.y+'" class="ct-edge'+(p.tal[q.id]&&p.tal[n.id]?' lit':'')+'"/>')}
  let h='<div class="ct-map" style="width:'+W+'px;height:'+H+'px"><svg class="ct-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'+edges.join('')+'</svg><div class="ct-core" style="left:'+(CX-52)+'px;top:'+(CY-52)+'px"><b>'+C[p.cls][1]+'</b><small>'+C[p.cls][0]+'</small></div>';
- for(const n of ns){const rank=p.tal[n.id]||0,state=t9Can(p,n),s=n.act&&SKX[n.act],cl='ct-node '+(s?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(n.id===sel?' selected':'');const glyph=s?(s._pic==='S_Magic01'?'✧':s._pic==='S_Holy01'?'✚':s._pic==='S_Bow01'?'➶':s._pic==='S_Dagger02'?'†':'⚔'):'◆';h+='<button class="'+cl+'" data-act="t9n:'+n.id+'" title="'+esc(n.n)+' · Seviye '+n.lv+'" style="left:'+n.x+'px;top:'+n.y+'px;--node:'+C[p.cls][2]+'"><span>'+glyph+'</span><small>'+n.n.split(' · ').slice(-1)[0]+'</small>'+(rank?'<i>✓</i>':'')+'</button>'}
+ for(const n of ns){const rank=p.tal[n.id]||0,state=t9Can(p,n),s=n.act&&SKX[n.act],cl='ct-node '+(s?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(n.id===sel?' selected':'');const glyph=s?(s._pic==='S_Magic01'?'✧':s._pic==='S_Holy01'?'✚':s._pic==='S_Bow01'?'➶':s._pic==='S_Dagger02'?'†':'⚔'):'◆';h+='<button class="'+cl+'" data-node="'+n.id+'" data-act="t9n:'+n.id+'" aria-label="'+esc(n.n)+' · Seviye '+n.lv+'" style="left:'+n.x+'px;top:'+n.y+'px;--node:'+C[p.cls][2]+'"><span>'+glyph+'</span><small>'+n.n.split(' · ').slice(-1)[0]+'</small>'+(rank?'<i>✓</i>':'')+'</button>'}
  return h+'</div>'}
 function view(){if(!G.csView)G.csView={x:-870,y:-980,s:.55};return G.csView}
 talHTML=function(){const p=G.p;if(!p||!C[p.cls])return'';ensure(p);let sel=G.t9n;if(!N[sel]||N[sel].cls!==p.cls)sel='csn_'+p.cls+'_a0_0';G.t9n=sel;const B=T9[p.cls][0],V=view(),free=talPts(p)-talSpent(p),n=N[sel],ac=B.nodes.filter(x=>x.kind==='act').length,pa=B.nodes.length-ac;
- return '<div class="ct-shell"><div class="ct-toolbar"><div class="ct-brand"><span class="ct-orb">'+C[p.cls][1]+'</span><div><b>'+C[p.cls][0]+' · Yetenek Takımyıldızı</b><small>'+C[p.cls][3]+'</small></div></div><div class="ct-counts"><span><b>'+free+'</b> boş puan</span><span>'+ac+' aktif</span><span>'+pa+' pasif</span><span>Seviye '+p.lvl+'/100</span></div><div class="ct-tools"><button class="btn sm ghost" data-act="cszoom:out">−</button><button class="btn sm ghost" data-act="cszoom:in">+</button><button class="btn sm ghost" data-act="cszoom:home">Ortala</button><button class="btn sm ghost" data-act="talreset"'+(talSpent(p)?'':' disabled')+'>Sıfırla</button></div></div><div class="ct-legend"><span><i class="act"></i> Aktif</span><span><i class="pas"></i> Pasif</span><span><i class="key"></i> Kilit taşı</span><span>Her 3 seviyede yeni düğüm kümeleri açılır · Komşu kollara geçerek melez yapını kur</span></div><div class="ct-viewport" id="ctViewport"><div id="ctMapWrap" style="transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+');width:'+W+'px;height:'+H+'px">'+map(p,sel)+'</div></div>'+detail(n)+'<div class="ct-foot">Boş alanda fareyi basılı tutup sürükleyerek haritayı kaydır. Tekerlekle yakınlaştırıp uzaklaştır.</div></div>'};
+ return '<div class="ct-shell"><div class="ct-toolbar"><div class="ct-brand"><span class="ct-orb">'+C[p.cls][1]+'</span><div><b>'+C[p.cls][0]+' · Yetenek Takımyıldızı</b><small>'+C[p.cls][3]+'</small></div></div><div class="ct-counts"><span><b>'+free+'</b> boş puan</span><span>'+ac+' aktif</span><span>'+pa+' pasif</span><span>Seviye '+p.lvl+'/100</span></div><div class="ct-tools"><button class="btn sm ghost" data-act="cszoom:out">−</button><button class="btn sm ghost" data-act="cszoom:in">+</button><button class="btn sm ghost" data-act="cszoom:home">Ortala</button><button class="btn sm ghost" data-act="talreset"'+(talSpent(p)?'':' disabled')+'>Sıfırla</button></div></div><div class="ct-legend"><span><i class="act"></i> Aktif</span><span><i class="pas"></i> Pasif</span><span><i class="key"></i> Kilit taşı</span><span>Her 3 seviyede yeni düğüm kümeleri açılır · Komşu kollara geçerek melez yapını kur</span></div><div class="ct-viewport" id="ctViewport"><div id="ctMapWrap" style="transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+');width:'+W+'px;height:'+H+'px">'+map(p,sel)+'</div><div id="ctHoverTip" class="ct-hovercard" hidden></div></div>'+detail(n)+'<div class="ct-foot">Boş alanda fareyi basılı tutup sürükleyerek haritayı kaydır. Tekerlekle yakınlaştırıp uzaklaştır.</div></div>'};
 talAct=function(k,id){const p=G.p;if(!p||!C[p.cls])return;ensure(p);if(k==='tal'){const n=N[id];if(!n||n.cls!==p.cls||t9Can(p,n)!=='ok'){toast('Bu düğüm henüz açılamıyor');return}p.tal[id]=(p.tal[id]||0)+1;if(n.act){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; yuvana ekleyebilirsin.')}}G.t9n=id;blip(680);banner(n.act?'Yeni yetenek açıldı':'Yeni pasif kazanıldı',n.n)}
  else if(k==='talreset'){const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const x in p.tal){const n=N[x];if(!n||n.cls!==p.cls||n.free)continue;if(n.act){delete p.sk[n.act];p.load=p.load.filter(y=>y!==n.act)}delete p.tal[x]}toast('Yetenek puanların iade edildi.')}
  recalc(p);refreshUI();saveGame()};
 const prevAct=act;act=function(a){const s=String(a||'');if(s.startsWith('t9n:')){const id=s.slice(4);if(N[id]&&G.p&&N[id].cls===G.p.cls){G.t9n=id;renderSkills()}return}
  if(s==='cszoom:in'||s==='cszoom:out'||s==='cszoom:home'){const V=view();if(s==='cszoom:home'){V.x=-870;V.y=-980;V.s=.55}else{const z=cl(V.s*(s==='cszoom:in'?1.18:.847),.28,1.25),x=($('ctViewport')?$('ctViewport').clientWidth:900)/2,y=($('ctViewport')?$('ctViewport').clientHeight:550)/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z}renderSkills();return}return prevAct.apply(this,arguments)};
-function bind(){const vp=$('ctViewport'),wrap=$('ctMapWrap');if(!vp||!wrap||vp._ctBound)return;vp._ctBound=1;const V=view();let drag=null;
+function bind(){const vp=$('ctViewport'),wrap=$('ctMapWrap');if(!vp||!wrap||vp._ctBound)return;vp._ctBound=1;const V=view();let drag=null,hoverId=null;const tip=$('ctHoverTip');
+ const showTip=node=>{
+  if(!tip||!node)return;const id=node.dataset.node,n=N[id];if(!n)return;
+  if(hoverId!==id){
+   hoverId=id;const raw=detail(n),cut=raw.lastIndexOf('<div class="ct-detailfoot">'),state=t9Can(G.p,n);
+   const labels={ok:'1 yetenek puanıyla açılabilir',lv:'Açmak için seviye '+n.lv+' gerekli',req:'Önce bağlantılı bir düğüm açmalısın',pt:'Yetenek puanın kalmadı',max:'Bu düğüm zaten açık'};
+   tip.innerHTML=(cut>=0?raw.slice(0,cut):raw)+'<div class="ct-detailfoot"><span class="'+(state==='ok'?'ok':'mt')+'">'+(labels[state]||'')+'</span></div></div>';
+   tip.hidden=false;tip.style.visibility='hidden';
+  }
+  const vr=vp.getBoundingClientRect(),nr=node.getBoundingClientRect();let left=nr.right-vr.left+12,top=nr.top-vr.top;
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  if(left+tw>vp.clientWidth-8)left=nr.left-vr.left-tw-12;
+  left=Math.max(8,Math.min(vp.clientWidth-tw-8,left));
+  top=Math.max(8,Math.min(vp.clientHeight-th-8,top));
+  tip.style.left=left+'px';tip.style.top=top+'px';tip.style.visibility='visible';
+ };
+ vp.addEventListener('pointerover',e=>{const node=e.target.closest&&e.target.closest('.ct-node');if(node)showTip(node)});
+ vp.addEventListener('pointermove',e=>{const node=e.target.closest&&e.target.closest('.ct-node');if(node&&hoverId!==node.dataset.node)showTip(node)});
+ vp.addEventListener('pointerout',e=>{const node=e.target.closest&&e.target.closest('.ct-node');if(!node)return;const next=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('.ct-node'):null;if(!next){hoverId=null;if(tip)tip.hidden=true}});
+ vp.addEventListener('focusin',e=>{const node=e.target.closest&&e.target.closest('.ct-node');if(node)showTip(node)});
+ vp.addEventListener('focusout',e=>{if(!vp.contains(e.relatedTarget)){hoverId=null;if(tip)tip.hidden=true}});
  vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ct-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
  vp.addEventListener('pointermove',e=>{if(!drag)return;V.x=drag.ox+e.clientX-drag.x;V.y=drag.oy+e.clientY-drag.y;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')'});
  const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
