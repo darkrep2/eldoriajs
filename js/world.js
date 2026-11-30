@@ -200,7 +200,7 @@ function spawnWorld(){
   for(let m=0;m<3;m++){const p0=path[st],ox=(m-1)*36,oy=(m%2)*28;if(bad(p0.x+ox,p0.y+oy))continue;const e=makeMapEnemy(ty,p0.x+ox,p0.y+oy,cl(zoneLvl(p0.x,p0.y)+1,Zn.lv[0],Zn.lv[1]),m===0&&SR()<.5);e.pat=path;e.patI=st;e.pox=ox;e.poy=oy;e.r+=2;G.enemies.push(e)}}
  {const b=makeMapEnemy(Zn.boss,W.boss.x,W.boss.y,Zn.bossLv,false);G.enemies.push(b)}
  for(const r of G.W.regions)if(r.type==='den'){const hh=(W.hab||[]).find(h=>h.rn===r.name),types=hh?[hh.type]:Zn.mons;for(let i=0;i<4;i++){const a=i/4*TAU,x=r.x+Math.cos(a)*90,y=r.y+Math.sin(a)*60;if(blockedAt(x,y,20))continue;G.enemies.push(makeMapEnemy(pick(types),x,y,cl(zoneLvl(x,y)+1,Zn.lv[0],Zn.lv[1]+1),i===0))}}
- G.rareT=rnd(120,200);if(Math.random()<.018)setTimeout(()=>spawnRare(),4000);
+ G.rareT=rnd(120,200);if(Math.random()<.008)setTimeout(()=>spawnRare(),4000);
  // gizli dünya bossu
  const wb=WORLDBOSS.find(w=>w.z===G.zi);if(wb&&!G.p.wbK[wb.key]){for(let t=0;t<400;t++){const x=rnd(300,WZ.w-300),y=rnd(220,WZ.h-220);if(bad(x,y)||Math.hypot(x-W.camp.x,y-W.camp.y)<1400)continue;G.enemies.push(makeMapEnemy(wb.key,x,y,wb.lv,false));break}}
 }
@@ -303,7 +303,7 @@ function updMap(dt){
  if(G.evtGob){G.evtGob.t-=dt;const e=G.evtGob.e;if(e.dead)G.evtGob=null;else if(G.evtGob.t<=0){G.enemies=G.enemies.filter(x=>x!==e);feed('Hazine Goblini bir portalda kayboldu...');G.evtGob=null}else if(e.st==='chase'){e.st='flee'}}
  nightTick(dt);invTick(dt);nodeTickAll(dt);exploreTick();for(const s of (G.fspots||[]))if(s.cd>0)s.cd-=dt;
  if(p.buff){p.buff.t-=dt;if(p.buff.t<=0){const bn=p.buff.n;p.buff=null;recalc(p);toast((bn||'Kutsama')+' sona erdi')}}
- G.rareT=(G.rareT||120)-dt;if(G.rareT<=0){G.rareT=rnd(100,160);if(Math.random()<.009&&!G.rareMark)spawnRare()}
+ G.rareT=(G.rareT||120)-dt;if(G.rareT<=0){G.rareT=rnd(100,160);if(Math.random()<.004&&!G.rareMark)spawnRare()}
  if(G.rareMark){G.rareMark.t-=dt;if(G.rareMark.t<=0||G.rareMark.e.dead)G.rareMark=null}
  if(G.recall){G.recall.t-=dt;if(G.recall.t<=0){G.recall=null;startTrans(G.zi,null)}}
 }
