@@ -235,7 +235,7 @@ xpFor=function(d,L,elite,pl){
  let x=base*(elite?2.2:1)*(d&&d.rare?6:1)*(d&&d.fb?8:1)*(d&&d.boss?2.5:1);
  const diff=(pl||G.p&&G.p.lvl||L)-L;
  if(diff>5)x*=Math.max(.1,1-(diff-5)*.15);
- return Math.max(d&&(d.boss||d.fb)?60:12,Math.round(x));
+ const floorXP=diff>5?1:(d&&(d.boss||d.fb)?60:12);\n return Math.max(floorXP,Math.round(x));
 };
 
 // Ana görevler oyuncuyu ilk bölgenin başında geliştirmeli; yan görevler daha küçük ama anlamlı ödül verir.
