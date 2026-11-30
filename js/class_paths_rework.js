@@ -534,7 +534,15 @@
   };
   const scaled=(r)=>Object.fromEntries(Object.entries(N._reforgeFx).map(([k,v])=>[k,typeof v==='number'?v*r:v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([a,b])=>[a,b*r])):v]));
   const extra='<p class="mt">Şu an: '+(rank?show(scaled(rank)):'0')+'<br>Sonraki kademe: '+(rank>=N.max?'Maksimum kademede':show(scaled(next)))+'</p>';
-  const at=h.lastIndexOf('</div>');return at>=0?h.slice(0,at)+extra+h.slice(at):h+extra;
+  let traitNote='';
+  if(N._reforgeTrait){
+   const tr=N._reforgeTrait,fmt=r=>{
+    const v=tr.value*r;
+    return tr.key==='statusDuration'||tr.key==='totemDuration'?'+'+Math.floor(v+.5)+' tur':'+'+(v*100).toFixed(1)+'%';
+   };
+   traitNote='<p class="mt"><b>Özel pasif:</b> '+tr.desc+'<br>Şu an: '+fmt(rank)+' · Sonraki kademe: '+(rank>=N.max?'Maksimum':fmt(next))+'</p>';
+  }
+  const at=h.lastIndexOf('</div>');return at>=0?h.slice(0,at)+extra+traitNote+h.slice(at):h+extra+traitNote;
  };
  // Existing skills with placeholder-sized descriptions receive a concise, mechanic-aware explanation.
  function improveDescription(s){
