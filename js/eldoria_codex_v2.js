@@ -6,7 +6,7 @@
  const LEVELS_ACTIVE=[[1,11,33,67],[3,14,37,71],[5,17,41,75],[7,20,45,79],[9,23,49,83],[11,26,53,87]];
  const LEVELS_PASSIVE=[[2,26,55],[4,30,60],[6,34,65],[8,38,70],[10,42,75],[12,46,80]];
  const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
- const W=4200,H=3100,CX=2100,CY=1850;
+ const W=4350,H=3100,CX=2100,CY=1850;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clone=o=>JSON.parse(JSON.stringify(o));
@@ -71,10 +71,10 @@
   const a=branchAnchor(n.branch),slot=n.slot,pass=n.kind==='pas';
   const k=n.kind==='act'?slot:slot+.48;
   const base=-1.72+n.branch*.88;
-  const angle=base+k*.92+(n.branch%2?-.08:.08);
-  const radius=78+k*54+(pass?15:0);
+  const angle=base+k*1.05+(n.branch%2?-.08:.08);
+  const radius=90+k*85+(pass?20:0);
   const sway=Math.sin((k+1)*1.2+n.branch*.8)*28;
-  return{x:Math.round(a.x+Math.cos(angle)*radius+slot*28),y:Math.round(a.y+Math.sin(angle)*radius+sway)};
+  return{x:Math.round(a.x+Math.cos(angle)*radius+slot*24),y:Math.round(a.y+Math.sin(angle)*radius+sway)};
  }
  for(const cls of CLASSES)for(const n of T9[cls][0].nodes){const q=nodePoint(n);n.x=q.x;n.y=q.y}
  function edgePath(a,b,curve=0.12){
