@@ -43,13 +43,15 @@ totem:'Totem süresini ve alanını artırır.',song:'Takım şifasını artır�
 const STAT={atkP:.004,crit:.45,critd:1.5,hpP:.006,defP:.005,mpT:.004,stCh:.006,pierce:.004,eva:.35,dot:.006,spd:.08,life:.18,heal:.006,regen:.004,exP:.004,low:.006,rageP:.006,boss:.004,ctr:.004,dbl:.003,el_fire:.004,el_ice:.004,el_thun:.004,el_dark:.004,el_earth:.004,el_holy:.004};
 const N=Object.create(null),OLD=Object.create(null);for(const id in CTALN)if(CTALN[id])OLD[id]=CTALN[id];for(const id in CTALN)if(CTALN[id]&&C[CTALN[id].cls])delete CTALN[id];
 function passiveFx(cls,b,j){
- const stats=C[cls][7],k=stats[(b*3+j)%10],k2=stats[(b*7+j*3+1)%10],f={};
+ const stats=C[cls][7],k=stats[(b*3+j)%10],k2=stats[(b*7+j*3+1)%10],f={},seed=b*20+j,classBias=CLASSES.indexOf(cls);
  const put=(key,value)=>{if(key.startsWith('el_')){f.el=f.el||{};f.el[key.slice(3)]=value}else f[key]=value};
- put(k,+((STAT[k]||.004)*(1+(j%5)*.11+(b%4)*.045)).toFixed(4));
- if(k2!==k)put(k2,+((STAT[k2]||.004)*(0.45+(j%4)*.07+(b%3)*.04)).toFixed(4));
- if(cls==='bloodknight'&&j%4===0)f.life=.16;
- if(cls==='mage'&&j%4===0)f.mpT=.005;
- if(cls==='cleric'&&j%4===0)f.heal=.008;
+ const scale1=1+(j%5)*.11+(b%4)*.045+seed*.0005+classBias*.0017;
+ const scale2=.45+(j%4)*.07+(b%3)*.04+seed*.0004+classBias*.0013;
+ put(k,+((STAT[k]||.004)*scale1).toFixed(4));
+ if(k2!==k)put(k2,+((STAT[k2]||.004)*scale2).toFixed(4));
+ if(cls==='bloodknight'&&j%4===0)f.life=.16+seed*.0003+classBias*.0007;
+ if(cls==='mage'&&j%4===0)f.mpT=.005+seed*.00002+classBias*.00003;
+ if(cls==='cleric'&&j%4===0)f.heal=.008+seed*.00002+classBias*.00003;
  return f
 }
 function skill(cls,b,j,lv){
