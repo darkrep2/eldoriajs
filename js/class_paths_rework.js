@@ -11,9 +11,9 @@
   cleric:{inquisitor:'Güneş',oracle:'Kâhin',lifebinder:'Şifa',exorcist:'Ruhban',templar:'Kutsal',dawnpriest:'Şafak',martyr:'Adak',arbiter:'Hüküm',apothecary:'Eczacı'},
   lancer:{dragoon:'Ejder',spearwall:'Siper',impaler:'Kazık',skirmisher:'Mızrak',tempest:'Gök',forgeguard:'Ocak',cavalry:'Atlı',bannerman:'Sancak',dragonheart:'Kızıl'},
   druid:{rootwarden:'Kök',stormcaller:'Gök Gürültüsü',lifegrower:'Filiz',wildshaper:'Yaban',thornkeeper:'Diken',grovekeeper:'Koru',mooncaller:'Ay',plaguebloom:'Veba',primalist:'İlkel'},
-  monk:{flow:'Akış',ironfist:'Demir',windwalker:'Rüzgâr',breathkeeper:'Nefes',spiritfist:'Ruh',countermaster:'Karşılık',palmweaver:'Basınç',serenity:'Huzur',dragonstyle:'Ejder'},
-  bloodknight:{reaver:'Kızıl',bloodguard:'Kan',leech:'Sülük',hemomancer:'Hemo',gravebrand:'Mezar',crimsonduelist:'Düello',predator:'Yırtıcı',covenant:'Yemin',deathspiral:'Ölüm'},
-  shaman:{totemist:'Totem',spiritwalker:'Ata',stormcaller:'Gök',frostcaller:'Buz',earthspeaker:'Toprak',flamekeeper:'Alev',lifesinger:'Yaşam',hexweaver:'Lanet',soulbinder:'Bağ'}
+  monk:{flow:'Akış',ironfist:'Demir',windwalker:'Rüzgâr',breathkeeper:'Nefes',spiritfist:'Ruh Yumruğu',countermaster:'Karşılık',palmweaver:'Basınç',serenity:'Huzur',dragonstyle:'Ejder Keşişi'},
+  bloodknight:{reaver:'Kan Biçici',bloodguard:'Kan Muhafızı',leech:'Sülük',hemomancer:'Kan Büyücüsü',gravebrand:'Mezar Damgası',crimsonduelist:'Kızıl Düellocu',predator:'Yırtıcı',covenant:'Kan Yemini',deathspiral:'Ölüm Sarmalı'},
+  shaman:{totemist:'Totem',spiritwalker:'Ata',stormcaller:'Ata Fırtınası',frostcaller:'Kırağı',earthspeaker:'Toprak',flamekeeper:'Alev',lifesinger:'Yaşam',hexweaver:'Lanet',soulbinder:'Ruh Bağı'}
  };
  const MODE_STATUS={burn:'burn',frost:'slow',storm:'slow',poison:'poison',bleed:'bleed',trap:'slow',shadow:'blind',curse:'atkdn',mark:'defdn',rune:'slow',ward:'atkdn',heal:'regen',totem:'regen',echo:'defdn',combo:'bleed',drain:'atkdn',stance:'defdn',companion:'slow',sacrifice:'bleed',execute:'defdn'};
  const STATUS_NAME={burn:'yanma',freeze:'donma',slow:'yavaşlama',stun:'sersemletme',poison:'zehir',bleed:'kanama',blind:'körlük',atkdn:'saldırı zayıflığı',defdn:'savunma açığı',regen:'yenilenme'};
@@ -53,7 +53,21 @@
   multi:'Çifte Seri',setup:'Hazırlığı',comboBurst:'Kombo Boşalımı',stance:'Duruşu',selfBuff:'Savaş Nefesi',teamRally:'Ortak Hücum',
   debuff:'Zayıflatması',petStrike:'Yoldaş Pençesi',petBoost:'Sürü Emri',pairStrike:'İkili Vuruş',packAttack:'Sürü Saldırısı',
   petGuard:'Yoldaş Kalkanı',hunt:'Av Takibi',stun:'Sarsıntısı',teamBuff:'Kan Yemini',bloodPrice:'Kan Bedeli',selfAmp:'Kızıl Coşku',
-  aoeBleed:'Kan Çemberi',consumeHeal:'Kan Hasadı',regen:'Kanın Direnci',bigRisk:'Kızıl Bedel'
+  aoeBleed:'Kan Çemberi',consumeHeal:'Kan Hasadı',regen:'Kanın Direnci',bigRisk:'Kızıl Bedel',
+  bleed:'Kan Kesisi',cleaveBleed:'Kan Kasırgası',harvest:'Kan Hasadı',leech:'Kan Isırığı',
+  aoeTrap:'Kapan Alanı',trigger:'Tetikleme',delayed:'Gecikmiş Yankı',aoeDrain:'Alan Sömürüsü',
+  slowHit:'Ayaz Darbesi',aoeSlow:'Don Dalgası',dodge:'Kaçış Adımı',shatter:'Kristal Kırımı',
+  shock:'Şimşek Darbesi',chain:'Zincir Darbesi',haste:'Fırtına Ritmi',spreadPoison:'Veba Bulutu',
+  spreadBlind:'Sis Perdesi',spreadMark:'Av Damgası',consumeMark:'Son Damga',elementSwitch:'Element Değişimi',
+  detonate:'Mühür Patlaması',shieldAlly:'Koruma Bağı',healSelf:'Can Desteği',taunt:'Meydan Okuması',
+  lastStand:'Son Kale',selfRegen:'Yaşam Döngüsü',cleanse:'Arındırma',shieldHeal:'Şifalı Kalkan',
+  groupHeal:'Şifa Dalgası',lowHeal:'Hayat Dokunuşu',bigHeal:'Yaşam Mucizesi',consumeTotem:'Totem Boşalımı',
+  echoBurst:'Yankı Patlaması',teamHaste:'Hız Bağı',multi:'Çifte Seri',setup:'Hazırlık Duruşu',
+  comboBurst:'Kombo Boşalımı',selfBuff:'Savaş Nefesi',teamRally:'Ortak Hücum',debuff:'Zayıflatma Mührü',
+  petStrike:'Yoldaş Pençesi',petBoost:'Sürü Emri',pairStrike:'İkili Vuruş',packAttack:'Sürü Saldırısı',
+  petGuard:'Yoldaş Kalkanı',hunt:'Av Takibi',stun:'Sarsıntı Darbesi',teamBuff:'Kan Yemini',
+  bloodPrice:'Kan Bedeli',selfAmp:'Kızıl Coşku',ultimate:'Son Yetenek',ultimateFire:'Cehennem Çağrısı',
+  ultimateFrost:'Sonsuz Ayaz',ultimateStorm:'Gök Yarığı',ultimatePoison:'Veba Sonu' 
  };
  const MODE_SKILL_LABEL={
   burn:'yanma',frost:'buz',storm:'şimşek',poison:'zehir',bleed:'kanama',trap:'tuzak',shadow:'gölge',curse:'lanet',mark:'işaret',rune:'rün',
@@ -409,7 +423,7 @@
      const suffix=(PASSIVE_END[mode]||PASSIVE_END.combo)[ix]||'Ustalığı';
      N.n=prefix+' '+suffix;N._reforgeFx=profile.fx;N.fx=copyFx(profile.fx);N.max=3;N.rune=mode;
      N.d=passiveDesc(profile.stat,profile.fx);
-     N.cpass=passiveCpass(mode,ix);
+     N.cpass=null;
     }
    }
   }
@@ -418,7 +432,8 @@
  // Add a concise live rank preview; do not make players read a paragraph to understand a node.
  const _detail=t9Detail;
  t9Detail=function(p,N,B){
-  let h=_detail.apply(this,arguments);
+  const savedCpass=N&&N.cpass;if(N&&N._reforgeFx)N.cpass=null;
+  let h=_detail.apply(this,arguments);if(N&&N._reforgeFx)N.cpass=savedCpass;
   if(!N||!N._reforgeFx||!p)return h;
   const rank=(p.tal||{})[N.id]||0,next=Math.min(N.max,rank+1),stat=Object.keys(N._reforgeFx)[0];
   const show=(fx)=>{
