@@ -308,7 +308,7 @@
   drain:{status:'atkdn',fx:'dark'},stance:{status:'defup',fx:'shield'},companion:{status:'slow',fx:'wind'},
   sacrifice:{status:'bleed',fx:'fire'},execute:{status:'defdn',fx:'blood'}
  };
- function cpProc(u,spec,picked){
+ async function cpProc(u,spec,picked){
   const cx=spec&&spec.cx;if(!cx||spec._cpNoProc||!u||!u.alive)return;
   const mode=cx.mode,phase=cx.phase,profile=MODE_BEHAVIOR[mode]||MODE_BEHAVIOR.combo;
   const targets=cpTargets(u,spec,picked),foes=targets.filter(t=>t.side!==u.side),friends=targets.filter(t=>t.side===u.side);
