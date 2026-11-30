@@ -310,7 +310,7 @@
    if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açıldığında · K1')+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
   }else{
    h+='<div class="t9st">'+passiveEffectText(N,r)+'</div>';
-   if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe':'İlk kademe')+'</small><p>'+passiveEffectText(N,r+1)+'</p></div>';
+   if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açılınca · K1')+'</small><p>'+passiveEffectText(N,r+1)+'</p></div>';
   }
   h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
   const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş yetenek puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
