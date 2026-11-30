@@ -1,0 +1,8 @@
+amb/birds isaiah658 CC0; amb/crickets Wolfgang_ CC0; amb/dungeon JaggedStone CC0; amb/windwoosh SketchMan3 CC0; amb/swamp LokiF CC0; amb/drip Independent.nu CC0; amb/waves jasinski CC0; amb/fire PagDev CC0; amb/evil_temple HaelDB CC0/OGA-BY 3.0; amb/dark Ogrebane CC0; amb/loops rubberduck CC0; amb/rain Ylmir CC0
+mus/caravan yd CC0; mus/field_of_dreams pauliuw CC0; mus/woodland_fantasy Matthew Pablo CC-BY 3.0 (www.matthewpablo.com); mus/cave_theme HaelDB CC0; mus/eternal_sands Hitctrl CC-BY 3.0; mus/mystical_theme Alexandr Zhelanov CC-BY 3.0; mus/path_to_lake_land Alexandr Zhelanov CC-BY 3.0; mus/spooky_dungeon Memoraphile (You're Perfect Studio) CC0; mus/town_theme cynicmusic CC0; mus/dark_forest cynicmusic CC0; mus/winds_of_stories HorrorPen CC-BY 3.0sfx/cr1,cr2: rubberduck "80 CC0 creature SFX" 1-2 CC0
+sfx/ogm,ogm2: Ogrebane "Monster sound effects pack" + "Monster sounds volume 2" CC0
+sfx/jal: jalastram "Monster and Creatures Sound Effects 001" CC-BY 3.0
+sfx/zsk: ArcadeParty "Voice effects zombie-skeleton-monster human male" CC0
+sfx/swish: artisticdude "Swishes sound pack" CC0
+sfx/single: Darsycho troll roars CC0; CaveboyTup wolf monster CC0; Nocturnal_Vanguard female hurt grunts CC0; Ogrebane teleport CC0; Ramblez undead sounds CC-BY 4.0; Nerdzmasterz bones CC-BY 3.0
+ui/kpix: Kenney "Pixel UI pack" CC0; ui/rgui: Lamoot "RPG GUI construction kit v1.0" CC-BY 3.0; ui/box: StumpyStrust "Fantasy UI box" CC0; ui/denzi: DENZI GUI CC-BY-SA 3.0ui/kp_*.png: Kenney - Fantasy UI Borders - CC0 (renk ve dolgu Eldoria için yeniden düzenlendi)
