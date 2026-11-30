@@ -31,6 +31,7 @@ function placeUnit(u,x,y){Object.assign(u,{x,y,ox:0,oy:0,alpha:1,flash:0,rot:0,t
 /* ---- başlat ---- */
 async function startBattle(e,adv){if($('pPuz'))$('pPuz').classList.remove('open');
  const p=G.p;if(G.scene!=='play'||G.bt||G.trans)return;
+ if(p.cls==='warrior')p.mp=0; // Öfke her savaşta sıfırdan başlar.
  G.scene='battleIntro';
  let group=e.custom?e.custom.map(g=>({type:g.type,lvl:g.lvl,elite:g.elite,cg:1})):[e];
  if(!e.custom&&(e.boss||e.d.fb)){(e.d.mm||[]).slice(0,2).forEach(t=>group.push({type:t,lvl:Math.max(1,e.lvl-2),extra:1}));if(e.d.mm&&e.d.mm.length===1)group.push({type:e.d.mm[0],lvl:Math.max(1,e.lvl-2),extra:1})}
