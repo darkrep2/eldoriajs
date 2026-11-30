@@ -195,7 +195,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('assassin','Sessiz Hüküm','Hedefi seç, hazırlığı sakla ve tek fırsatta ölümcül bir açık yarat.','assassin_open','shadow',[
    A('Sessiz İmza','Hedefe görünmez bir suikast imzası bırakır. İlk saldırıdan önce fark edilmez.','one','dark',.6,8,'field',{mark:'assassin_open'}),
    A('Nabız Dinle','Hedefin bir sonraki saldırı hazırlığını okursun; o hamle gerçekleşmeden vurursan darbe kritik olur.','one','phys',.45,12,'special',{op:'rogue_read_pulse',st:[['slow',.35,1]]}),
-   A('İmzanın Bedeli','Suikast imzasını tüketir. Hedef saldırı yaptıysa savunması açılır; yapmadıysa kör olur.','one','dark',1.45,19,'finisher',{consume:'assassin_open',finisher:'precision',st:[['blind',.35,2]]}),
+   A('İmzanın Bedeli','Suikast imzasını tüketir. Hedef saldırı yaptıysa savunması açılır; yapmadıysa kör olur.','one','dark',1.45,19,'finisher',{consume:'assassin_open',finisher:'assassin_execution',st:[['blind',.35,2]]}),
    A('Tek Nefes','Hedefi tek başına bırakırsan ona art arda iki farklı açıdan vurur; kalabalıkta ikinci darbe gelmez.','one','phys',1.0,27,'special',{op:'rogue_single_breath',hits:2})
   ],[
    P('Sessiz Hazırlık','İlk saldırını yapmadan önce kaçınma kullanırsan suikast imzası daha uzun kalır.','on_pre_attack_dodge','silent_setup'),
@@ -215,7 +215,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('alchemist','Zehir Simyacısı','Toksinleri karıştır, hedefin durumuna göre tepkime yarat ve dozları yönet.','rogue_toxin','venom',[
    A('Çift Şişe','Hedefe iki farklı toksin uygular. İlk toksin saldırı gücünü, ikincisi savunmasını baskılar.','one','dark',.65,9,'field',{mark:'rogue_toxin',st:[['poison',.6,4],['atkdn',.25,2]]}),
    A('Asit Çözeltisi','Hedefin üzerindeki kalkanı çözer; kalkan yoksa zırhını aşındırır.','one','earth',.75,13,'special',{op:'rogue_acid_solution',pierce:.3}),
-   A('Uçucu Karışım','Toksin dozlarını patlatır. Hedef zehirliyse patlama çevreye yayılır; değilse savunma açığı bırakır.','one','fire',1.2,20,'finisher',{consume:'rogue_toxin',finisher:'detonate',st:[['defdn',.4,2]]}),
+   A('Uçucu Karışım','Toksin dozlarını patlatır. Hedef zehirliyse patlama çevreye yayılır; değilse savunma açığı bırakır.','one','fire',1.2,20,'finisher',{consume:'rogue_toxin',finisher:'volatile_mix',st:[['defdn',.4,2]]}),
    A('Simyacı Kapanı','Hedefe bağlı bir şişe bırakır; hedef iyileştirme aldığında şişe patlayarak iyileştirmeyi azaltır.','one','dark',.4,29,'special',{op:'rogue_alchemy_trap'})
   ],[
    P('Karışım Ustalığı','Aynı hedefte iki farklı olumsuz etki varken zehir şişelerin daha az bedel tüketir.','on_dual_debuff','mixture_efficiency'),
@@ -245,7 +245,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('phantom','Hayalet','Yanılsamalar bırak, hedefin tepkisini çoğalt ve saldırıyı farklı gölgelerden tamamla.','phantom_echo','spirit',[
    A('Hayalet İz','Kendinin bir yankısını hedefin üzerine bırakır. Bir sonraki saldırın yankıdan da gelir.','one','dark',.55,9,'field',{mark:'phantom_echo'}),
    A('Yansıma Değişimi','Yankıyla yer değiştirir; üzerindeki olumsuz etkinin bir kısmını hedefe geri gönderirsin.','one','dark',.35,14,'special',{op:'rogue_mirror_swap',buff:[['evade',2]]}),
-   A('İki Gölgenin Darbesi','Yankıyı tüketerek hedefe iki ayrı açıdan vurur. Kör hedefte ikinci darbe savunmayı deler.','one','dark',.8,21,'finisher',{consume:'phantom_echo',finisher:'echo',hits:2,pierce:.25}),
+   A('İki Gölgenin Darbesi','Yankıyı tüketerek hedefe iki ayrı açıdan vurur. Kör hedefte ikinci darbe savunmayı deler.','one','dark',.8,21,'finisher',{consume:'phantom_echo',finisher:'phantom_echo',hits:2,pierce:.25}),
    A('Boşlukta Kalan','Saldırıdan sonra hayalet kopyan bir tur kalır; sana gelen ilk tek hedef saldırısını üzerine çeker.','self','dark',0,31,'special',{op:'rogue_phantom_guard'})
   ],[
    P('Yankı Ustalığı','Hayalet vuruşu isabet ederse bir sonraki gölge yeteneğinin bekleme süresi kısalır.','on_phantom_hit','echo_cooldown'),
@@ -267,7 +267,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('oracle','Kâhin','Gelecek hamleyi oku, korunmayı önceden hazırla ve tehlikeyi müttefiklere dağıt.','oracle_omen','spirit',[
    A('Kötü Alamet','Bir düşmana alamet koyar. Hedefin bir sonraki saldırısı gerçekleştiğinde alamet patlayıp gücünü düşürür.','one','holy',.35,8,'field',{mark:'oracle_omen'}),
    A('Önsezi','Takımın alacağı bir sonraki doğrudan darbeyi önceden görür; en ağır darbeyi alan müttefike kalkan verir.','allies','holy',0,13,'special',{op:'cleric_foresight',buff:[['shield',2]]}),
-   A('Gelecekten Borç','Alametli hedefin saldırısını geciktirir; gecikme süresince yapılan ilk saldırı kritik fırsat kazanır.','one','wind',.7,19,'finisher',{consume:'oracle_omen',finisher:'echo',st:[['slow',.6,2]]}),
+   A('Gelecekten Borç','Alametli hedefin saldırısını geciktirir; gecikme süresince yapılan ilk saldırı kritik fırsat kazanır.','one','wind',.7,19,'finisher',{consume:'oracle_omen',finisher:'omen_replay',st:[['slow',.6,2]]}),
    A('Kaderin Düğümü','Bir müttefikin düşeceği darbeyi takımın üzerine paylaştırır; tek kişide birikmiş hasarı böler.','allies','holy',0,30,'special',{op:'cleric_fate_knot'})
   ],[
    P('Önceden Görüş','Önseziyle korunan müttefik iyileştirildiğinde kalkanı bir tur uzar.','on_foresight_heal','omen_shield'),
@@ -329,7 +329,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('spearwall','Mızrak Duvarı','Menzilini kullanarak ön hattı sabitle; yaklaşan saldırıyı duvar gibi karşıla.','spear_line','steel',[
    A('Uç Duvarı','Ön safta savunma hattı kurar. Saldırı hazırlayan düşman duvara çarparsa sersemler.','all','phys',.45,10,'field',{mark:'spear_line',st:[['slow',.45,2]]}),
    A('Sabit Mızrak','Savunmaya geçip yaklaşan ilk düşmana karşı delici bir karşılık hazırlarsın.','self','phys',0,13,'stance',{stance:'spearwall',buff:[['defup',3]]}),
-   A('Saf Kırılması','Mızrak hattını ileri iter; hattın önündeki düşmanların savunma düzeni bozulur.','all','phys',.95,21,'finisher',{consume:'spear_line',finisher:'impact',pierce:.35}),
+   A('Saf Kırılması','Mızrak hattını ileri iter; hattın önündeki düşmanların savunma düzeni bozulur.','all','phys',.95,21,'finisher',{consume:'spear_line',finisher:'linebreak',pierce:.35}),
    A('Geçit Tut','Takımın en düşük canlı üyesini mızrak hattının arkasına alır; ona gelen sonraki darbe sana yönelir.','ally','phys',0,31,'special',{op:'lancer_hold_passage',buff:[['shield',2]]})
   ],[
    P('Uzun Uç','Mızrak hattına giren düşmana karşı ilk vuruşun bekleme süresi kısalır.','on_line_entry','long_reach'),
@@ -339,7 +339,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('impaler','Kazıkçı','Hedefi sabitle, kanamasını derinleştir ve delici darbeyle hareket alanını kapat.','impaler_pin','blood',[
    A('Damar Kazığı','Hedefi zemine sabitleyen bir mızrak darbesi indirir; kanama başlatır.','one','phys',1.0,9,'field',{mark:'impaler_pin',st:[['bleed',.65,3],['slow',.45,2]]}),
    A('Yara Açısı','Kanayan hedefin yanından vurur; hedefin savunma güçlendirmesi varsa etkisini parçalar.','one','phys',.8,13,'special',{op:'lancer_wound_angle',pierce:.35}),
-   A('Kazığa Al','Kazık işaretini tüketir. Hedef kaçmaya veya güç toplamaya çalışıyorsa bu eylemi kesip ağır hasar verirsin.','one','phys',1.45,21,'finisher',{consume:'impaler_pin',finisher:'execution',st:[['stun',.28,1]]}),
+   A('Kazığa Al','Kazık işaretini tüketir. Hedef kaçmaya veya güç toplamaya çalışıyorsa bu eylemi kesip ağır hasar verirsin.','one','phys',1.45,21,'finisher',{consume:'impaler_pin',finisher:'pin_execution',st:[['stun',.28,1]]}),
    A('Kanlı Hat','Kanayan hedefin arkasındaki düşmanlara mızrak hattı boyunca delici hasar taşır.','all','phys',.9,32,'special',{op:'lancer_bloodline',pierce:.45})
   ],[
    P('Atardamar Bilgisi','Kanayan hedefe vurduğunda onun iyileştirme aldığı miktar azalır.','on_bleed_hit','healing_cut'),
@@ -349,7 +349,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('tempest','Gök Mızrağı','Mızrak ucunda statik yük biriktir ve isabetleri yıldırım zincirine bağla.','lance_static','storm',[
    A('Şimşek Ucu','Mızrağın ucuna statik yük alır. İlk isabet hedefte iletken iz bırakır.','one','thun',.85,9,'field',{mark:'lance_static'}),
    A('İletken Dönüş','İşaretli hedefe geri dönen mızrak enerjisi yakındaki düşmana sıçrar.','one','thun',.65,14,'special',{op:'lancer_arc_return'}),
-   A('Gök Zinciri','Statik izi tüketerek hedefler arasında üç aşamalı yıldırım zinciri kurar.','all','thun',.95,22,'finisher',{consume:'lance_static',finisher:'chain',st:[['stun',.18,1]]}),
+   A('Gök Zinciri','Statik izi tüketerek hedefler arasında üç aşamalı yıldırım zinciri kurar.','all','thun',.95,22,'finisher',{consume:'lance_static',finisher:'lance_chain',st:[['stun',.18,1]]}),
    A('Fırtına Deliği','Düşmanın savunma hattını elektrik yüküyle açar; elektrikli hedeflerden gelen karşılık hasarı azalır.','all','thun',.8,33,'special',{op:'lancer_storm_breach',st:[['defdn',.35,2]]})
   ],[
    P('Yıldırım Ölçüsü','Zincir isabetleri arttıkça sonraki delici saldırının gücü artar.','on_lightning_chain','storm_scale'),
@@ -391,7 +391,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('stormcaller','Fırtına Çağıran','Rüzgâr ve şimşeği birleştir; doğa alanını yükleyip zincirleme patlat.','druid_tempest','storm',[
    A('Fırtına Tohumu','Hedefin üzerinde küçük bir fırtına tohumu bırakır; başka elementle beslendiğinde büyür.','one','thun',.7,8,'field',{mark:'druid_tempest'}),
    A('Rüzgâr Yönü','Fırtınanın yönünü değiştirerek düşman grubunu zayıf hedefe doğru toplar.','all','wind',.35,13,'special',{op:'druid_wind_shift',st:[['slow',.4,2]]}),
-   A('Şimşek Hasadı','Fırtına tohumunu tüketir ve yüklü hedeflerden yıldırım sıçratır.','all','thun',.95,20,'finisher',{consume:'druid_tempest',finisher:'chain',st:[['stun',.15,1]]}),
+   A('Şimşek Hasadı','Fırtına tohumunu tüketir ve yüklü hedeflerden yıldırım sıçratır.','all','thun',.95,20,'finisher',{consume:'druid_tempest',finisher:'storm_harvest',st:[['stun',.15,1]]}),
    A('Mevsim Fırtınası','Fırtınanın elementini son kullandığın doğa büyüsüne göre değiştirir; alanın etkisi de buna göre evrilir.','all','wind',.8,31,'special',{op:'druid_season_storm'})
   ],[
    P('Bulut Hafızası','Fırtına tohumu bir başka elementle beslendiğinde mana yenilenir.','on_storm_feed','storm_mana'),
@@ -401,7 +401,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('lifegrower','Yaşam Filizi','Şifayı büyüt, fazla yaşamı köke dönüştür ve takımın yaralarını birlikte taşı.','druid_lifebloom','water',[
    A('Yaşam Filizi','Bir müttefike filiz yerleştirir. Filiz sahibi hasar aldığında küçük bir yenilenme başlar.','ally','water',0,9,'field',{mark:'druid_lifebloom',heal:.35,buff:[['regen',2]]}),
    A('Besleyici Yağmur','Takımın üzerindeki yenilenmeleri büyütür; fazla şifa filizlere eklenir.','allies','water',0,14,'special',{op:'druid_nourish_rain',heal:.45}),
-   A('Çiçek Açımı','Filizleri tüketip müttefiklere büyük şifa verir; filiz sahibi olmayanlar daha az alır.','allies','holy',0,21,'finisher',{consume:'druid_lifebloom',finisher:'purify',heal:.75}),
+   A('Çiçek Açımı','Filizleri tüketip müttefiklere büyük şifa verir; filiz sahibi olmayanlar daha az alır.','allies','holy',0,21,'finisher',{consume:'druid_lifebloom',finisher:'bloom_convert',heal:.75}),
    A('Koru Yaşamı','Takımı bir yaşam ağına bağlar. Bir müttefik tam cana ulaştığında fazla şifa diğerine akar.','allies','water',0,33,'special',{op:'druid_grove_life'})
   ],[
    P('Filiz Hafızası','Filiz taşıyan müttefik iyileştirildiğinde kaynak kazanırsın.','on_bloom_heal','bloom_resource'),
@@ -453,7 +453,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('ironfist','Demir Yumruk','Dengeyi boz, sersemletme penceresi aç ve ağır darbeyi doğru anda indir.','monk_stagger','steel',[
    A('Denge Kırığı','Hedefin dengesini sarsar. Üst üste gelen farklı saldırılar sersemletme eşiğini yükseltir.','one','phys',.8,8,'field',{mark:'monk_stagger'}),
    A('Taş Avuç','Düşmanın savunma duruşunu dağıtır; kalkanı varsa etkisini azaltır.','one','phys',1.0,13,'special',{op:'monk_stone_palm',pierce:.3}),
-   A('Dağ Çöküşü','Denge işaretini tüketerek ağır bir avuç darbesi indirir. Sersemlemiş hedefin kontrolü daha uzun sürer.','one','phys',1.55,20,'finisher',{consume:'monk_stagger',finisher:'impact',st:[['stun',.35,1]]}),
+   A('Dağ Çöküşü','Denge işaretini tüketerek ağır bir avuç darbesi indirir. Sersemlemiş hedefin kontrolü daha uzun sürer.','one','phys',1.55,20,'finisher',{consume:'monk_stagger',finisher:'stagger',st:[['stun',.35,1]]}),
    A('Sarsıntı Dalgası','Denge kaybeden hedefin üzerinden çevreye sarsıntı yayar; yakın düşmanların saldırısı kesilir.','all','earth',.8,31,'special',{op:'monk_quake_wave',st:[['slow',.4,2]]})
   ],[
    P('Denge Okuma','Sersemletilmiş hedefe vurduğunda Ki kazanırsın.','on_stun_hit','ki_on_stun'),
@@ -463,7 +463,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('windwalker','Rüzgâr Gezgini','Hareket ve kaçınmayı saldırı temposuna dönüştür; yakalanmadan hedef değiştir.','monk_wind','wind',[
    A('Rüzgâr Eşiği','Bir hedefin yanından geçip rüzgâr izi bırakır; sonraki saldırı hedefe geri döner.','one','wind',.65,8,'field',{mark:'monk_wind'}),
    A('Boşluk Adımı','Saldırıyı tamamen savuşturmayı hedefler; başarılı olursa iki Ki yükü toplarsın.','self','wind',0,12,'special',{op:'monk_void_step',buff:[['evade',2]]}),
-   A('Hortum Dönüşü','Rüzgâr izini tüketerek hedeflerin arasından dönen saldırı yapar; her sıçrama yeni hedef seçer.','all','wind',.85,19,'finisher',{consume:'monk_wind',finisher:'whirl'}),
+   A('Hortum Dönüşü','Rüzgâr izini tüketerek hedeflerin arasından dönen saldırı yapar; her sıçrama yeni hedef seçer.','all','wind',.85,19,'finisher',{consume:'monk_wind',finisher:'wind_vortex'}),
    A('Yere Değmeyen','İki tur boyunca kaçınma sonrası otomatik karşı vuruş yaparsın.','self','wind',0,30,'stance',{stance:'airborne',buff:[['evade',2],['haste',2]]})
   ],[
    P('Rüzgârın Sırrı','Kaçınma başarılı olursa sıradaki saldırının maliyeti azalır.','on_dodge','wind_discount'),
@@ -473,7 +473,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('breathkeeper','Nefes Muhafızı','Nefes döngüsüyle Ki üret; biriktirdiğin gücü savunma veya şifaya dönüştür.','monk_breath','water',[
    A('Dört Vuruş Nefesi','Dört aşamalı nefes döngüsü başlatır. Her tur farklı bir eylem yaparsan Ki katmanlanır.','self','water',0,6,'field',{mark:'monk_breath'}),
    A('Nefes Tut','Ki harcamadan bir tur savunma alırsın; sonraki yeteneğin bekleme süresi kısalır.','self','water',0,9,'special',{op:'monk_hold_breath',buff:[['defup',2]]}),
-   A('Nefes Boşalt','Biriken Ki katmanlarını tüketerek kendini ve düşük canlı bir müttefiki iyileştirir.','allies','water',0,17,'finisher',{consume:'monk_breath',finisher:'purify',heal:.6}),
+   A('Nefes Boşalt','Biriken Ki katmanlarını tüketerek kendini ve düşük canlı bir müttefiki iyileştirir.','allies','water',0,17,'finisher',{consume:'monk_breath',finisher:'breath_release',heal:.6}),
    A('İç Dinginlik','Tüm kötü etkileri temizler; temizlenen her etki bir Ki katmanı olarak saklanır.','self','holy',0,28,'special',{op:'monk_inner_calm',cure:1})
   ],[
    P('Düzenli Nefes','Nefes döngüsünü bozmazsan tur sonunda Ki yenilenir.','on_breath_cycle','breath_ki'),
@@ -515,7 +515,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('bloodguard','Kan Muhafızı','Canını kalkan gibi kullan; alınan darbeyi kanla mühürleyip geri öde.','blood_guard','ward',[
    A('Damar Kalkanı','Canından bir parça koparıp kan kalkanı oluşturur. Kalkan kırıldığında saldırgana kan izi geçer.','self','dark',0,9,'sacrifice',{op:'blood_vein_shield',hpCost:.04,buff:[['shield',3]]}),
    A('Yara Nöbeti','Bir müttefikin aldığı ilk darbeyi üstlenir; hasarın bir bölümü kan havuzuna eklenir.','ally','dark',0,13,'special',{op:'blood_wound_guard'}),
-   A('Kızıl Karşılık','Kan kalkanını tüketerek emilen hasarı saldırgana geri vurur.','one','dark',1.0,20,'finisher',{consume:'blood_guard',finisher:'riposte'}),
+   A('Kızıl Karşılık','Kan kalkanını tüketerek emilen hasarı saldırgana geri vurur.','one','dark',1.0,20,'finisher',{consume:'blood_guard',finisher:'blood_counter'}),
    A('Yaşam Bedeli','Canını düşük seviyede tutarak daha güçlü savunma ve can çalma kazanırsın.','self','dark',0,31,'stance',{stance:'bloodguard',buff:[['defup',3],['regen',2]]})
   ],[
    P('Kan Zırhı','Kan kalkanı kırıldığında bir tur boyunca alınan hasar azalır.','on_blood_shield_break','blood_armor'),
@@ -535,7 +535,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('hemomancer','Kan Büyücüsü','Kan rünleri yaz, yaşam bedeli öde ve rünleri büyü enerjisine dönüştür.','blood_rune','rune',[
    A('Damar Rünü','Hedefin üzerine kan rünü kazır. Rün fiziksel ve karanlık saldırılarla farklı biçimde parlar.','one','dark',.65,9,'field',{mark:'blood_rune',st:[['bleed',.45,3]]}),
    A('Kanın Yazısı','Canından bir parça ödeyerek rünü güçlendirir; rün artık başka rünlerle reaksiyona girer.','self','dark',0,13,'sacrifice',{op:'blood_rune_inscribe',hpCost:.035}),
-   A('Kızıl Denklem','Kan rününü tüketir; hedefteki kanama ve savunma açığı tek bir patlamada birleşir.','one','dark',1.25,20,'finisher',{consume:'blood_rune',finisher:'detonate'}),
+   A('Kızıl Denklem','Kan rününü tüketir; hedefteki kanama ve savunma açığı tek bir patlamada birleşir.','one','dark',1.25,20,'finisher',{consume:'blood_rune',finisher:'blood_rune'}),
    A('Damar Ağı','Tüm düşmanlara rün bağı atar; bir hedefteki kanama diğer hedeflere zayıf yankı gönderir.','all','dark',.75,32,'special',{op:'blood_vein_network',st:[['bleed',.35,2]]})
   ],[
    P('Rün Beslemesi','Can bedeli ödediğinde mana/kan kaynağı yerine rün yükü de kazanırsın.','on_hp_cost','rune_charge'),
@@ -545,7 +545,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('gravebrand','Mezar Damgası','Ölüm ve lanet işaretleriyle hedefin gücünü söndür; düşenlerden karanlık miras al.','grave_mark','shadow',[
    A('Mezar Damgası','Hedefin üzerine ölüm damgası koyar. Hedef güçlendirme aldıkça damga ağırlaşır.','one','dark',.75,9,'field',{mark:'grave_mark',st:[['atkdn',.3,3]]}),
    A('Soğuk Mezar','Damgalı hedefin yenilenmesini durdurur; varsa yenilenme etkisini canına çevirirsin.','one','dark',.5,13,'special',{op:'blood_cold_grave',st:[['slow',.55,2]]}),
-   A('Mezar Açımı','Damgayı tüketerek hedefin üzerindeki yenilenme ve kalkanı söküp karanlık hasara çevirir.','one','dark',1.35,21,'finisher',{consume:'grave_mark',finisher:'siphon',pierce:.35}),
+   A('Mezar Açımı','Damgayı tüketerek hedefin üzerindeki yenilenme ve kalkanı söküp karanlık hasara çevirir.','one','dark',1.35,21,'finisher',{consume:'grave_mark',finisher:'grave_siphon',pierce:.35}),
    A('Ölülerin Borcu','Düşen düşmanların karanlık özünü toplar; öz takımın kaynak kaybını telafi eder.','allies','dark',0,32,'special',{op:'blood_dead_debt'})
   ],[
    P('Mezar Hafızası','Damgalı hedef güçlendirme aldığında saldırı gücünden bir parça kaybeder.','on_mark_buff','grave_suppress'),
@@ -577,7 +577,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('spiritwalker','Ruh Gezgini','Ataların yankısını çağır, ruh yüklerini biriktir ve sonraki büyüye aktar.','ancestor_echo','spirit',[
    A('Ata Fısıltısı','Bir düşmana ata fısıltısı bırakır. Sonraki ruh veya kutsal yetenek yankıyı çağırır.','one','holy',.55,8,'field',{mark:'ancestor_echo'}),
    A('Ruh Geçidi','Bir müttefikin üzerindeki kötü etkiyi ata ruhuna emanet eder; etkisi geçici olarak askıya alınır.','ally','holy',0,13,'special',{op:'shaman_spirit_gate',cure:1}),
-   A('Ataların Yankısı','Fısıltıyı tüketerek önceki element yeteneğinin zayıf bir yankısını tekrarlar.','one','wind',1.05,20,'finisher',{consume:'ancestor_echo',finisher:'echo'}),
+   A('Ataların Yankısı','Fısıltıyı tüketerek önceki element yeteneğinin zayıf bir yankısını tekrarlar.','one','wind',1.05,20,'finisher',{consume:'ancestor_echo',finisher:'ancestor_echo'}),
    A('Soy Zinciri','Ataların gücünü takımın tamamına bağlar; bir müttefik kaynak harcadığında diğeri küçük pay kazanır.','allies','holy',0,31,'special',{op:'shaman_lineage_chain'})
   ],[
    P('Ataların Defteri','Yankı tetiklendiğinde ruh kaynağın yenilenir.','on_ancestor_echo','ancestor_resource'),
@@ -587,7 +587,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('stormcaller','Gök Ayinci','Şimşek yükü kur, hedefler arasında ilet ve fırtına zincirini yönet.','shaman_static','storm',[
    A('Gök Çentiği','Hedefe statik çentik bırakır. Çentik taşıyan düşmanlar birbirine iletken olur.','one','thun',.7,8,'field',{mark:'shaman_static'}),
    A('Fırtına Davulu','Davul ritmiyle statik yükleri hızlandırır; bir sonraki şimşek saldırısı ek hedef bulur.','self','thun',0,13,'special',{op:'shaman_storm_drum',buff:[['haste',1]]}),
-   A('İletken Hasat','Statik çentikleri tüketip şimşeği zincirler; her sıçrama bir sonraki sıçramayı güçlendirir.','all','thun',.85,21,'finisher',{consume:'shaman_static',finisher:'chain',st:[['stun',.18,1]]}),
+   A('İletken Hasat','Statik çentikleri tüketip şimşeği zincirler; her sıçrama bir sonraki sıçramayı güçlendirir.','all','thun',.85,21,'finisher',{consume:'shaman_static',finisher:'conduit_chain',st:[['stun',.18,1]]}),
    A('Gök Gürültüsü Ayini','Fırtına yükünü tek bir hedefe toplayıp bossun saldırı gücünü düşürür.','one','thun',1.35,33,'special',{op:'shaman_thunder_ritual',st:[['atkdn',.45,3]]})
   ],[
    P('Fırtına Sayacı','Her zincir sıçraması sonraki yıldırımın maliyetini düşürür.','on_chain_hit','storm_discount'),
@@ -597,7 +597,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('frostcaller','Kırağı Ayinci','Buz ruhlarıyla hareketi yavaşlat, hedefi mühürle ve donmayı kontrollü kır.','shaman_rime','frost',[
    A('Kırağı İzi','Hedefin üzerine kırağı izi koyar. Ateş yeteneği izini buharlaştırır, fiziksel darbe dondurur.','one','ice',.65,8,'field',{mark:'shaman_rime',st:[['slow',.7,3]]}),
    A('Buz Soluğu','Tüm takımın üzerindeki yanmayı ve zehri temizler; temizlenen etkileri soğuk zırha çevirir.','allies','ice',0,14,'special',{op:'shaman_frost_breath',cure:1,buff:[['defup',2]]}),
-   A('Kırağı Kırımı','Kırağı izini tüketip donmuş hedefi parçalar; donmamışsa onu dondurmaya çalışır.','one','ice',1.15,20,'finisher',{consume:'shaman_rime',finisher:'shatter',st:[['freeze',.25,1]]}),
+   A('Kırağı Kırımı','Kırağı izini tüketip donmuş hedefi parçalar; donmamışsa onu dondurmaya çalışır.','one','ice',1.15,20,'finisher',{consume:'shaman_rime',finisher:'freeze_burst',st:[['freeze',.25,1]]}),
    A('Sessiz Kar','Düşman grubunu kar örtüsüne alır; yavaşlamış hedeflerin kaynak yenilenmesini azaltır.','all','ice',.6,31,'special',{op:'shaman_silent_snow',st:[['slow',.6,3]]})
   ],[
    P('Buz Hafızası','Donmayı kırdığında mana/ruh kaynağı yenilersin.','on_freeze_shatter','frost_resource'),
@@ -617,7 +617,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('flamekeeper','Alev Koruyucu','Alev yükünü kontrol et; takımına zarar vermeden köz patlaması ve koruma üret.','shaman_cinder','fire',[
    A('Köz Çanağı','Bir hedefin üzerinde kontrollü köz biriktirir. Köz üç tur içinde tüketilmezse küçük patlama yapar.','one','fire',.7,8,'field',{mark:'shaman_cinder',st:[['burn',.35,3]]}),
    A('Kül Serpiştir','Yanmakta olan hedefin yanma etkisini takım üzerindeki yanma direncine dönüştürür.','allies','fire',0,13,'special',{op:'shaman_ash_sprinkle',buff:[['defup',2]]}),
-   A('Kor Patlaması','Köz işaretini tüketir; patlama yakındaki hedeflere yayılır ve bir müttefiki iyileştirir.','all','fire',.9,20,'finisher',{consume:'shaman_cinder',finisher:'blast',heal:.18}),
+   A('Kor Patlaması','Köz işaretini tüketir; patlama yakındaki hedeflere yayılır ve bir müttefiki iyileştirir.','all','fire',.9,20,'finisher',{consume:'shaman_cinder',finisher:'cinder_circle',heal:.18}),
    A('Ateş Çemberi','Takımın etrafında kor çemberi kurar. İlk saldıran düşman yanar; takımın aldığı soğuk etkileri silinir.','allies','fire',0,32,'special',{op:'shaman_fire_circle',cure:1})
   ],[
    P('Köz Hafızası','Köz patlaması bir hedefi öldürürse ateş çanağı bir sonraki hedefe aktarılır.','on_cinder_kill','cinder_transfer'),
