@@ -95,7 +95,7 @@
   mark:['Keskin Nişan','Delici Uç','Kartal Gözü','İlk Atış','Avcı Gücü','Odak Akışı','Çevik Göz','Büyük Av','Yaralı Takibi'],
   rune:['Rün Okuması','Mühür Hassasiyeti','Rün Akışı','Element Gücü','Kritik Formül','Köz Hasadı','Delici Çizgi','Arkan Odak','Kadim Miras'],
   ward:['Çelik Omuz','Taş Gövde','Karşılık Refleksi','Dikenli Kabuk','Nöbet Yenilenmesi','Muhafız Akışı','Sancak Gücü','Son Direnç','Kale Mirası'],
-  heal:['Şifacı Eli','Ruh Akışı','Yaşam Bedenİ','Koruyucu Dua','Yenilenme','Simya Bilgisi','Can Bağı','İnanç Gözü','Kutsal Miras'],
+  heal:['Şifacı Eli','Ruh Akışı','Yaşam Bedeni','Koruyucu Dua','Yenilenme','Simya Bilgisi','Can Bağı','İnanç Gözü','Kutsal Miras'],
   totem:['Ruh Akışı','Toprak Yenilenmesi','Şifalı Totem','Kök Kalkanı','Kadim Beden','Element Totemi','Ruhsal İrade','Ata Gücü','Totem Mirası'],
   echo:['Zihin Akışı','Kuvvetli Yankı','Keskin Hafıza','Element Rezonansı','İlk Kıvılcım','Delici Yankı','Büyü İradesi','Arkan Güç','Yıldız Mirası'],
   combo:['Keskin Ritim','Çift El','Hızlı Ayak','Kaçış Refleksi','Saldırı Akışı','Nefes Kontrolü','Kritik Dansı','Delici Seri','Usta Mirası'],
@@ -156,6 +156,10 @@
     if(role==='shock')st('stun',.22,1);
     if(role==='slowHit')st('slow',.78,3);
     if(role==='strike'&&mode==='bleed')st('bleed',.36,2);
+    if(role==='strike'&&mode==='echo')st('defdn',.32,2);
+    if(role==='strike'&&mode==='combo')st('bleed',.3,2);
+    if(role==='strike'&&mode==='stance')st('defdn',.32,2);
+    if(role==='chain')st('slow',.38,2);
     break;
    case 'guard':set('self');s.buff=[['defup',3],['shield',2]];break;
    case 'spread':case 'spreadPoison':case 'spreadBlind':case 'spreadMark':case 'aoeSlow':case 'aoeTrap':case 'plague':case 'aoeBleed':case 'packAttack':
@@ -166,6 +170,7 @@
    case 'consume':case 'consumeMark':case 'consumeTotem':case 'detonate':case 'shatter':case 'trigger':case 'harvest':case 'consumeHeal':case 'shadowBurst':case 'echoBurst':case 'comboBurst':
     set('one',1.42);s.det=[role==='consumeMark'?'defdn':role==='consumeHeal'||role==='harvest'?'bleed':role==='shadowBurst'?'blind':role==='shatter'?'slow':role==='consumeTotem'?'slow':status,.28];
     if(role==='consumeHeal'||role==='harvest'||mode==='drain')s.drain=1;
+    s._pathMeta.consumeState=mode;
     break;
    case 'resource':set('self');s.mpgain=.18;s.buff=[['focus',2]];break;
    case 'rally':case 'teamBuff':case 'teamRally':set('allies');s.buff=[['atkup',2],['defup',1]];break;
@@ -195,6 +200,7 @@
    case 'mark':set('one',.58);st('defdn',.48,3);s._pathMeta.applyState='mark';break;
    case 'rune':set('one',.78);st(status,.7,3);s._pathMeta.applyState='rune';break;
    case 'elementSwitch':set('self');s.buff=[['focus',2],['atkup',1]];s._pathMeta.elementSwitch=1;break;
+   case 'delayed':set('self');s.buff=[['focus',2]];s._pathMeta.echoNext=1;break;
    case 'totem':set('allies');s.buff=[['regen',3],['defup',1]];s._pathMeta.applyState='totem';break;
    case 'interrupt':set('one',.72);st('slow',.5,2);s._pathMeta.interrupt=1;break;
    case 'counter':set('self');s.buff=[['shield',2],['defup',2]];s._pathMeta.counter=1;break;
@@ -208,6 +214,8 @@
    case 'drain':set('one',.9);s.drain=1;break;
    case 'aoeDrain':set('all',.42);s.drain=1;break;
    case 'petStrike':case 'pairStrike':set('one',.88);s._pathMeta.petStrike=role;break;
+   case 'harvest':set('one',1.35);s.det=['bleed',.3];s.drain=1;break;
+   case 'leech':set('one',.86);s.drain=1;break;
    case 'petBoost':set('allies');s.buff=[['atkup',2],['haste',1]];break;
    case 'hunt':set('one',.7);st('defdn',.7,3);s._pathMeta.applyState='mark';break;
    case 'stun':set('one',.62);st('stun',.26,1);break;
@@ -302,7 +310,10 @@
    multi:'Tek hedefe üç hızlı vuruş yapar; her vuruş ayrı isabet kontrolünden geçer.',
    drain:'Tek hedefe karanlık darbe indirir; verdiğin hasarın %40 kadarını canına çevirirsin.',
    aoeDrain:'Tüm düşmanlardan düşük miktarda can emer; kalabalığa karşı verimlidir.',
-   petStrike:'Yoldaşın aynı hedefe ek vuruş yapar; yoldaşın saldırı gücü kullanılır.',
+   leech:'Tek hedefe karanlık darbe indirir; verdiğin hasarın %40 kadarını canına çevirirsin.',
+   harvest:'Kanama etkisini tüketir; kalan süre uzunsa hasat hasarı artar ve can kazanırsın.',
+   delayed:'Yankı hazırlar; sonraki saldırın hasarının %20 kadarını ikinci bir darbe olarak tekrarlar.',
+   petStrike:'Yoldaşın aynı hedefe ek vuruş yapar; yoldaşın yoksa küçük bir ruh yankısı vurur.',
    pairStrike:'Sen ve en güçlü müttefikin aynı hedefe vurursunuz.',
    hunt:'Av işareti bırakır; takip saldırıları işaretli hedefin savunmasını daha kolay aşar.',
    bloodPrice:'Canının %3.5 kadarını ödeyerek kanlı darbe indirirsin; hasarın bir kısmı geri döner.',
@@ -416,7 +427,8 @@
    if(['crit','critd','spd','eva'].includes(stat))return '+'+v.toFixed(1)+(stat==='crit'||stat==='eva'?' puan':'');
    return '+'+(v*100).toFixed(1)+'%';
   };
-  const extra='<p class="mt">Şu an: '+(rank?show(Object.fromEntries(Object.entries(N._reforgeFx).map(([k,v])=>[k,typeof v==='number'?v*rank:v]))):'0')+'<br>Sonraki kademe: '+show(N._reforgeFx)+'</p>';
+  const scaled=Object.fromEntries(Object.entries(N._reforgeFx).map(([k,v])=>[k,typeof v==='number'?v*rank:v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([a,b])=>[a,b*rank])):v]));
+  const extra='<p class="mt">Şu an: '+(rank?show(scaled):'0')+'<br>Sonraki kademe: '+show(N._reforgeFx)+'</p>';
   const at=h.lastIndexOf('</div>');return at>=0?h.slice(0,at)+extra+h.slice(at):h+extra;
  };
  // Existing skills with placeholder-sized descriptions receive a concise, mechanic-aware explanation.
@@ -476,14 +488,16 @@
   if(!meta||!u||!G.bt)return;
   const tg=targetsOf(u,use,picked).filter(t=>t&&t.side!==u.side&&t.alive);
   if(meta.elementSwitch)u._pathElementNext=meta.el==='fire'?'ice':meta.el==='ice'?'thun':meta.el==='thun'?'earth':'fire';
+  if(meta.consumeState)for(const t of tg)if(t._pathStates)delete t._pathStates[meta.consumeState];
   if(meta.echoNext)u._pathEcho=2;
   if(u._pathEcho>0&&meta.role!=='delayed'&&use.pow>0){const echoDamage=Math.max(1,Math.round(u.atk*use.pow*.2));const echoTarget=tg[0];if(echoTarget){await dealRaw(echoTarget,echoDamage,'#a98be8',null);fxAt(echoTarget,'holy',.5)}u._pathEcho=0}
-  if(meta.applyState){
+  if(meta.applyState==='totem'){u._pathStates=u._pathStates||{};u._pathStates.totem={stacks:1,turns:3,el:meta.el,icon:'S_Earth02',label:'Totem Alanı',desc:'Totem 3 tur sürer; bu süre içinde takımın yenilenme ve savunma kazanır.'}}
+  if(meta.applyState&&meta.applyState!=='totem'){
    const key=meta.applyState,icon=MODE_ICON[meta.mode]||MODE_ICON.rune;
    for(const t of tg){t._pathStates=t._pathStates||{};const q=t._pathStates[key]||{stacks:0,turns:0};q.stacks=Math.min(4,q.stacks+1);q.turns=Math.max(q.turns,3);q.el=meta.el;q.icon=icon;q.label=key==='mark'?'Av İşareti':key==='trap'?'Kapan İzi':key==='rune'?(ELEMENT_NAME[meta.el]||'Element')+' Rünü':'Totem İzi';q.desc=key==='mark'?'İşaret 3 tur kalır; işaretli hedefe yapılan bitirici vuruş ek hasar kazanır.':key==='trap'?'Kapan 3 tur kalır; yavaşlayan hedefleri kontrol ve takip saldırılarına açık bırakır.':key==='rune'?'Rün 3 tur kalır; rün tüketen vuruşlar yük başına ek hasar verir.':'Totem bağı 3 tur sürer; destek yetenekleri bu hedefin üzerinde güçlenir.';t._pathStates[key]=q}
   }
   if(meta.interrupt)for(const t of tg)if(t.charging){t.charging=null;popup(t,'HAZIRLIK BOZULDU','#e5c57a',14);fxAt(t,'earth',.55)}
-  if(meta.petStrike&&tg.length){const ally=(G.bt.heroes||[]).filter(a=>a.alive&&!a.isP).sort((a,b)=>b.atk-a.atk)[0];if(ally){const d=Math.max(1,Math.round(ally.atk*(meta.petStrike==='pairStrike'?.42:.3)));await dealRaw(tg[0],d,'#b6db9a',null);fxAt(tg[0],'wind',.45)}}
+  if(meta.petStrike&&tg.length){const ally=(G.bt.heroes||[]).filter(a=>a.alive&&!a.isP).sort((a,b)=>b.atk-a.atk)[0];const source=ally||u;const d=Math.max(1,Math.round(source.atk*(meta.petStrike==='pairStrike'?.42:ally?.3:.2)));await dealRaw(tg[0],d,'#b6db9a',null);fxAt(tg[0],'wind',.45)}
   if(meta.role==='hunt'&&tg.length){const t=tg[0];t._pathStates=t._pathStates||{};t._pathStates.mark={stacks:1,turns:3,el:meta.el,icon:'S_Bow01',label:'Av İşareti',desc:'Avcı işareti 3 tur kalır; hedefe karşı takip ve infaz hasarı artar.'}}
  };
  const _end=endTurn;
