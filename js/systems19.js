@@ -76,7 +76,7 @@
   for(const k of profKeys){const P=profGet(k),need=8+P.lv*7,pct=Math.min(100,P.xp/need*100);h+='<div class="prof19-skill"><div class="prof19-skilltop"><b>'+PROFN[k]+'</b><strong>Sv. '+P.lv+'</strong></div><div class="prof19-track"><i style="width:'+pct+'%"></i></div><small>'+Math.floor(P.xp)+' / '+need+' XP</small></div>'}
   return h+'</div>';
  }
- function matLine(mats){return Object.entries(mats||{}).map(([m,n])=>'<span class="'+((G.p.mats[m]||0)>=n?'ok':'dn')+'">'+n+' × '+escP(m)+' <i>('+((G.p.mats[m]||0))+')</i></span>').join('');}
+ function matLine(mats){return Object.entries(mats||{}).map(([m,n])=>{let have=G.p.mats[m]||0;if(m.startsWith('Balık · ')){const ix=FRAR.findIndex(x=>m.includes(x));if(ix>=0)have=fishHave(G.p,ix,m.includes('+')?4:ix)}return '<span class="'+(have>=n?'ok':'dn')+'">'+n+' × '+escP(m)+' <i>('+have+')</i></span>'}).join('')}
  function recipeCard(name,desc,lv,mats,gold,action,can,locked){
   return '<article class="prof19-card'+(can?' ready':'')+'"><div class="prof19-cardtop"><div><small>GEREKLİ MESLEK SEVİYESİ · '+lv+'</small><h3>'+escP(name)+'</h3></div><span class="prof19-mark">✧</span></div><p>'+escP(desc||'Atölye tarifi')+'</p><div class="prof19-cost">'+matLine(mats)+'<span class="gold">◈ '+fmtN(gold)+' altın</span></div><div class="prof19-cardfoot">'+(locked?'<em>Seviye '+lv+' olduğunda açılır</em>':'<button class="btn sm '+(can?'gold':'')+'" data-act="'+action+'"'+(can?'':' disabled')+'>Üret</button>')+'</div></article>';
  }
