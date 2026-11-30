@@ -91,6 +91,7 @@ for(const cls in CTAL)CTAL[cls].forEach((B,bi)=>{const nodes=[];const P=B.p;cons
    defSk(cls,[[sid,A[0],lv,cost,A[1],A[2],A[3]]],'tal');SKX[sid].tn=nid;SKX[sid].talB=B.n;
   }
  }
+}); // CTAL[cls].forEach
 for(const c in SK)SK[c].length=0;for(const id in SKX){const s=SKX[id];(SK[s.cls]=SK[s.cls]||[]).push(s)}for(const c in SK)SK[c].sort((a,b)=>a.lv-b.lv);
 // Ağaç puanı: Sv 5'ten itibaren seviye başı 1 + her 3 Gök Parçası 1
 talPts=p=>Math.max(0,p.lvl-9)+Math.floor(Object.keys(p.shards||{}).length/3);
