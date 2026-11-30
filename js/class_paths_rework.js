@@ -602,32 +602,133 @@
   for(const B of T9[cls]||[])for(const N of B.nodes||[])if(N.act&&SKX[N.act])N.lv=SKX[N.act].lv;
  }
  // Cross-path combo and path-specific state mechanics.
+ const _traitCalc=calcHit;
+ calcHit=function(a,t,spec,el){
+  let use=spec;
+  if(a&&a.isP&&spec&&spec.exec){
+   const add=pathTraitTotal(a,'executeThreshold');if(add)use=Object.assign({},spec,{exec:Math.min(.8,spec.exec+add)});
+  }
+  const r=_traitCalc.apply(this,[a,t,use,el]);
+  if(!r||r.miss||!r.d)return r;
+  if(a&&a.isP){
+   let mult=1;
+   for(const k of Object.keys(t.st||{}))if(t.st[k]>0)mult+=pathTraitTotal(a,'condDamage',k);
+   if(t._pathStates)for(const k of Object.keys(t._pathStates)){const q=t._pathStates[k];if(q&&q.turns>0)mult+=pathTraitTotal(a,'condDamage',k)}
+   if(spec&&spec._pathCrossCombo)mult+=pathTraitTotal(a,'comboDamage');
+   if(spec&&spec.hits>1)mult+=pathTraitTotal(a,'multiHitDamage');
+   if(spec&&spec._pathMeta&&spec._pathMeta.petStrike)mult+=pathTraitTotal(a,'companionDamage');
+   if(a._pathEcho>0)mult+=pathTraitTotal(a,'echoDamage');
+   if(a.hp<a.maxHp*.4)mult+=pathTraitTotal(a,'lowHealthDamage')+pathTraitTotal(a,'bloodDamage');
+   if(spec&&spec.exec&&t.hp/t.maxHp<spec.exec)mult+=pathTraitTotal(a,'executeDamage');
+   if(mult!==1)r.d=Math.max(1,Math.round(r.d*mult));
+  }
+  if(t&&t.isP){
+   let reduction=pathTraitTotal(t,'damageReduction');
+   if(t.hp<t.maxHp*.35)reduction+=pathTraitTotal(t,'lowHealthGuard');
+   if(reduction>0)r.d=Math.max(1,Math.round(r.d*(1-Math.min(.35,reduction))));
+   const counter=pathTraitTotal(t,'counterDamage');
+   if(counter>0&&a&&a.side==='e')t._pathCounter={source:a,amount:Math.max(1,Math.round(r.d*counter)),resource:pathTraitTotal(t,'resourceOnBlock')};
+  }
+  return r;
+ };
+ const _traitApplySt=applySt;
+ applySt=function(t,spec,src){
+  if(!src||!src.isP||!spec||!spec.st)return _traitApplySt.apply(this,arguments);
+  let changed=false;
+  const st=spec.st.map(x=>{
+   const extra=pathTraitTotal(src,'statusDuration',x[0]);
+   if(extra<=0)return x;
+   changed=true;return [x[0],x[1],(x[2]||1)+Math.floor(extra+.5)];
+  });
+  return _traitApplySt.apply(this,changed?[t,Object.assign({},spec,{st}),src]:arguments);
+ };
+ const _traitHeal=healUnit;
+ healUnit=async function(t,h){
+  const src=G.bt&&G.bt.active;
+  if(src&&src.isP)h*=1+pathTraitTotal(src,'healAmp');
+  if(t&&t.st&&t.st.regen)h*=1+pathTraitTotal(t,'regenAmp');
+  return _traitHeal.apply(this,[t,h]);
+ };
  const _do=doSpec;
  doSpec=async function(u,spec,label,picked){
-  let use=spec,meta=spec&&spec._pathMeta;
+  const bt=G.bt;
+  let use=spec,meta=spec&&spec._pathMeta,cross=false;
+  const before=bt?bt.foes.map(t=>({t,hp:t.hp,st:Object.assign({},t.st||{}),paths:Object.assign({},t._pathStates||{})})):[];
+  const killsBefore=bt&&bt.kills?bt.kills.length:0;
   if(meta&&u&&u.isP){
-   const different=!!u._classPathLast&&u._classPathLast!==meta.path&&(u._classPathTurns||0)>0;
+   cross=!!u._classPathLast&&u._classPathLast!==meta.path&&(u._classPathTurns||0)>0;
    use=Object.assign({},spec);
-   if(different&&use.pow>0){use.pow*=1.1;use._pathCrossCombo=1;u.mp=Math.min(u.maxMp,u.mp+Math.max(1,Math.round(u.maxMp*.035)))}
+   if(cross&&use.pow>0){use.pow*=1.1;use._pathCrossCombo=1;u.mp=Math.min(u.maxMp,u.mp+Math.max(1,Math.round(u.maxMp*(.035+pathTraitTotal(u,'resourceOnCombo')))))}
    u._classPathLast=meta.path;u._classPathTurns=3;
    if(u._pathElementNext&&use.pow>0&&meta.role!=='ultimate'){use.el=u._pathElementNext;u._pathElementNext=null}
-   if(meta.hpCost){const pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*meta.hpCost));u.hp-=pay;popup(u,'-'+pay+' can','#c85a69',15);fxAt(u,'dark',.45)}
+   if(u._pathEcho>0&&use.pow>0)use.critB=(use.critB||0)+Math.round(pathTraitTotal(u,'critAfterEcho')*100);
+   if(meta.hpCost){
+    const reduction=pathTraitTotal(u,'hpCostReduction'),pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*meta.hpCost*(1-reduction)));
+    u.hp-=pay;u._pathBloodPaid=pay;popup(u,'-'+pay+' can','#c85a69',15);fxAt(u,'dark',.45)
+   }
   }
   await _do.apply(this,[u,use,label,picked]);
-  if(!meta||!u||!G.bt)return;
+  if(!G.bt||!u)return;
+  // Karşılık pasifleri düşmanın hamlesinden hemen sonra tetiklenir.
+  if(u.side==='e')for(const h of G.bt.heroes||[]){
+   const q=h._pathCounter;
+   if(q&&q.source===u&&u.alive){await dealRaw(u,q.amount,'#d7a16e','Karşılık');if(q.resource)h.mp=Math.min(h.maxMp,h.mp+Math.round(h.maxMp*q.resource));delete h._pathCounter}
+  }
   const tg=targetsOf(u,use,picked).filter(t=>t&&t.side!==u.side&&t.alive);
+  if(u.isP){
+   let extraHeal=0,extraMp=0,totalDamage=0;
+   for(const q of before){
+    const damage=Math.max(0,q.hp-q.t.hp);if(!damage)continue;totalDamage+=damage;
+    for(const trait of pathTraitEntries(u,'statusLeech'))if((q.st[trait.state]||0)>0||(q.paths[trait.state]&&q.paths[trait.state].turns>0))extraHeal+=damage*trait.value;
+    for(const trait of pathTraitEntries(u,'resourceOnStatus'))if((q.st[trait.state]||0)>0||(q.paths[trait.state]&&q.paths[trait.state].turns>0))extraMp+=u.maxMp*trait.value;
+   }
+   if(use&&use.drain&&totalDamage>0)extraHeal+=totalDamage*pathTraitTotal(u,'drainAmp');
+   if(bt.kills&&bt.kills.length>killsBefore){
+    extraHeal+=u.maxHp*pathTraitTotal(u,'killHeal');extraMp+=u.maxMp*pathTraitTotal(u,'resourceOnKill');
+   }
+   if(meta&&meta.petStrike&&tg.length){
+    const ally=(bt.heroes||[]).filter(a=>a.alive&&!a.isP).sort((a,b)=>b.atk-a.atk)[0],source=ally||u;
+    const d=Math.max(1,Math.round(source.atk*(meta.petStrike==='pairStrike'?.42:ally?.3:.2)*(1+pathTraitTotal(u,'companionDamage'))));
+    await dealRaw(tg[0],d,'#b6db9a',null);fxAt(tg[0],'wind',.45);
+    extraHeal+=u.maxHp*pathTraitTotal(u,'petHeal');extraMp+=u.maxMp*pathTraitTotal(u,'resourceOnPet');
+   }
+   if(use&&use.heal){
+    const healed=targetsOf(u,use,picked).filter(t=>t&&t.side===u.side&&t.alive);
+    if(pathTraitTotal(u,'shieldOnHeal')>0)for(const t of healed)addBuff(t,'shield',1);
+    extraMp+=u.maxMp*pathTraitTotal(u,'resourceOnHeal');
+   }
+   if(extraHeal>0)await healUnit(u,extraHeal);
+   if(extraMp>0)u.mp=Math.min(u.maxMp,u.mp+Math.round(extraMp));
+  }
+  if(!meta)return;
   if(meta.elementSwitch)u._pathElementNext=meta.el==='fire'?'ice':meta.el==='ice'?'thun':meta.el==='thun'?'earth':'fire';
   if(meta.consumeState)for(const t of tg)if(t._pathStates)delete t._pathStates[meta.consumeState];
   if(meta.echoNext)u._pathEcho=2;
-  if(u._pathEcho>0&&meta.role!=='delayed'&&use.pow>0){const echoDamage=Math.max(1,Math.round(u.atk*use.pow*.2));const echoTarget=tg[0];if(echoTarget){await dealRaw(echoTarget,echoDamage,'#a98be8',null);fxAt(echoTarget,'holy',.5)}u._pathEcho=0}
-  if(meta.applyState==='totem'){u._pathStates=u._pathStates||{};u._pathStates.totem={stacks:1,turns:3,el:meta.el,icon:'S_Earth02',label:'Totem Alanı',desc:'Totem 3 tur sürer; bu süre içinde takımın yenilenme ve savunma kazanır.'}}
+  if(u._pathEcho>0&&meta.role!=='delayed'&&use.pow>0){
+   const echoDamage=Math.max(1,Math.round(u.atk*use.pow*.2*(1+pathTraitTotal(u,'echoDamage')))),echoTarget=tg[0];
+   if(echoTarget){await dealRaw(echoTarget,echoDamage,'#a98be8',null);fxAt(echoTarget,'holy',.5)}
+   u._pathEcho=0;
+   const echoResource=pathTraitTotal(u,'resourceOnEcho');if(echoResource)u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*echoResource));
+  }
+  if(meta.applyState==='totem'){
+   u._pathStates=u._pathStates||{};
+   u._pathStates.totem={stacks:1,turns:3+Math.floor(pathTraitTotal(u,'totemDuration')+.5),el:meta.el,icon:'S_Earth02',label:'Totem Alanı',desc:'Totem 3 tur sürer; bu süre içinde takımın yenilenme ve savunma kazanır.'}
+  }
   if(meta.applyState&&meta.applyState!=='totem'){
    const key=meta.applyState,icon=MODE_ICON[meta.mode]||MODE_ICON.rune;
-   for(const t of tg){t._pathStates=t._pathStates||{};const q=t._pathStates[key]||{stacks:0,turns:0};q.stacks=Math.min(4,q.stacks+1);q.turns=Math.max(q.turns,3);q.el=meta.el;q.icon=icon;q.label=key==='mark'?'Av İşareti':key==='trap'?'Kapan İzi':key==='rune'?(ELEMENT_NAME[meta.el]||'Element')+' Rünü':'Totem İzi';q.desc=key==='mark'?'İşaret 3 tur kalır; işaretli hedefe yapılan bitirici vuruş ek hasar kazanır.':key==='trap'?'Kapan 3 tur kalır; yavaşlayan hedefleri kontrol ve takip saldırılarına açık bırakır.':key==='rune'?'Rün 3 tur kalır; rün tüketen vuruşlar yük başına ek hasar verir.':'Totem bağı 3 tur sürer; destek yetenekleri bu hedefin üzerinde güçlenir.';t._pathStates[key]=q}
+   for(const t of tg){
+    t._pathStates=t._pathStates||{};const q=t._pathStates[key]||{stacks:0,turns:0};
+    q.stacks=Math.min(4,q.stacks+1);q.turns=Math.max(q.turns,3);q.el=meta.el;q.icon=icon;
+    q.label=key==='mark'?'Av İşareti':key==='trap'?'Kapan İzi':key==='rune'?(ELEMENT_NAME[meta.el]||'Element')+' Rünü':'Totem İzi';
+    q.desc=key==='mark'?'İşaret 3 tur kalır; işaretli hedefe yapılan bitirici vuruş ek hasar kazanır.':key==='trap'?'Kapan 3 tur kalır; yavaşlayan hedefleri kontrol ve takip saldırılarına açık bırakır.':key==='rune'?'Üç tur süren element mührü bırakır; Rün Patlaması mührü tüketip ek hasar verir.':'Totem bağı 3 tur sürer; destek yetenekleri bu hedefin üzerinde güçlenir.';
+    t._pathStates[key]=q
+   }
   }
   if(meta.interrupt)for(const t of tg)if(t.charging){t.charging=null;popup(t,'HAZIRLIK BOZULDU','#e5c57a',14);fxAt(t,'earth',.55)}
-  if(meta.petStrike&&tg.length){const ally=(G.bt.heroes||[]).filter(a=>a.alive&&!a.isP).sort((a,b)=>b.atk-a.atk)[0];const source=ally||u;const d=Math.max(1,Math.round(source.atk*(meta.petStrike==='pairStrike'?.42:ally?.3:.2)));await dealRaw(tg[0],d,'#b6db9a',null);fxAt(tg[0],'wind',.45)}
-  if(meta.role==='hunt'&&tg.length){const t=tg[0];t._pathStates=t._pathStates||{};t._pathStates.mark={stacks:1,turns:3,el:meta.el,icon:'S_Bow01',label:'Av İşareti',desc:'Avcı işareti 3 tur kalır; hedefe karşı takip ve infaz hasarı artar.'}}
+  if(meta.role==='hunt'&&tg.length){
+   const t=tg[0];t._pathStates=t._pathStates||{};
+   t._pathStates.mark={stacks:1,turns:3,el:meta.el,icon:'S_Bow01',label:'Av İşareti',desc:'Avcı işareti 3 tur kalır; hedefe karşı takip ve infaz hasarı artar.'}
+  }
  };
  const _end=endTurn;
  endTurn=function(u){
@@ -635,6 +736,8 @@
   if(!u)return;
   if(u._classPathTurns>0)u._classPathTurns--;
   if(u._pathStates)for(const k of Object.keys(u._pathStates)){const s=u._pathStates[k];s.turns--;if(s.turns<=0)delete u._pathStates[k]}
+  const resource=pathTraitTotal(u,'resourcePerTurn');
+  if(resource&&u.isP&&u.mp!==undefined)u.mp=Math.min(u.maxMp,u.mp+Math.max(1,Math.round(u.maxMp*resource)));
  };
  // Display custom class states as atlas icons with concise hover text.
  const _draw=drawBattle;
