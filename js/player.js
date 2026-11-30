@@ -7,7 +7,7 @@ function recalc(p){
  const E={str:p.base.str+g.str,agi:p.base.agi+g.agi,int:p.base.int+g.int,vit:p.base.vit+g.vit};p.E=E;
  p.atk=Math.round(C.atk+E[C.primary]*1.5+(C.primary!=='str'?E.str*.4:0)+(C.primary!=='int'?E.int*.3:0)+p.lvl*2+g.atk);
  p.maxHp=Math.round(C.hp+E.vit*8+(p.lvl-1)*15+g.hp);
- p.maxMp=Math.round(C.mp+E.int*3.5+(p.lvl-1)*4+g.mp);
+ p.maxMp=p.cls==='warrior'?100:Math.round(C.mp+E.int*3.5+(p.lvl-1)*4+g.mp);
  p.def=Math.round(4+g.def+E.agi*.3+E.vit*.4+E.str*.2+p.lvl*1.2);
  p.crit=Math.min(75,5+E.agi*.25+g.crit);p.critd=50+g.critd;
  p.spd=C.spd+E.agi*.25+g.spd;p.life=Math.min(25,g.life);p.eva=Math.min(35,g.eva);p.regen=g.regen;p.xpB=g.xp;p.goldB=g.gold;
@@ -27,12 +27,12 @@ function allyStats(id,L){const A=ALLY[id],aa=G.p&&G.p.allies&&G.p.allies[id],m=(
 function allySlots(p){return p.lvl>=55?3:p.lvl>=30?2:1}
 function newPlayer(cls,name,look){
  const C=CLS[cls];
- const p={v:4,cls,name,look,lvl:1,xp:0,gold:50,base:{...C.base},pts:0,eq:{},bag:[],pot:{hp:5,mp:3,cure:2,rev:1,elixir:0},q:{},qdone:[],zone:0,x:0,y:0,hp:1,mp:1,
+ const p={v:4,cls,name,look,lvl:1,xp:0,gold:50,base:{...C.base},pts:0,eq:{},bag:[],pot:{hp:5,mp:3,cure:2,rev:1,elixir:0},q:{},qdone:[],zone:0,x:0,y:0,hp:1,mp:cls==='warrior'?0:1,
   allies:{},team:[],summons:[],bes:{},opened:[],visited:[0],bossK:{},mats:{},rareK:{},wbK:{},limit:0,kills:0,battles:0,play:0,
   face:2,walk:0,dest:null,target:null,pend:null,stuck:0,safeT:0,sk:{},load:[],ps:{},psl:[],sub:null,awk:false,cq:null,ach:{},rep:{},daily:null};
  const first=SK[cls].filter(s=>s.lv<=1);for(const s of first){p.sk[s.id]=1;p.load.push(s.id)}
  p.eq.weapon=genItem(1,0,'weapon',cls);p.eq.chest=genItem(1,0,'chest',cls);p.eq.legs=genItem(1,0,'legs',cls);
- recalc(p);p.hp=p.maxHp;p.mp=p.maxMp;return p;
+ recalc(p);p.hp=p.maxHp;p.mp=cls==='warrior'?0:p.maxMp;return p;
 }
 const SAVEKEY=s=>'eldoria_v4_s'+s;
 const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','limit','kills','battles','play','mats','rareK','wbK','sk','load','ps','psl','sub','awk','cq','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','tal','daily','invN','reacN','dailyN','skm','shards','vistas','fishN','fishLeg','mount','mounts','rcp'];
@@ -51,7 +51,7 @@ function xpFor(d,L,elite,pl){let x=(d.xp||1)*need(L)/36*(elite?2.5:1)*(d.rare?6:
 function goldFor(d,L,elite){return Math.round((d.g||1)*(2+L*1.3)*(elite?3:1)*(d.rare?8:1)*(d.fb?14:1)*(d.boss?9:1)*(d.evt?4:1)*rnd(.8,1.25))}
 function addXp(n){
  const p=G.p;if(p.lvl>=MAXLV)return 0;p.xp+=Math.round(n*(1+(p.xpB||0)/100));let ups=0;
- while(p.lvl<MAXLV&&p.xp>=need(p.lvl)){p.xp-=need(p.lvl);p.lvl++;ups++;for(const k in p.base)p.base[k]++;p.base[CLS[p.cls].primary]++;p.pts+=3;recalc(p);p.hp=p.maxHp;p.mp=p.maxMp;
+ while(p.lvl<MAXLV&&p.xp>=need(p.lvl)){p.xp-=need(p.lvl);p.lvl++;ups++;for(const k in p.base)p.base[k]++;p.base[CLS[p.cls].primary]++;p.pts+=3;recalc(p);p.hp=p.maxHp;p.mp=p.cls==='warrior'?Math.min(p.mp||0,p.maxMp):p.maxMp;
   for(const id in p.allies){const s=allyStats(id,p.lvl);Object.assign(p.allies[id],{hp:s.maxHp,mp:s.maxMp})}if(p.lvl%10===0&&typeof gGrant==='function')gGrant(1,'Seviye '+p.lvl)}
  if(p.lvl>=MAXLV)p.xp=0;
  if(ups&&G.scene==='play'){banner('SEVİYE '+p.lvl,'3 nitelik puanı kazandın');sfx('fanfare-short');levelFx()}
