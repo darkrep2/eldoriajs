@@ -8,6 +8,9 @@
        oldSkDesc=skDesc,oldTalRepair=typeof talRepair==='function'?talRepair:null;
 
  const WLV=[1,10,20,30,40,50,60,70,80,90];
+ if(typeof RUNE==='object')RUNE.wr='⚡';
+ if(typeof RUNE2T==='object')RUNE2T['⚡']='wr';
+ if(typeof T9IC==='object'){T9IC.wr='orb_red';T9IC.phys='w_longsword';T9IC.holy='n_cross_gold_red';}
  const WREQ=[0,2,5,9,14,20,27,35,44,54];
  const WBRANCHES=[];
 
