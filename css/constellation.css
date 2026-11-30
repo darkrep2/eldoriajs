@@ -61,3 +61,42 @@
 #ui .ct-hovercard .ct-detail p{font-size:.72em;line-height:1.35}
 #ui .ct-hovercard .ct-stat{font-size:.64em;line-height:1.3}
 #ui .ct-hovercard .ct-detailfoot{margin-top:.2em;font-size:.68em}
+
+/* Eldoria's in-world pixel talent codex. */
+#ui .ct-toolbar,#ui .ct-viewport{border:calc(var(--px)*5) solid transparent;border-image:url("../assets/ui/px_panel.png") 9 fill / calc(var(--px)*5) stretch;border-radius:0;image-rendering:pixelated}
+#ui .ct-toolbar{padding:.55em .75em;background:linear-gradient(110deg,rgba(17,27,33,.98),rgba(38,27,23,.98));box-shadow:inset 0 0 0 1px #e6c27e22,0 5px 16px #0009}
+#ui .ct-brand b{font-size:1.04em;color:#f0d59c;letter-spacing:.07em}
+#ui .ct-brand small{font-size:.74em;line-height:1.35;color:#c1b196}
+#ui .ct-orb{border-radius:3px;border:2px solid #d3b071;background:linear-gradient(145deg,#514334,#192129);box-shadow:0 0 0 2px #100d0a,0 0 13px #dbb76a44;image-rendering:pixelated}
+#ui .ct-counts{font-size:.8em}
+#ui .ct-counts span{padding:.35em .6em;background:#0b1418;border:1px solid #66583c;border-radius:2px;color:#dfd0b3}
+#ui .ct-counts b{color:#ffe2a0}
+#ui .ct-tools .btn{border-radius:2px;border-width:2px;border-color:#82693e;background:linear-gradient(#3b352a,#181c20)}
+#ui .ct-legend{font-size:.74em;color:#d0c2a9;gap:.5em 1em}
+#ui .ct-legend i{width:.9em;height:.9em;border-width:2px}
+#ui .ct-legend i.act{border-radius:2px;border-color:#e5bd75;background:#342719;box-shadow:0 0 7px #e3bd7566}
+#ui .ct-legend i.pas{border-color:#83c7bd;background:#1e3435}
+#ui .ct-legend i.key{border-color:#f0d18e;background:#6b512a}
+#ui .ct-viewport{background-color:#090e13;background-image:radial-gradient(ellipse at 50% 50%,rgba(126,94,56,.25),transparent 55%),radial-gradient(circle at 20% 30%,rgba(95,150,145,.12),transparent 28%),radial-gradient(circle at 80% 70%,rgba(160,104,78,.12),transparent 28%),repeating-linear-gradient(0deg,rgba(140,162,164,.055) 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,rgba(140,162,164,.055) 0 1px,transparent 1px 32px),linear-gradient(150deg,#101e25,#080d13 58%,#15121a);box-shadow:inset 0 0 70px #000d,0 5px 22px #0008}
+#ui .ct-viewport::after{inset:7px;background-image:radial-gradient(#d9be8d 1px,transparent 1.5px),repeating-linear-gradient(0deg,#8ca4a51c 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,#8ca4a51c 0 1px,transparent 1px 16px);background-size:48px 48px,16px 16px,16px 16px;opacity:.18}
+#ui .ct-core{border-radius:4px;border:3px solid #e9c77f;box-shadow:0 0 0 4px #17130f,0 0 0 7px #9c7843,0 0 34px #deb76b55,inset 0 0 0 2px #fff2cf22;background:linear-gradient(145deg,#59452f,#25242a 60%,#151e23)}
+#ui .ct-node{border:3px solid #90775b;border-radius:3px;background:linear-gradient(145deg,#4a4237,#1a2025 76%);box-shadow:0 0 0 2px #070b0e,0 2px 0 #000c;image-rendering:pixelated}
+#ui .ct-node.active{border-radius:3px;border-color:#b99a6e}
+#ui .ct-node.passive{border-radius:2px;border-color:#77aaa7;background:linear-gradient(145deg,#315052,#121d22)}
+#ui .ct-node.keystone{border:4px solid #f0d18e;box-shadow:0 0 0 3px #1e1a14,0 0 14px #e2b86e66}
+#ui .ct-node.locked{opacity:.9;filter:none;color:#8b9297;border-color:#586875;background:linear-gradient(145deg,#37434c,#141b22 78%)}
+#ui .ct-node.locked.passive{border-color:#536f73;background:linear-gradient(145deg,#2c4042,#131c22)}
+#ui .ct-node.ready{opacity:1;color:#eaffed;border-color:#9be6ae;background:linear-gradient(145deg,#426d51,#172c24 80%);box-shadow:0 0 0 2px #0b1512,0 0 0 4px #6bce8b66,0 0 17px #76db9a88}
+#ui .ct-node.ready.passive{border-color:#8dd5c9;background:linear-gradient(145deg,#326c68,#142527)}
+#ui .ct-node.learned{opacity:1;color:#2a1d0b;border-color:#ffe4a5;background:linear-gradient(145deg,#f6d58b,#98672d 78%);box-shadow:0 0 0 2px #20160d,0 0 0 4px #e5bc6b66,0 0 15px #e7ba6b77}
+#ui .ct-node.learned.passive{border-color:#d4e5be;background:linear-gradient(145deg,#bed69b,#526d43)}
+#ui .ct-node.selected{z-index:7;filter:brightness(1.2);box-shadow:0 0 0 4px #fff1bf,0 0 0 7px #f0c77b77,0 0 22px #f0c77b}
+#ui .ct-hovercard{width:min(390px,calc(100% - 16px));pointer-events:auto;z-index:20}
+#ui .ct-hovercard[hidden]{display:none}
+#ui .ct-hovercard .ct-detail{border:8px solid transparent;border-image:url("../assets/ui/px_tip.png") 9 fill / 8px stretch;background:rgba(12,19,24,.98);padding:.75em .9em;backdrop-filter:blur(8px)}
+#ui .ct-hovercard .ct-detail h3{font-size:1.12em;line-height:1.25;color:#f4dba6}
+#ui .ct-hovercard .ct-detail p{font-size:.88em;line-height:1.46;color:#e1d6c3}
+#ui .ct-hovercard .ct-stat{font-size:.82em;line-height:1.45;color:#c7b89b}
+#ui .ct-hovercard .ct-detailfoot{font-size:.9em;gap:.6em}
+#ui .ct-hovercard .ct-detailfoot .btn{font-size:.98em;padding:.4em .9em;border-radius:2px;pointer-events:auto}
+#ui #pSkills:has(.ct-shell) #skBody{overflow:hidden!important}
