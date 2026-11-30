@@ -45,7 +45,7 @@ const RIDDLES=[
  ['Beni yaparsan tutmak zorundasın. Nedir?','Söz',['Kılıç','Plan','Tuzak']]
 ];
 function pzDiff(zi){return Math.min(5,1+Math.floor(zi/4))}
-function pzReward(d){const lv=G.Z.lv[1],chance=.10+d*.065;return{gold:Math.round((8+lv*1.8)*Math.pow(d,1.18)),stone:ri(Math.max(1,Math.ceil(d*.55)),Math.max(2,d+1)),item:Math.random()<chance?Math.max(1,Math.min(4,Math.floor(d*.8))):0,kr:d>=3&&Math.random()<.025+d*.025?(d>=5?2:1):0,dust:d>=4&&Math.random()<.08+(d-4)*.08?1:0}}
+function pzReward(d){const lv=G.Z.lv[1],chance=.08+d*.055;return{gold:Math.round((8+lv*1.8)*Math.pow(d,1.18)),stone:ri(Math.max(1,Math.ceil(d*.55)),Math.max(2,d+1)),item:Math.random()<chance?1:0,itemRar:Math.min(2,Math.floor((d-1)/2)),kr:d>=3&&Math.random()<.025+d*.025?(d>=5?2:1):0,dust:d>=4&&Math.random()<.08+(d-4)*.08?1:0}}
 /* --- durum --- */
 function openPuzzle(pz){if(G.p.puz&&G.p.puz[pz.id]){toast('Bu mühür zaten çözüldü.');return}
  const d=pz.d;let S={pz,type:pz.type,d,moves:0};
@@ -91,7 +91,7 @@ function pzAct(a){const S=G.pz;if(!S)return;const [k,v]=a.split(':');
 function pzWin(){const S=G.pz,p=G.p;dailyAdd('puz',1);p.puz=p.puz||{};p.puz[S.pz.id]=1;const R=pzReward(S.d);
  p.gold+=R.gold;addMat('Güçlendirme Taşı',R.stone);let msg='+'+fmtN(R.gold)+' altın, +'+R.stone+' Güçlendirme Taşı';
  const xp=Math.round(need(p.lvl)*.06*S.d);addXp(xp);msg+=', +'+fmtN(xp)+' TP';
- if(R.item){const it=genItem(evLv(G.Z.lv[1]),R.item,undefined,p.cls);giveItem(it);msg+=', <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>'}
+ if(R.item){const it=genItem(evLv(G.Z.lv[1]),R.itemRar,undefined,p.cls);giveItem(it);msg+=', <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>'}
  if(R.kr)gGrant(R.kr,'kadim mühür');if(R.dust){addMat('Şans Tozu',1);msg+=', +1 Şans Tozu'}
  sfx('fanfare-puz',.7);banner('❖ Mühür Çözüldü!',PZT[S.type].n);feed('<b style="color:'+PZT[S.type].c+'">❖ '+PZT[S.type].n+' çözüldü:</b> '+msg,1);
  S.won=msg;renderPuzzle();checkAch();saveGame()}
