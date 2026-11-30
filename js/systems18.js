@@ -313,3 +313,19 @@ if(QS.q0_m0)QS.q0_m0.xpf=0.7;
   return r;
  };
 }
+
+
+// Önceki düşük XP ayarıyla ilk ana görevi bitirmiş kayıtları 2. seviyeye telafi et.
+{
+ const _startGame76=startGame;
+ startGame=async function(slot){
+  const r=await _startGame76.apply(this,arguments);
+  const p=G.p;
+  if(p&&p.lvl===1&&p.qdone&&p.qdone.includes('q0_m0')){
+   addXp(Math.max(1,need(1)-p.xp));
+   saveGame();
+   toast('Denge güncellemesi: ilk görev XP telafisi uygulandı.');
+  }
+  return r;
+ };
+}
