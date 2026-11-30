@@ -38,7 +38,7 @@ function drawMapScene(c){
  L.push({y:p.y,t:5,o:p});
  L.sort((a,b)=>a.y-b.y);
  for(const it of L){const o=it.o;
-  if(it.t===0){const r=WA.props[o.k];if(!r)continue;let al=null;
+  if(it.t===0){if(o.way||o.k==='runegate'){drawWaystone(c,o);continue}const r=WA.props[o.k];if(!r)continue;let al=null;
    const os=o.s||1;if(o.tree||o.box){const w=r[2]*os/2,top=o.y-r[3]*os*r[4];if(p.y<o.y-4&&p.y>top+10&&Math.abs(p.x-o.x)<w*.8)al=.45}
    drawProp(c,o.k,o.x,o.y,os,al)}
   else if(it.t===1)drawNpcMap(c,o);
@@ -81,6 +81,43 @@ function drawNpcMap(c,n){
  const p=G.p;let m=null;
  if(n.quests){if(n.role==='ally'&&p.allies[n.ally])m=null;else if(n.quests.some(id=>p.q[id]&&qReady(id)))m='?';else if(n.quests.some(qAvail))m='!';else if(n.quests.some(id=>p.q[id]))m='g'}
  if(m){const b=Math.sin(G.t*4)*2;c.font='bold 22px "Cinzel",serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#000';const t=m==='g'?'?':m;c.strokeText(t,n.x,n.y-70+b);c.fillStyle=m==='g'?'#9a9a9a':'#ffd34d';c.fillText(t,n.x,n.y-70+b)}
+}
+function drawWaystone(c,o){
+ const x=Math.round(o.x),y=Math.round(o.y),p=.5+.5*Math.sin(G.t*2.8);
+ drawShadow(c,x,y+2,35);
+ glowXY(c,x,y-55,76,'rgba(80,190,255,'+(.16+p*.12)+')');
+ c.save();c.imageSmoothingEnabled=false;
+ // Ağır taş kaide
+ c.fillStyle='#171c28';c.fillRect(x-29,y-14,58,12);
+ c.fillStyle='#465260';c.fillRect(x-26,y-17,52,10);
+ c.fillStyle='#7c8994';c.fillRect(x-22,y-19,44,3);
+ c.fillStyle='#303d4b';c.fillRect(x-19,y-27,38,10);
+ c.fillStyle='#788893';c.fillRect(x-17,y-29,34,3);
+ // Dört rune ayağı ve üst kemer
+ c.fillStyle='#202a37';c.fillRect(x-24,y-67,7,42);c.fillRect(x+17,y-67,7,42);
+ c.fillStyle='#657784';c.fillRect(x-22,y-65,3,36);c.fillRect(x+19,y-65,3,36);
+ c.fillStyle='#293746';c.fillRect(x-25,y-72,9,7);c.fillRect(x+16,y-72,9,7);
+ c.fillStyle='#8a9aa3';c.fillRect(x-23,y-72,5,2);c.fillRect(x+18,y-72,5,2);
+ c.fillStyle='#273544';c.fillRect(x-20,y-72,40,7);
+ c.fillStyle='#748894';c.fillRect(x-18,y-74,36,3);
+ // Ortadaki sivri rün taşı
+ c.fillStyle='#182635';c.fillRect(x-10,y-75,20,49);
+ c.fillStyle='#526777';c.fillRect(x-8,y-72,16,42);
+ c.fillStyle='#9aaab0';c.fillRect(x-5,y-70,4,32);
+ c.fillStyle='#354a5b';c.fillRect(x-3,y-78,6,6);
+ c.fillStyle='#1a2938';c.fillRect(x-6,y-82,12,5);
+ c.fillStyle='#8edfff';c.fillRect(x-2,y-67,4,27);
+ c.fillStyle='#d5f7ff';c.fillRect(x-1,y-64,2,18);
+ // Rün çizgileri ve taş çatlakları
+ c.fillStyle='#6bdcff';c.fillRect(x-17,y-58,2,8);c.fillRect(x+15,y-58,2,8);
+ c.fillRect(x-17,y-48,5,2);c.fillRect(x+12,y-48,5,2);
+ c.fillStyle='#d3f7ff';c.fillRect(x-16,y-56,1,3);c.fillRect(x+15,y-56,1,3);
+ c.fillStyle='#293642';c.fillRect(x-32,y-12,64,3);
+ c.restore();
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.25+p*.22;
+ c.fillStyle='#70dfff';c.fillRect(x-1,y-88,2,8);c.fillRect(x-19,y-61,2,7);c.fillRect(x+17,y-61,2,7);
+ c.restore();
+ label(c,'Işınlanma Taşı',x,y-96,'#bcecff',12);
 }
 function drawPortal(c,q){
  const locked=q.dir==='next'&&!G.p.bossK[G.zi];
