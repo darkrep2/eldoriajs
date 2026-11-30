@@ -362,7 +362,7 @@
  const _calc=calcHit;
  calcHit=function(a,t,spec,el){
   const r=_calc.apply(this,arguments);if(!r||r.miss||!spec||!spec.cx||!a||!a.isP)return r;
-  let mult=1+cpPassive(a,'skillPower');
+  let mult=1+cpPassive(a,'skillPower')+(spec.el&&spec.el!=='phys'?cpPassive(a,'elemental'):0);
   if(spec._cpCombo)mult+=Math.min(.3,cpPassive(a,'crossCombo')+.08);
   const mode=spec.cx.mode,state=cpState(t,mode);
   if(state&&state.stacks&&[3,6,8].includes(spec.cx.phase))mult+=Math.min(.28,state.stacks*(.035+cpPassive(a,'signature')));
@@ -409,8 +409,8 @@
  applySt=function(t,spec,src){
   if(!spec||!spec.st||!t||!t.alive)return;
   for(const x of spec.st){
-   const k=x[0],dr=k==='stun'||k==='freeze'||k==='sleep',st=x[1],raw=Math.max(0,st*(1+((src&&src.pv&&src.pv.stCh)||0)+cpPassive(src,'statusChance')));
-   const dur=k==='defdn'?Math.max(3,x[2]||1):Math.max(1,x[2]||((ST[k]||{}).d)||1);
+   const k=x[0],dr=k==='stun'||k==='freeze'||k==='sleep',st=x[1],raw=Math.max(0,st*(1+((src&&src.pv&&src.pv.stCh)||0)+cpPassive(src,'statusChance')+(dr?cpPassive(src,'control'):0)));
+   const extra=dr?0:Math.floor(cpPassive(src,'duration'));const baseDur=x[2]||((ST[k]||{}).d)||1;const dur=k==='defdn'?Math.max(3,baseDur+extra):Math.max(1,baseDur+extra);
    let chance=Math.min(.9,raw);
    if(t.boss&&BADST.includes(k))chance*=dr?.42:.7;
    if(dr){const stage=Math.min(3,t._ccDR||0),scale=[1,.58,.32,.18][stage];chance*=scale}
