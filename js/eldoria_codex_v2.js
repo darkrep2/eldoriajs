@@ -145,7 +145,7 @@
   if(talPts(p)-talSpent(p)<=0)return'pt';
   return'ok';
  }
- function talPts(p){return Math.max(0,Math.floor(((p&&p.lvl)||1)-1)/3)+(p&&p.talB||0)}
+ function talPts(p){return Math.max(0,Math.floor((((p&&p.lvl)||1)-1)/3))+(p&&p.talB||0)}
  function talSpent(p){let n=0;for(const id in p&&p.tal||{}){const node=NODE_INDEX[id];if(node&&node.cls===p.cls)n+=Math.max(0,(p.tal[id]||0)-(p.talFree&&p.talFree[id]?1:0))}return n}
  function ensure(p){
   if(!p||!ELDORIA_SKILL_CATALOG[p.cls])return;
@@ -364,7 +364,7 @@
    case'water_mana':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.08));break;
    case'pressure':await doDamage(1.15);break;
   }
-  t._edFields[ed.consume]=null;popup(t,'KOMBİ: '+(fieldText[ed.consume]||ed.consume),'#d6f0c8',16);
+  delete t._edFields[field.key||ed.consume];popup(t,'KOMBİ: '+(fieldText[field.key||ed.consume]||field.key||ed.consume),'#d6f0c8',16);
   triggerPassives(u,'on_combo',{target:t,field:field,skill:skill});
   return true;
  }
