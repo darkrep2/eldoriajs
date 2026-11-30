@@ -348,7 +348,7 @@ function openChest(c){
 
 /* WoW tarzı algılama: seviye farkına göre menzil; gri (çok düşük) yaratıklar saldırmaz */
 function aggroR(e,P){if(e.boss||e.d.boss)return 200;if(e.evt||e.d.evt)return 0;const d=e.lvl-P.lvl;if(d<=-8)return 0;
- let r=150*(1+d*.09);r=Math.max(60,Math.min(260,r));return r*(e.elite?1.15:1)}
+ let r=190*(1+d*.07);r=Math.max(100,Math.min(320,r));return r*(e.elite?1.2:1)}
 
 /* ---- v5.6: temiz, elle boyanmış gibi piksel harita (gürültü yok, ormanlar ağaç simgeli) ---- */
 const MMS=5;
