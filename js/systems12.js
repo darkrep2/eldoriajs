@@ -112,7 +112,7 @@ const restCost=()=>Math.round(10+G.Z.lv[1]*6);
  if(n.role==='inn'){const c=restCost(),p=G.p;B.insertAdjacentHTML('beforeend','<div class="qcard"><h6>🛏 Handa Dinlen</h6><p>Canın ve kaynağın tamamen dolar. Sıcak yemek ve rahat yatak: 10 dakika <b>+%15 tecrübe</b>.</p><button class="btn sm gold" data-act="rest"'+(p.gold<c?' disabled':'')+'>Dinlen · '+fmtN(c)+' altın</button></div>')}
  if(n.role==='caravan')B.insertAdjacentHTML('beforeend',caravanHTML())}catch(e){console.warn(e)}return r}}
 {const _a=act;act=function(a){const [k,v]=String(a).split(':');
- if(k==='rest'){const p=G.p,c=restCost();if(p.gold<c)return;p.gold-=c;p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('xp',.15,600,'Dinlenmiş');sfx('k2:lvl',.4);toast('🛏 Güzel bir uyku çektin. Can ve kaynak doldu.');refreshUI();saveGame();return}
+ if(k==='rest'){const p=G.p,c=restCost();if(p.gold<c)return;p.gold-=c;p.hp=p.maxHp;if(p.cls!=='warrior')p.mp=p.maxMp;mapBuff('xp',.15,600,'Dinlenmiş');sfx('k2:lvl',.4);toast('🛏 Güzel bir uyku çektin. Can ve kaynak doldu.');refreshUI();saveGame();return}
  if(k==='carstart'){caravanStart(+v);return}
  return _a.apply(this,arguments)}}
 
