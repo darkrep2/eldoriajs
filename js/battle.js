@@ -131,7 +131,7 @@ function calcHit(a,t,spec,el){
 const unitX=u=>u.x+u.ox,unitY=u=>u.y+u.oy;
 const unitH=u=>u.side==='e'?monH(u.d,u.sc*(u.big||1))+(u.d&&u.d.fly?14:0):96;
 function popup(u,s,col,size){txt(unitX(u),unitY(u)-unitH(u)-10,s,col,size)}
-function gainWarriorRage(u,amount,reason){if(!u||!u.isP||u.cls!=='warrior'||!u.alive||!G.bt)return;const before=u.mp;u.mp=Math.min(u.maxMp,(u.mp||0)+Math.max(0,Math.round(amount)));if(u.mp>before)popup(u,'+'+(u.mp-before)+' ÖFKE','#f0a05a',17)}
+function gainWarriorRage(u,amount,reason){if(!u||!u.isP||u.cls!=='warrior'||!u.alive||!G.bt)return;const before=u.mp,bonus=1+Math.max(0,u.pv?.rageP||0);u.mp=Math.min(u.maxMp,(u.mp||0)+Math.max(0,Math.round(amount*bonus)));if(u.mp>before)popup(u,'+'+(u.mp-before)+' ÖFKE','#f0a05a',17)}
 async function dealRaw(u,d,col,label){
  if(u.isP&&u.cls==='warrior'&&d>0)gainWarriorRage(u,Math.max(1,Math.round(d/Math.max(1,u.maxHp)*18)),'damage');
  u.hp=Math.max(0,u.hp-d);u.flash=.15;popup(u,d,col,22);if(label)setMsg(u.name+': '+label+' ('+d+')',1.4);
