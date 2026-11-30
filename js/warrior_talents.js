@@ -19,7 +19,7 @@
   Object.assign(SKX[id],o,{id,cls:'warrior'});
  }
  const SKILLS={
-  w1:{n:'Kalkan Kıran',lv:1,cost:22,tgt:'one',el:'phys',pow:1,pierce:.20,st:[['defdn',.65,2]],ic:'attacks/sword-steel',d:'Kalkanını ve silahını aynı darbede buluşturursun. Vuruş zırhı deler; hedef sendeleyip savunma açığı verirse sonraki darbelerin yolu açılır.'},
+  w1:{n:'Kalkan Kıran',lv:1,cost:22,tgt:'one',el:'phys',pow:1,pierce:.20,st:[['defdn',.65,2]],ic:'attacks/sword-steel',d:'Rakibin kalkanına ve zırhına bütün gücünle yüklenirsin. Vuruş zırhı deler; savunma açığı oluşturursa sonraki darbelerin yolu açılır.'},
   w15:{n:'Yarma',lv:20,cost:20,tgt:'one',el:'phys',pow:1.05,st:[['bleed',.72,3]],ic:'attacks/blade-curved',d:'Tek bir derin kesik açarsın. Kanama birkaç tur sürer; hedefi sonraki saldırıların için hazırlar.'},
   w17:{n:'Omuz Darbesi',lv:40,cost:26,tgt:'one',el:'phys',pow:1.3,bonus:['defdn',1.35],st:[['stun',.28,1]],ic:'attacks/mace-spiked',d:'Ağırlığını öne verip hedefi ezer geçersin. Savunması kırılmış düşmanda çok daha etkili olur; bazen de onu sersemletir.'},
   w18:{n:'Zırh Yaran',lv:60,cost:32,tgt:'one',el:'phys',pow:1.2,pierce:.45,st:[['defdn',.7,3]],ic:'attacks/greatsword-orcish',d:'Silahını zırhın arasına sokarsın. Bu vuruş zırhın büyük bölümünü aşar ve hedefin savunmasını üç tur boyunca zayıflatabilir.'},
