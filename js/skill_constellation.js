@@ -203,7 +203,7 @@ function pnode(cls,b,j,lv){
  const c=C[cls],key=c[6][(b*2+j)%10],val=+(0.008+(j%5)*.002+(b%4)*.001).toFixed(3),fx=passiveFx(cls,b,j),mode=(MODE_BY_STYLE[cls]||{})[c[5][b]]||'combo',pool=TRAIT_EFFECTS[mode]||TRAIT_EFFECTS.combo,tr=j<3?Object.assign({},pool[j]):null,title=c[4][b][1];
  return{id:'csn_'+cls+'_p'+b+'_'+j,kind:'pas',n:c[0]+' · '+title+' · '+PFX[j],lv,max:1,tier:lv,pos:b*40+j*2+1,req:0,b:'constellation',cls,theme:b,order:j*2+1,d:(TRAIT[key]||'Sınıf ustalığını geliştirir.')+' '+VTEXT[j%10],fx,_reforgeFx:fx,_reforgeTrait:tr,passive:{key,value:val,desc:TRAIT[key]||'Sınıf ustalığını geliştirir.'}}
 }
-{const c=C[cls],key=c[6][(b*2+j)%10],val=+(0.008+(j%5)*.002+(b%4)*.001).toFixed(3);return{id:'csn_'+cls+'_p'+b+'_'+j,kind:'pas',n:c[0]+' · '+c[4][b]+' · '+PFX[j],lv,max:1,tier:lv,pos:b*40+j*2+1,req:0,b:'constellation',cls,theme:b,order:j*2+1,d:(TRAIT[key]||'Sınıf ustalığını geliştirir.')+' '+VTEXT[j%10],fx:passiveFx(cls,b,j),passive:{key,value:val,desc:TRAIT[key]||'Sınıf ustalığını geliştirir.'}}}
+
 function anode(cls,b,j,lv){const s=skill(cls,b,j,lv);SKX[s.id]=s;return{id:'csn_'+cls+'_a'+b+'_'+j,kind:'act',act:s.id,n:s.n,lv,max:1,tier:lv,pos:b*40+j*2,req:0,b:'constellation',cls,theme:b,order:j*2,d:s.d,big:j===9||j===19,free:(b===0&&j===0)||(b===1&&j===0)}}
 const counts={};
 function build(cls){
