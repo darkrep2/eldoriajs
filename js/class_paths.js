@@ -447,6 +447,18 @@
   if(N&&N.cpass){const key=MODE_ICON[N.rune]||ICON_EL[N.rune]||'S_Magic01';return icoHTML('7:'+key,sz)}
   return _treeIcon.apply(this,arguments)
  };
+ const _treeDetail=t9Detail;
+ t9Detail=function(p,N,B){
+  let h=_treeDetail.apply(this,arguments);
+  if(!N||!N.cpass||!p)return h;
+  const key=N.cpass.key,rank=(p.tal||{})[N.id]||0,next=Math.min(N.max,rank+1),v=N.cpass.value;
+  const labels={skillPower:'Yetenek hasarı',resourceFlow:'Kaynak iadesi',duration:'Durum süresi',statusChance:'Durum uygulama şansı',signature:'Uzmanlık imza etkisi',crossCombo:'Dal değişimli kombo',healing:'İyileştirme gücü',control:'Sersemletme / dondurma şansı',elemental:'Element hasarı'};
+  const current=key==='duration'?(v*rank).toFixed(2)+' tur':(v*rank*100).toFixed(1)+'%';
+  const nextVal=key==='duration'?(v*next).toFixed(2)+' tur':(v*next*100).toFixed(1)+'%';
+  const note='<p class="mt"><b>'+labels[key]+'</b><br>Şu an: '+current+'<br>Sonraki kademe: '+nextVal+'</p>';
+  const at=h.lastIndexOf('</div>');
+  return at>=0?h.slice(0,at)+note+h.slice(at):h+note;
+ };
  const _drawBattle=drawBattle;
  function iconFor(key,obj){
   if(key==='cpRune'||key==='wrRune')return ICON_EL[(obj&&obj.el)||'fire']||'S_Magic01';
