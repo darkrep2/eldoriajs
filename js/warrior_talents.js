@@ -20,6 +20,7 @@
  }
  const SKILLS={
   w1:{n:'Kalkan Kıran',lv:1,cost:22,tgt:'one',el:'phys',pow:1,pierce:.20,st:[['defdn',.65,2]],ic:'attacks/sword-steel',d:'Rakibin savunmasındaki zayıf noktayı bulup bütün ağırlığınla saldırırsın.'},
+  w2:{n:'Kalkan Darbesi',lv:1,cost:16,tgt:'one',el:'phys',pow:1.05,st:[['stun',.4,1]],d:'Kalkanınla hedefe sertçe vurur, kısa süreli sersemletme şansı yakalarsın.'},
   w15:{n:'Yarma',lv:20,cost:20,tgt:'one',el:'phys',pow:1.05,st:[['bleed',.72,3]],ic:'attacks/blade-curved',d:'Keskin bir hamleyle rakibin gardını aşarsın.'},
   w17:{n:'Omuz Darbesi',lv:40,cost:26,tgt:'one',el:'phys',pow:1.3,bonus:['defdn',1.35],st:[['stun',.28,1]],ic:'attacks/mace-spiked',d:'Omzunu rakibine gömerek onu sendeletirsin.'},
   w18:{n:'Zırh Yaran',lv:60,cost:32,tgt:'one',el:'phys',pow:1.2,pierce:.45,st:[['defdn',.7,3]],ic:'attacks/greatsword-orcish',d:'Silahını zırhın arasındaki boşluğa saplarsın.'},
@@ -89,7 +90,7 @@
  }
 
  const arm=makeBranch('arm','Silah Ustalığı','#ff8b65','Zırhı aç, kanama bırak, fırsat doğduğunda işi tek darbede bitir.',null,
-  [['w1',0],['w15',2],['w17',4],['w18',6],['w19',8],['w27',9]],
+  [['w1',0],['w15',2],['w17',4],['w18',6],['w19',8],['w27',9],['w2',0]],
   [[0,'pi','Zırh Yarıcı','Her puan saldırılarının hedef savunmasını daha fazla aşmasını sağlar.',1.5],
    [1,'a','Ağır El','Silah darbelerin giderek daha sert vurur.',1.5],
    [2,'cd','Keskin Kenar','Kritik vuruşların daha ağır hasar bırakır.',1.5],
@@ -208,18 +209,18 @@
 
  /* Kayıtta hem dağılımı hem ücretsiz başlangıç kademesini sakla. */
  if(Array.isArray(SAVEF)&&!SAVEF.includes('talFree'))SAVEF.push('talFree');
- function starterNode(){return arm.nodes.find(n=>n.act==='w1')}
+ function starterNodes(){return arm.nodes.filter(n=>n.act==='w1'||n.act==='w2')}
  t9Ensure=function(p){
   if(!p||p.cls!=='warrior')return oldEnsure(p);
   p.tal=p.tal||{};
   if(p.tal.__wTalentVersion!==2){
-   p.tal={__wTalentVersion:2};p.talFree={};p.sk={w1:1};p.load=['w1'];
+   p.tal={__wTalentVersion:2};p.talFree={};p.sk={w1:1,w2:1};p.load=['w1','w2'];
    const keep={};for(const id in p.ps||{})if(!PSX[id]||PSX[id].cls!=='warrior')keep[id]=p.ps[id];p.ps=keep;
    p.psl=(p.psl||[]).filter(id=>!PSX[id]||PSX[id].cls!=='warrior');
-   const S=starterNode();p.tal[S.id]=1;p.talFree[S.id]=1;
+   for(const S of starterNodes()){p.tal[S.id]=1;p.talFree[S.id]=1;}
   }else{
    p.talFree=p.talFree||{};p.sk=p.sk||{};p.load=p.load||[];
-   const S=starterNode();if(!p.tal[S.id])p.tal[S.id]=1;p.talFree[S.id]=1;
+   for(const S of starterNodes()){if(!p.tal[S.id])p.tal[S.id]=1;p.talFree[S.id]=1;}if(!p.load.includes('w2'))p.load.push('w2');
   }
   for(const B of WBRANCHES)for(const N of B.nodes)if(N.act){
    const rank=Math.max(0,Math.min(N.max,Math.floor(p.tal[N.id]||0)));
