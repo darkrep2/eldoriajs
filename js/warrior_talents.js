@@ -5,7 +5,7 @@
 
  const oldTalPts=talPts,oldTalSpent=talSpent,oldEnsure=t9Ensure,oldCan=t9Can,oldDetail=t9Detail,
        oldTalHTML=talHTML,oldTalAct=talAct,oldClassSkills=classSkills,oldHeroSkills=heroSkills,
-       oldSkDesc=skDesc,oldTalRepair=typeof talRepair==='function'?talRepair:null;
+       oldSkDesc=skDesc,oldSkillIcon=skillIcon,oldT9Ico=t9Ico,oldTalRepair=typeof talRepair==='function'?talRepair:null;
 
  const WLV=[1,10,20,30,40,50,60,70,80,90];
  if(typeof RUNE==='object')RUNE.wr='⚡';
@@ -152,6 +152,42 @@
    [7,'li','Kanla Beslen','Verdiğin hasarın bir kısmı canına döner.',1.5],
    [8,'cr','Kana Susamışlık','Kritik vuruş ihtimalin artar.',1.5]]);
  WBRANCHES.push(arm,fury,prot,gen,pal,bers);
+
+ /* 7Soul 496 RPG Icons — OpenGameArt CC0 atlas. Her savaşçı düğümüne ayrı ikon. */
+ const WARRIOR_ACTIVE_ICONS={
+  w1:'S_Sword01',w15:'S_Sword02',w17:'S_Physic01',w18:'S_Sword03',w19:'S_Sword04',w27:'S_Sword05',
+  w20:'S_Fire01',w10:'S_Axe01',w11:'S_Sword06',w12:'S_Poison01',w14:'S_Physic02',w24:'S_Sword07',
+  w4:'S_Buff01',w6:'S_Buff02',w7:'S_Shadow01',w9:'S_Axe02',w25:'S_Buff03',w26:'S_Sword08',
+  pa1:'S_Holy01',pa2:'S_Holy02',pa3:'S_Holy03',pa4:'S_Holy04',pa5:'S_Holy05',pa6:'S_Holy06',
+  be1:'S_Axe03',be2:'S_Fire02',be3:'S_Axe04',be4:'S_Axe05',be5:'S_Buff04',be6:'S_Shadow02',
+  aw_paladin0:'S_Light01',aw_paladin1:'S_Holy07',aw_berserker0:'S_Fire03',aw_berserker1:'S_Shadow03'
+ };
+ const WARRIOR_PASSIVE_ICONS={
+  arm:['S_Dagger02','S_Dagger03','S_Sword09','S_Poison02','S_Shadow04','S_Buff05','S_Sword10','S_Axe06','S_Poison03','S_Wind01'],
+  fury:['S_Fire04','S_Shadow05','S_Poison04','S_Poison05','S_Poison06','S_Axe07','S_Shadow06','S_Light02','S_Shadow07','S_Wind02'],
+  prot:['E_Metal01','E_Metal02','E_Metal03','E_Metal04','P_Red01','S_Wind03','P_Red02','E_Metal05','S_Shadow08','P_Red03'],
+  gen:['P_Red04','E_Metal06','S_Wind04','S_Earth01','S_Fire05','P_Red05','S_Wind05','S_Poison07','S_Buff06','P_Red06'],
+  paladin:['S_Holy08','P_Red07','E_Metal07','S_Light03','S_Holy09','S_Shadow09'],
+  berserker:['S_Fire06','S_Fire07','S_Shadow10','S_Poison08','S_Poison09','S_Shadow11']
+ };
+ const WARRIOR_NODE_ICONS={};
+ for(const B of WBRANCHES){
+  let pi=0;
+  for(const N of B.nodes){
+   const key=N.act?WARRIOR_ACTIVE_ICONS[N.act]:(WARRIOR_PASSIVE_ICONS[B.k]||[])[pi++];
+   if(key&&typeof IC7==='object'&&IC7[key]!=null)WARRIOR_NODE_ICONS[N.id]=key;
+  }
+ }
+ skillIcon=function(s,style){
+  const key=s&&s.cls==='warrior'&&WARRIOR_ACTIVE_ICONS[s.id];
+  if(key&&IC7[key]!=null)return '7:'+key;
+  return oldSkillIcon.apply(this,arguments);
+ };
+ t9Ico=function(N,sz){
+  const key=N&&N.cls==='warrior'&&WARRIOR_NODE_ICONS[N.id];
+  if(key&&IC7[key]!=null)return icoHTML('7:'+key,sz);
+  return oldT9Ico.apply(this,arguments);
+ };
  T9.warrior=WBRANCHES;
 
  /* Altı yeni ağacın düğümlerini kayıt sistemine tanıt. */
@@ -269,9 +305,13 @@
   const r=(p.tal||{})[N.id]||0,st=nodeState(p,N),s=N.act&&SKX[N.act];
   let h='<div class="t9d" style="--tc:'+B.c+'"><div class="t9dh"><div class="t9di '+N.kind+'">'+t9Ico(N,56)+'</div><div><small>'+(s?'Aktif Yetenek':'Pasif')+(N.awk?' · Uyanış':'')+'</small><h4>'+N.n+'</h4><span class="mt">'+B.n+' · Seviye '+N.lv+'</span></div></div>';
   if(s){
-   h+='<p>'+s.d+'</p><div class="t9st">'+warriorDescription(s,Math.max(1,r||1))+'</div>';
-   if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açılınca · K1')+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
-  }else h+='<div class="t9st">'+passiveEffectText(N,r)+'</div>';
+   h+='<p>'+s.d+'</p>';
+   if(r>0)h+='<div class="t9st">'+warriorDescription(s,r)+'</div>';
+   if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açıldığında · K1')+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
+  }else{
+   h+='<div class="t9st">'+passiveEffectText(N,r)+'</div>';
+   if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe':'İlk kademe')+'</small><p>'+passiveEffectText(N,r+1)+'</p></div>';
+  }
   h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
   const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş yetenek puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
   h+='<div class="t9act">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+N.id+'">'+(r?'Geliştir':'Aç')+' · 1 puan</button>':'<span class="'+(st==='max'?'ok':'mt')+'">'+(why[st]||'Bu düğüm henüz açılamıyor.')+'</span>');
@@ -308,7 +348,7 @@
    }
    h+='</div></div>';
   }
-  h+='</div><div class="t9side">'+warriorDetail(p,sel,B)+'<div class="t9sum"><h5>Dağılımın</h5>'+WBRANCHES.filter(b=>talSpent(p,b.k)).map(b=>'<div><span style="color:'+b.c+'">'+b.n+'</span><b>'+talSpent(p,b.k)+'</b></div>').join('')+'<p class="mt">Toplam '+talPts(p)+' puan · '+(talPts(p)-free)+' harcandı</p><p class="mt">Aktif yetenekler en fazla K5 olur. Her kademeyi kendin satın alırsın.</p></div></div></div></div>';
+  h+='</div><div class="t9side">'+warriorDetail(p,sel,B)+'<div class="t9sum"><h5>Dağılımın</h5>'+WBRANCHES.filter(b=>talSpent(p,b.k)).map(b=>'<div><span style="color:'+b.c+'">'+b.n+'</span><b>'+talSpent(p,b.k)+'</b></div>').join('')+'<p class="mt">Toplam '+talPts(p)+' puan · '+(talPts(p)-free)+' harcandı</p><p class="mt">Puanlarını dallar arasında paylaştırabilir, seçili dalı sıfırlayarak farklı bir savaş düzeni deneyebilirsin.</p></div></div></div></div>';
   return h;
  }
  talHTML=function(){if(G.p&&G.p.cls==='warrior')return warriorTalHTML();return oldTalHTML.apply(this,arguments)};
