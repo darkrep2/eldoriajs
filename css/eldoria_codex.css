@@ -211,3 +211,12 @@
  #ui .ed-viewport{height:58vh;min-height:320px}
  #ui .ed-node small{width:100px;font-size:9px}
 }
+
+#ui .ed-spine.ed-rootline{stroke:#92b7a4;stroke-width:7;stroke-dasharray:12 9;opacity:.78}
+#ui .ed-node.passive{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#ui .ed-node.passive::before{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#ui .ed-node.passive.learned::before{filter:sepia(.75) saturate(1.8) brightness(1.2) drop-shadow(0 0 7px #cfe0a2)}
+#ui .ed-node.passive.ready::before{filter:hue-rotate(75deg) saturate(1.65) brightness(1.18) drop-shadow(0 0 7px #8bdc9a)}
+#ui .ed-node.passive.locked::before{filter:grayscale(.95) brightness(.64)}
+#ui .ed-node.passive .ed-state{right:-2px;top:-1px;transform:rotate(45deg)}
+#ui .ed-node.active .ed-state{right:-3px;top:-3px}
