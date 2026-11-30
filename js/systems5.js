@@ -102,7 +102,7 @@ function talPv(p,pv){const T=p.tal||{};for(const id in T){const N=CTALN[id];if(!
 {const _hs=heroSkills;heroSkills=function(p){const L=_hs(p);for(const o of L){const b=SKX[o.id];if(!b||b.group!=='tal')continue;const m=Object.values(CTALN).find(n=>n.sk===o.id);const r=m?(p.tal[m.id]||0):0;if(r){const k=1+.12*r;if(o.pow)o.pow=+(o.pow*k).toFixed(2);if(o.heal)o.heal=+(o.heal*k).toFixed(2)}}return L}}
 function talTreeIcon(id){const s=SKX[id];return s?icoHTML(skillIcon(s,CLS[G.p.cls].style),40):''}
 talHTML=function(){const p=G.p,T=p.tal||(p.tal={}),free=talPts(p)-talSpent(p),tree=CTAL[p.cls];
- let h='<div class="talhead"><div><b class="gold">'+free+'</b> boş puan <span class="mt">· Sv 5\'ten itibaren her seviye 1 puan, Sv 30\'dan sonra her 5 seviyede 1 ek puan · 3. kademe (10 puan) aktif yetenek, 7. kademe (48 puan) zirve yeteneği</span></div><button class="btn sm ghost" data-act="talreset"'+(talSpent(p)?'':' disabled')+'>Sıfırla ('+fmtN(talResetCost())+' altın)</button></div>';
+ let h='<div class="talhead"><div><b class="gold">'+free+'</b> boş puan <span class="mt">· Sv 5\'ten itibaren her seviye 1 puan, Sv 30\'dan sonra her 5 seviyede 1 ek puan · 3. kademe (10 puan) ilk aktif, 4–6. kademeler ek aktif yetenekler, 7. kademe (48 puan) zirve yeteneği</span></div><button class="btn sm ghost" data-act="talreset"'+(talSpent(p)?'':' disabled')+'>Sıfırla ('+fmtN(talResetCost())+' altın)</button></div>';
  if(p.lvl<10)h+='<p class="mt">Yetenek ağacı <b>Seviye 10</b>\'da açılır.</p>';
  h+='<div class="talg">';
  for(const B of tree){const sp=talSpent(p,B.k);h+='<div class="talb" style="--tc:'+B.c+'"><h4>'+B.n+' <small>'+sp+' puan</small></h4>';
