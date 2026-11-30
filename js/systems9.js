@@ -205,7 +205,7 @@ talAct=function(k,v){const p=G.p;t9Ensure(p);
 
 /* ---------- 6) GÖREV YENİLEMESİ ---------- */
 // tecrübe düşük, görev sayısı yüksek: hızlı geçiş yerine bölgeyi yaşamak
-for(const id in QS){const q=QS[id];if(q._x9)continue;q._x9=1;q.xpf=+(q.xpf*(q.boss?.6:.45)).toFixed(3)}
+for(const id in QS){const q=QS[id];if(q._x9)continue;q._x9=1;q.xpf=+(q.xpf*(q.boss?.8:.6)).toFixed(3)}
 const QEV={elite:'Elit yaratık yen',night:'Gece vakti yaratık yen',puz:'Bölgede bir mühür bulmacası çöz',gather:'Maden, ağaç, ot ya da balık topla',craft:'Zanaat ile bir şey üret',cook:'Ocakta yemek pişir',fish:'Bu bölgede balık tut',vista:'Manzara noktası keşfet',reac:'Savaşta element tepkimesi oluştur'};
 const qzh=(zi,i)=>((zi+3)*2654435761+i*97)%1000/1000;
 ZONES.forEach((Zn,zi)=>{const L0=Zn.lv[0],L1=Zn.lv[1],lvAt=f=>Math.round(L0+(L1-L0)*f),npc=r=>Zn.npcs.find(n=>n.role===r),qg=npc('quest'),sd=npc('side'),lo=npc('lore')||sd,cr=npc('craft')||lo,sh=npc('shop')||sd,zn=Zn.name;
