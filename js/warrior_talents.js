@@ -220,9 +220,10 @@
   if(s.pierce)a.push('Bu vuruş hedef savunmasının %'+Math.round(s.pierce*100)+'’sini yok sayar');
   if(s.st)for(const x of s.st){
    const chance=Math.min(1,x[1]*(1+(r-1)*.05)),key=x[0];
-   if(key==='defdn')a.push('%'+Math.round(chance*100)+' ihtimalle hedefin savunmasını %35 düşürür · '+x[2]+' tur');
-   else if(key==='atkdn')a.push('%'+Math.round(chance*100)+' ihtimalle hedefin saldırısını %30 düşürür · '+x[2]+' tur');
-   else a.push('%'+Math.round(chance*100)+' ihtimalle '+effectName(key)+' · '+x[2]+' tur');
+   const duration=x[2]+(r>=5?1:0);
+   if(key==='defdn')a.push('%'+Math.round(chance*100)+' ihtimalle hedefin savunmasını %35 düşürür · '+duration+' tur');
+   else if(key==='atkdn')a.push('%'+Math.round(chance*100)+' ihtimalle hedefin saldırısını %30 düşürür · '+duration+' tur');
+   else a.push('%'+Math.round(chance*100)+' ihtimalle '+effectName(key)+' · '+duration+' tur');
   }
   if(s.buff)for(const b of s.buff){const dur=b[1]+Math.floor((r-1)/2);a.push(effectName(b[0])+' · '+dur+' tur');}
   if(s.bonus)a.push(effectName(s.bonus[0])+' etkisindeki hedefe ×'+s.bonus[1]+' hasar');
@@ -255,6 +256,16 @@
   return [...new Map(L.map(s=>[s.id,s])).values()].sort((a,b)=>a.lv-b.lv);
  };
 
+ function passiveEffectText(N,rank){
+  const labels={atkP:['Saldırı',1],crit:['Kritik şansı',2],critd:['Kritik hasarı',2],first:['İlk hamle hasarı',1],pierce:['Zırh delme',1],exP:['İnfaz eşiği',1],life:['Can çalma',2],boss:['Boss hasarı',1],hpP:['Azami can',1],defP:['Savunma',1],eva:['Kaçınma',2],thorns:['Hasar yansıtma',1],ctr:['Karşı saldırı',1],regen:['Tur başına can yenileme',1],pot:['İksir etkisi',1],low:['Düşük candayken hasar',1],rageP:['Öfke kazanımı',1],heal:['İyileştirme gücü',1],stCh:['Durum etkisi şansı',1],dot:['Kanama/yanma/zehir hasarı',1],spd:['Hız',3],kill:['Öldürünce can yenileme',1],mpP:['Azami kaynak',1],mpT:['Tur başına kaynak yenileme',1]};
+  const frac=new Set(['atkP','first','pierce','exP','boss','hpP','defP','thorns','ctr','regen','pot','low','rageP','heal','stCh','dot','kill','mpP','mpT']);
+  const out=[];for(const k in N.fx||{}){
+   const v=N.fx[k],L=labels[k];if(!L)continue;
+   const per=frac.has(k)?v*100:v,total=per*(rank||0),unit=k==='spd'?'':'%';
+   out.push(L[0]+' +'+per.toFixed(2).replace(/\\.?0+$/,'')+unit+'/kademe'+((rank||0)?' · şu an +'+total.toFixed(2).replace(/\\.?0+$/,'')+unit:''));
+  }
+  return out.join(' · ');
+ }
  function warriorDetail(p,N,B){
   const r=(p.tal||{})[N.id]||0,st=nodeState(p,N),s=N.act&&SKX[N.act];
   let h='<div class="t9d" style="--tc:'+B.c+'"><div class="t9dh"><div class="t9di '+N.kind+'">'+t9Ico(N,56)+'</div><div><small>'+(s?'Aktif Yetenek':'Pasif')+(N.awk?' · Uyanış':'')+'</small><h4>'+N.n+'</h4><span class="mt">'+B.n+' · Seviye '+N.lv+'</span></div></div>';
@@ -262,7 +273,7 @@
    h+='<p>'+s.d+'</p><div class="t9st">'+warriorDescription(s,Math.max(1,r||1))+'</div>';
    h+='<p class="mt">Bu yetenek karakter seviyenle güçlenmez. Her yetenek puanı bir kademe kazandırır; her kademe hasar/iyileştirmeyi %12 artırır. Durum etkisi şansı da kademeyle yükselir.</p>';
    if(r<N.max)h+='<div class="t9next"><small>Sonraki kademe · K'+(r+1)+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
-  }else h+='<p>'+N.d+'</p><p class="mt">Bu pasifi her geliştirdiğinde etkisi biraz daha artar. Karakter seviyen tek başına bu bonusu yükseltmez.</p>';
+  }else h+='<p>'+N.d+'</p><div class="t9st">'+passiveEffectText(N,r)+'</div><p class="mt">Bu bonus yalnızca buraya verdiğin puanlarla artar; karakter seviyen tek başına yükseltmez.</p>';
   h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
   const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş yetenek puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
   h+='<div class="t9act">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+N.id+'">'+(r?'Geliştir':'Aç')+' · 1 puan</button>':'<span class="'+(st==='max'?'ok':'mt')+'">'+(why[st]||'Bu düğüm henüz açılamıyor.')+'</span>');
@@ -295,7 +306,7 @@
    h+='<div class="t9row'+(reached?' rc':'')+'"><div class="t9lv"><b>Sv '+lv+'</b><small>'+req+' puan</small></div><div class="t9ns">';
    for(const n of ns){
     const r=p.tal[n.id]||0,st=nodeState(p,n);
-    h+='<button class="t9n '+n.kind+(n.big?' big':'')+(r?' on':'')+(st==='ok'?' can':'')+(st!=='ok'&&!r?' lk':'')+(n.id===sel.id?' sel':'')+'" data-act="t9n:'+n.id+'"'+(n.act?' data-skt="'+n.act+'"':' data-tx="'+txa(n.n+' — '+n.d)+'"')+'><span class="t9g">'+t9Ico(n,n.big?44:36)+'</span>'+(n.max>1?'<i>'+r+'/'+n.max+'</i>':'')+'<small>'+n.n+'</small></button>';
+    h+='<button class="t9n '+n.kind+(n.big?' big':'')+(r?' on':'')+(st==='ok'?' can':'')+(st!=='ok'&&!r?' lk':'')+(n.id===sel.id?' sel':'')+'" data-act="t9n:'+n.id+'"'+(n.act?' data-skt="'+n.act+'"':' data-tx="'+txa(n.n+' — '+n.d+(n.kind==='pas'?' · '+passiveEffectText(n,p.tal[n.id]||0):''))+'"')+'><span class="t9g">'+t9Ico(n,n.big?44:36)+'</span>'+(n.max>1?'<i>'+r+'/'+n.max+'</i>':'')+'<small>'+n.n+'</small></button>';
    }
    h+='</div></div>';
   }
