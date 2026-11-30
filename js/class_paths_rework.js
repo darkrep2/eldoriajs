@@ -563,9 +563,10 @@
    if(s.mpgain)parts.push('Maksimum kaynağının %'+Math.round(s.mpgain*100)+' kadarını yeniler.');
    if(s.drain)parts.push('Verdiği hasarın %40 kadarını canına çevirir.');
    if(s.buff&&s.buff.length){
-    const buffNames={atkup:'saldırı gücü',defup:'savunma',shield:'kalkan',regen:'yenilenme',haste:'hız',evade:'kaçınma',critup:'kritik',focus:'odak',taunt:'kışkırtma',pen:'zırh delme',aoeup:'alan hasarı'};
-    const names=s.buff.map(x=>buffNames[x[0]]||x[0]);
-    parts.push((s.tgt==='self'?'Kendine ':s.tgt==='allies'?'Takıma ':'Hedefe ')+names.join(', ')+' kazandırır.');
+    const buffNames={atkup:'saldırı gücü',defup:'savunma',shield:'hasar kalkanı',regen:'can yenilenmesi',haste:'hız',evade:'kaçınma',critup:'kritik şansı',focus:'odak',taunt:'kışkırtma',pen:'zırh delme',aoeup:'alan hasarı'};
+    const names=s.buff.map(x=>buffNames[x[0]]||x[0]),duration=Math.max(...s.buff.map(x=>Number(x[1])||1));
+    const who=s.tgt==='self'?'Kendine':s.tgt==='allies'?'Tüm takıma':s.tgt==='ally'?'Bir müttefiğe':'Hedefe';
+    parts.push(who+' '+duration+' tur boyunca '+names.join(', ')+' kazandırır.');
    }
    if(s.st&&s.st.length){
     const statusLines=s.st.map(x=>{
