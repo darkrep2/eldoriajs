@@ -271,7 +271,7 @@
   let h='<div class="t9d" style="--tc:'+B.c+'"><div class="t9dh"><div class="t9di '+N.kind+'">'+t9Ico(N,56)+'</div><div><small>'+(s?'Aktif Yetenek':'Pasif')+(N.awk?' · Uyanış':'')+'</small><h4>'+N.n+'</h4><span class="mt">'+B.n+' · Seviye '+N.lv+'</span></div></div>';
   if(s){
    h+='<p>'+s.d+'</p><div class="t9st">'+warriorDescription(s,Math.max(1,r||1))+'</div>';
-   h+='<p class="mt">Bu yetenek karakter seviyenle güçlenmez. Her yetenek puanı bir kademe kazandırır: hasar ve iyileştirme %12 artar, durum etkisi şansı %5 yükselir. Güçlendirmelerin süresi de her iki kademede 1 tur uzar.</p>';
+   h+='<p class="mt">Bu yetenek karakter seviyenle güçlenmez. Her yetenek puanı bir kademe kazandırır: hasar ve iyileştirme %12 artar, durum etkisi uygulama şansı da her kademede mevcut değerine göre %5 artar. Güçlendirmelerin süresi de her iki kademede 1 tur uzar.</p>';
    if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açılınca · K1')+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
   }else h+='<p>'+N.d+'</p><div class="t9st">'+passiveEffectText(N,r)+'</div><p class="mt">Bu bonus yalnızca buraya verdiğin puanlarla artar; karakter seviyen tek başına yükseltmez.</p>';
   h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
