@@ -354,7 +354,7 @@ function pickTarget(u){const t=G.bt.targeting;if(!validTarget(u))return;const cb
 /* ---- Bitiş ---- */
 async function finish(r){
  const bt=G.bt;await wait(300);
- for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));ref.mp=h.isP&&h.cls==='warrior'?0:h.mp}
+ for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));ref.mp=h.mp}
  const p=G.p;p.limit=Math.floor(bt.limit);G.lastRound=bt.round;
  await endBattle(r);
 }
@@ -404,7 +404,7 @@ async function endBattle(r){
 }
 function closeBattle(){const p=G.p;const rw=G.riftWon;G.riftWon=0;G.bt=null;G.scene='play';setBattleUI(false);$('pVic').classList.remove('open');G.mouse.down=false;G.mouse.hold=false;recalc(p);refreshPlayerSprite();renderTracker();music(G.Z.music);if(G.won&&!G.wonShown){G.wonShown=1;$('pWin').classList.add('open')}saveGame();if(rw&&G.rift)setTimeout(riftAfterWin,G.testFast?0:300)}
 function respawn(){
- const p=G.p;if(G.rift)riftEnd(true);$('pDead').classList.remove('open');p.gold=Math.floor(p.gold*.9);p.hp=Math.round(p.maxHp*.5);p.mp=0;
+ const p=G.p;if(G.rift)riftEnd(true);$('pDead').classList.remove('open');p.gold=Math.floor(p.gold*.9);p.hp=Math.round(p.maxHp*.5);
  for(const id in p.allies){const s=allyStats(id,p.lvl);Object.assign(p.allies[id],{hp:Math.round(s.maxHp*.5),mp:s.maxMp})}
  const bt=G.bt;if(bt)for(const g of bt.foes)if(g.map)g.map.cool=6;
  G.bt=null;G.scene='play';setBattleUI(false);startTrans(G.zi,null);saveGame();
