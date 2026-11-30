@@ -22,7 +22,7 @@ const mpRef=(cls,L)=>{if(cls==='warrior')return 100;const C=CLS[cls],ig=C.primar
 // yetenek: [id, ad, seviye, mana oranı, hedef, seçenekler, açıklama]
 const SKX={};
 const S=(id,n,lv,cost,tgt,o)=>Object.assign({id,n,lv,cost,tgt,el:'phys',pow:0},o||{});
-function defSk(cls,list,group){for(const [id,n,lv,c,tgt,o,d] of list){const sk=Object.assign({id,n,lv,cost:Math.max(3,Math.round(c*mpRef(cls,lv))),tgt,el:'phys',pow:0,d,cls,group:group||'base'},o||{});SKX[id]=sk}}
+function defSk(cls,list,group){for(const [id,n,lv,c,tgt,o,d] of list){const sk=Object.assign({id,n,lv,cost:Math.max(3,Math.round(c*mpRef(cls,lv))),tgt,el:'phys',pow:0,d,cls,group:group||'base'},o||{});sk._eldoriaOriginal=JSON.parse(JSON.stringify(sk));SKX[id]=sk}}
 defSk('warrior',[
  ['w1','Güçlü Vuruş',1,.14,'one',{pow:1.45},'Hedefe ağır bir darbe.'],
  ['w2','Kalkan Darbesi',3,.16,'one',{pow:1.05,st:[['stun',.4,1]]},'Sersemletme şansı.'],
