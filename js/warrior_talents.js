@@ -7,11 +7,11 @@
        oldTalHTML=talHTML,oldTalAct=talAct,oldClassSkills=classSkills,oldHeroSkills=heroSkills,
        oldSkDesc=skDesc,oldSkillIcon=skillIcon,oldT9Ico=t9Ico,oldTalRepair=typeof talRepair==='function'?talRepair:null;
 
- const WLV=[1,10,20,30,40,50,60,70,80,90];
+ const WLV=[1,5,10,15,20,25,30,40,55,70];
  if(typeof RUNE==='object')RUNE.wr='⚡';
  if(typeof RUNE2T==='object')RUNE2T['⚡']='wr';
  if(typeof T9IC==='object'){T9IC.wr='orb_red';T9IC.phys='w_longsword';T9IC.holy='n_cross_gold_red';}
- const WREQ=[0,2,5,9,14,20,27,35,44,54];
+ const WREQ=[0,1,2,3,5,7,9,12,16,20];
  const WBRANCHES=[];
 
  function patchSkill(id,o){
@@ -90,7 +90,7 @@
  }
 
  const arm=makeBranch('arm','Silah Ustalığı','#ff8b65','Zırhı aç, kanama bırak, fırsat doğduğunda işi tek darbede bitir.',null,
-  [['w1',0],['w15',2],['w17',4],['w18',6],['w19',8],['w27',9],['w2',0]],
+  [['w1',0],['w15',1],['w17',3],['w18',5],['w19',7],['w27',9],['w2',0]],
   [[0,'pi','Zırh Yarıcı','Her puan saldırılarının hedef savunmasını daha fazla aşmasını sağlar.',1.5],
    [1,'a','Ağır El','Silah darbelerin giderek daha sert vurur.',1.5],
    [2,'cd','Keskin Kenar','Kritik vuruşların daha ağır hasar bırakır.',1.5],
@@ -102,7 +102,7 @@
    [8,'li','Kan Bağı','Verdiğin hasarın küçük bir kısmı canına döner.',1.5],
    [9,'fi','İlk Hamle','Savaşın ilk saldırısında daha sert vurursun.',1.5]]);
  const fury=makeBranch('fury','Kızıl Hiddet','#e76b48','Öfkeni zincirleme saldırılara yatır. Kanama, çoklu vuruş ve kendini güçlendiren hamlelerle savaş uzadıkça tehlikeli ol.',null,
-  [['w20',1],['w10',2],['w11',4],['w12',6],['w14',8],['w24',9]],
+  [['w20',1],['w10',2],['w11',3],['w12',5],['w14',7],['w24',9]],
   [[0,'wr','Öfke Akışı','Saldırı ve savunmadan daha fazla Öfke kazanırsın.',1.5],
    [1,'lo','Köşeye Sıkışmış','Canın azaldığında saldırı gücün yükselir.',1.5],
    [2,'cr','Kana Susamış Göz','Kritik vuruş ihtimalin artar.',1.5],
@@ -114,7 +114,7 @@
    [8,'st','Acıdan Beslenme','Durum etkilerini uygulama şansın yükselir.',1.5],
    [9,'sp','Savaş Çılgını','Hızın artar; sıranı daha erken alırsın.',1.5]]);
  const prot=makeBranch('prot','Muhafız','#80b9df','Düşmanın hedefini üzerine çek, takımını koru ve savunmayı karşı saldırıya dönüştür.',null,
-  [['w4',1],['w6',2],['w7',4],['w9',6],['w25',8],['w26',9]],
+  [['w4',1],['w6',3],['w7',5],['w9',7],['w25',8],['w26',9]],
   [[0,'hp','Kalın Deri','Azami canın yükselir.',1.5],
    [1,'df','Demir Duruş','Savunman artar; gelen darbeler daha az can yakar.',1.5],
    [2,'th','Diken Zırh','Sana vuran düşmanlar aldıkları hasarın bir kısmını geri alır.',1.5],
