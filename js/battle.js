@@ -9,7 +9,7 @@ const FOESLOTS=[[1000,400],[860,430],[1010,535],[860,545],[1120,470],[780,490]];
 function heroSkills(p){return (p.load||[]).filter(id=>SKX[id]&&p.sk[id]&&SKX[id].lv<=p.lvl).map(id=>{const b=SKX[id],r=p.sk[id],m=skRankMul(r),o=Object.assign({},b,{rank:r});if(b.pow)o.pow=+(b.pow*m).toFixed(2);if(b.heal)o.heal=+(b.heal*m).toFixed(2);if(b.revive)o.revive=Math.min(1,b.revive*m);return o})}
 function mkHeroUnit(p){
  return{side:'p',isP:true,id:'p',name:p.name,lvl:p.lvl,maxHp:p.maxHp,hp:p.hp,maxMp:p.maxMp,mp:p.mp,atk:p.atk,def:p.def,spd:p.spd,crit:p.crit,critd:p.critd,attEl:p.attEl,life:p.life,eva:p.eva,regenF:p.regen,
-  weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),pv:p.pv||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
+  weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),pv:p.pv||{},tal:p.tal||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
 }
 function mkAllyUnit(id,a,lvl){
  const A=ALLY[id],s=allyStats(id,lvl);
