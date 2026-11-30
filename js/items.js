@@ -151,12 +151,12 @@ const enhCost=it=>Math.round(it.value*.4*Math.pow(it.enh+1,1.3));
 const enhStones=it=>1+Math.floor(it.enh/3);
 const enhGlow=e=>e>=15?'#ff4d6d':e>=12?'#ff9a2e':e>=9?'#b86cff':e>=7?'#4f9cf5':null;
 const broken=it=>it.dur!=null&&it.dur<=0;
-const repairCost=it=>Math.round((it.mdur-it.dur)*(2+it.ilvl*.5)*(1+it.rar*.35));
+const repairCost=it=>Math.max(1,Math.round(((it.mdur-it.dur)/Math.max(1,it.mdur))*it.value*.48*(1+it.rar*.06)));
 function itemStats(it){const o={},k=enhMul(it);if(broken(it))return o;for(const a in it.st){o[a]=PCT[a]||a==='crit'?+(it.st[a]*(a==='crit'?1:k)).toFixed(1):Math.round(it.st[a]*k)}return o}
 function itemScore(it){if(!it)return 0;const s=itemStats(it);return (s.atk||0)*3+(s.def||0)*1.3+(s.hp||0)*.25+(s.mp||0)*.12+((s.str||0)+(s.agi||0)+(s.int||0)+(s.vit||0))*2+(s.crit||0)*3+(s.critd||0)*1+(s.spd||0)*4+(s.life||0)*6+(s.eva||0)*4+(s.regen||0)*.4+(s.xp||0)+(s.gold||0)*.5+(it.el?8:0)}
 const canUse=(it,p)=>!it.cls||it.cls===p.cls||((it.slot==='ring'||it.slot==='amulet'));
 const fmt=(k,v)=>'+'+(Math.round(v*10)/10)+(PCT[k]||k==='crit'?'%':'')+' '+STN[k];
-const sellPrice=it=>Math.max(1,Math.round(it.value*.35));
+const sellPrice=it=>Math.max(1,Math.round(it.value*.30));
 function setCount(p,k){return SETSLOT.filter(s=>p.eq[s]&&p.eq[s].set===k&&!broken(p.eq[s])).length}
 function sigItem(key,cls){const d=EN[key],s=d.sig,ZB=ZONES.find(z=>z.boss===key),lv=ZB?ZB.bossLv:(d.wb?(WORLDBOSS.find(w=>w.key===key)||{lv:50}).lv:50);const it=genItem(lv+2,d.wb?5:4,s.slot,cls,{name:s.name,el:s.el});it.unique=1;return it}
 /* ---- Görünüş ---- */
