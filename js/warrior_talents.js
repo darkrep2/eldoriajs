@@ -19,44 +19,44 @@
   Object.assign(SKX[id],o,{id,cls:'warrior'});
  }
  const SKILLS={
-  w1:{n:'Kalkan Kıran',lv:1,cost:22,tgt:'one',el:'phys',pow:1,pierce:.20,st:[['defdn',.65,2]],ic:'attacks/sword-steel',d:'Rakibin kalkanına ve zırhına bütün gücünle yüklenirsin. Vuruş zırhı deler; savunma açığı oluşturursa sonraki darbelerin yolu açılır.'},
-  w15:{n:'Yarma',lv:20,cost:20,tgt:'one',el:'phys',pow:1.05,st:[['bleed',.72,3]],ic:'attacks/blade-curved',d:'Tek bir derin kesik açarsın. Kanama birkaç tur sürer; hedefi sonraki saldırıların için hazırlar.'},
-  w17:{n:'Omuz Darbesi',lv:40,cost:26,tgt:'one',el:'phys',pow:1.3,bonus:['defdn',1.35],st:[['stun',.28,1]],ic:'attacks/mace-spiked',d:'Ağırlığını öne verip hedefi ezer geçersin. Savunması kırılmış düşmanda çok daha etkili olur; bazen de onu sersemletir.'},
-  w18:{n:'Zırh Yaran',lv:60,cost:32,tgt:'one',el:'phys',pow:1.2,pierce:.45,st:[['defdn',.7,3]],ic:'attacks/greatsword-orcish',d:'Silahını zırhın arasına sokarsın. Bu vuruş zırhın büyük bölümünü aşar ve hedefin savunmasını üç tur boyunca zayıflatabilir.'},
-  w19:{n:'Son Darbe',lv:80,cost:42,tgt:'one',el:'phys',pow:1.75,exec:.3,bonus:['bleed',1.25],ic:'attacks/scimitar',d:'Rakibin açık verdiği anı beklersin. Kanayan hedefe daha sert vurur; canı kritik seviyeye düşmüş düşmanı iki kat hasarla bitirir.'},
-  w27:{n:'Hükümdar Kesiği',lv:90,cost:58,tgt:'one',el:'phys',pow:2.45,pierce:.35,exec:.25,bonus:['bleed',1.3],ic:'attacks/axe-deathblade',d:'Bütün gücünü tek bir kesişe yüklersin. Zırhı deler; kanayan veya canı tükenmek üzere olan düşmanı infaz etmek için biçilmiştir.'},
+  w1:{n:'Kalkan Kıran',lv:1,cost:22,tgt:'one',el:'phys',pow:1,pierce:.20,st:[['defdn',.65,2]],ic:'attacks/sword-steel',d:'Rakibin savunmasındaki zayıf noktayı bulup bütün ağırlığınla saldırırsın.'},
+  w15:{n:'Yarma',lv:20,cost:20,tgt:'one',el:'phys',pow:1.05,st:[['bleed',.72,3]],ic:'attacks/blade-curved',d:'Keskin bir hamleyle rakibin gardını aşarsın.'},
+  w17:{n:'Omuz Darbesi',lv:40,cost:26,tgt:'one',el:'phys',pow:1.3,bonus:['defdn',1.35],st:[['stun',.28,1]],ic:'attacks/mace-spiked',d:'Omzunu rakibine gömerek onu sendeletirsin.'},
+  w18:{n:'Zırh Yaran',lv:60,cost:32,tgt:'one',el:'phys',pow:1.2,pierce:.45,st:[['defdn',.7,3]],ic:'attacks/greatsword-orcish',d:'Silahını zırhın arasındaki boşluğa saplarsın.'},
+  w19:{n:'Son Darbe',lv:80,cost:42,tgt:'one',el:'phys',pow:1.75,exec:.3,bonus:['bleed',1.25],ic:'attacks/scimitar',d:'Rakibin son bir açık verdiğinde tereddüt etmeden bitirirsin.'},
+  w27:{n:'Hükümdar Kesiği',lv:90,cost:58,tgt:'one',el:'phys',pow:2.45,pierce:.35,exec:.25,bonus:['bleed',1.3],ic:'attacks/axe-deathblade',d:'Bütün gücünü tek bir kusursuz darbede toplarsın.'},
 
-  w20:{n:'Öfke Topla',lv:10,cost:0,tgt:'self',mpgain:.25,buff:[['atkup',2]],cd:3,ic:'attacks/frenzy',d:'Bir an geri çekilip öfkeni dizginlersin. Kayda değer miktarda Öfke kazanır, ardından gelen saldırın için kendini hazırlarsın.'},
-  w10:{n:'Kanlı Kasırga',lv:20,cost:34,tgt:'all',el:'phys',pow:.72,hits:2,st:[['bleed',.42,3]],ic:'attacks/battleaxe',d:'Geniş bir yay çizerek iki kez savurursun. Yakındaki bütün düşmanları biçer; her vuruş kanama bırakabilir.'},
-  w11:{n:'Kılıç Fırtınası',lv:40,cost:38,tgt:'one',el:'phys',pow:.55,hits:4,bonus:['bleed',1.2],ic:'attacks/sword-flaming',d:'Tek hedefin üzerine dört hızlı kesik indirirsin. Kanayan düşman bu seri saldırıdan çok daha fazla yara alır.'},
-  w12:{n:'Kan Hasadı',lv:60,cost:46,tgt:'all',el:'phys',pow:.86,drain:1,st:[['bleed',.38,2]],ic:'attacks/claws-flaming',d:'Düşmanların arasına dalıp herkesi yaralarsın. Verdiğin hasarın bir kısmı canına döner; kalabalıkta ayakta kalmanı sağlar.'},
-  w14:{n:'Kıyamet Darbesi',lv:80,cost:56,tgt:'one',el:'phys',pow:2.1,det:['bleed',.4],ic:'attacks/greatsword-human',d:'Hedefte biriken kanamayı tek darbede patlatırsın. Kanama ne kadar uzun sürmüşse darbe o kadar yıkıcı olur.'},
-  w24:{n:'Yüz Parça',lv:90,cost:62,tgt:'one',el:'phys',pow:.43,hits:6,bonus:['bleed',1.25],ic:'attacks/scythe',d:'Aralıksız altı kesikle hedefi kıskaca alırsın. Kanayan düşmana karşı her vuruş daha tehlikeli hâle gelir.'},
+  w20:{n:'Öfke Topla',lv:10,cost:0,tgt:'self',mpgain:.25,buff:[['atkup',2]],cd:3,ic:'attacks/frenzy',d:'Bir anlığına nefeslenir, öfkeni yeniden savaşa yöneltirsin.'},
+  w10:{n:'Kanlı Kasırga',lv:20,cost:34,tgt:'all',el:'phys',pow:.72,hits:2,st:[['bleed',.42,3]],ic:'attacks/battleaxe',d:'Silahını çevrende savurup yakındaki herkesi biçersin.'},
+  w11:{n:'Kılıç Fırtınası',lv:40,cost:38,tgt:'one',el:'phys',pow:.55,hits:4,bonus:['bleed',1.2],ic:'attacks/sword-flaming',d:'Hedefinin üzerine art arda kesikler indirirsin.'},
+  w12:{n:'Kan Hasadı',lv:60,cost:46,tgt:'all',el:'phys',pow:.86,drain:1,st:[['bleed',.38,2]],ic:'attacks/claws-flaming',d:'Düşmanların arasına dalar, her darbeyle yeniden güç bulursun.'},
+  w14:{n:'Kıyamet Darbesi',lv:80,cost:56,tgt:'one',el:'phys',pow:2.1,det:['bleed',.4],ic:'attacks/greatsword-human',d:'Rakibin yaralarındaki kanı tek bir yıkıcı darbeyle dışarı savurursun.'},
+  w24:{n:'Yüz Parça',lv:90,cost:62,tgt:'one',el:'phys',pow:.43,hits:6,bonus:['bleed',1.25],ic:'attacks/scythe',d:'Hedefini göz açtırmadan art arda gelen kesiklerle kuşatırsın.'},
 
-  w4:{n:'Karşı Duruş',lv:10,cost:18,tgt:'self',buff:[['defup',3],['shield',2]],cd:3,ic:'attacks/heater-shield',d:'Kalkanını kaldırıp sağlam basarsın. Birkaç tur boyunca darbeleri daha iyi karşılar, gelen saldırıya hazırlanırsın.'},
-  w6:{n:'Savaş Narası',lv:20,cost:24,tgt:'allies',buff:[['atkup',3]],ic:'attacks/warblade',d:'Takımına savaş meydanında duyulacak bir emir verirsin. Herkesin saldırı gücü kısa süreliğine artar.'},
-  w7:{n:'Kışkırtma',lv:40,cost:22,tgt:'self',buff:[['taunt',3],['defup',3]],cd:3,ic:'attacks/rectangular-shield',d:'Düşmanların dikkatini üzerine çekersin. Kalkanını sağlam tut; takımın nefes alırken darbeleri sen karşıla.'},
-  w9:{n:'Sarsıcı Darbe',lv:60,cost:32,tgt:'one',el:'phys',pow:1.35,st:[['stun',.35,1],['defdn',.4,2]],ic:'attacks/hammer-dwarven',d:'Ağır bir darbe indirerek hedefin dengesini bozarsın. Sersemletme ve savunma açığı oluşturma şansı vardır.'},
-  w25:{n:'Son Kale',lv:80,cost:48,tgt:'allies',buff:[['shield',3],['defup',3],['regen',2]],cd:4,ic:'attacks/heater-shield',d:'Takımının etrafında savunma hattı kurarsın. Kalkan ve savunma kazandırır; yaraların zamanla kapanmasına yardım eder.'},
-  w26:{n:'Karşı Darbe',lv:90,cost:54,tgt:'one',el:'phys',pow:1.85,pierce:.2,buff:[['defup',2]],ic:'attacks/mace-and-chain',d:'Gelen baskıyı fırsata çevirip karşılık verirsin. Darbenin ardından savunmanı da toparlarsın.'},
+  w4:{n:'Karşı Duruş',lv:10,cost:18,tgt:'self',buff:[['defup',3],['shield',2]],cd:3,ic:'attacks/heater-shield',d:'Kalkanını kaldırıp gelecek darbeye karşı yerini sağlamlaştırırsın.'},
+  w6:{n:'Savaş Narası',lv:20,cost:24,tgt:'allies',buff:[['atkup',3]],ic:'attacks/warblade',d:'Savaş narasıyla takım arkadaşlarını hücuma kaldırırsın.'},
+  w7:{n:'Kışkırtma',lv:40,cost:22,tgt:'self',buff:[['taunt',3],['defup',3]],cd:3,ic:'attacks/rectangular-shield',d:'Düşmanlarına meydan okuyup dikkatlerini üzerine çekersin.'},
+  w9:{n:'Sarsıcı Darbe',lv:60,cost:32,tgt:'one',el:'phys',pow:1.35,st:[['stun',.35,1],['defdn',.4,2]],ic:'attacks/hammer-dwarven',d:'Ağır vuruşunla rakibinin dengesini altüst edersin.'},
+  w25:{n:'Son Kale',lv:80,cost:48,tgt:'allies',buff:[['shield',3],['defup',3],['regen',2]],cd:4,ic:'attacks/heater-shield',d:'Takım arkadaşlarının etrafında aşılması güç bir savunma hattı kurarsın.'},
+  w26:{n:'Karşı Darbe',lv:90,cost:54,tgt:'one',el:'phys',pow:1.85,pierce:.2,buff:[['defup',2]],ic:'attacks/mace-and-chain',d:'Rakibinin saldırısını savuşturduktan sonra açık verdiği anda karşılık verirsin.'},
 
-  pa1:{n:'Kutsal Darbe',lv:30,cost:28,tgt:'one',el:'holy',pow:1.7,st:[['blind',.35,2]],ic:'attacks/sword-holy',group:'paladin',d:'Kılıcına kutsal güç verip tek bir düşmana indirirsin. Işık hedefin görüşünü bozabilir.'},
-  pa2:{n:'Işık Kalkanı',lv:40,cost:30,tgt:'allies',buff:[['shield',3]],ic:'attacks/lightbeam',group:'paladin',d:'Takım arkadaşlarını kutsal bir kalkanla sararsın. En zor saldırı dalgasını karşılamak için sakla.'},
-  pa3:{n:'Şifalı Dokunuş',lv:50,cost:28,tgt:'ally',heal:1.0,cure:1,ic:'attacks/druidstaff',group:'paladin',d:'Bir dostunun yaralarını sarar ve üzerindeki kötü etkileri temizlersin.'},
-  pa4:{n:'Yargı',lv:60,cost:38,tgt:'all',el:'holy',pow:1.25,st:[['stun',.22,1]],ic:'attacks/hammer-dwarven-runic',group:'paladin',d:'Kutsal bir darbe dalgası bütün düşmanların üzerine iner. Vuruşların sersemletme şansı da vardır.'},
-  pa5:{n:'Kutsal Zırh',lv:80,cost:36,tgt:'self',buff:[['defup',4],['shield',3],['regen',3]],cd:4,ic:'attacks/rectangular-shield',group:'paladin',d:'Kutsal güçle kendini korumaya alırsın. Savunman yükselir, kalkan kazanır ve yaraların toparlanır.'},
-  pa6:{n:'Meleklerin Gazabı',lv:90,cost:58,tgt:'all',el:'holy',pow:2.2,bonus:['stun',1.4],ic:'attacks/lightbeam',group:'paladin',d:'Meydanı kutsal ışıkla yararsın. Sersemlemiş düşmanlar bu hükümden kaçamaz.'},
+  pa1:{n:'Kutsal Darbe',lv:30,cost:28,tgt:'one',el:'holy',pow:1.7,st:[['blind',.35,2]],ic:'attacks/sword-holy',group:'paladin',d:'Silahını kutsal enerjiyle kaplayıp hedefinin üzerine indirirsin.'},
+  pa2:{n:'Işık Kalkanı',lv:40,cost:30,tgt:'allies',buff:[['shield',3]],ic:'attacks/lightbeam',group:'paladin',d:'Bir dostunun çevresinde ışıkla örülmüş koruyucu bir kalkan oluşturursun.'},
+  pa3:{n:'Şifalı Dokunuş',lv:50,cost:28,tgt:'ally',heal:1.0,cure:1,ic:'attacks/druidstaff',group:'paladin',d:'Işığın gücüyle bir dostunun yaralarını sararsın.'},
+  pa4:{n:'Yargı',lv:60,cost:38,tgt:'all',el:'holy',pow:1.25,st:[['stun',.22,1]],ic:'attacks/hammer-dwarven-runic',group:'paladin',d:'Kutsal hükmünü savaş alanındaki düşmanların üzerine indirirsin.'},
+  pa5:{n:'Kutsal Zırh',lv:80,cost:36,tgt:'self',buff:[['defup',4],['shield',3],['regen',3]],cd:4,ic:'attacks/rectangular-shield',group:'paladin',d:'Kendini kutsal bir korumayla sarıp yaklaşan saldırılara hazırlanırsın.'},
+  pa6:{n:'Meleklerin Gazabı',lv:90,cost:58,tgt:'all',el:'holy',pow:2.2,bonus:['stun',1.4],ic:'attacks/lightbeam',group:'paladin',d:'Gökyüzünden inen kutsal güçle savaş alanını aydınlatırsın.'},
 
-  be1:{n:'Kanlı Yarma',lv:30,cost:28,tgt:'one',el:'phys',pow:1.5,st:[['bleed',.68,3]],ic:'attacks/axe-deathblade',group:'berserker',d:'Bütün gücünle tek hedefe saldırıp derin bir yara açarsın. Kanama, öfkeni diri tutar.'},
-  be2:{n:'Öfke Patlaması',lv:40,cost:22,tgt:'self',buff:[['atkup',4],['haste',3]],cd:4,ic:'attacks/frenzy',group:'berserker',d:'Acıyı bastırıp saldırıya geçersin. Birkaç tur boyunca hem daha sert hem daha hızlı vurursun.'},
-  be3:{n:'Kemik Kıran',lv:50,cost:34,tgt:'one',el:'phys',pow:.82,hits:3,st:[['stun',.22,1]],ic:'attacks/hammer',group:'berserker',d:'Üç ağır darbeyi arka arkaya indirirsin. Son vuruş hedefi sersemletebilir.'},
-  be4:{n:'Kızıl Girdap',lv:60,cost:44,tgt:'all',el:'phys',pow:1.05,hits:2,drain:1,st:[['bleed',.4,3]],ic:'attacks/warblade-red',group:'berserker',d:'Düşmanların arasına girip iki kez savurursun. Verdiğin hasarın bir kısmını canına çevirirsin.'},
-  be5:{n:'Acı Yok',lv:80,cost:30,tgt:'self',buff:[['regen',4],['defup',2]],cure:1,cd:4,ic:'attacks/claws',group:'berserker',d:'Acıyı ve tereddüdü geride bırakırsın. Kötü etkileri siler, kısa süreliğine toparlanmanı sağlar.'},
-  be6:{n:'Katliam',lv:90,cost:60,tgt:'all',el:'phys',pow:.86,hits:3,rand:1,st:[['bleed',.55,3]],ic:'attacks/battleaxe',group:'berserker',d:'Üç dalga hâlinde rastgele düşmanlara saldırırsın. Kalabalık savaşlarda ortalığı kana bularsın.'},
-  aw_paladin0:{n:'Işığın Kılıcı',lv:72,cost:55,tgt:'one',el:'holy',pow:3.2,ic:'attacks/sword-holy',group:'paladin_awk',d:'Uyanışınla kılıcını saf ışığa dönüştürür, tek hedefe ağır bir kutsal darbe indirirsin.'},
-  aw_paladin1:{n:'Kutsal Kale',lv:88,cost:58,tgt:'allies',buff:[['shield',4],['defup',4],['regen',4]],ic:'attacks/heater-shield',group:'paladin_awk',d:'Uyanmış gücünle takımının çevresinde kutsal bir kale kurarsın.'},
-  aw_berserker0:{n:'Kızıl Fırtına',lv:72,cost:62,tgt:'all',el:'phys',pow:1.15,hits:5,rand:1,drain:1,ic:'attacks/warblade-red',group:'berserker_awk',d:'Öfken zincirlerinden kurtulur. Beş dalgalı saldırın düşmanlar arasında savrulur; verdiğin hasar seni ayakta tutar.'},
-  aw_berserker1:{n:'Ölümsüz Öfke',lv:88,cost:58,tgt:'self',buff:[['atkup',5],['regen',4],['haste',4]],cure:1,ic:'attacks/frenzy',group:'berserker_awk',d:'Acıyı ve korkuyu tamamen susturursun. Saldırın, hızın ve yenilenmen büyük ölçüde artar.'}
+  be1:{n:'Kanlı Yarma',lv:30,cost:28,tgt:'one',el:'phys',pow:1.5,st:[['bleed',.68,3]],ic:'attacks/axe-deathblade',group:'berserker',d:'Dizginlenmemiş öfkeni tek bir düşmana yöneltirsin.'},
+  be2:{n:'Öfke Patlaması',lv:40,cost:22,tgt:'self',buff:[['atkup',4],['haste',3]],cd:4,ic:'attacks/frenzy',group:'berserker',d:'Acıyı hiçe sayıp kendini saldırının ritmine bırakırsın.'},
+  be3:{n:'Kemik Kıran',lv:50,cost:34,tgt:'one',el:'phys',pow:.82,hits:3,st:[['stun',.22,1]],ic:'attacks/hammer',group:'berserker',d:'Rakibinin üzerine art arda üç ezici darbe indirirsin.'},
+  be4:{n:'Kızıl Girdap',lv:60,cost:44,tgt:'all',el:'phys',pow:1.05,hits:2,drain:1,st:[['bleed',.4,3]],ic:'attacks/warblade-red',group:'berserker',d:'Düşmanların arasında dönerek önüne çıkan herkesi biçersin.'},
+  be5:{n:'Acı Yok',lv:80,cost:30,tgt:'self',buff:[['regen',4],['defup',2]],cure:1,cd:4,ic:'attacks/claws',group:'berserker',d:'Acıya boyun eğmez, yaralarına rağmen savaşmaya devam edersin.'},
+  be6:{n:'Katliam',lv:90,cost:60,tgt:'all',el:'phys',pow:.86,hits:3,rand:1,st:[['bleed',.55,3]],ic:'attacks/battleaxe',group:'berserker',d:'Kontrolsüz bir saldırı dalgasıyla savaş alanını kasıp kavurursun.'},
+  aw_paladin0:{n:'Işığın Kılıcı',lv:72,cost:55,tgt:'one',el:'holy',pow:3.2,ic:'attacks/sword-holy',group:'paladin_awk',d:'Kılıcını saf ışığa dönüştürüp tek bir hedefe hükmünü verirsin.'},
+  aw_paladin1:{n:'Kutsal Kale',lv:88,cost:58,tgt:'allies',buff:[['shield',4],['defup',4],['regen',4]],ic:'attacks/heater-shield',group:'paladin_awk',d:'Takımını kutsal bir kalenin içine alırsın.'},
+  aw_berserker0:{n:'Kızıl Fırtına',lv:72,cost:62,tgt:'all',el:'phys',pow:1.15,hits:5,rand:1,drain:1,ic:'attacks/warblade-red',group:'berserker_awk',d:'Öfken patlar; önüne çıkan düşmanlara durmaksızın saldırırsın.'},
+  aw_berserker1:{n:'Ölümsüz Öfke',lv:88,cost:58,tgt:'self',buff:[['atkup',5],['regen',4],['haste',4]],cure:1,ic:'attacks/frenzy',group:'berserker_awk',d:'Bedenini son sınırına kadar zorlarsın.'}
  };
  for(const id in SKILLS)patchSkill(id,SKILLS[id]);
  if(SK.warrior)SK.warrior.sort((a,b)=>a.lv-b.lv);
@@ -211,28 +211,27 @@
  }
  function warriorDescription(s,r){
   r=Math.max(1,r||1);const mul=skRankMul(r),a=[];
-  const target={one:'Tek hedef',all:'Tüm düşmanlar',self:'Kendin',ally:'Tek dost',allies:'Tüm takım',dead:'Düşen dost'};
-  if(s.pow)a.push('Güç ×'+(s.pow*mul).toFixed(2)+(s.hits>1?' · '+s.hits+' vuruş':''));
-  if(s.heal)a.push('İyileştirme ×'+(s.heal*mul).toFixed(2));
-  if(target[s.tgt])a.push(target[s.tgt]);
-  a.push(s.el&&s.pow?(s.el==='phys'?'Fiziksel':EL[s.el]?EL[s.el].n:s.el):'');
-  a.push('Öfke '+s.cost);
-  if(s.pierce)a.push('Bu vuruş hedef savunmasının %'+Math.round(s.pierce*100)+'’sini yok sayar');
+  const target={one:'tek hedef',all:'tüm düşmanlar',self:'kendine',ally:'tek dosta',allies:'tüm takıma',dead:'düşen dosta'};
+  if(s.pow)a.push('Hasar: '+Math.round(s.pow*mul*100)+'%'+(s.hits>1?' · '+s.hits+' vuruş':''));
+  if(s.heal)a.push('İyileştirme: '+Math.round(s.heal*mul*100)+'%');
+  if(target[s.tgt])a.push('Hedef: '+target[s.tgt]);
+  if(s.el&&s.pow)a.push('Hasar türü: '+(s.el==='phys'?'Fiziksel':EL[s.el]?EL[s.el].n:s.el));
+  if(s.cost)a.push('Öfke bedeli: '+s.cost);
+  if(s.pierce)a.push('Hedefin savunmasının %'+Math.round(s.pierce*100)+'’sini aşar');
   if(s.st)for(const x of s.st){
-   const chance=Math.min(1,x[1]*(1+(r-1)*.05)),key=x[0];
-   const duration=x[2]+(r>=5?1:0);
-   if(key==='defdn')a.push('%'+Math.round(chance*100)+' ihtimalle hedefin savunmasını %35 düşürür · '+duration+' tur');
-   else if(key==='atkdn')a.push('%'+Math.round(chance*100)+' ihtimalle hedefin saldırısını %30 düşürür · '+duration+' tur');
-   else a.push('%'+Math.round(chance*100)+' ihtimalle '+effectName(key)+' · '+duration+' tur');
+   const chance=Math.min(1,x[1]*(1+(r-1)*.05)),key=x[0],duration=x[2]+(r>=5?1:0);
+   if(key==='defdn')a.push('%'+Math.round(chance*100)+' şansla savunmayı %35 azaltır ('+duration+' tur)');
+   else if(key==='atkdn')a.push('%'+Math.round(chance*100)+' şansla saldırıyı %30 azaltır ('+duration+' tur)');
+   else a.push('%'+Math.round(chance*100)+' şansla '+effectName(key)+' uygular ('+duration+' tur)');
   }
-  if(s.buff)for(const b of s.buff){const dur=b[1]+Math.floor((r-1)/2);a.push(effectName(b[0])+' · '+dur+' tur');}
-  if(s.bonus)a.push(effectName(s.bonus[0])+' etkisindeki hedefe ×'+s.bonus[1]+' hasar');
-  if(s.exec)a.push('Canı %'+Math.round(s.exec*100)+' altındaki hedefe ×2 hasar');
-  if(s.det)a.push('Kanamayı tüketir; kalan her tur için hasarı +%'+Math.round(s.det[1]*100) +' artırır');
-  if(s.drain)a.push('Verdiğin hasarın %40’ı kadar can kazanırsın');
-  if(s.mpgain)a.push('+'+Math.round(s.mpgain*100)+' Öfke');
-  if(s.cure)a.push('Üzerindeki kötü etkileri temizler');
-  return a.filter(Boolean).join(' · ');
+  if(s.buff)for(const b of s.buff){const dur=b[1]+Math.floor((r-1)/2);a.push(effectName(b[0])+' ('+dur+' tur)');}
+  if(s.bonus){const pct=Math.round((s.bonus[1]-1)*100);a.push(effectName(s.bonus[0])+' durumundaki hedefe %'+pct+' fazla hasar');}
+  if(s.exec)a.push('Canı %'+Math.round(s.exec*100)+' altındaki hedefe 2 kat hasar');
+  if(s.det)a.push('Hedefteki kanamayı tüketir; kalan her tur için hasarı %'+Math.round(s.det[1]*100)+' artırır');
+  if(s.drain)a.push('Verdiğin hasarın %40’ı kadar can yenilersin');
+  if(s.mpgain)a.push(Math.round(s.mpgain*100)+' Öfke kazanırsın');
+  if(s.cure)a.push('Üzerindeki olumsuz etkileri temizler');
+  return a.join(' · ');
  }
  skDesc=function(s,r){if(s&&s.cls==='warrior')return warriorDescription(s,r);return oldSkDesc.apply(this,arguments)};
 
@@ -257,12 +256,12 @@
  };
 
  function passiveEffectText(N,rank){
-  const labels={atkP:['Saldırı',1],crit:['Kritik şansı',2],critd:['Kritik hasarı',2],first:['İlk hamle hasarı',1],pierce:['Zırh delme',1],exP:['İnfaz eşiği',1],life:['Can çalma',2],boss:['Boss hasarı',1],hpP:['Azami can',1],defP:['Savunma',1],eva:['Kaçınma',2],thorns:['Hasar yansıtma',1],ctr:['Karşı saldırı',1],regen:['Tur başına can yenileme',1],pot:['İksir etkisi',1],low:['Düşük candayken hasar',1],rageP:['Öfke kazanımı',1],heal:['İyileştirme gücü',1],stCh:['Durum etkisi şansı',1],dot:['Kanama/yanma/zehir hasarı',1],spd:['Hız',3],kill:['Öldürünce can yenileme',1],mpP:['Azami kaynak',1],mpT:['Tur başına kaynak yenileme',1],el_phys:['Fiziksel hasar',1],el_holy:['Kutsal hasar',1]};
-  const frac=new Set(['atkP','first','pierce','exP','boss','hpP','defP','thorns','ctr','regen','pot','low','rageP','heal','stCh','dot','kill','mpP','mpT','el_phys','el_holy']);
-  const out=[];for(const k in N.fx||{}){
-   const v=N.fx[k],L=labels[k];if(!L)continue;
-   const per=frac.has(k)?v*100:v,total=per*(rank||0),unit=k==='spd'?'':'%';
-   out.push(L[0]+' +'+per.toFixed(2).replace(/\.?0+$/,'')+unit+'/kademe'+((rank||0)?' · şu an +'+total.toFixed(2).replace(/\.?0+$/,'')+unit:''));
+  const labels={atkP:['Saldırı',100,'%'],crit:['Kritik şansı',1,'%'],critd:['Kritik hasarı',1,'%'],first:['İlk hamle hasarı',100,'%'],pierce:['Zırh delme',100,'%'],exP:['Düşük canlı hedeflere hasar',100,'%'],life:['Can çalma',1,'%'],boss:['Elit ve boss hasarı',100,'%'],hpP:['Azami can',100,'%'],defP:['Savunma',100,'%'],eva:['Kaçınma',1,'%'],thorns:['Hasar yansıtma',100,'%'],ctr:['Karşı saldırı şansı',100,'%'],regen:['Tur başına can yenileme',100,'%'],pot:['İksir etkisi',100,'%'],low:['Düşük candayken hasar',100,'%'],rageP:['Öfke kazanımı',100,'%'],heal:['İyileştirme gücü',100,'%'],stCh:['Durum etkisi şansı',100,'%'],dot:['Zamanla hasar etkileri',100,'%'],spd:['Hız',1,''],kill:['Öldürünce can yenileme',100,'%'],mpP:['Azami kaynak',100,'%'],mpT:['Tur başına kaynak yenileme',100,'%'],el_phys:['Fiziksel hasar',100,'%'],el_holy:['Kutsal hasar',100,'%']};
+  const out=[];
+  for(const k in N.fx||[]){
+   const L=labels[k];if(!L)continue;
+   const total=N.fx[k]*L[1]*(rank||0);
+   out.push(L[0]+' +'+(Number.isInteger(total)?total:total.toFixed(2).replace(/0+$/,'').replace(/\\.$/,''))+L[2]);
   }
   return out.join(' · ');
  }
@@ -271,9 +270,8 @@
   let h='<div class="t9d" style="--tc:'+B.c+'"><div class="t9dh"><div class="t9di '+N.kind+'">'+t9Ico(N,56)+'</div><div><small>'+(s?'Aktif Yetenek':'Pasif')+(N.awk?' · Uyanış':'')+'</small><h4>'+N.n+'</h4><span class="mt">'+B.n+' · Seviye '+N.lv+'</span></div></div>';
   if(s){
    h+='<p>'+s.d+'</p><div class="t9st">'+warriorDescription(s,Math.max(1,r||1))+'</div>';
-   h+='<p class="mt">Bu yetenek karakter seviyenle güçlenmez. Her yetenek puanı bir kademe kazandırır: hasar ve iyileştirme %12 artar, durum etkisi uygulama şansı da her kademede mevcut değerine göre %5 artar. Güçlendirmelerin süresi de her iki kademede 1 tur uzar.</p>';
    if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açılınca · K1')+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
-  }else h+='<p>'+N.d+'</p><div class="t9st">'+passiveEffectText(N,r)+'</div><p class="mt">Bu bonus yalnızca buraya verdiğin puanlarla artar; karakter seviyen tek başına yükseltmez.</p>';
+  }else h+='<div class="t9st">'+passiveEffectText(N,r)+'</div>';
   h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
   const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş yetenek puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
   h+='<div class="t9act">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+N.id+'">'+(r?'Geliştir':'Aç')+' · 1 puan</button>':'<span class="'+(st==='max'?'ok':'mt')+'">'+(why[st]||'Bu düğüm henüz açılamıyor.')+'</span>');
@@ -287,7 +285,7 @@
   const free=talPts(p)-talSpent(p);
   let bk=G.t9b;if(!WBRANCHES.some(b=>b.k===bk&&(!b.sub||!p.sub||b.sub===p.sub)))bk='arm';
   let B=WBRANCHES.find(b=>b.k===bk);G.t9b=bk;
-  let h='<div class="t9"><div class="t9top"><div class="t9pt"><b>'+free+'</b><span>boş yetenek puanı</span></div><div class="t9tx mt">Her seviye <b>2 yetenek puanı</b> kazandırır. Aktif yeteneklerin kademesi yalnızca buraya verdiğin puanlarla yükselir; karakter seviyesi tek başına yetenek gücünü artırmaz.</div>';
+  let h='<div class="t9"><div class="t9top"><div class="t9pt"><b>'+free+'</b><span>boş yetenek puanı</span></div>';
   const rc=typeof brResetCost==='function'?brResetCost(p,bk):0;
   h+='<button class="btn sm ghost" data-act="talrb:'+bk+'"'+(rc?'':' disabled')+'>'+(B.n)+' dalını sıfırla · '+fmtN(rc)+' altın</button></div>';
   h+='<div class="t9tabs">';
