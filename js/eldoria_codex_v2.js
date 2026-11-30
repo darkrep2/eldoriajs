@@ -145,8 +145,7 @@
   if(talPts(p)-talSpent(p)<=0)return'pt';
   return'ok';
  }
- function talPts(p){return Math.max(0,Math.floor((((p&&p.lvl)||1)-1)/3))+(p&&p.talB||0)}
- function talSpent(p){let n=0;for(const id in p&&p.tal||{}){const node=NODE_INDEX[id];if(node&&node.cls===p.cls)n+=Math.max(0,(p.tal[id]||0)-(p.talFree&&p.talFree[id]?1:0))}return n}
+
  function ensure(p){
   if(!p||!ELDORIA_SKILL_CATALOG[p.cls])return;
   p.tal=p.tal||{};p.talFree=p.talFree||{};p.sk=p.sk||{};p.load=p.load||[];
