@@ -45,7 +45,7 @@ const RIDDLES=[
  ['Beni yaparsan tutmak zorundasın. Nedir?','Söz',['Kılıç','Plan','Tuzak']]
 ];
 function pzDiff(zi){return Math.min(5,1+Math.floor(zi/4))}
-function pzReward(d){const lv=G.Z.lv[1],chance=.10+d*.065;return{gold:Math.round((8+lv*1.8)*Math.pow(d,1.18)),stone:ri(Math.max(1,Math.ceil(d*.55)),Math.max(2,d+1)),item:Math.random()<chance?Math.min(4,Math.floor(d*.8)):0,kr:d>=3&&Math.random()<.025+d*.025?(d>=5?2:1):0,dust:d>=4&&Math.random()<.08+(d-4)*.08?1:0}}
+function pzReward(d){const lv=G.Z.lv[1],chance=.10+d*.065;return{gold:Math.round((8+lv*1.8)*Math.pow(d,1.18)),stone:ri(Math.max(1,Math.ceil(d*.55)),Math.max(2,d+1)),item:Math.random()<chance?Math.max(1,Math.min(4,Math.floor(d*.8))):0,kr:d>=3&&Math.random()<.025+d*.025?(d>=5?2:1):0,dust:d>=4&&Math.random()<.08+(d-4)*.08?1:0}}
 /* --- durum --- */
 function openPuzzle(pz){if(G.p.puz&&G.p.puz[pz.id]){toast('Bu mühür zaten çözüldü.');return}
  const d=pz.d;let S={pz,type:pz.type,d,moves:0};
