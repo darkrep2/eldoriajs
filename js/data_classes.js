@@ -493,20 +493,34 @@ Object.assign(CLS.warrior,{
  limit:{n:'Savaş Alanının Hükmü',tgt:'all',pow:2.8,st:[['bleed',.8,3]],anim:'melee'}
 });
 const WARRIOR_REWORK={
- w1:{n:'Kalkan Kıran',lv:1,cost:20,tgt:'one',pow:1.0,pierce:.2,st:[['defdn',.7,2]],d:'Hedefin savunmasını parçalar. Savunması Kırılmış etkisini başlatır.'},
- w2:{n:'Yarma',lv:3,cost:22,tgt:'one',pow:1.05,st:[['bleed',.7,3]],bonus:['defdn',1.35],d:'Kanama açar; savunması kırılmış hedefe daha ağır vurur.'},
- w3:{n:'Savaş Narası',lv:6,cost:25,tgt:'allies',buff:[['atkup',3]],d:'Tüm takımın saldırısını artırır.'},
- w4:{n:'Karşı Duruş',lv:8,cost:18,tgt:'self',buff:[['defup',3],['shield',2]],d:'Darbeyi karşılamaya hazırlanır. Savaşçı savunma yaparken Öfke de kazanır.'},
- w5:{n:'Omuz Darbesi',lv:10,cost:24,tgt:'one',pow:1.25,bonus:['defdn',1.5],st:[['stun',.25,1]],d:'Savunması kırılmış hedefi sarsar ve sersemletme şansı taşır.'},
- w6:{n:'Öfke Topla',lv:13,cost:0,tgt:'self',mpgain:.32,buff:[['atkup',2]],d:'Bir turunu harcayarak Öfke toplar ve saldırı gücünü kısa süre artırır.'},
- w7:{n:'Kalkan Savuruşu',lv:15,cost:30,tgt:'all',pow:.72,st:[['defdn',.35,2]],d:'Birden fazla düşmanın savunmasını zayıflatır.'},
- w8:{n:'Parçala',lv:18,cost:35,tgt:'one',pow:1.8,bonus:['defdn',1.55],st:[['bleed',.45,3]],d:'Savunması kırılmış hedefe ağır hasar verir ve yarayı derinleştirir.'},
- w9:{n:'Sarsıcı Darbe',lv:22,cost:38,tgt:'one',pow:1.65,bonus:['defdn',1.35],st:[['stun',.35,1]],d:'Açılmış savunmaya ağır darbe indirir.'},
- w10:{n:'Kanlı Kasırga',lv:26,cost:42,tgt:'all',pow:.78,st:[['bleed',.55,3]],d:'Tüm düşmanları biçerek kanatır.'},
- w11:{n:'Kılıç Fırtınası',lv:32,cost:45,tgt:'one',pow:.58,hits:4,bonus:['bleed',1.18],d:'Kanayan hedefe art arda dört kesik indirir.'},
- w12:{n:'İnfaz',lv:40,cost:58,tgt:'one',pow:2.35,exec:.3,bonus:['bleed',1.35],d:'Canı azalmış veya kanayan hedefe karşı bitirici saldırı.'},
- w13:{n:'Savaş Tanrısı',lv:48,cost:55,tgt:'self',buff:[['atkup',4],['critup',3],['haste',3]],d:'Kısa süreli savaş transına girer.'},
- w14:{n:'Kıyamet Darbesi',lv:58,cost:70,tgt:'one',pow:3.6,det:['bleed',.45],d:'Hedefteki kanamayı tüketerek yıkıcı bir son darbe indirir.'}
-};
+w1:{n:'Kalkan Kıran',lv:1,cost:16,tgt:'one',pow:1,pierce:.2,st:[['defdn',.65,2]],d:'Savunmayı çatlatır; sonraki fiziksel darbeleri güçlendirir.'},
+w2:{n:'Yarma',lv:4,cost:18,tgt:'one',pow:1,st:[['bleed',.65,3]],d:'Kanama açar; sonraki komboların kapısını açar.'},
+w3:{n:'Savaş Narası',lv:8,cost:22,tgt:'allies',buff:[['atkup',3]],d:'Takımın saldırısını kısa süre artırır.'},
+w4:{n:'Karşı Duruş',lv:11,cost:14,tgt:'self',buff:[['defup',3],['shield',2]],d:'Savunmaya geçer; darbelerden Öfke kazanma fırsatı yaratır.'},
+w5:{n:'Omuz Darbesi',lv:15,cost:20,tgt:'one',pow:1.2,bonus:['defdn',1.4],st:[['stun',.22,1]],d:'Savunması kırılmış hedefi sarsar.'},
+w6:{n:'Öfke Topla',lv:18,cost:0,tgt:'self',mpgain:.28,buff:[['atkup',2]],d:'Bir turunu harcayarak Öfke toplar.'},
+w7:{n:'Kalkan Savuruşu',lv:22,cost:28,tgt:'all',pow:.72,st:[['defdn',.3,2]],d:'Birden fazla düşmanın savunmasını zayıflatır.'},
+w8:{n:'Parçala',lv:26,cost:30,tgt:'one',pow:1.65,bonus:['defdn',1.45],st:[['bleed',.4,3]],d:'Savunması kırılmış hedefi parçalar ve kanatır.'},
+w9:{n:'Sarsıcı Darbe',lv:30,cost:32,tgt:'one',pow:1.5,bonus:['defdn',1.3],st:[['stun',.28,1]],d:'Açılmış savunmaya ağır darbe indirir.'},
+w10:{n:'Kanlı Kasırga',lv:34,cost:36,tgt:'all',pow:.78,st:[['bleed',.5,3]],d:'Tüm düşmanları biçerek kanatır.'},
+w11:{n:'Kılıç Fırtınası',lv:38,cost:38,tgt:'one',pow:.52,hits:4,bonus:['bleed',1.2],d:'Kanayan hedefe dört hızlı kesik indirir.'},
+w12:{n:'İnfaz',lv:42,cost:48,tgt:'one',pow:2.15,exec:.3,bonus:['bleed',1.3],d:'Canı azalmış veya kanayan hedefe bitirici saldırı.'},
+w13:{n:'Savaş Tanrısı',lv:46,cost:46,tgt:'self',buff:[['atkup',3],['critup',3],['haste',2]],d:'Saldırı, kritik ve hızını yükselten savaş transı.'},
+w14:{n:'Kıyamet Darbesi',lv:50,cost:58,tgt:'one',pow:2.8,det:['bleed',.38],d:'Kanamayı tüketip ağır hasara dönüştürür.'},
+w15:{n:'Çifte Savuruş',lv:54,cost:30,tgt:'one',pow:.62,hits:3,bonus:['bleed',1.15],d:'Kanayan hedefe üç vuruşluk seri kombo.'},
+w16:{n:'Kırık Zırh',lv:58,cost:34,tgt:'one',pow:1.1,pierce:.5,st:[['defdn',.8,3]],d:'Zırhı deler ve savunma açığı oluşturur.'},
+w17:{n:'Savaş Alanı Sarsıntısı',lv:62,cost:44,tgt:'all',pow:1.05,el:'earth',st:[['slow',.55,2]],d:'Tüm düşmanları sarsar ve yavaşlatır.'},
+w18:{n:'Kan Borcu',lv:66,cost:36,tgt:'one',pow:1.25,drain:1,bonus:['bleed',1.45],d:'Kanayan hedeften can çalar.'},
+w19:{n:'Demir İrade',lv:70,cost:28,tgt:'self',buff:[['defup',4],['regen',3]],cure:1,d:'Zayıflatıcı etkileri siler, savunma ve yenilenme sağlar.'},
+w20:{n:'Kızıl Hücum',lv:74,cost:42,tgt:'one',pow:2,st:[['bleed',.75,3]],d:'Güçlü bir yara açan hücum.'},
+w21:{n:'Kasap Dansı',lv:78,cost:48,tgt:'all',pow:.68,hits:2,bonus:['bleed',1.2],d:'Kanayan düşmanlara iki aşamalı alan kombosu.'},
+w22:{n:'Kıran Darbe',lv:82,cost:52,tgt:'one',pow:2.45,pierce:.35,bonus:['defdn',1.4],d:'Savunması kırılmış hedefi ezen darbe.'},
+w23:{n:'Kana Susamışlık',lv:86,cost:40,tgt:'self',buff:[['atkup',3],['life',2]],d:'Saldırı gücünü ve can çalmayı artırır.'},
+w24:{n:'Yüz Parça',lv:90,cost:56,tgt:'one',pow:.42,hits:6,bonus:['bleed',1.25],d:'Kanayan hedefe altı vuruşluk kombo.'},
+w25:{n:'Son Kale',lv:93,cost:42,tgt:'allies',buff:[['shield',3],['defup',3],['regen',2]],d:'Takımın etrafında koruyucu savunma hattı kurar.'},
+w26:{n:'Ölüm Fermanı',lv:96,cost:62,tgt:'one',pow:2.65,exec:.35,bonus:['bleed',1.5],d:'Canı az ve kanayan hedeflere infaz.'},
+w27:{n:'Kızıl Fırtına',lv:98,cost:68,tgt:'all',pow:1.35,hits:2,st:[['bleed',.65,3]],d:'Tüm düşmanlara iki aşamalı kanlı kasırga.'},
+w28:{n:'Savaşın Son Sözü',lv:100,cost:78,tgt:'one',pow:3.15,det:['bleed',.55],exec:.25,d:'Kanamayı patlatan nihai bitirici.'}
+}
 for(const [id,patch] of Object.entries(WARRIOR_REWORK))Object.assign(SKX[id],patch,{cls:'warrior',group:'base'});
-for(let i=15;i<=28;i++){const s=SKX['w'+i];if(s){s.lv=101;s.cost=999;s.d='Eski yetenek; yeni Savaşçı ilerleme setinde kullanılmıyor.'}}
+
