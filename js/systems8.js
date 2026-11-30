@@ -226,7 +226,7 @@ const WOODR=[];
 for(let t=1;t<=5;t++){const wd=NODEK.wood.mats[t-1];
  WOODR.push({id:'rod'+t,n:['Söğüt','Meşe','Huş','Kadim','Dünya Ağacı'][t-1]+' Oltası',t,lv:(t-1)*8,m:{[wd]:3+t*2},g:Math.round(40*t*t+20),d:'Kalıcı: yakalama çubuğu %'+(t*10)+' büyür, balık daha yavaş kaçar',ok:p=>(p.rod||0)<t,need:p=>(p.rod||0)>=t-1,fx:p=>{p.rod=t}});
  WOODR.push({id:'tool'+t,n:['Basit','Sağlam','Usta','Kadim','Efsane'][t-1]+' Alet Sapları',t,lv:(t-1)*8+2,m:{[wd]:4+t*2,[NODEK.ore.mats[t-1]]:2+t},g:Math.round(50*t*t+30),d:'Kalıcı: toplama %'+(t*8)+' hızlanır, fazladan ganimet şansı +%'+(t*4),ok:p=>(p.toolT||0)<t,need:p=>(p.toolT||0)>=t-1,fx:p=>{p.toolT=t}})}
-WOODR.push({id:'fire',n:'Kamp Ateşi',t:0,lv:1,m:{[NODEK.wood.mats[0]]:3},g:10,d:'Can ve öfke/mana tamamen dolar · 10 dk +%10 TP',ok:()=>true,need:()=>true,fx:p=>{p.hp=p.maxHp;if(p.mp!=null)p.mp=p.maxMp;mapBuff('xp',.1,600,'Kamp Ateşi');campfireFx()}});
+WOODR.push({id:'fire',n:'Kamp Ateşi',t:0,lv:1,m:{[NODEK.wood.mats[0]]:3},g:10,d:'Can tamamen dolar · 10 dk +%10 TP',ok:()=>true,need:()=>true,fx:p=>{p.hp=p.maxHp;if(p.mp!=null&&p.cls!=='warrior')p.mp=p.maxMp;mapBuff('xp',.1,600,'Kamp Ateşi');campfireFx()}});
 WOODR.push({id:'totem',n:'Avcı Totemi',t:0,lv:12,m:{[NODEK.wood.mats[2]]:4,'Kadim Reçine':1},g:200,d:'15 dk +%30 altın kazancı',ok:()=>true,need:()=>true,fx:p=>mapBuff('gold',.3,900,'Avcı Totemi')});
 function campfireFx(){const p=G.p;for(let i=0;i<30;i++)G.parts.push({x:p.x+rnd(-10,10),y:p.y-4,vx:rnd(-20,20),vy:-rnd(40,110),life:rnd(.6,1.2),max:1.2,col:pick(['#ffd04a','#ff8a2a','#ffeb9a','#ff5a1a']),sz:rnd(2,4)|0,ng:1});ring(p.x,p.y,40,'#ffb04a',.6);sfx('k:fire2',.6)}
 function woodHTML(){const p=G.p,P=profGet('wood');let h='<p class="mt">Topladığın kütükleri burada işlersin. Marangozluk tarifleri <b>Oduncu</b> mesleğinin seviyesine bağlıdır (şu an '+P.lv+').</p><div class="wdgrid">';
@@ -796,7 +796,7 @@ const COOKR=[
  ['Avcı Güveci',1,{'Av Eti':2,'Gümüşyaprak':1},null,8,p=>mapBuff('atk',.12,600,'Avcı Güveci'),'10 dk +%12 saldırı'],
  ['Deniz Ziyafeti',6,{},[1,2,1],20,p=>mapBuff('xp',.2,900,'Deniz Ziyafeti'),'15 dk +%20 TP'],
  ['Kızarmış Yaban Bifteği',10,{'Yaban Bifteği':3},null,40,p=>mapBuff('atk',.18,900,'Kızarmış Yaban Bifteği'),'15 dk +%18 saldırı'],
- ['Baharatlı Balık Çorbası',12,{'Kanotu':2},[0,1,3],40,p=>{p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('def',.18,900,'Baharatlı Balık Çorbası')},'Can ve öfke/mana dolar · 15 dk +%18 savunma'],
+ ['Baharatlı Balık Çorbası',12,{'Kanotu':2},[0,1,3],40,p=>{p.hp=p.maxHp;if(p.cls!=='warrior')p.mp=p.maxMp;mapBuff('def',.18,900,'Baharatlı Balık Çorbası')},'Can dolar · 15 dk +%18 savunma'],
  ['Altın Balık Turtası',18,{'Meşe Kütüğü':2},[2,4,1],120,p=>mapBuff('gold',.35,1200,'Altın Balık Turtası'),'20 dk +%35 altın'],
  ['Canavar Kebabı',20,{'Canavar Eti':3,'Ay Çiçeği':1},null,150,p=>mapBuff('atk',.22,1200,'Canavar Kebabı'),'20 dk +%22 saldırı'],
  ['Ejder Bifteği',30,{'Ejder Eti':2,'Ejder Otu':1},null,400,p=>mapBuff('atk',.28,1500,'Ejder Bifteği'),'25 dk +%28 saldırı'],
