@@ -52,6 +52,7 @@
   be6:{n:'Katliam',lv:90,cost:60,tgt:'all',el:'phys',pow:.86,hits:3,rand:1,st:[['bleed',.55,3]],ic:'attacks/battleaxe',group:'berserker',d:'Üç dalga hâlinde rastgele düşmanlara saldırırsın. Kalabalık savaşlarda ortalığı kana bularsın.'}
  };
  for(const id in SKILLS)patchSkill(id,SKILLS[id]);
+ if(SK.warrior)SK.warrior.sort((a,b)=>a.lv-b.lv);
 
  /* Eski Warrior yetenekleri artık ağaç dışında öğrenilemez. */
  for(const id of Object.keys(SKX)){
@@ -74,6 +75,7 @@
   if(sub)B.sub=sub;
   for(const a of actives)addActive(B,a[0],a[1]);
   for(const p of passives)addPassive(B,p[0],p[1],p[2],p[3],p[4]);
+  if(sub)for(const N of B.nodes)N.sub=sub;
   B.nodes.sort((a,b)=>a.tier-b.tier||(a.kind==='act'?0:1)-(b.kind==='act'?0:1)||a.lv-b.lv);
   return B;
  }
