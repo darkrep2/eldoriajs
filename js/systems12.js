@@ -161,7 +161,7 @@ const FOLKLINES=[
  {n:'Zanaatkâr',say:'İyi işçilik sabır ister. Ucuz malzeme ustanın elinde bile zor şekil alır.'},
  {n:'Tüccar Çırağı',say:'Kervan yolu açıkken deri, cevher ve kumaşın alıcısı eksik olmaz.'},
  {n:'Gezgin',say:'Eski taş işaretlerini takip edersen çoğu kişinin bilmediği patikalara çıkarsın.'},
- {n:'Değirmenci',say:'Un öğütmek kolay sanılır; değirmenin dişlisi bozuldu mu bütün köy bekler.'},
+ {n:'Değirmenci',say:'Un öğütmek emek ister; hasat iyi olursa kış daha kolay geçer.'},
  {n:'Çoban',say:'Hava kararmadan sürüyü ağıla sokarım. Gece avcıları daha cesur olur.'},
  {n:'Fırıncı',say:'Pazar sabahı ekmek erken tükeniyor; fırını gün doğmadan yakıyorum.'},
  {n:'Balıkçı',say:'Sabah sisi dağılmadan kıyıda balık daha bol olur.'},
@@ -195,7 +195,7 @@ let _lt=performance.now();setInterval(()=>{const n=performance.now(),dt=Math.min
   c.save();c.imageSmoothingEnabled=false;c.drawImage(im,fr*fw,row*fh,fw,fh,Math.round(ev.x-fw*s/2),Math.round(ev.y-fh*s*.9),fw*s,fh*s);c.restore();return}
  if(ev.k==='carv'){if(G.car)drawCaravan(c,G.car);return}
  return _de.apply(this,arguments)}}
-{const _ue=useEvent;useEvent=function(ev){if(ev.k==='folk'){txt(ev.x,ev.y-80,'“'+ev.say+'”','#f0e8d0');ev.wait=3;ev.mv=false;const p=G.p;ev.dir=Math.abs(p.x-ev.x)>Math.abs(p.y-ev.y)?(p.x<ev.x?1:3):(p.y<ev.y?0:2);ev.say=pick(FOLKLINES).say;return}
+{const _ue=useEvent;useEvent=function(ev){if(ev.k==='folk'){txt(ev.x,ev.y-80,'“'+ev.say+'”','#f0e8d0');ev.wait=3;ev.mv=false;const p=G.p;ev.dir=Math.abs(p.x-ev.x)>Math.abs(p.y-ev.y)?(p.x<ev.x?1:3):(p.y<ev.y?0:2);const line=FOLKLINES.find(x=>x.n===ev.n);ev.say=line?line.say:'Yollar bugün sakin.';return}
  if(ev.k==='animal'){const S={cow:'Möö!',sheep:'Mee!',pig:'Hırr!',chicken:'Gıt gıdak!',llama:'...'};txt(ev.x,ev.y-50,S[ev.a]||'!','#fff');ev.wait=2;return}if(ev.k==='carv')return;return _ue.apply(this,arguments)}}
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o.t==='v'&&o.o){const e=o.o;if(e.k==='folk')return '<div class=ttl>'+e.n+'</div><p class=mt>Tıkla: konuş</p>';if(e.k==='animal')return '<div class=ttl>'+({cow:'İnek',sheep:'Koyun',pig:'Domuz',chicken:'Tavuk',llama:'Lama'}[e.a])+'</div>';if(e.k==='carv')return '<div class=ttl>Kervan</div><p>Mal: %'+Math.round(G.car?G.car.hp:0)+'</p>'}return _mt.apply(this,arguments)}}
 
