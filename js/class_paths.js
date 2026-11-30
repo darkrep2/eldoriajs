@@ -292,7 +292,7 @@
  /* Keep class quest/awakening encounters from creating new gates. */
  if(typeof endBattle==='function'&&!endBattle._cpNoClassQuest){const _endBattle=endBattle;endBattle=function(result){if(G.p){G.p.sub=null;G.p.awk=false;G.p.cq=null}return _endBattle.apply(this,arguments)};endBattle._cpNoClassQuest=true}
  /* Class passive extras: all are additive, rank-capped and deliberately small. */
- function cpPassive(p,key){if(!p||!p.tal)return 0;let n=0;for(const B of (T9[p.cls]||[]))for(const N of B.nodes||[])if(N.cpass&&N.cpass.key===key)n+=Math.min(N.max,p.tal[N.id]||0)*N.cpass.value;return n}
+ function cpPassive(p,key){if(!p||!p.tal)return 0;let n=0;for(const B of (T9[p.cls]||[]))for(const N of B.nodes||[])if(N.cpass&&N.cpass.key===key)n+=Math.min(N.max,p.tal[N.id]||0)*N.cpass.value;const caps={skillPower:.22,resourceFlow:.16,duration:2,statusChance:.24,signature:.2,crossCombo:.22,healing:.24,control:.2,elemental:.2};return Math.min(caps[key]??.3,n)}
  function cpState(t,mode){t.cpState=t.cpState||{};return t.cpState[mode]}
  function cpAddState(t,mode,el,stacks,duration){
   t.cpState=t.cpState||{};const cur=t.cpState[mode]||{stacks:0,turns:0,el};
@@ -396,6 +396,7 @@
    if(u.cpEchoT>0)u.cpEchoT--;
    if(u.cpTotemT>0){u.cpTotemT--;if(u.cpTotemT===0)u.cpTotemMode=null}
    if(u.cpState)for(const k of Object.keys(u.cpState)){const s=u.cpState[k];s.turns--;if(s.turns<=0)delete u.cpState[k]}
+   if(u.mp!==undefined&&u.maxMp&&u._cpResourceRound!==bt?.round){u._cpResourceRound=bt?.round}
    if(u._ccDR>0){u._ccDecay=(u._ccDecay||0)+1;if(u._ccDecay>=3){u._ccDecay=0;u._ccDR--}}
   }
  };
@@ -419,22 +420,7 @@
   }
  };
  /* One MP/HP regeneration tick per real unit turn, not per action slot. */
- const _take=takeTurn;
- takeTurn=async function(u){
-  if(u&&u.side==='p'&&G.bt){
-   const b=G.bt.round;
-   if(u._cpRegenRound===b){
-    const mp=u.mp,hp=u.hp;
-    const old=G.bt._cpRegenSkip;G.bt._cpRegenSkip=true;
-    await _take.apply(this,arguments);
-    if(u.mp>mp)u.mp=mp;if(u.hp>hp)u.hp=hp;
-    G.bt._cpRegenSkip=old;
-    return;
-   }
-   u._cpRegenRound=b;
-  }
-  return _take.apply(this,arguments);
- };
+ 
  /* Fixed status icons over units; no floating text labels for debuffs or runes. */
  const STATUS_META={
   burn:['Yanma','S_Fire01','Her tur sonunda yanma hasarı alır.'],freeze:['Donma','S_Ice01','Hareket edemez; tam turu iptal olur.'],stun:['Sersemletme','S_Thunder01','Sonraki tam turunu kaybeder.'],sleep:['Uyku','S_Shadow01','Uyanana kadar eylem yapamaz.'],
@@ -467,7 +453,7 @@
   if(u.wrStanceT>0)list.push({key:'ward',icon:'S_Buff02',turns:u.wrStanceT,label:u.wrStance==='guard'?'Siper duruşu':u.wrStance==='blood'?'Kan duruşu':'Akış duruşu',desc:'Duruşun özel pasif ve komboları etkin.'});
   if(u.wrGuardCharges>0)list.push({key:'ward',icon:'S_Buff03',turns:u.wrGuardT||1,label:'Blok yükü ×'+u.wrGuardCharges,desc:'Gelen darbeler sınırlı sayıda azaltılır.'});
   if(u.wrDuelT>0)list.push({key:'mark',icon:'S_Bow02',turns:u.wrDuelT,label:'Düello odağı',desc:'Odak hedefe karşı güç kazanırsın.'});
-  if(u.cpState)for(const m in u.cpState){const s=u.cpState[m],p=MODE_BEHAVIOR[m]||{};list.push({key:'cp:'+m,icon:MODE_ICON[m]||'S_Magic01',turns:s.turns,label:(m==='rune'?(EL[s.el]&&EL[s.el].n||'Element')+' rünü':m==='mark'?'İşaret ×'+s.stacks:m+' yükü ×'+s.stacks),desc:'Yükler farklı aşama yetenekleriyle tüketilebilir.'})}
+  if(u.cpState)for(const m in u.cpState){const s=u.cpState[m],p=MODE_BEHAVIOR[m]||{};list.push({key:'cp:'+m,icon:m==='rune'?(ICON_EL[s.el]||'S_Magic01'):(MODE_ICON[m]||'S_Magic01'),turns:s.turns,label:(m==='rune'?(EL[s.el]&&EL[s.el].n||'Element')+' rünü':m==='mark'?'İşaret ×'+s.stacks:m+' yükü ×'+s.stacks),desc:'Yükler farklı aşama yetenekleriyle tüketilebilir.'})}
   if(u.cpTotemT>0)list.push({key:'totem',icon:'S_Earth02',turns:u.cpTotemT,label:'Totem alanı',desc:'Totem süresince takım desteği sürer.'});
   return list.slice(0,12);
  }
@@ -485,7 +471,7 @@
     const row=Math.floor(i/per),col=i%per,xx=x-w/2+col*(size+gap)+size/2,yy=y-h-(u.side==='e'?52:32)-row*21;
     // translated/shaken canvas coordinates match G.mouse's logical canvas coordinates
     const item=items[i];
-    try{drawIcoAt(c,item.icon,xx,yy,size,1)}catch(e){}
+    try{drawIcoAt(c,'7:'+item.icon,xx,yy,size,1)}catch(e){}
     c.save();c.strokeStyle='rgba(6,10,16,.9)';c.lineWidth=1.2;c.strokeRect(xx-size/2,yy-size/2,size,size);c.restore();
     bt.statusRects.push({x:xx-size/2,y:yy-size/2,w:size,h:size,u,key:item.key,label:item.label,desc:item.desc,turns:item.turns,icon:item.icon});
    }
