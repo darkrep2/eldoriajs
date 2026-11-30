@@ -122,7 +122,7 @@ Object.assign(DROPT,{
 {
  const _rare=spawnRare;
  spawnRare=function(){
-  if(Math.random()>.5)return;
+  if(Math.random()>.75)return;
   return _rare.apply(this,arguments);
  };
 }
