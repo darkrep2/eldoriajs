@@ -1,0 +1,32 @@
+/* Eldoria 7.7 — görev ödülü dengesi ve ölüm bildirimi */
+(()=>{
+ const _banner20=banner;
+ banner=function(title,sub){
+  if(String(title||'').includes('Dirilme Hastalığı')){toast('☠ Dirilme Hastalığı · '+String(sub||''));return}
+  return _banner20.apply(this,arguments);
+ };
+ const _qReward20=qReward;
+ qReward=function(q){
+  let s=_qReward20.apply(this,arguments);
+  if(q&&/^q\d+_m[024]$/.test(q.id))s+=', seviye uyumlu ekipman';
+  return s;
+ };
+ const _turnQ20=turnQ;
+ turnQ=function(id){
+  const p=G.p,q=QS[id];if(!p||!q||!qReady(id))return _turnQ20.apply(this,arguments);
+  const milestone=/^q\d+_m[024]$/.test(id),oldItem=q.item,oldGen=genItem;
+  const cap=p.lvl<8?0:p.lvl<15?1:p.lvl<25?2:p.lvl<40?3:p.lvl<60?4:5;
+  q.item=Math.min(Number(q.item)||0,Math.min(2,cap));
+  if(milestone)q.item=0;
+  genItem=function(ilvl,rar,slot,cls,opt){
+   return oldGen.call(this,Math.min(Math.max(1,Number(ilvl)||1),p.lvl+1),Math.min(Math.max(0,Number(rar)||0),Math.min(2,cap)),slot,cls,opt);
+  };
+  try{_turnQ20.apply(this,arguments)}finally{genItem=oldGen;q.item=oldItem}
+  if(milestone){
+   const slots=['weapon','helm','chest','legs','boots','gloves','ring','amulet','offhand'];
+   const slot=slots[rollW([1,2,2,2,2,2,1,1,1])];
+   const rar=Math.min(1,cap),it=oldGen.call(this,Math.min(Math.max(1,q.lv+1),p.lvl+1),rar,slot,p.cls);
+   giveItem(it);toast('Görev ekipmanı: <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>',true);saveGame();
+  }
+ };
+})();
