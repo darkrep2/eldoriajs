@@ -305,7 +305,7 @@
   if(spec.tgt==='backline')return alive.length?[alive[alive.length-1]]:[];
   if(spec.tgt==='front')return alive.length?[alive[0]]:[];
   if(spec.tgt==='line')return alive.slice(0,Math.min(2,alive.length));
-  if(spec.tgt==='marked'){const m=alive.filter(x=>(x.wrMark||0)>0);return m.length?m:(alive.length?[alive[0]]:[])}
+  if(spec.tgt==='marked'){const m=alive.filter(x=>(x.wrMark||0)>0);return m.length?[m[0]]:(alive.length?[alive[0]]:[])}
   return _targets.apply(this,arguments);
  };
 
