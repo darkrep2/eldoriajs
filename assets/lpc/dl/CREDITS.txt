@@ -1,0 +1,1973 @@
+Eldoria — indirilen LPC karakter katmanları
+Kaynak: https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
+Bu dosyalar CC-BY-SA 3.0 / GPL 3.0 / OGA-BY 3.0 lisanslıdır; yazarlar aşağıda.
+
+arms/armour/plate/male
+  Yazarlar: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates
+
+arms/armour/plate/thin
+  Yazarlar: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-combat-armor-for-women http://opengameart.org/content/lpc-clothing-updates
+
+arms/hands/gloves/male
+  Yazarlar: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates
+
+arms/hands/gloves/thin
+  Yazarlar: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates
+
+shoulders/bauldron
+  Yazarlar: Nila122, JaidynReiman
+  Lisans: GPL 2.0, GPL 3.0, OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/more-lpc-clothes-and-hair
+
+shoulders/epaulets
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates
+
+shoulders/legion
+  Yazarlar: Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-roman-armor
+
+shoulders/mantal
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates
+
+shoulders/mantal/thin
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates
+
+shoulders/pauldrons
+  Yazarlar: Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates
+
+arms/bracers
+  Yazarlar: Matthew Krohn (makrohn), Johannes Sjölund (wulax), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+body/tail/lizard
+  Yazarlar: Nila122, bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/drakes-and-lizardfolk
+
+body/wings/lizard
+  Yazarlar: JaidynReiman, Nila122, bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/drakes-and-lizardfolk https://opengameart.org/content/lpc-wings-new-animations
+
+body/wings/bat
+  Yazarlar: ElizaWy, JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-wings-new-animations
+
+body/tail/cat
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-furry-ears-tails-for-rpg-sprites
+
+body/tail/wolf
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-furry-ears-tails-for-rpg-sprites
+
+body/tail/fluffy
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-furry-ears-tails-for-rpg-sprites
+
+body/wings/dragonfly
+  Yazarlar: The Foreman
+  Lisans: OGA-BY 4.0, CC-BY-SA 4.0
+  Kaynak: https://opengameart.org/content/lpc-fairy-wings-pack-2
+
+body/wings/monarch
+  Yazarlar: The Foreman
+  Lisans: OGA-BY 4.0, CC-BY-SA 4.0
+  Kaynak: https://opengameart.org/content/lpc-fairy-wings
+
+body/wings/pixie
+  Yazarlar: The Foreman
+  Lisans: OGA-BY 4.0, CC-BY-SA 4.0
+  Kaynak: https://opengameart.org/content/lpc-fairy-wings
+
+body/wings/feathered
+  Yazarlar: ElizaWy, Stephen Challener (Redshrike), JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-wings-new-animations
+
+body/wings/lunar
+  Yazarlar: The Foreman
+  Lisans: OGA-BY 4.0, CC-BY-SA 4.0
+  Kaynak: https://opengameart.org/content/lpc-fairy-wings-pack-2
+
+feet/accessory/plate_toe
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-kimono-relm https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/accessory/plate_toe_thick
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-kimono-relm https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/boots/basic
+  Yazarlar: JaidynReiman, bluecarrot16, Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-clothes-and-hair https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/boots/basic/thin
+  Yazarlar: JaidynReiman, bluecarrot16, Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-clothes-and-hair https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/boots/fold
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-kimono-relm https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/boots/revised/male
+  Yazarlar: JaidynReiman, ElizaWy, Bluecarrot16, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/boots/revised
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/boots/rimmed
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-kimono-relm https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/armour/plate
+  Yazarlar: Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+feet/armour/plate/female
+  Yazarlar: Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+feet/hoofs
+  Yazarlar: JaidynReiman, Evert
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-faun-and-minotaur
+
+feet/hoofs/female
+  Yazarlar: JaidynReiman, bluecarrot16, Evert
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-faun-and-minotaur http://opengameart.org/content/lpc-clothing-updates
+
+feet/sandals
+  Yazarlar: Nila122, JaidynReiman, Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-roman-armor http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/slippers
+  Yazarlar: bluecarrot16, JaidynReiman, Joe White, Luke Mehl
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/thin-mage-clothing-set http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/shoes
+  Yazarlar: JaidynReiman, bluecarrot16, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/shoes/basic/thin
+  Yazarlar: JaidynReiman, Joe White, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/shoes/ghillies
+  Yazarlar: bluecarrot16, JaidynReiman, Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-2-characters http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/shoes/revised/male
+  Yazarlar: JaidynReiman, ElizaWy, Bluecarrot16, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/shoes/revised
+  Yazarlar: ElizaWy, JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/shoes/sara/thin
+  Yazarlar: JaidynReiman, Bluecarrot16, Mandi Paugh, Stephen Challener (Redshrike), William.Thompsonj
+  Lisans: OGA-BY 3.0, CC-BY 3.0+, GPL 2.0, GPL 3.0
+  Kaynak: http://opengameart.org/content/sara-wizard https://opengameart.org/content/lpc-sara https://opengameart.org/content/lpc-expanded-socks-shoes
+
+feet/shoes/sara/male
+  Yazarlar: JaidynReiman, Bluecarrot16, Mandi Paugh, Stephen Challener (Redshrike), William.Thompsonj
+  Lisans: OGA-BY 3.0, CC-BY 3.0+, GPL 2.0, GPL 3.0
+  Kaynak: http://opengameart.org/content/sara-wizard https://opengameart.org/content/lpc-sara https://opengameart.org/content/lpc-expanded-socks-shoes
+
+hair/afro
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/cornrows
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/dreadlocks_long
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/dreadlocks_short
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/flat_top_straight
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/flat_top_fade
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/natural
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/twists_fade
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/twists_straight
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/balding
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/buzzcut
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/high_and_tight
+  Yazarlar: Skorpio, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-skorpios-scifi-sprite-pack https://opengameart.org/content/lpc-hair
+
+hair/longhawk
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/shorthawk
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+beards/beard/5oclock_shadow
+  Yazarlar: JaidynReiman, Thane Brimhall (pennomi), laetissima
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions
+
+beards/beard/basic
+  Yazarlar: JaidynReiman, Carlo Enrico Victoria (Nemisys)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-white-beard
+
+beards/beard/medium
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+beards/beard/trimmed
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+beards/beard/winter
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-santa
+
+hair/bob
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/bob_side_part
+  Yazarlar: thecilekli, bluecarrot16, ElizaWy
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-pink-short-hair https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/lob
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/relm_short
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-relm-hair-xlong-ponytail
+
+hair/bangs_bun
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/braid
+  Yazarlar: Nila122, ElizaWy
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0, GPL 2.0
+  Kaynak: https://opengameart.org/content/3-hairs-for-lpc https://opengameart.org/content/lpc-hair
+
+hair/braid2
+  Yazarlar: Yamilian, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-heroine https://opengameart.org/content/lpc-hair
+
+hair/half_up
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/high_ponytail
+  Yazarlar: JaidynReiman, ElizaWy, bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-hair https://opengameart.org/content/lpc-expanded-hair
+
+hair/long_tied
+  Yazarlar: JaidynReiman, thecilekli, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-long-tied-hair-with-12-colors https://opengameart.org/content/lpc-hair https://opengameart.org/content/lpc-expanded-hair
+
+hair/ponytail
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/ponytail2
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast), Joe White
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/ponytail-and-plain-hairstyles https://opengameart.org/content/lpc-expanded-hair
+
+hair/relm_ponytail
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-relm-hair-xlong-ponytail https://opengameart.org/content/lpc-expanded-xlong-hair
+
+hair/relm_xlong
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-expanded-xlong-hair
+
+hair/shoulderl
+  Yazarlar: JaidynReiman, Lanea Zimmerman (Sharm), Manuel Riecke (MrBeast)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://github.com/jrconway3/Universal-LPC-spritesheet/commit/c32ce8a7edd9fc7fe7daa62a39cf64e5946020a2 https://opengameart.org/content/lpc-expanded-hair
+
+hair/shoulderr
+  Yazarlar: JaidynReiman, Lanea Zimmerman (Sharm), Manuel Riecke (MrBeast)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://github.com/jrconway3/Universal-LPC-spritesheet/commit/c32ce8a7edd9fc7fe7daa62a39cf64e5946020a2 https://opengameart.org/content/lpc-expanded-hair
+
+hair/parted_side_bangs
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-1-hairstyle-2-hair-extensions-3-previously-unofficially-released-hairstyles https://github.com/jrconway3/Universal-LPC-spritesheet/commit/46ddcf05a0e43e7aa6ffd47d350eef0eb529ac24
+
+hair/extensions/ponytails/topknot_long
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-1-hairstyle-2-hair-extensions-3-previously-unofficially-released-hairstyles
+
+hair/parted_side_bangs2
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-1-hairstyle-2-hair-extensions-3-previously-unofficially-released-hairstyles https://github.com/jrconway3/Universal-LPC-spritesheet/commit/46ddcf05a0e43e7aa6ffd47d350eef0eb529ac24
+
+hair/extensions/ponytails/topknot_short
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-1-hairstyle-2-hair-extensions-3-previously-unofficially-released-hairstyles
+
+hair/curls_large
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0+
+  Kaynak: https://opengameart.org/content/lpc-expanded-xlong-hair
+
+hair/curls_large_xlong
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0+
+  Kaynak: https://opengameart.org/content/lpc-expanded-xlong-hair
+
+hair/curly_long
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-hair
+
+hair/curly_short
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/curly_short2
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/jewfro
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-1-hairstyle-2-hair-extensions-3-previously-unofficially-released-hairstyles https://github.com/jrconway3/Universal-LPC-spritesheet/commit/46ddcf05a0e43e7aa6ffd47d350eef0eb529ac24
+
+hair/bangslong
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hair
+
+hair/bangslong2
+  Yazarlar: JaidynReiman, Barbara Riviera, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/concept-art-for-lpc-entry https://opengameart.org/content/lpc-expanded-hair
+
+hair/curtains_long
+  Yazarlar: Mandi Paugh, bluecarrot16
+  Lisans: GPL 2.0, GPL 3.0, CC-BY 3.0
+  Kaynak: https://opengameart.org/content/trevor-overland https://opengameart.org/content/lpc-hair
+
+hair/long
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/long_center_part
+  Yazarlar: thecilekli, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-long-straight-hair-with-12-colors https://opengameart.org/content/lpc-hair
+
+hair/long_messy
+  Yazarlar: Mandi Paugh, bluecarrot16
+  Lisans: GPL 2.0, GPL 3.0, CC-BY 3.0
+  Kaynak: https://opengameart.org/content/puck-overland https://opengameart.org/content/lpc-hair
+
+hair/long_messy2
+  Yazarlar: Yamilian, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-heroine-2 https://opengameart.org/content/lpc-hair
+
+hair/long_straight
+  Yazarlar: JaidynReiman, thecilekli, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-long-straight-hair-with-12-colors https://opengameart.org/content/lpc-hair https://opengameart.org/content/lpc-expanded-hair
+
+hair/loose
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/wavy
+  Yazarlar: JaidynReiman, Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/3-hairs-for-lpc https://opengameart.org/content/lpc-expanded-hair
+
+beards/mustache/bigstache
+  Yazarlar: JaidynReiman, Thane Brimhall (pennomi), laetissima
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions
+
+beards/mustache/chevron
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+beards/mustache/french
+  Yazarlar: JaidynReiman, Thane Brimhall (pennomi), laetissima
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions
+
+beards/mustache/handlebar
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+beards/mustache/horseshoe
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+beards/mustache/lampshade
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+beards/mustache/basic
+  Yazarlar: JaidynReiman, Carlo Enrico Victoria (Nemisys)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-brunet-mustache
+
+beards/mustache/walrus
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/bunches
+  Yazarlar: JaidynReiman, Barbara Riviera, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/concept-art-for-lpc-entry https://opengameart.org/content/lpc-expanded-hair
+
+hair/pigtails
+  Yazarlar: Radomir Dopieralski, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/one-more-lpc-alternate-character https://opengameart.org/content/lpc-hair
+
+hair/pigtails_bangs
+  Yazarlar: Emilio J. Sanchez-Sierra, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/steampun-a-fy-with-concept-art https://opengameart.org/content/lpc-hair
+
+hair/bangs
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/bangsshort
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hair
+
+hair/bedhead
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/cowlick
+  Yazarlar: ElizaWy, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/blob/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/cowlick_tall
+  Yazarlar: Fabzy, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/the-revolution-hair https://opengameart.org/content/lpc-hair
+
+hair/curtains
+  Yazarlar: Mandi Paugh, bluecarrot16
+  Lisans: GPL 2.0, GPL 3.0, CC-BY 3.0
+  Kaynak: https://opengameart.org/content/star-overland https://opengameart.org/content/lpc-hair
+
+hair/idol
+  Yazarlar: thecilekli, bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-korean-idol-hairstyle-male-with-12-colors https://opengameart.org/content/lpc-hair https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/messy1
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/messy
+  Yazarlar: Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-clothes-for-children
+
+hair/messy2
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/messy3
+  Yazarlar: Fabzy, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/the-revolution-hair https://opengameart.org/content/lpc-hair
+
+hair/mop
+  Yazarlar: Radomir Dopieralski, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/alternate-lpc-character-sprites-george https://opengameart.org/content/lpc-hair
+
+hair/page
+  Yazarlar: Page, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hair
+
+hair/page2
+  Yazarlar: JaidynReiman, ElizaWy, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/parted
+  Yazarlar: JaidynReiman, Joe White, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://github.com/jrconway3/Universal-LPC-spritesheet/commit/46ddcf05a0e43e7aa6ffd47d350eef0eb529ac24 https://opengameart.org/content/lpc-expanded-hair
+
+hair/parted2
+  Yazarlar: Skorpio, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-skorpios-scifi-sprite-pack https://opengameart.org/content/lpc-hair
+
+hair/parted3
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+hair/pixie
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/plain
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast), Joe White
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/ponytail-and-plain-hairstyles https://opengameart.org/content/lpc-expanded-hair
+
+hair/single
+  Yazarlar: JaidynReiman, Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/3-hairs-for-lpc https://opengameart.org/content/lpc-expanded-hair
+
+hair/swoop
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/swoop_side
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-1-hairstyle-2-hair-extensions-3-previously-unofficially-released-hairstyles https://github.com/jrconway3/Universal-LPC-spritesheet/commit/46ddcf05a0e43e7aa6ffd47d350eef0eb529ac24
+
+hair/unkempt
+  Yazarlar: JaidynReiman, Manuel Riecke (MrBeast)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/halfmessy
+  Yazarlar: Nila122, bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0, GPL 2.0
+  Kaynak: https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-hair
+
+hair/spiked
+  Yazarlar: kcilds/Rocetti/Eredah
+  Lisans: CC-BY 4.0
+  Kaynak: https://opengameart.org/content/eredah-rpg-character-base-48x64-ongoing https://opengameart.org/content/lpc-hair
+
+hair/spiked2
+  Yazarlar: Fabzy, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/the-revolution-hair https://opengameart.org/content/lpc-hair
+
+hair/spiked_beehive
+  Yazarlar: Fabzy, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/the-revolution-hair https://opengameart.org/content/lpc-hair
+
+hair/spiked_liberty
+  Yazarlar: Fabzy, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/the-revolution-hair https://opengameart.org/content/lpc-hair
+
+hair/spiked_liberty2
+  Yazarlar: Cobra Hubbard (BlueVortexGames), bluecarrot16
+  Lisans: CC-BY 3.0
+  Kaynak: https://opengameart.org/content/anime-lpc-hair https://opengameart.org/content/lpc-hair
+
+hair/spiked_porcupine
+  Yazarlar: Fabzy, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/the-revolution-hair https://opengameart.org/content/lpc-hair
+
+hair/long_band
+  Yazarlar: Mandi Paugh, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/fantasy-rpg-npcs https://opengameart.org/content/lpc-hair
+
+hair/princess
+  Yazarlar: JaidynReiman, Lanea Zimmerman (Sharm)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-expanded-hair
+
+hair/sara
+  Yazarlar: Stephen Challener (Redshrike), William.Thompsonj, Mandi Paugh, bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-sara https://opengameart.org/content/lpc-hair https://opengameart.org/content/lpc-expanded-xlong-hair
+
+hair/xlong
+  Yazarlar: JaidynReiman, Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-clothes-and-hair https://opengameart.org/content/lpc-expanded-xlong-hair
+
+hair/xlong_wavy
+  Yazarlar: JaidynReiman, Nila122
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-expanded-xlong-hair
+
+head/horns/backwards
+  Yazarlar: Nila122
+  Lisans: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-lizard-headgear
+
+head/horns/curled
+  Yazarlar: Nila122
+  Lisans: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-lizard-headgear
+
+head/ears/big
+  Yazarlar: JaidynReiman, bluecarrot16, Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn)
+  Lisans: GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions http://opengameart.org/content/lpc-clothing-updates
+
+head/ears/down
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-new-elven-ear-variants
+
+head/ears/dragon
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-new-elven-ear-variants
+
+head/ears/elven
+  Yazarlar: JaidynReiman, bluecarrot16, Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn), JaidynReiman
+  Lisans: GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions http://opengameart.org/content/lpc-clothing-updates
+
+head/ears/hang
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-new-elven-ear-variants
+
+head/ears/long
+  Yazarlar: JaidynReiman, bluecarrot16, Nila122
+  Lisans: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-long-ears http://opengameart.org/content/lpc-clothing-updates
+
+head/ears/medium
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-new-elven-ear-variants
+
+eyes/eyebrows/thick
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+eyes/eyebrows/thin
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Hair https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+head/ears/avyon
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-furry-ears-tails-for-rpg-sprites
+
+head/ears/lykon
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-furry-ears-tails-for-rpg-sprites
+
+head/ears/zabos
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-furry-ears-tails-for-rpg-sprites
+
+head/wrinkles
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: 
+
+head/nose/big
+  Yazarlar: Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn)
+  Lisans: GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions
+
+head/nose/button
+  Yazarlar: Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn)
+  Lisans: GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions
+
+head/nose/elderly
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-revised-elders
+
+head/nose/large
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Head/Head%20Overlay%2001%20-%20Large%20Nose https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+head/nose/straight
+  Yazarlar: Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn)
+  Lisans: GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-base-character-expressions
+
+facial/patches/eyepatch
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+facial/glasses/round
+  Yazarlar: bluecarrot16, Thane Brimhall (pennomi), laetissima
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/clothing-facial-features-and-ui-elements https://opengameart.org/content/lpc-gentleman
+
+hat/cloth/bandana
+  Yazarlar: Matthew Krohn (makrohn), JaidynReiman, Marcel van de Steeg (MadMarcel), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://github.com/makrohn/Universal-LPC-spritesheet/commit/f50007cb47c235d8896cafae7a613f0b6a9a09a8?short_path=02b86d4#diff-02b86d45789a3e3e8e79519c7d17d15c9e6ecc9b4ddecb1bcd8dfbbaef430b75 https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/cloth/bandana2
+  Yazarlar: Napsio (Vitruvian Studio), JaidynReiman, Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Marcel van de Steeg (MadMarcel)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://github.com/makrohn/Universal-LPC-spritesheet/commit/f50007cb47c235d8896cafae7a613f0b6a9a09a8?short_path=02b86d4#diff-02b86d45789a3e3e8e79519c7d17d15c9e6ecc9b4ddecb1bcd8dfbbaef430b75 https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/pirate/bandana
+  Yazarlar: bluecarrot16, Fabzy
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/the-revolution-hair https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/pirate/kerchief
+  Yazarlar: bluecarrot16, JaidynReiman, Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/headband/thick
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-relm-hair-xlong-ponytail https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/headband/tied
+  Yazarlar: Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-lizard-headgear https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/cloth/hood
+  Yazarlar: Johannes Sjölund (wulax), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/cloth/hood_sack/adult
+  Yazarlar: Nila122, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-lizard-headgear https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/pirate/bonnie
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/pirate/cavalier
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/cloth/leather_cap
+  Yazarlar: Johannes Sjölund (wulax), Matthew Krohn (Makrohn), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/formal/bowler
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-gentleman https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/formal/crown
+  Yazarlar: DarkwallLKE, Charles Sanchez (CharlesGabriel)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-crown https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/formal/tiara
+  Yazarlar: Luke Mehl
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/female-mage-clothing-set https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/formal/tophat
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-gentleman https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/magic/celestial
+  Yazarlar: Napsio (Vitruvian Studio), Michael Whitlock (bigbeargames), Tracy
+  Lisans: CC-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-celestial-wizard-hats https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/magic/celestial_moon
+  Yazarlar: Napsio (Vitruvian Studio), Michael Whitlock (bigbeargames), Tracy
+  Lisans: CC-BY 3.0
+  Kaynak: https:/opengameart.org/content/lpc-celestial-wizard-hats https:/opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/magic/large
+  Yazarlar: Stafford McIntyre, PlatForge project, Evert
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/wizard-2 https://opengameart.org/content/wizard-hat https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/magic/wizard
+  Yazarlar: Michael Whitlock (bigbeargames), Tuomo Untinen (reemax), JaidynReiman
+  Lisans: CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-items-and-game-effects https://opengameart.org/content/lpc-pointed-hats https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/pirate/tricorne
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/pirate/tricorne/captain
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/pirate/tricorne/lieutenant
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/crest
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/crest_centurion
+  Yazarlar: bluecarrot16, DCSS authors
+  Lisans: CC0
+  Kaynak: http://opengameart.org/content/dungeon-crawl-32x32-tiles https://opengameart.org/content/cc0-headgear-icons https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/horns_downward
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/horns_short
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/horns_upward
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/plumage
+  Yazarlar: ElizaWy
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, CC-BY-SA 4.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/plumage_centurion
+  Yazarlar: bluecarrot16, DCSS authors
+  Lisans: CC0
+  Kaynak: http://opengameart.org/content/dungeon-crawl-32x32-tiles https://opengameart.org/content/cc0-headgear-icons https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/plumage_legion
+  Yazarlar: bluecarrot16, Nila122, JaidynReiman, Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-roman-armor https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/accessory/wings
+  Yazarlar: bluecarrot16, DCSS authors
+  Lisans: CC0
+  Kaynak: http://opengameart.org/content/dungeon-crawl-32x32-tiles https://opengameart.org/content/cc0-headgear-icons https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/armet
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/armet_simple
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/barbarian
+  Yazarlar: bluecarrot16, JaidynReiman, Napsio (Vitruvian Studio)
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/barbarian_nasal
+  Yazarlar: bluecarrot16, JaidynReiman, Napsio (Vitruvian Studio)
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/barbarian_viking
+  Yazarlar: bluecarrot16, JaidynReiman, Napsio (Vitruvian Studio)
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/barbuta
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY 3.0, CC-BY 4.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/barbuta_simple
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY 3.0, CC-BY 4.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/bascinet
+  Yazarlar: bluecarrot16, ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/bascinet_round
+  Yazarlar: bluecarrot16, JaidynReiman, ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/close
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY 3.0, CC-BY 4.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/flattop
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY 3.0, CC-BY 4.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/greathelm
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY 3.0, CC-BY 4.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/horned
+  Yazarlar: bluecarrot16, Shaun Williams, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Sander Frenken (castelonia)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-full-plate-golden-armor https://opengameart.org/content/lpc-full-plate-golden-armor-0 https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/kettle
+  Yazarlar: Johannes Sjölund (wulax), JaidynReiman, Napsio (Vitruvian Studio)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/legion
+  Yazarlar: bluecarrot16, Nila122, JaidynReiman, Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-roman-armor https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/mail
+  Yazarlar: Napsio (Vitruvian Studio), Johannes Sjölund (wulax), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/maximus
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/morion
+  Yazarlar: ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/nasal
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/norman
+  Yazarlar: ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/pointed
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/spangenhelm
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/spangenhelm_viking
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/sugarloaf
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/sugarloaf_simple
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/helmet/xeon
+  Yazarlar: Stephen Challener (Redshrike), JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/four-characters-my-lpc-entries https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/grated
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/grated_narrow
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY 3.0, CC-BY 4.0, OGA-BY 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-helmets https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/horned
+  Yazarlar: bluecarrot16, Shaun Williams, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Sander Frenken (castelonia)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-full-plate-golden-armor https://opengameart.org/content/lpc-full-plate-golden-armor-0 https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/pigface
+  Yazarlar: bluecarrot16, ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/pigface_raised
+  Yazarlar: bluecarrot16, ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/round
+  Yazarlar: bluecarrot16, ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/round_raised
+  Yazarlar: bluecarrot16, ElizaWy, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0, CC-BY-SA 4.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-realistic-helmet-pack https://opengameart.org/content/lpc-helmets-mega-pack https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+hat/visor/slit
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-hats-facial-helmets
+
+neck/capeclip
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more http://opengameart.org/content/lpc-clothing-updates
+
+neck/capetie
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more
+
+neck/necklace
+  Yazarlar: bluecarrot16, Luke Mehl
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/female-mage-clothing-set http://opengameart.org/content/lpc-clothing-updates
+
+neck/necklace/beaded_large
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-jewelry
+
+neck/necklace/beaded_small
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-jewelry
+
+neck/necklace/chain
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-jewelry
+
+neck/necklace/simple
+  Yazarlar: bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-jewelry
+
+neck/scarf
+  Yazarlar: Nila122, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-SA 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/more-lpc-clothes-and-hair
+
+legs/hose/male
+  Yazarlar: JaidynReiman, ElizaWy, bluecarrot16, JaidynReiman, ElizaWy, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-pants
+
+legs/hose
+  Yazarlar: ElizaWy, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/leggings/male
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Mandi Paugh, William.Thompsonj, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-pants
+
+legs/leggings
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Mandi Paugh, William.Thompsonj, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/sara-wizard https://opengameart.org/content/lpc-sara https://opengameart.org/content/lpc-expanded-pants
+
+legs/leggings2/male
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Mandi Paugh, William.Thompsonj, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-pants
+
+legs/leggings2
+  Yazarlar: ElizaWy, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/armour/plate
+  Yazarlar: bluecarrot16, JaidynReiman, Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+legs/cuffed/male
+  Yazarlar: JaidynReiman, ElizaWy, Bluecarrot16, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/cuffed
+  Yazarlar: ElizaWy, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/formal
+  Yazarlar: bluecarrot16, JaidynReiman, ElizaWy, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-2-characters https://opengameart.org/content/lpc-gentleman https://opengameart.org/content/lpc-expanded-pants
+
+legs/formal/thin
+  Yazarlar: bluecarrot16, JaidynReiman, ElizaWy, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-2-characters https://opengameart.org/content/lpc-gentleman https://opengameart.org/content/lpc-expanded-pants
+
+legs/pantaloons
+  Yazarlar: Nila122, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 2.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-expanded-pants
+
+legs/pantaloons/thin
+  Yazarlar: Nila122, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-expanded-pants
+
+legs/pantaloons/muscular
+  Yazarlar: Nila122, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/more-lpc-clothes-and-hair
+
+legs/pants/male
+  Yazarlar: bluecarrot16, JaidynReiman, ElizaWy, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-expanded-pants
+
+legs/pants/thin
+  Yazarlar: bluecarrot16, JaidynReiman, ElizaWy, Joe White, Matthew Krohn (makrohn), Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-pants
+
+legs/pants2/male
+  Yazarlar: JaidynReiman, ElizaWy, Bluecarrot16, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/pants2
+  Yazarlar: ElizaWy, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/pants/muscular
+  Yazarlar: ElizaWy, JaidynReiman, dalonedrau, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-muscular-pants https://opengameart.org/content/lpc-muscular-swing-animation https://opengameart.org/content/lpc-muscular-hurt-animation
+
+legs/shorts/shorts/male
+  Yazarlar: JaidynReiman, ElizaWy, Bluecarrot16, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-pants
+
+legs/shorts/shorts
+  Yazarlar: ElizaWy, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/shorts/short_shorts/male
+  Yazarlar: JaidynReiman, ElizaWy, Bluecarrot16, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-pants
+
+legs/shorts/short_shorts
+  Yazarlar: ElizaWy, JaidynReiman, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-pants
+
+legs/skirts/belle
+  Yazarlar: bluecarrot16, Matthew Krohn (makrohn), Lanea Zimmerman (Sharm)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-dress-in-combat-poses http://opengameart.org/content/lpc-clothing-updates
+
+legs/skirts/straight
+  Yazarlar: bluecarrot16, ElizaWy
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: http://opengameart.org/content/lpc-clothing-updates
+
+legs/skirts/legion
+  Yazarlar: bluecarrot16, Nila122, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-roman-armor http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-armour
+
+legs/skirts/plain
+  Yazarlar: bluecarrot16, Pierre Vigier (pvigier), Johannes Sjölund (wulax), Ahmad3366, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+legs/skirts/slit
+  Yazarlar: Nila122, ElizaWy, bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-clothes-and-hair http://opengameart.org/content/lpc-clothing-updates
+
+torso/armour/leather
+  Yazarlar: Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-armor
+
+torso/armour/leather/female
+  Yazarlar: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-combat-armor-for-women https://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-armor
+
+torso/armour/leather/teen
+  Yazarlar: Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax), bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-combat-armor-for-women https://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-expanded-armor
+
+torso/armour/legion
+  Yazarlar: Napsio (Vitruvian Studio), JaidynReiman, bluecarrot16, Nila122
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-roman-armor
+
+torso/armour/plate/male
+  Yazarlar: Napsio (Vitruvian Studio), JaidynReiman, bluecarrot16, Michael Whitlock (bigbeargames), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-combat-armor-for-women
+
+torso/armour/plate/female
+  Yazarlar: JaidynReiman, bluecarrot16, Michael Whitlock (bigbeargames), Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-combat-armor-for-women http://opengameart.org/content/lpc-clothing-updates
+
+torso/armour/plate/teen
+  Yazarlar: JaidynReiman, bluecarrot16, Michael Whitlock (bigbeargames), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-combat-armor-for-women
+
+cape/solid/fg
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/lpc-roman-armor http://opengameart.org/content/lpc-clothing-updates
+
+cape/solid/bg
+  Yazarlar: Nila122, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/lpc-roman-armor
+
+cape/tattered/fg
+  Yazarlar: Nila122, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/lpc-roman-armor
+
+cape/tattered/bg
+  Yazarlar: Nila122, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/lpc-roman-armor
+
+cape/trim
+  Yazarlar: bluecarrot16, JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more http://opengameart.org/content/lpc-clothing-updates
+
+dress/bodice
+  Yazarlar: bluecarrot16, Matthew Krohn (makrohn), Lanea Zimmerman (Sharm)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-dress-in-combat-poses http://opengameart.org/content/lpc-clothing-updates
+
+dress/sash
+  Yazarlar: bluecarrot16, Thane Brimhall (pennomi), laetissima, Matthew Krohn (makrohn)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-2-characters
+
+dress/slit
+  Yazarlar: Nila122, ElizaWy, bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-clothes-and-hair http://opengameart.org/content/lpc-clothing-updates
+
+torso/jacket/collared
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-gentleman https://opengameart.org/content/lpc-pirates
+
+torso/jacket/frock
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-pirates
+
+torso/jacket/tabard
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates
+
+torso/jacket/tabard/female
+  Yazarlar: JaidynReiman, Matthew Krohn (makrohn), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-combat-armor-for-women http://opengameart.org/content/lpc-clothing-updates
+
+torso/jacket/trench
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-gentleman
+
+torso/clothes/longsleeve/longsleeve/male
+  Yazarlar: JaidynReiman, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve/female
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve/teen
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-teen-unisex-base-clothes http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve/pregnant
+  Yazarlar: bluecarrot16, ElizaWy, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve2
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve2_buttoned
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve2_cardigan
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve2_polo
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve2_scoop
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/longsleeve2_vneck
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/formal
+  Yazarlar: bluecarrot16, Thane Brimhall (pennomi), laetissima, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-2-characters https://opengameart.org/content/lpc-gentleman
+
+torso/clothes/longsleeve/laced
+  Yazarlar: bluecarrot16, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-pirates
+
+torso/clothes/longsleeve/scoop/female
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-pregnancy-bases-maternity-wear https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/scoop/pregnant
+  Yazarlar: bluecarrot16, ElizaWy, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-pregnancy-bases-maternity-wear https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/scoop/male
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/longsleeve/scoop/teen
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/shortsleeve/male
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles http://opengameart.org/content/lpc-revised-character-basics http://opengameart.org/content/lpc-clothing-updates https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/shortsleeve/female
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-revised-character-basics http://opengameart.org/content/lpc-clothing-updates https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/shortsleeve/teen
+  Yazarlar: Nyom, bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-revised-character-basics http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-teen-androgynous-short-sleeve-shirt https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/shortsleeve/pregnant
+  Yazarlar: bluecarrot16, ElizaWy, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-pregnancy-bases-maternity-wear https://opengameart.org/content/lpc-revised-character-basics http://opengameart.org/content/lpc-clothing-updates
+
+torso/clothes/shortsleeve/shortsleeve_cardigan
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/shortsleeve_polo
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/tshirt
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/tshirt_buttoned
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/tshirt_scoop
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/shortsleeve/tshirt_vneck
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless/male
+  Yazarlar: bluecarrot16, Matthew Krohn (makrohn), JaidynReiman, Marcel van de Steeg (MadMarcel), Nila122, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-pirates
+
+torso/clothes/sleeveless/sleeveless/female
+  Yazarlar: ElizaWy, JaidynReiman, Matthew Krohn (makrohn), Marcel van de Steeg (MadMarcel), Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-clothing-updates
+
+torso/clothes/sleeveless/sleeveless1/male
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles http://opengameart.org/content/lpc-revised-character-basics http://opengameart.org/content/lpc-clothing-updates https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless1/female
+  Yazarlar: bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-revised-character-basics http://opengameart.org/content/lpc-clothing-updates https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless1/teen
+  Yazarlar: Nyom, bluecarrot16, ElizaWy, JaidynReiman, Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-revised-character-basics http://opengameart.org/content/lpc-clothing-updates https://opengameart.org/content/lpc-teen-androgynous-short-sleeve-shirt https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless2
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless2_buttoned
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless2_cardigan
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless2_polo
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless2_scoop
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/sleeveless2_vneck
+  Yazarlar: ElizaWy, JaidynReiman, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/lpc-revised-character-basics https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing https://opengameart.org/content/lpc-expanded-sit-run-jump-more https://opengameart.org/content/lpc-expanded-simple-shirts
+
+torso/clothes/sleeveless/laced
+  Yazarlar: bluecarrot16, Matthew Krohn (makrohn), JaidynReiman, Marcel van de Steeg (MadMarcel), Nila122, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-pirates
+
+torso/clothes/sleeveless/striped
+  Yazarlar: bluecarrot16, Matthew Krohn (makrohn), JaidynReiman, Marcel van de Steeg (MadMarcel), Nila122, Johannes Sjölund (wulax), Stephen Challener (Redshrike)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-pirates
+
+torso/clothes/sleeveless/tanktop/female
+  Yazarlar: bluecarrot16, ElizaWy, Matthew Krohn (makrohn), Marcel van de Steeg (MadMarcel), Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://opengameart.org/content/lpc-7-womens-shirts http://opengameart.org/content/lpc-clothing-updates
+
+torso/clothes/sleeveless/tanktop/pregnant
+  Yazarlar: bluecarrot16, ElizaWy, Matthew Krohn (makrohn), Marcel van de Steeg (MadMarcel), Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://opengameart.org/content/lpc-7-womens-shirts https://opengameart.org/content/lpc-pregnancy-bases-maternity-wear http://opengameart.org/content/lpc-clothing-updates
+
+torso/clothes/blouse
+  Yazarlar: bluecarrot16, ElizaWy, Lanea Zimmerman (Sharm)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-7-womens-shirts
+
+torso/clothes/blouse_longsleeve
+  Yazarlar: bluecarrot16, ElizaWy, Lanea Zimmerman (Sharm)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles https://opengameart.org/content/lpc-7-womens-shirts
+
+torso/clothes/corset
+  Yazarlar: ElizaWy, Nila122
+  Lisans: OGA-SA 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-clothes-and-hair https://opengameart.org/content/lpc-7-womens-shirts
+
+torso/clothes/robe
+  Yazarlar: Luke Mehl
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/female-mage-clothing-set
+
+torso/clothes/tunic
+  Yazarlar: bluecarrot16, JaidynReiman, Matthew Krohn (makrohn), Marcel van de Steeg (MadMarcel), Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-female-orcogregoblintroll-base-walkcycle https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more http://opengameart.org/content/lpc-clothing-updates
+
+torso/clothes/tunic_sara
+  Yazarlar: Mandi Paugh, William.Thompsonj, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/sara-wizard https://opengameart.org/content/lpc-sara
+
+torso/chainmail
+  Yazarlar: Johannes Sjölund (wulax), Napsio (Vitruvian Studio), JaidynReiman
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+torso/clothes/vest
+  Yazarlar: bluecarrot16, Thane Brimhall (pennomi), laetissima, Stephen Challener (Redshrike), Johannes Sjölund (wulax)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-2-characters https://opengameart.org/content/lpc-gentleman https://opengameart.org/content/lpc-pirates
+
+torso/clothes/vest/male/gray_striped.png
+  Yazarlar: Michael Whitlock (bigbeargames), bluecarrot16, Thane Brimhall (pennomi), laetissima
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-2-characters
+
+torso/clothes/vest/male/gray.png
+  Yazarlar: Michael Whitlock (bigbeargames), bluecarrot16, Thane Brimhall (pennomi), laetissima
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-2-characters
+
+torso/clothes/vest_open
+  Yazarlar: bluecarrot16, Thane Brimhall (pennomi), laetissima
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-2-characters https://opengameart.org/content/lpc-gentleman https://opengameart.org/content/lpc-pirates
+
+torso/waist/belt_belly
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-combat-armor-for-women https://opengameart.org/content/lpc-pirates https://opengameart.org/content/lpc-santa
+
+torso/waist/belt_double
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-combat-armor-for-women https://opengameart.org/content/lpc-pirates
+
+torso/waist/belt_formal
+  Yazarlar: Thane Brimhall (pennomi), laetissima, bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-2-characters https://opengameart.org/content/lpc-gentleman
+
+torso/waist/belt_leather
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-combat-armor-for-women https://opengameart.org/content/lpc-pirates
+
+torso/waist/belt_leather2
+  Yazarlar: Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-combat-armor-for-women
+
+torso/waist/belt_loose
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-combat-armor-for-women https://opengameart.org/content/lpc-pirates
+
+torso/waist/belt_mage
+  Yazarlar: Luke Mehl
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/female-mage-clothing-set
+
+torso/waist/belt_robe
+  Yazarlar: Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+torso/waist/sash
+  Yazarlar: bluecarrot16, Nila122
+  Lisans: OGA-BY 3.0, GPL 2.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-pirates
+
+torso/waist/sash_narrow
+  Yazarlar: bluecarrot16, Nila122
+  Lisans: OGA-BY 3.0, GPL 2.0, GPL 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/more-lpc-clothes-and-hair https://opengameart.org/content/lpc-pirates
+
+torso/waist/waistband
+  Yazarlar: Bluecarrot16, Mandi Paugh, Stephen Challener (Redshrike), William.Thompsonj
+  Lisans: OGA-BY 3.0
+  Kaynak: http://opengameart.org/content/sara-wizard https://opengameart.org/content/lpc-sara
+
+torso/waist/obi
+  Yazarlar: JaidynReiman
+  Lisans: OGA-BY 3.0+, CC-BY 3.0+, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-kimono-relm
+
+weapon/blunt/club
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0+, GPL 3.0, CC-BY 4.0
+  Kaynak: https://opengameart.org/content/lpc-more-weapons
+
+weapon/blunt/flail
+  Yazarlar: Benjamin K. Smith (BenCreating), bluecarrot16, Sander Frenken (castelonia)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-weapons
+
+weapon/blunt/mace
+  Yazarlar: Johannes Sjölund (wulax), bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/blunt/waraxe
+  Yazarlar: Benjamin K. Smith (BenCreating), bluecarrot16, Sander Frenken (castelonia)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-weapons
+
+weapon/magic/crystal
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0+, GPL 3.0, CC-BY 4.0
+  Kaynak: https://opengameart.org/content/lpc-more-weapons
+
+weapon/magic/diamond
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0+, GPL 3.0, CC-BY 4.0
+  Kaynak: https://opengameart.org/content/lpc-more-weapons
+
+weapon/magic/gnarled
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0+, GPL 3.0, CC-BY 4.0
+  Kaynak: https://opengameart.org/content/lpc-more-weapons
+
+weapon/magic/loop
+  Yazarlar: bluecarrot16
+  Lisans: OGA-BY 3.0+, GPL 3.0, CC-BY 4.0
+  Kaynak: https://opengameart.org/content/lpc-more-weapons
+
+weapon/magic/s
+  Yazarlar: LordNeo, Michael Whitlock (bigbeargames), bluecarrot16
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/staff-64-x64 https://opengameart.org/content/lpc-magic-staff
+
+weapon/magic/simple
+  Yazarlar: bluecarrot16, Dr. Jamgo
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-simple-staff
+
+weapon/magic/wand
+  Yazarlar: Matthew Krohn (makrohn)
+  Lisans: CC-BY-SA 3.0, GPL 3.0, OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-wands
+
+weapon/polearm/cane
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-gentleman
+
+weapon/polearm/dragonspear
+  Yazarlar: Daniel Eddeland (daneeklu), gr3yh47, Johannes Sjölund (wulax)
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-weapons-two-bows-a-spear-and-a-trident https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/polearm/halberd
+  Yazarlar: Benjamin K. Smith (BenCreating), bluecarrot16, Sander Frenken (castelonia)
+  Lisans: CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-weapons
+
+weapon/polearm/longspear
+  Yazarlar: Pierre Vigier (pvigier), Johannes Sjölund (wulax), Inboxninja
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites
+
+weapon/polearm/scythe
+  Yazarlar: bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/polearm/spear
+  Yazarlar: Pierre Vigier (pvigier), Johannes Sjölund (wulax), Inboxninja
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-spear-and-shovel-reworked
+
+weapon/polearm/trident
+  Yazarlar: Daniel Eddeland (daneeklu), gr3yh47, Johannes Sjölund (wulax)
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-weapons-two-bows-a-spear-and-a-trident https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/ranged/bow/great
+  Yazarlar: Daniel Eddeland (daneeklu), gr3yh47, Johannes Sjölund (wulax), Pierre Vigier (pvigier)
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-weapons-two-bows-a-spear-and-a-trident https://opengameart.org/content/lpc-walk-animations-for-bows
+
+weapon/ranged/bow/normal
+  Yazarlar: Johannes Sjölund (wulax), Pierre Vigier (pvigier)
+  Lisans: OGA-BY 3.0+, GPL 3.0, CC-BY 4.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-walk-animations-for-bows
+
+weapon/ranged/bow/recurve
+  Yazarlar: Daniel Eddeland (daneeklu), gr3yh47, Johannes Sjölund (wulax), Pierre Vigier (pvigier)
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-weapons-two-bows-a-spear-and-a-trident https://opengameart.org/content/lpc-walk-animations-for-bows
+
+weapon/ranged/crossbow
+  Yazarlar: bluecarrot16, drjamgo@hotmail.com
+  Lisans: CC0
+  Kaynak: https://opengameart.org/content/lpc-crossbow-final
+
+shield/crusader
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/plus
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/two_engrailed
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/heater/revised/trim
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia), ElizaWy, JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/heater/revised/wood
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia), ElizaWy, JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/heater/original/trim
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia), ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/heater/original/wood
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia), ElizaWy
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/scutum
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+shield/kite
+  Yazarlar: DarkwallLKE, Tuomo Untinen (reemax), Michael Whitlock (bigbeargames)
+  Lisans: CC-BY-SA 3.0, GPL 2.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-kite-shield https://opengameart.org/content/lpc-shields-pack
+
+shield/round
+  Yazarlar: Johannes Sjölund (wulax), Michael Whitlock (bigbeargames), DarkwallLKE, Tuomo Untinen (reemax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-shields-pack
+
+shield/spartan
+  Yazarlar: bluecarrot16, Sander Frenken (castelonia)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-shields
+
+weapon/sword/arming
+  Yazarlar: ElizaWy; walk and down by JaidynReiman
+  Lisans: OGA-BY 3.0
+  Kaynak: https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword https://opengameart.org/content/lpc-expanded-sit-run-jump-more
+
+weapon/sword/dagger
+  Yazarlar: bluecarrot16, Johannes Sjölund (wulax), Matthew Krohn (makrohn)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0, GPL 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/sword/glowsword
+  Yazarlar: bluecarrot16, tskaufma, Johannes Sjölund (wulax)
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-glow-sword https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/sword/katana
+  Yazarlar: Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-dcss-swords
+
+weapon/sword/longsword
+  Yazarlar: Johannes Sjölund (wulax), bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/sword/longsword_alt
+  Yazarlar: Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-dcss-swords
+
+weapon/sword/rapier
+  Yazarlar: Johannes Sjölund (wulax), bluecarrot16
+  Lisans: OGA-BY 3.0, CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/sword/saber
+  Yazarlar: Daniel Eddeland (daneeklu), Johannes Sjölund (wulax), gr3yh47, bluecarrot16
+  Lisans: CC-BY-SA 3.0
+  Kaynak: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-extended-weapon-animations
+
+weapon/sword/scimitar
+  Yazarlar: Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)
+  Lisans: OGA-BY 3.0
+  Kaynak: https://opengameart.org/content/lpc-dcss-swords

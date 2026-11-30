@@ -1,0 +1,14 @@
+Eldoria v6.2 - ek sesler (assets/sfx/n) ve görseller
+Sesler ses seviyesi eşitlenip (loudnorm -18 LUFS) ogg'a dönüştürüldü; bazıları kısaltıldı.
+
+sfx/n/fsl    Little Robot Sound Factory - "Fantasy Sound Effects Library" - CC-BY 3.0 - www.littlerobotsoundfactory.com
+sfx/n/fish   You're Perfect Studio - "Fisheefects" - CC0 / CC-BY 4.0 / OGA-BY 3.0
+sfx/n/flesh  will_leamon - "Fleshy fight sounds" - OGA-BY 3.0
+sfx/n/lvlup  bart - "Level Up! sound effects" - CC-BY 3.0
+sfx/n/virix  ViRiX Dreamcore - "UI and Item Sound Effect Jingles Sample 2" - CC-BY 3.0
+sfx/n/winj   Fupi - "Win jingle" - CC0
+sfx/n/kjing  Kenney - "85 short music jingles" - CC0
+
+assets/bg        Nidhoggn - "Backgrounds" (battlebacks) - CC0 - opengameart.org/content/backgrounds-3
+assets/icons/pi  J. W. Bjerk (eleazzaar) - "Painterly Spell Icons" 1-4 - CC-BY 3.0 - www.jwbjerk.com
+assets/fx2.png   CodeManu - "Free VFX asset pack" - CC0; ansimuz - "Gothicvania Magic Pack 9" - CC0

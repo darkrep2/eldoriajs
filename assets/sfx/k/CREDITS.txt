@@ -1,0 +1,13 @@
+Eldoria - Ses efektleri (assets/sfx/k)
+Dosyalar ses seviyesi eşitlenip (loudnorm -18 LUFS) başındaki sessizlik kırpılarak yeniden kodlandı.
+
+Kenney (www.kenney.nl) - CC0 1.0
+  RPG Audio, Impact Sounds, Interface Sounds, UI Audio, Music Jingles
+rubberduck (opengameart.org/users/rubberduck) - CC0 1.0
+  "80 CC0 RPG SFX", "100 CC0 SFX"
+artisticdude (opengameart.org/users/artisticdude) - CC0 1.0
+  "RPG Sound Pack"
+p0ss (opengameart.org/users/p0ss) - CC-BY-SA 3.0 / GPL 3.0
+  "Spell Sounds Starter Pack"  (ice*, holy*, dark*, spell* dosyalarının bir kısmı)
+ViRiX Dreamcore (opengameart.org/users/virix) - CC-BY 3.0
+  "Magic SFX Preview Pack"  (buff*, heal*, charge, teleport, warp dosyalarının bir kısmı)
