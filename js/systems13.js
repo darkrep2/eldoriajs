@@ -1,7 +1,7 @@
 /* ==== Eldoria 7.3: denge, zorluk, ölüm cezası, bosslar ==== */
 
 /* ---------- 1) TECRÜBE: yaratıklardan daha az ---------- */
-{const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.8:.55)))}}
+{const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.9:.7)))}}
 
 /* ---------- 2) GANİMET: iyi eşya çok nadir, bosslar cömert ---------- */
 Object.assign(DROPT,{norm:[80,18,1.9,.1,0,0],elite:[18,62,18,1.9,.1,0],rare:[0,35,52,12,1,0],fb:[0,0,40,48,11,1],boss:[0,0,0,62,33,5],gob:[0,40,48,11,1,0],mimic:[0,60,35,5,0,0],wb:[0,0,0,45,45,10]});
