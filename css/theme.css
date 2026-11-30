@@ -1931,17 +1931,6 @@ body.indg #ui .mmring,body.indg #ui #mm,body.indg #ui .mmbtns,body.indg #ui #tra
 .pzpathTile.flash{background:linear-gradient(145deg,#e9d58b,#a67a35);color:#1d160c;border-color:#fff0b3;box-shadow:0 0 16px #ffe28b}
 .pzpathTile.done{background:linear-gradient(145deg,#477b52,#1d3c26);border-color:#8bcf96;color:#eaffeb}
 
-/* v6.5: HUD aynı yerleşim, fakat keskin ve gerçek piksel-art çerçeveleri */
-#dock,#skdock,.mnubar3,.mb3,.mb3 .ic,#skdock button,#skdock .skslot,#skdock .skill-slot{border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-#dock,#skdock{background:#171d1b!important;border:3px solid #665638!important;box-shadow:4px 4px 0 #090d0c,inset 0 0 0 2px #303a31!important}
-.mnubar3{background:#202722!important;border:2px solid #81704a!important;box-shadow:inset 0 0 0 2px #111713,3px 3px 0 #090d0c!important}
-.mb3{background:#303a31!important;border:2px solid #746342!important;box-shadow:inset 0 0 0 1px #151b17,2px 2px 0 #0b100d!important;transition:none!important}
-.mb3:hover,.mb3.active,.mb3.on{background:#4a553d!important;box-shadow:inset 0 0 0 2px #c4a75e,2px 2px 0 #0b100d!important;transform:none!important}
-.mb3 .ic{background:#151b17!important;border:1px solid #766342!important;box-shadow:none!important}
-#skdock button,#skdock .skslot,#skdock .skill-slot{background:#252d28!important;border:2px solid #796744!important;box-shadow:inset 0 0 0 1px #101511,2px 2px 0 #090d0b!important}
-#skdock button:hover{background:#414c3d!important;box-shadow:inset 0 0 0 2px #c5a65b,2px 2px 0 #090d0b!important;transform:none!important}
-#skdock canvas,#skdock img,.mb3 canvas,.mb3 img{image-rendering:pixelated!important}
-#skdock .cooldown,#skdock .cd{border-radius:0!important}
 .pzbalance{width:min(100%,440px);margin:10px auto;padding:12px;background:#171d1b;border:3px solid #6d5c3d;box-shadow:3px 3px 0 #080b09;color:#e8dfc7}
 .pzbalpans{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pzbalpans>div{display:flex;flex-direction:column;align-items:center;padding:8px;background:#29332c;border:2px solid #7a6948}.pzbalpans b{font-size:12px;color:#c9b47a}.pzbalpans strong{font-size:24px;color:#f4e5b8;font-family:monospace}
 .pzbalweights{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:6px}.pzbalstone{min-height:42px;background:#353d35;border:2px solid #7a704f;color:#f2e7c9;font-weight:900;box-shadow:2px 2px 0 #080b09}.pzbalstone.s1{background:#3f5368;border-color:#8bb4d2}.pzbalstone.s2{background:#65483d;border-color:#d39b76}
