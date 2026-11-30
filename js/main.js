@@ -111,7 +111,7 @@ function act(a){
   case 'team':{if(!v){togglePanel('pTeam');break}const i=p.team.indexOf(v);if(i<0&&ALLY[v].gacha&&p.lvl<GLVL){toast('Çağrılmış yoldaşlar Sv '+GLVL+'\'ten itibaren savaşa katılabilir');break}if(i>=0)p.team.splice(i,1);else if(p.team.length>=allySlots(p))toast('Tüm yoldaş yuvaları dolu');else p.team.push(v);blip(600);refreshUI();saveGame();break}
   case 'buy':buyItem(+v);break;case 'buyp':buyPot(v,+v2);break;
   case 'sell':{const it=p.bag.find(x=>x.id===v);if(it)sellItem(it);break}
-  case 'reroll':{const pp=(12+G.Z.lv[0]*5)*4;if(p.gold>=pp){p.gold-=pp;genShop();refreshUI()}break}
+  case 'reroll':{const pp=(10+G.Z.lv[0]*3)*2;if(p.gold>=pp){p.gold-=pp;genShop();refreshUI()}break}
   case 'enh':enhance(v);break;
   case 'acc':acceptQ(v);break;case 'turn':turnQ(v);break;case 'warp':warp(+v);break;
   case 'save':saveGame();toast('Oyun kaydedildi');break;
