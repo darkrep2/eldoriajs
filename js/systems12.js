@@ -28,7 +28,7 @@ for(const k in TOWNP){const r=TOWNP[k];WA.props[k]=[r[0],r[1],r[2],r[3],r[4],nul
 const CITYN=['Köyü','Kasabası','Kalesi'],VILN=['Değirmenköy','Söğütlü','Kuzuluk','Taşpınar','Ardıçlı','Yelkovan','Karaağaç','Gümüşdere','Ilıcak','Kırlangıç','Meşelik','Ballıca','Sazlıdere','Ulupınar','Kayabaşı','Dutluk','Akçakavak','Çamlıbel','Yazlık','Börkçü','Elmalı','Çınarlı','Kuyucak','Altınova','Bozdoğan','Yeşilyurt','Tilkili','Pınarbaşı','Koyunlu','Tepeköy'];
 const ELDN=['Yaşlı Hamit','Muhtar Sevim','Dede Korkut','Nine Fadime','Muhtar İlyas','Yaşlı Selim','Ana Gülbahar','Muhtar Tahir'];
 const INNN=['Hancı Rıza','Hancı Peri','Hancı Bekir','Hancı Leyla'],VSHN=['Seyyar Tüccar Ali','Tüccar Melek','Tüccar Osman','Tüccar Nazlı'];
-function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawPropG}=o,tier=camp.tier||0,bd=T.bld||'timber',cx=camp.x,cy=camp.y,r=camp.r;
+function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawPropG}=o,tier=camp.tier||0,bd=zi>=8?'stone':(T.bld||'timber'),cx=camp.x,cy=camp.y,r=camp.r;
  const rects=[],npcPos={};
  const pw=(k,s)=>{const q=WA.props[k];return q?[q[2]*(s||1),q[3]*(s||1)]:[32,32]};
  const free=(x0,y0,x1,y1,m)=>!rects.some(q=>x0<q[2]+m&&x1>q[0]-m&&y0<q[3]+m&&y1>q[1]-m);
@@ -89,8 +89,8 @@ function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawP
   if(tier>=1)for(let i=0;i<3;i++){const a=i*2.1+.5;if(prop('td_lamp',vx+Math.cos(a)*100,vy+Math.sin(a)*70,1.3,5,6))lights.push({x:vx+Math.cos(a)*100,y:vy+Math.sin(a)*70-55,r:110})}
   lights.push({x:vx,y:vy-10,r:220});
   const eid='el'+zi+'_'+vi;v.ids=[eid,'in'+zi+'_'+vi,'vs'+zi+'_'+vi];
-  const villageInn=b(tier>=1?'inn_great':'inn');bld(villageInn,vx+250,vy+125,1.05,10);
-  npcPos[eid]=[vx-60,vy+40];npcPos['in'+zi+'_'+vi]=[vx+250,vy+160];npcPos['vs'+zi+'_'+vi]=[vx+150,vy-10];
+  const villageInn=b(tier>=1?'inn_great':'inn');bld(villageInn,vx,vy-275,1.05,10);
+  npcPos[eid]=[vx-60,vy+40];npcPos['in'+zi+'_'+vi]=[vx,vy-230];npcPos['vs'+zi+'_'+vi]=[vx+150,vy-10];
   vnpcs.push({id:eid,n:ELDN[(zi+vi)%ELDN.length],role:'elder',hi:nm+' köyüne hoş geldin. Burada herkes birbirini tanır; dertlerimizi de.',quests:(Zn.vq&&Zn.vq[vi])||[]},
    {id:'in'+zi+'_'+vi,n:INNN[(zi+vi)%INNN.length],role:'inn',hi:'Sıcak bir yatak ve sıcak bir çorba. Yorgun görünüyorsun, gezgin.'},
    {id:'vs'+zi+'_'+vi,n:VSHN[(zi*2+vi)%VSHN.length],role:'shop',hi:'Şehre gitmene gerek yok, ne lazımsa bende var.'})});
