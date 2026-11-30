@@ -612,7 +612,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   ],[
    P('Taşın Hafızası','Siper bir saldırıyı engellediğinde sonraki toprak yeteneğin güçlenir.','on_cover_block','earth_power'),
    P('Fay Çizgisi','Zemini yararak sersemlettiğin hedefin savunması düşer.','on_earth_stun','fault_line'),
-   P('Dağ Sükûneti','Siper ayakta kaldığı sürece tur sonunda küçük kaynak yenilenir.','on_cover_turn','mountain_resource')
+   P('Fay Sükûneti','Siper ayakta kaldığı sürece tur sonunda küçük kaynak yenilenir.','on_cover_turn','mountain_resource')
   ]),
   B('flamekeeper','Alev Koruyucu','Alev yükünü kontrol et; takımına zarar vermeden köz patlaması ve koruma üret.','shaman_cinder','fire',[
    A('Köz Çanağı','Bir hedefin üzerinde kontrollü köz biriktirir. Köz üç tur içinde tüketilmezse küçük patlama yapar.','one','fire',.7,8,'field',{mark:'shaman_cinder',st:[['burn',.35,3]]}),
