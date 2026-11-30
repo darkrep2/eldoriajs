@@ -55,7 +55,7 @@ function mkShadowTwin(p){const L=JSON.parse(JSON.stringify(heroLook(p)));EN.shad
 function usePotMap(k){
  const p=G.p;if(p.pot[k]<=0){toast('İksirin kalmadı');return}
  const pm=1+((p.pv&&p.pv.pot)||0);if(k==='hp'){if(p.hp>=p.maxHp){toast('Canın zaten dolu');return}p.pot.hp--;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.45*pm))}
- else if(k==='mp'){if(p.mp>=p.maxMp){toast('Kaynağın zaten dolu');return}p.pot.mp--;p.mp=Math.min(p.maxMp,p.mp+Math.round(p.maxMp*.5))}else{p.pot[k]--;toast('Arındın')}
+ else if(k==='mp'){if(p.cls==='warrior'){toast('Savaşçı Öfkesi yalnızca savaşta kazanılır');return}if(p.mp>=p.maxMp){toast('Kaynağın zaten dolu');return}p.pot.mp--;p.mp=Math.min(p.maxMp,p.mp+Math.round(p.maxMp*.5))}else{p.pot[k]--;toast('Arındın')}
  sfx('potion');txt(p.x,p.y-60,k==='hp'?'+Can':'+Mana',k==='hp'?'#7be07b':'#7ab0ff',18);refreshUI();
 }
 function act(a){
