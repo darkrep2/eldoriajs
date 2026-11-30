@@ -1,0 +1,583 @@
+/* Eldoria Codex v2 — bespoke skill graph, two-layer hover cards and class combo engine. */
+(function(){
+ 'use strict';
+ if(typeof ELDORIA_SKILL_CATALOG==='undefined'||typeof T9==='undefined'||typeof CTALN==='undefined'||typeof SKX==='undefined'||typeof SK==='undefined')return;
+ const CLASSES=Object.keys(ELDORIA_SKILL_CATALOG);
+ const LEVELS_ACTIVE=[[1,11,33,67],[3,14,37,71],[5,17,41,75],[7,20,45,79],[9,23,49,83],[11,26,53,87]];
+ const LEVELS_PASSIVE=[[2,26,55],[4,30,60],[6,34,65],[8,38,70],[10,42,75],[12,46,80]];
+ const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
+ const W=5600,H=3600,CX=2800,CY=1800;
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ function resetObj(o){for(const k of Object.keys(o))delete o[k]}
+ for(const cls of CLASSES){T9[cls]=[];SK[cls]=[]}
+ resetObj(CTALN);resetObj(NODE_INDEX);
+ for(const cls of CLASSES){
+  const def=ELDORIA_SKILL_CATALOG[cls],branches=def.branches;
+  const nodes=[],active=[],passive=[],branchNodes=[];
+  branches.forEach((b,bi)=>{
+   const group={branch:b,active:[],passive:[],anchor:null};
+   b.skills.forEach((raw,si)=>{
+    const id='ed_'+cls+'_'+b.id+'_a'+si;
+    const lv=LEVELS_ACTIVE[bi][si];
+    const ed={kind:raw.kind,branch:b.id,field:b.field,family:b.family,defaultFinisher:b.finisher,extra:clone(raw.extra||{})};
+    if(raw.kind==='field')ed.key=raw.extra&&raw.extra.mark||b.field;
+    if(raw.kind==='finisher'){ed.consume=raw.extra&&raw.extra.consume||b.field;ed.finisher=raw.extra&&raw.extra.finisher||b.finisher}
+    const skill={
+     id,n:raw.n,cls,group:'eldoria_codex',branch:b.id,branchName:b.n,lv,
+     cost:Math.max(4,Math.round(raw.cost||8)),tgt:raw.tgt||'one',el:raw.el||'phys',pow:raw.pow||0,
+     d:raw.d,cd:raw.cd||0,st:clone(raw.extra&&raw.extra.st||[]),
+     buff:clone(raw.extra&&raw.extra.buff||[]),
+     _eldoria:ed,_pic:raw.icon||'S_Sword01'
+    };
+    for(const key of ['pierce','critB','exec','heal','drain','mpgain','revive','cure','hits','rand','call','summon','charge'])if(raw.extra&&raw.extra[key]!==undefined)skill[key]=raw.extra[key];
+    SKX[id]=skill;active.push(skill);
+    const node={id:'edn_'+id,kind:'act',act:id,n:skill.n,lv,max:1,tier:lv,pos:bi*10+si*2,b:b.id,cls,branch:bi,slot:si,d:skill.d,big:si===3,icon:skill._pic,ed:skill._eldoria};
+    if((bi===0||bi===1)&&si===0)node.free=true;
+    group.active.push(node);nodes.push(node);CTALN[node.id]=node;NODE_INDEX[node.id]=node;
+   });
+   b.passives.forEach((raw,pi)=>{
+    const id='ed_'+cls+'_'+b.id+'_p'+pi,lv=LEVELS_PASSIVE[bi][pi];
+    const node={id,kind:'pas',n:raw.n,lv,max:1,tier:lv,pos:bi*10+pi*2+1,b:b.id,cls,branch:bi,slot:pi,d:raw.d,
+     passive:{trigger:raw.trigger,effect:raw.effect,value:raw.value||1,desc:raw.d},_eldoriaPassive:{trigger:raw.trigger,effect:raw.effect,value:raw.value||1,branch:b.id}};
+    group.passive.push(node);nodes.push(node);passive.push(node);CTALN[id]=node;NODE_INDEX[id]=node;
+   });
+   group.anchor={x:460+bi*655,y:CY+Math.sin(bi*.78)*475+Math.cos(bi*1.13)*95};
+   branchNodes.push(group);
+  });
+  // Organic progression: a readable S-shaped spine with short spiral arms and cross-branch links.
+  for(let bi=0;bi<branchNodes.length;bi++){
+   const g=branchNodes[bi],prev=branchNodes[bi-1],next=branchNodes[bi+1];
+   const a=g.active,p=g.passive;
+   a[0].parents=bi<2?[]:[branchNodes[0].active[0].id,branchNodes[1].active[0].id,prev?prev.active[1].id:null].filter(Boolean);
+   p[0].parents=[a[0].id];
+   a[1].parents=[a[0].id,p[0].id];
+   p[1].parents=[a[1].id,p[0].id];
+   a[2].parents=[a[1].id,p[1].id,next?next.active[0].id:null].filter(Boolean);
+   p[2].parents=[a[2].id,a[1].id];
+   a[3].parents=[a[2].id,p[2].id,prev?prev.active[2].id:null].filter(Boolean);
+   p.forEach((n,i)=>{n.parents=n.parents||[a[Math.min(i,2)].id]});
+  }
+  nodes.sort((a,b)=>a.lv-b.lv||a.pos-b.pos);
+  const tree={k:'eldoria_codex',n:def.name+' · Ustalık Haritası',c:def.color,d:def.desc,nodes,tiers:[...new Set(nodes.map(n=>n.lv))],eldoria:1};
+  T9[cls]=[tree];SK[cls]=active.sort((a,b)=>a.lv-b.lv);
+  COUNTS[cls]={active:active.length,passive:passive.length,total:nodes.length,branches:branches.length};
+  for(const n of nodes){NODE_INDEX[n.id]=n}
+ }
+ // Tree geometry — branches spiral around a clear, gently bending central route.
+ function branchAnchor(bi){return{x:460+bi*655,y:CY+Math.sin(bi*.78)*475+Math.cos(bi*1.13)*95}}
+ function nodePoint(n){
+  const a=branchAnchor(n.branch),slot=n.slot,pass=n.kind==='pas';
+  const k=n.kind==='act'?slot:slot+.48;
+  const base=-1.72+n.branch*.88;
+  const angle=base+k*.92+(n.branch%2?-.08:.08);
+  const radius=92+k*68+(pass?18:0);
+  const sway=Math.sin((k+1)*1.2+n.branch*.8)*36;
+  return{x:Math.round(a.x+Math.cos(angle)*radius+slot*28),y:Math.round(a.y+Math.sin(angle)*radius+sway)};
+ }
+ for(const cls of CLASSES)for(const n of T9[cls][0].nodes){const q=nodePoint(n);n.x=q.x;n.y=q.y}
+ function edgePath(a,b,curve=0.12){
+  const dx=b.x-a.x,dy=b.y-a.y,sign=((a.branch+b.branch+(a.slot||0))%2===0)?1:-1;
+  const bend=curve*sign;
+  const c1x=Math.round(a.x+dx*.33-dy*bend),c1y=Math.round(a.y+dy*.33+dx*bend);
+  const c2x=Math.round(a.x+dx*.67-dy*bend),c2y=Math.round(a.y+dy*.67+dx*bend);
+  return'M '+a.x+' '+a.y+' C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+b.x+' '+b.y;
+ }
+ function iconHTML(n){
+  const c=ELDORIA_SKILL_CATALOG[n.cls],branch=c.branches[n.branch];
+  const symbol=n.kind==='pas'?'✧':(branch.symbol||c.icon||'✦');
+  return'<span class="ed-glyph">'+esc2(symbol)+'</span>';
+ }
+ function statusText(k){
+  const m={burn:'Yanma',poison:'Zehir',bleed:'Kanama',freeze:'Donma',stun:'Sersemletme',sleep:'Uyku',blind:'Körlük',atkdn:'Saldırı zayıflığı',atkup:'Saldırı artışı',defdn:'Savunma açığı',defup:'Savunma artışı',slow:'Yavaşlama',regen:'Yenilenme',shield:'Kalkan',evade:'Kaçınma',haste:'Hız artışı'};
+  return m[k]||k;
+ }
+ const fieldText={
+  fracture:'Zırh çatlağı',rage_brand:'Kızıl öfke izi',bastion:'Siper mührü',duel_mark:'Düello işareti',war_banner:'Savaş sancağı',sentence:'Hüküm damgası',
+  ember_brand:'Köz mührü',rime_lattice:'Kırağı örgüsü',static_circuit:'Statik devre',arcane_rune:'Arkan rünü',time_echo:'Zaman yankısı',void_brand:'Hiçlik izi',
+  deadeye_mark:'Avcı nişanı',hunter_snare:'Av kapanı',pack_mark:'Sürü işareti',trail_mark:'İz sürüşü',toxin_batch:'Toksin karışımı',prey_mark:'Av damgası',
+  assassin_open:'Suikast açığı',umbra_trace:'Gölge izi',rogue_toxin:'Simya dozu',rogue_rhythm:'Bıçak ritmi',rogue_sabotage:'Gecikmeli fitil',phantom_echo:'Hayalet yankısı',
+  sin_brand:'Günah mührü',oracle_omen:'Kötü alamet',life_thread:'Yaşam ipi',exorcist_seal:'Ruh mührü',templar_aegis:'Aegis halkası',martyr_vow:'Adanmışlık yemini',
+  dragon_brand:'Ejder damgası',spear_line:'Mızrak hattı',impaler_pin:'Kazık izi',lance_static:'Statik uç',cavalry_mark:'Hücum izi',line_fracture:'Saf çatlağı',
+  druid_root:'Kök izi',druid_tempest:'Fırtına tohumu',druid_lifebloom:'Yaşam filizi',druid_form:'Yaban biçimi',druid_thorn:'Diken tacı',druid_moon:'Ay damgası',
+  monk_flow:'Akış yükü',monk_stagger:'Denge kırığı',monk_wind:'Rüzgâr izi',monk_breath:'Nefes döngüsü',monk_counter:'Karşılık yükü',monk_pressure:'Basınç noktası',
+  blood_wound:'Kan yarası',blood_guard:'Kan kalkanı',leech_mark:'Yaşam işareti',blood_rune:'Kan rünü',grave_mark:'Mezar damgası',blood_oath:'Kan yemini',
+  shaman_totem:'Totem izi',ancestor_echo:'Ata yankısı',shaman_static:'Gök çentiği',shaman_rime:'Kırağı izi',shaman_earth:'Taş mührü',shaman_cinder:'Köz çanağı'
+ };
+ function tooltip(n,pinned){
+  const p=G.p,rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),skill=n.act&&SKX[n.act];
+  const def=ELDORIA_SKILL_CATALOG[n.cls],branch=def.branches[n.branch];
+  let h='<div class="ed-tip"><div class="ed-tiphead"><span class="ed-type">'+(skill?'AKTİF YETENEK':'PASİF USTALIK')+'</span><span class="ed-level">Seviye '+n.lv+'</span></div>';
+  h+='<div class="ed-branch">'+esc2(branch.n)+'</div><h3>'+esc2(n.n)+'</h3><p>'+esc2(n.d)+'</p>';
+  if(skill){
+   if(skill.pow)h+='<div class="ed-stat">Vuruş gücü <b>%'+Math.round(skill.pow*100)+(skill.hits>1?' · '+skill.hits+' darbe':'')+'</b></div>';
+   if(skill.heal)h+='<div class="ed-stat">İyileştirme <b>%'+Math.round(skill.heal*100)+'</b></div>';
+   if(skill.st&&skill.st.length)h+='<div class="ed-stat">Durum etkisi <b>'+skill.st.map(x=>statusText(x[0])+' · %'+Math.round(x[1]*100)+' · '+x[2]+' tur').join(' / ')+'</b></div>';
+   if(skill.buff&&skill.buff.length)h+='<div class="ed-stat">Destek <b>'+skill.buff.map(x=>statusText(x[0])+' · '+x[1]+' tur').join(' / ')+'</b></div>';
+   if(skill._eldoria.kind==='field')h+='<div class="ed-combo"><b>HAZIRLADIĞI ETKİ</b><span>'+esc2(fieldText[skill._eldoria.key]||skill._eldoria.key)+' · '+esc2(branch.d)+'</span></div>';
+   if(skill._eldoria.kind==='finisher')h+='<div class="ed-combo"><b>KOMBOSU</b><span>'+esc2(fieldText[skill._eldoria.consume]||skill._eldoria.consume)+' işaretini tüketir. '+esc2(finisherHint(skill._eldoria.finisher))+'</span></div>';
+   if(skill._eldoria.extra&&skill._eldoria.extra.op)h+='<div class="ed-combo"><b>USTALIK HAREKETİ</b><span>'+esc2(skill.d)+'</span></div>';
+   h+='<div class="ed-stat">Kaynak bedeli <b>'+skill.cost+' '+esc2(def.name==='Savaşçı'?'Öfke':def.name==='Keşiş'?'Ki':def.name==='Kan Şövalyesi'?'Kan':def.name==='Şaman'?'Ruh':'Kaynak')+'</b></div>';
+  }else{
+   h+='<div class="ed-combo"><b>TETİKLEYİCİ</b><span>'+esc2(triggerText(n.passive.trigger))+'</span></div>';
+   h+='<div class="ed-combo"><b>USTALIK ETKİSİ</b><span>'+esc2(n.passive.desc)+'</span></div>';
+  }
+  h+='<div class="ed-tipfoot">';
+  if(pinned&&state==='ok')h+='<button class="ed-buy" data-act="ed-buy:'+n.id+'">YETENEĞİ AÇ · 1 PUAN</button>';
+  else if(pinned&&rank)h+='<span class="ed-owned">ÖĞRENİLDİ</span>';
+  else if(pinned)h+='<span class="ed-locked">'+esc2(canText(state,n))+'</span>';
+  if(skill&&rank&&pinned)h+='<button class="ed-equip" data-act="ed-equip:'+skill.id+'">'+(p.load.includes(skill.id)?'YUVADAN ÇIKAR':'SAVAŞ YUVASINA KOY')+'</button>';
+  h+='</div></div>';return h;
+ }
+ function finisherHint(k){
+  const x={impact:'Kırılma ve sersemletme tepkisi arar.',projectile:'İşareti başka hedefe taşımaya uygundur.',chain:'Yükü hedefler arasında sıçratır.',whirl:'İşareti çevreye yayar.',blast:'Alan patlaması üretir.',precision:'Zayıf noktayı cezalandırır.',shatter:'Donma veya kök katmanını parçalar.',echo:'Önceki hamlenin yankısını çağırır.',siphon:'İşareti yaşama veya kaynağa dönüştürür.',execution:'Can eşiğini ve ölüm işaretini kullanır.',purify:'İşareti temizliğe ve desteğe çevirir.',riposte:'Karşılık fırsatı oluşturur.',rush:'Hücum izini takip eder.',cut:'Yara katmanını derinleştirir.',detonate:'İşareti patlatır.'};return x[k]||'Hazırlanmış işareti farklı bir sonuca dönüştürür.';
+ }
+ function triggerText(k){
+  const m={on_fracture_hit:'Zırhı kırılmış hedefe ilk vuruş',on_block:'Bir saldırıyı siperle karşılama',on_combo:'Sınıf kombosu tamamlama',on_kill:'Düşman öldürme',on_low_health:'Canın kritik seviyedeyken',on_rage_spend:'Öfke harcama',on_field:'Bir alan veya işaret kurma',on_field_switch:'Başka element alanına geçiş',on_cross_branch:'Farklı uzmanlık yoluna geçiş',on_status:'Durum etkisi uygulama',on_heal:'Müttefik iyileştirme',on_dodge:'Saldırıdan kaçınma',on_crit:'Kritik vuruş',on_intercept:'Müttefikin yerine hasar alma',on_shatter:'Buz veya zırh katmanı kırma',on_chain_hit:'Zincir saldırı sıçraması'};return m[k]||k.replaceAll('_',' ');
+ }
+ function canText(s,n){return({lv:'Seviye '+n.lv+' olduğunda açılır.',req:'Önce bağlı mühürlerden birini uyandır.',pt:'Yetenek puanın yok.',max:'Bu yetenek zaten öğrenildi.'})[s]||'Henüz açılamıyor.'}
+ function canLearn(p,n){
+  if(!p||!n||n.cls!==p.cls)return'sub';
+  if((p.tal||{})[n.id]>=n.max)return'max';
+  if((p.lvl||1)<n.lv)return'lv';
+  if(n.parents&&n.parents.length&&!n.parents.some(id=>(p.tal||{})[id]>0))return'req';
+  if(talPts(p)-talSpent(p)<=0)return'pt';
+  return'ok';
+ }
+ function talPts(p){return Math.max(0,Math.floor(((p&&p.lvl)||1)-1)/3)+(p&&p.talB||0)}
+ function talSpent(p){let n=0;for(const id in p&&p.tal||{}){const node=NODE_INDEX[id];if(node&&node.cls===p.cls)n+=Math.max(0,(p.tal[id]||0)-(p.talFree&&p.talFree[id]?1:0))}return n}
+ function ensure(p){
+  if(!p||!ELDORIA_SKILL_CATALOG[p.cls])return;
+  p.tal=p.tal||{};p.talFree=p.talFree||{};p.sk=p.sk||{};p.load=p.load||[];
+  if(p._eldoriaCodexV!==2){
+   let old=0;for(const id in p.tal)old+=Math.max(0,(p.tal[id]||0)-(p.talFree[id]?1:0));
+   p.talB=Math.max(0,p.talB||0)+Math.floor(old/3);
+   p.tal={};p.talFree={};p.sk={};p.load=[];
+   for(const n of T9[p.cls][0].nodes)if(n.free){p.tal[n.id]=1;p.talFree[n.id]=1;if(n.act){p.sk[n.act]=1;if(!p.load.includes(n.act)&&p.load.length<loadSlots(p))p.load.push(n.act)}}
+   p._eldoriaCodexV=2;p._constellationV=2;
+  }
+  const allowed=new Set(SK[p.cls].map(s=>s.id));
+  for(const id of Object.keys(p.sk))if(!allowed.has(id)){delete p.sk[id];p.load=p.load.filter(x=>x!==id)}
+  p.load=p.load.filter(id=>!!p.sk[id]&&allowed.has(id));
+  for(const n of T9[p.cls][0].nodes)if(n.free&&!p.tal[n.id]){p.tal[n.id]=1;p.talFree[n.id]=1;if(n.act){p.sk[n.act]=1;if(!p.load.includes(n.act)&&p.load.length<loadSlots(p))p.load.push(n.act)}}
+ }
+ function updatePassiveSnapshot(p){
+  p._eldoriaPassives=[];
+  for(const n of T9[p.cls][0].nodes)if(n.kind==='pas'&&(p.tal[n.id]||0)>0)p._eldoriaPassives.push(n._eldoriaPassive);
+ }
+ // Export progression functions used by the rest of the game.
+ talPts=function(p){return Math.max(0,Math.floor((((p&&p.lvl)||1)-1)/3))+(p&&p.talB||0)};
+ talSpent=function(p){return talSpentInternal(p)};
+ function talSpentInternal(p){let n=0;for(const id in p&&p.tal||{}){const node=NODE_INDEX[id];if(node&&node.cls===p.cls)n+=Math.max(0,(p.tal[id]||0)-(p.talFree&&p.talFree[id]?1:0))}return n}
+ t9Can=canLearn;
+ t9Ensure=ensure;
+ const oldClassSkills=classSkills;
+ classSkills=function(p){return p&&SK[p.cls]?SK[p.cls]:oldClassSkills.apply(this,arguments)};
+ const oldHeroSkills=heroSkills;
+ heroSkills=function(p){
+  if(!p||!SK[p.cls])return oldHeroSkills.apply(this,arguments);
+  const out=[];for(const id of p.load||[]){const s=SKX[id];if(!s||s.cls!==p.cls||!p.sk[id]||s.lv>p.lvl)continue;const rank=Math.max(1,p.sk[id]);out.push(Object.assign({},s,{rank}))}return out;
+ };
+ const oldTalPv=talPv;
+ talPv=function(p,pv){if(oldTalPv)oldTalPv.apply(this,arguments);if(!p||!SK[p.cls])return;updatePassiveSnapshot(p);pv._eldoriaCodex={passives:p._eldoriaPassives.slice(),class:p.cls};};
+ if(Array.isArray(SAVEF))for(const k of ['_eldoriaCodexV','talB','talFree'])if(!SAVEF.includes(k))SAVEF.push(k);
+ const oldNew=newPlayer;
+ newPlayer=function(){const p=oldNew.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
+ const oldRestore=restorePlayer;
+ restorePlayer=function(o){const p=oldRestore.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
+ if(G&&G.p&&SK[G.p.cls])ensure(G.p);
+ function view(){
+  if(!G.edView)G.edView={s:.48,x:0,y:0,ready:false};
+  return G.edView;
+ }
+ function placeMap(){
+  const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap)return;
+  const V=view();if(!V.ready){V.x=(vp.clientWidth/2-CX*V.s);V.y=(vp.clientHeight/2-CY*V.s);V.ready=true}
+  wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';
+ }
+ function mapHTML(p){
+  const nodes=T9[p.cls][0].nodes,edges=[];
+  const anchors=ELDORIA_SKILL_CATALOG[p.cls].branches.map((b,i)=>branchAnchor(i));
+  let trunk='';for(let i=0;i<anchors.length;i++){if(i===0)trunk+='M '+anchors[i].x+' '+anchors[i].y;else{const a=anchors[i-1],b=anchors[i],midX=(a.x+b.x)/2,midY=(a.y+b.y)/2+(i%2?100:-100);trunk+=' Q '+midX+' '+midY+' '+b.x+' '+b.y}}
+  edges.push('<path class="ed-spine" d="'+trunk+'"/>');
+  for(const n of nodes)for(const id of n.parents||[]){const q=NODE_INDEX[id];if(!q)continue;edges.push('<path class="ed-edge'+(n.kind==='pas'?' passive-link':'')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" d="'+edgePath(q,n,.13)+'"/>')}
+  for(let i=0;i<anchors.length;i++){const a=anchors[i],b=ELDORIA_SKILL_CATALOG[p.cls].branches[i];edges.push('<g class="ed-branch-label"><rect x="'+(a.x-75)+'" y="'+(a.y-26)+'" width="150" height="28"/><text x="'+a.x+'" y="'+(a.y-7)+'" text-anchor="middle">'+esc2(b.n)+'</text></g>')}
+  let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><pattern id="edStone" width="48" height="40" patternUnits="userSpaceOnUse"><path d="M0 10h18v8h12v-8h18M8 30h18v-8h14v8h8" fill="none" stroke="rgba(201,185,151,.10)" stroke-width="2"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="url(#edStone)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-82)+'px;top:'+(CY-60)+'px"><span>ELDORIA</span><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</b><small>USTALIK MÜHRÜ</small></div>';
+  for(const n of nodes){
+   const rank=p.tal[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
+   const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
+   const symbol=active?(ELDORIA_SKILL_CATALOG[p.cls].branches[n.branch].symbol||ELDORIA_SKILL_CATALOG[p.cls].icon):'✧';
+   h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch:'+ELDORIA_SKILL_CATALOG[p.cls].color+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span>'+esc2(symbol)+'</span><i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
+  }
+  return h+'</div>';
+ }
+ talHTML=function(){
+  const p=G.p;if(!p||!SK[p.cls])return'';ensure(p);
+  let chosen=G.edPinned;if(!chosen||!NODE_INDEX[chosen]||NODE_INDEX[chosen].cls!==p.cls)chosen='edn_ed_'+p.cls+'_'+ELDORIA_SKILL_CATALOG[p.cls].branches[0].id+'_a0';
+  G.edPinned=chosen;
+  const free=talPts(p)-talSpentInternal(p),available=T9[p.cls][0].nodes.filter(n=>canLearn(p,n)==='ok').length,V=view();
+  return'<div class="ed-shell"><div class="ed-toolbar"><div class="ed-title"><span class="ed-crest">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><div><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+' · Yetenek Yazgısı</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].desc)+'</small></div></div><div class="ed-resources"><span><b>'+free+'</b> yetenek puanı</span><span><b>'+available+'</b> açılabilir mühür</span><span>Seviye '+p.lvl+'</span></div><div class="ed-controls"><button data-act="ed-zoom:out">−</button><button data-act="ed-zoom:in">+</button><button data-act="ed-zoom:home">Ortala</button><button data-act="ed-reset"'+(talSpentInternal(p)?'':' disabled')+'>Yeniden şekillendir</button></div></div><div class="ed-legend"><span><i class="active"></i> Aktif yetenek</span><span><i class="passive"></i> Pasif ustalık</span><span><i class="ready"></i> Açılabilir</span><span><i class="learned"></i> Öğrenildi</span><span><i class="locked"></i> Kilitli</span><em>Her yol başka bir ustalık döngüsü kurar; dallar kesiştiğinde kombolar açılır.</em></div><div class="ed-viewport" id="edViewport"><div id="edMapWrap" style="width:'+W+'px;height:'+H+'px;transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+')">'+mapHTML(p)+'</div><div class="ed-pinned" id="edPinned" hidden></div><div class="ed-preview" id="edPreview" hidden></div></div></div>';
+ };
+ function repositionCard(card,node,vp){
+  if(!card||!node||!vp)return;
+  const vr=vp.getBoundingClientRect(),nr=node.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;
+  let left=nr.right-vr.left+14,top=nr.top-vr.top;
+  if(left+w>vp.clientWidth-10)left=nr.left-vr.left-w-14;
+  if(left<8)left=Math.min(vp.clientWidth-w-8,nr.right-vr.left+10);
+  top=Math.max(8,Math.min(vp.clientHeight-h-8,top));
+  card.style.left=left+'px';card.style.top=top+'px';
+ }
+ function bind(){
+  const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap||vp._edBound)return;vp._edBound=true;
+  const preview=$('edPreview'),pinned=$('edPinned'),V=view();let drag=null,hoverId=null;
+  const showPreview=node=>{
+   const id=node&&node.dataset.node,n=NODE_INDEX[id];if(!n||id===G.edPinned||!preview)return;
+   hoverId=id;preview.innerHTML=tooltip(n,false);preview.hidden=false;preview.style.visibility='hidden';repositionCard(preview,node,vp);preview.style.visibility='visible';
+  };
+  const showPinned=()=>{
+   if(!pinned)return;const id=G.edPinned,n=NODE_INDEX[id],node=vp.querySelector('[data-node="'+id+'"]');if(!n||!node)return;
+   pinned.innerHTML=tooltip(n,true);pinned.hidden=false;pinned.style.visibility='hidden';repositionCard(pinned,node,vp);pinned.style.visibility='visible';
+  };
+  vp.addEventListener('pointerover',e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)showPreview(node)});
+  vp.addEventListener('pointermove',e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node&&hoverId!==node.dataset.node)showPreview(node)});
+  vp.addEventListener('pointerout',e=>{
+   const node=e.target.closest&&e.target.closest('.ed-node'),card=e.target.closest&&(e.target.closest('.ed-preview')||e.target.closest('.ed-pinned'));if(!node&&!card)return;
+   const next=e.relatedTarget,nextNode=next&&next.closest?next.closest('.ed-node'):null,nextCard=next&&next.closest?next.closest('.ed-preview, .ed-pinned'):null;
+   if(!nextNode&&!nextCard){hoverId=null;if(preview)preview.hidden=true}
+  });
+  vp.addEventListener('focusin',e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)showPreview(node)});
+  vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ed-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
+  vp.addEventListener('pointermove',e=>{if(!drag)return;V.x=drag.ox+e.clientX-drag.x;V.y=drag.oy+e.clientY-drag.y;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')'});
+  const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
+  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,z=cl(V.s*(e.deltaY<0?1.09:.917),.25,.85);V.s=z;V.x=x-wx*z;V.y=y-wy*z;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')'},{passive:false});
+  showPinned();
+ }
+ const oldRender=renderSkills;
+ renderSkills=function(){oldRender.apply(this,arguments);if(G.skTab==='tal'){const vp=$('edViewport');if(vp)bind()}};
+ const oldAct=act;
+ act=function(a){
+  const s=String(a||'');
+  if(s.startsWith('ed-node:')){const id=s.slice(8);if(NODE_INDEX[id]&&G.p&&NODE_INDEX[id].cls===G.p.cls){G.edPinned=id;renderSkills()}return}
+  if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
+   p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=id;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
+  if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
+  if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const z=cl(V.s*(s.endsWith('in')?1.16:.862),.25,.85),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;renderSkills()}return}
+  if(s==='ed-zoom:home'){const V=view();V.ready=false;renderSkills();return}
+  if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;renderSkills();return}
+  return oldAct.apply(this,arguments);
+ };
+ // Unique cross-skill field/finisher reactions.
+ const REACTIONS={
+  fire:{impact:'flare',projectile:'spread_burn',chain:'ember_chain',whirl:'ash_ring',blast:'cinder_burst',siphon:'warmth',precision:'brand_burn'},
+  frost:{impact:'shatter',projectile:'ice_shard',chain:'rime_chain',whirl:'snowblind',blast:'glacier',siphon:'cold_focus',precision:'crystal_weak'},
+  storm:{impact:'stagger',projectile:'arc',chain:'overload',whirl:'storm_ring',blast:'thunderclap',siphon:'static_mana',precision:'conduct'},
+  blood:{impact:'rupture',projectile:'blood_dart',chain:'vein_chain',whirl:'harvest',blast:'blood_surge',siphon:'blood_heal',precision:'artery'},
+  shadow:{impact:'dark_cut',projectile:'shade_bolt',chain:'night_chain',whirl:'afterimage',blast:'blind_burst',siphon:'shadow_drain',precision:'ambush'},
+  steel:{impact:'fracture',projectile:'shrapnel',chain:'iron_chain',whirl:'steel_ring',blast:'armor_burst',siphon:'resolve',precision:'weakpoint'},
+  ward:{impact:'rebound',projectile:'ward_splinter',chain:'guard_chain',whirl:'shield_arc',blast:'team_aegis',siphon:'ward_mana',precision:'counter_window'},
+  spirit:{impact:'ancestor_strike',projectile:'soul_bolt',chain:'spirit_chain',whirl:'echo_wind',blast:'ancestral_wave',siphon:'spirit_mana',precision:'soul_mark'},
+  root:{impact:'root_crush',projectile:'thornshot',chain:'vine_chain',whirl:'bloom',blast:'earth_burst',siphon:'sap_heal',precision:'entangle'},
+  venom:{impact:'toxin_crack',projectile:'venom_dart',chain:'spore_chain',whirl:'toxic_mist',blast:'volatile',siphon:'venom_leech',precision:'weak_blood'},
+  water:{impact:'steam',projectile:'healing_drop',chain:'water_chain',whirl:'tidal_ring',blast:'cleanse_wave',siphon:'water_mana',precision:'pressure'}
+ };
+ function comboReaction(u,t,skill,field){
+  const ed=skill._eldoria,rx=(REACTIONS[field.family]||{})[ed.finisher];if(!rx)return false;
+  const p=G.p,base=Math.max(1,Math.round(u.atk*(.12+(field.stacks||1)*.045)));
+  const doDamage=async(factor=1)=>{if(t.alive)await dealRaw(t,Math.max(1,Math.round(base*factor)),'#b9e5da','Kombo')};
+  switch(rx){
+   case'flare':await doDamage(1.35);applySt(t,{st:[['burn',.35,2]]},u);break;
+   case'spread_burn':await doDamage(.7);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,2))applySt(x,{st:[['burn',.35,2]]},u);break;
+   case'ember_chain':await doDamage(1);applySt(t,{st:[['burn',.45,2]]},u);break;
+   case'ash_ring':for(const x of (G.bt.foes||[]).filter(q=>q.alive))await doDamage(.45);break;
+   case'cinder_burst':await doDamage(1.5);applySt(t,{st:[['burn',.5,2]]},u);break;
+   case'warmth':await doDamage(.6);await healUnit(u,Math.round(base*.65));break;
+   case'brand_burn':await doDamage(1.1);applySt(t,{st:[['burn',.45,3]]},u);break;
+   case'shatter':await doDamage(1.6);delete t.st.freeze;applySt(t,{st:[['stun',.3,1]]},u);break;
+   case'ice_shard':await doDamage(.9);applySt(t,{st:[['slow',.55,2]]},u);break;
+   case'rime_chain':await doDamage(.7);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,2))applySt(x,{st:[['slow',.4,2]]},u);break;
+   case'snowblind':await doDamage(.8);applySt(t,{st:[['blind',.35,2]]},u);break;
+   case'glacier':await doDamage(1.2);applySt(t,{st:[['freeze',.22,1]]},u);break;
+   case'cold_focus':await healUnit(u,Math.round(base*.45));break;
+   case'crystal_weak':await doDamage(1.25);applySt(t,{st:[['defdn',.4,2]]},u);break;
+   case'stagger':await doDamage(1.4);applySt(t,{st:[['stun',.24,1]]},u);break;
+   case'arc':await doDamage(.9);break;
+   case'overload':await doDamage(1.6);applySt(t,{st:[['stun',.25,1]]},u);break;
+   case'storm_ring':await doDamage(.8);applySt(t,{st:[['slow',.4,2]]},u);break;
+   case'thunderclap':await doDamage(1.25);for(const x of (G.bt.foes||[]).filter(q=>q.alive))applySt(x,{st:[['stun',.14,1]]},u);break;
+   case'static_mana':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.08));break;
+   case'conduct':await doDamage(1.15);applySt(t,{st:[['defdn',.3,2]]},u);break;
+   case'rupture':await doDamage(1.45);applySt(t,{st:[['bleed',.5,3]]},u);break;
+   case'blood_dart':await doDamage(.95);applySt(t,{st:[['bleed',.3,2]]},u);break;
+   case'vein_chain':await doDamage(.8);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,2))applySt(x,{st:[['bleed',.3,2]]},u);break;
+   case'harvest':await doDamage(1.15);await healUnit(u,Math.round(base*.55));break;
+   case'blood_surge':await doDamage(1.1);await healUnit(u,Math.round(base*.3));break;
+   case'blood_heal':await healUnit(u,Math.round(base*1.1));break;
+   case'artery':await doDamage(1.2);applySt(t,{st:[['bleed',.55,3]]},u);break;
+   case'dark_cut':await doDamage(1.2);applySt(t,{st:[['blind',.25,2]]},u);break;
+   case'shade_bolt':await doDamage(1);break;
+   case'night_chain':await doDamage(.75);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,2))applySt(x,{st:[['blind',.2,1]]},u);break;
+   case'afterimage':await doDamage(.9);u._edPhantomTurns=1;break;
+   case'blind_burst':await doDamage(1.25);applySt(t,{st:[['blind',.45,2]]},u);break;
+   case'shadow_drain':await healUnit(u,Math.round(base*.7));break;
+   case'ambush':await doDamage(1.5);break;
+   case'fracture':await doDamage(1.35);applySt(t,{st:[['defdn',.45,3]]},u);break;
+   case'shrapnel':await doDamage(1);break;
+   case'iron_chain':await doDamage(.9);applySt(t,{st:[['defdn',.25,2]]},u);break;
+   case'steel_ring':await doDamage(.75);break;
+   case'armor_burst':await doDamage(1.3);delete t.st.defup;break;
+   case'resolve':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.06));break;
+   case'weakpoint':await doDamage(1.3);break;
+   case'rebound':await doDamage(1);addBuff(u,'defup',1);break;
+   case'ward_splinter':await doDamage(.9);break;
+   case'guard_chain':await doDamage(.75);break;
+   case'shield_arc':await doDamage(.8);addBuff(u,'shield',1);break;
+   case'team_aegis':for(const x of G.bt.heroes.filter(q=>q.alive))addBuff(x,'shield',1);break;
+   case'ward_mana':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.07));break;
+   case'counter_window':await doDamage(1.1);u._edCounter={turns:1,power:.55};break;
+   case'ancestor_strike':await doDamage(1.15);break;
+   case'soul_bolt':await doDamage(.9);break;
+   case'spirit_chain':await doDamage(.75);u.mp=Math.min(u.maxMp,u.mp+2);break;
+   case'echo_wind':await doDamage(.8);u._edEchoNext=1;break;
+   case'ancestral_wave':await doDamage(.9);for(const x of G.bt.heroes.filter(q=>q.alive))addBuff(x,'regen',1);break;
+   case'spirit_mana':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.1));break;
+   case'soul_mark':await doDamage(1.15);applySt(t,{st:[['defdn',.3,2]]},u);break;
+   case'root_crush':await doDamage(1.35);applySt(t,{st:[['stun',.18,1]]},u);break;
+   case'thornshot':await doDamage(.9);applySt(t,{st:[['bleed',.25,2]]},u);break;
+   case'vine_chain':await doDamage(.75);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,2))applySt(x,{st:[['slow',.4,2]]},u);break;
+   case'bloom':await doDamage(.8);await healUnit(u,Math.round(base*.3));break;
+   case'earth_burst':await doDamage(1.25);applySt(t,{st:[['slow',.4,2]]},u);break;
+   case'sap_heal':await healUnit(u,Math.round(base*.9));break;
+   case'entangle':await doDamage(1.2);applySt(t,{st:[['slow',.75,3]]},u);break;
+   case'toxin_crack':await doDamage(1.25);applySt(t,{st:[['poison',.4,2]]},u);break;
+   case'venom_dart':await doDamage(.95);applySt(t,{st:[['poison',.35,3]]},u);break;
+   case'spore_chain':await doDamage(.75);break;
+   case'toxic_mist':await doDamage(.8);applySt(t,{st:[['poison',.3,2]]},u);break;
+   case'volatile':await doDamage(1.25);applySt(t,{st:[['burn',.2,1]]},u);break;
+   case'venom_leech':await healUnit(u,Math.round(base*.65));break;
+   case'weak_blood':await doDamage(1.2);applySt(t,{st:[['bleed',.25,2]]},u);break;
+   case'steam':await doDamage(1.0);applySt(t,{st:[['slow',.35,2]]},u);break;
+   case'healing_drop':await healUnit(u,Math.round(base*.5));break;
+   case'water_chain':await doDamage(.75);break;
+   case'tidal_ring':for(const x of G.bt.heroes.filter(q=>q.alive))await healUnit(x,Math.round(base*.25));break;
+   case'cleanse_wave':for(const x of G.bt.heroes.filter(q=>q.alive)){for(const k of (BADST||[]))delete x.st[k];addBuff(x,'regen',1)}break;
+   case'water_mana':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.08));break;
+   case'pressure':await doDamage(1.15);break;
+  }
+  t._edFields[ed.consume]=null;popup(t,'KOMBİ: '+(fieldText[ed.consume]||ed.consume),'#d6f0c8',16);
+  triggerPassives(u,'on_combo',{target:t,field:field,skill:skill});
+  return true;
+ }
+ function fieldFamilyFor(field){for(const cls of CLASSES)for(const b of ELDORIA_SKILL_CATALOG[cls].branches)if(b.field===field)return b.family;return'phys'}
+ async function runSpecial(u,spec,targets){
+  const ed=spec._eldoria,x=ed.extra||{},foes=targets.filter(t=>t&&t.side!==u.side&&t.alive),friends=targets.filter(t=>t&&t.side===u.side&&t.alive),allFriends=(G.bt.heroes||[]).filter(t=>t.alive);
+  const addAll=(buff,dur)=>{for(const t of allFriends)addBuff(t,buff,dur)};
+  const hit=async(t,m=1)=>{if(t&&t.alive)await dealRaw(t,Math.max(1,Math.round(u.atk*m)),'#d7c9a6','Ustalık')};
+  switch(x.op){
+   case'warrior_siege':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){delete t.st.defup;applySt(t,{st:[['defdn',.35,2]]},u)}break;
+   case'warrior_last_breath':if(u.hp<u.maxHp*.3){await healUnit(u,Math.round(u.maxHp*.18));u._edLastStand=1}else{addBuff(u,'defup',2);u._edLastStand=1}break;
+   case'warrior_interpose':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.45};break;
+   case'warrior_iron_gate':addAll('shield',2);addAll('defup',2);u._edGateTurns=2;break;
+   case'warrior_feint':u._edFeint=1;break;
+   case'warrior_duel_claim':if(foes[0]&&!foes[0].alive){u.mp=Math.min(u.maxMp,u.mp+8);u._edCooldownRefund=1}break;
+   case'warrior_charge_order':for(const t of allFriends)addBuff(t,'atkup',2);u._edOrder=1;break;
+   case'warrior_second_line':for(const t of allFriends)if(t.hp<t.maxHp*.55)addBuff(t,'shield',2);break;
+   case'warrior_break_cast':for(const t of foes)if(t.charging)t.charging=null;break;
+   case'warrior_execution_window':if(foes[0]&&foes[0].hp/foes[0].maxHp<.5)u._edExecuteReady=1;break;
+   case'mage_ash_screen':for(const t of (G.bt.foes||[]).filter(t=>t.alive))applySt(t,{st:[['blind',.25,2]]},u);break;
+   case'mage_rune_shift':if(foes[0]&&foes[0]._edFields){const keys=Object.keys(foes[0]._edFields).filter(k=>foes[0]._edFields[k]);if(keys.length){const f=foes[0]._edFields[keys[keys.length-1]];f.family=({fire:'frost',frost:'storm',storm:'fire'}[f.family]||'spirit')}}break;
+   case'mage_zero_point':for(const t of foes){if(t.st.freeze){delete t.st.freeze;await hit(t,.35);applySt(t,{st:[['stun',.25,1]]},u)}}break;
+   case'mage_thunderwell':u._edThunderCharges=2;break;
+   case'mage_phoenix_ash':for(const t of allFriends){await healUnit(t,Math.round(t.maxHp*.05));t.mp=Math.min(t.maxMp,t.mp+3)}break;
+   case'mage_rewind':await healUnit(u,Math.min(u._edDamageTaken||0,Math.round(u.maxHp*.28)));u._edDamageTaken=0;break;
+   case'mage_broken_clock':for(const t of foes)applySt(t,{st:[['slow',.55,2],['atkdn',.2,2]]},u);break;
+   case'mage_rune_gate':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.1));u._edRuneDiscount=1;break;
+   case'ranger_false_trail':for(const t of foes)applySt(t,{st:[['blind',.35,2]]},u);break;
+   case'ranger_companion_guard':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.35};break;
+   case'ranger_pack_tactics':for(const t of foes){if(t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]))await hit(t,.22)}break;
+   case'ranger_cut_route':for(const t of foes)applySt(t,{st:[['slow',.6,2]]},u);break;
+   case'ranger_antidote_trap':for(const t of foes){delete t.st.poison;applySt(t,{st:[['stun',.2,1]]},u)}break;
+   case'ranger_venom_weave':for(const t of (G.bt.foes||[]).filter(t=>t.alive))applySt(t,{st:[['poison',.35,3]]},u);break;
+   case'ranger_wounded_scent':for(const t of (G.bt.foes||[]).filter(t=>t.alive&&t.hp/t.maxHp<.55))t._edHunted={turns:3,owner:u};break;
+   case'ranger_migration_mark':if(foes[0]){const t=(G.bt.foes||[]).find(q=>q.alive&&q!==foes[0]&&q.hp/q.maxHp<.7);if(t)t._edFields=Object.assign({},foes[0]._edFields||{})}break;
+   case'rogue_read_pulse':for(const t of foes)if(t.charging){t.charging=null;applySt(t,{st:[['stun',.25,1]]},u)}break;
+   case'rogue_single_breath':if(foes[0])await hit(foes[0],.45);break;
+   case'rogue_extinguish_light':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){for(const k of ['atkup','defup','regen','haste','shield'])delete t.st[k];applySt(t,{st:[['blind',.25,1]]},u)}break;
+   case'rogue_mirror_swap':if(foes[0]){for(const k of (BADST||[]))if(u.st[k]){delete u.st[k];foes[0].st[k]=Math.max(foes[0].st[k]||0,1)}}break;
+   case'rogue_mechanism_break':for(const t of foes){t.charging=null;applySt(t,{st:[['defdn',.3,2]]},u)}break;
+   case'rogue_invert_buff':for(const t of foes){for(const k of ['atkup','defup','regen','haste'])if(t.st[k]){delete t.st[k];t.st[k==='atkup'?'atkdn':k==='defup'?'defdn':'slow']=2}}break;
+   case'rogue_phantom_guard':u._edPhantomTurns=2;break;
+   case'cleric_confession':for(const t of foes){for(const k of ['atkup','defup','regen','haste'])delete t.st[k];applySt(t,{st:[['burn',.35,2]]},u)}break;
+   case'cleric_fate_knot':for(const t of allFriends)t._edFateKnot=2;break;
+   case'cleric_overheal_weave':if(friends[0])addBuff(friends[0],'shield',2);break;
+   case'cleric_intervene':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.5};break;
+   case'cleric_life_network':for(const t of allFriends)t._edLifeNetwork=2;break;
+   case'cleric_take_wounds':for(const t of allFriends)for(const k of (BADST||[]))delete t.st[k];addBuff(u,'defup',2);break;
+   case'cleric_last_appeal':if(friends[0]&&friends[0].alive===false){friends[0].alive=true;friends[0].hp=Math.round(friends[0].maxHp*.35)}break;
+   case'lancer_grounding_strike':for(const t of foes){t.charging=null;applySt(t,{st:[['stun',.25,1]]},u)}break;
+   case'lancer_hold_passage':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.4};break;
+   case'lancer_arc_return':for(const t of foes)if(t._edFields&&Object.keys(t._edFields).length)await hit(t,.3);break;
+   case'lancer_storm_breach':for(const t of foes)applySt(t,{st:[['defdn',.45,2]]},u);break;
+   case'lancer_gallop':u._edMomentum=2;u.mp=Math.min(u.maxMp,u.mp+3);break;
+   case'lancer_cavalry_ring':for(const t of allFriends)addBuff(t,'evade',1);break;
+   case'lancer_flank_pierce':for(const t of foes)await hit(t,.2);break;
+   case'lancer_break_formation':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){for(const k of ['defup','shield'])delete t.st[k];applySt(t,{st:[['defdn',.4,2]]},u)}break;
+   case'druid_underground_vine':for(const t of foes)if(t.st.slow)applySt(t,{st:[['stun',.2,1]]},u);break;
+   case'druid_wind_shift':for(const t of foes)applySt(t,{st:[['slow',.45,2]]},u);addBuff(u,'evade',1);break;
+   case'druid_nourish_rain':for(const t of allFriends){await healUnit(t,Math.round(t.maxHp*.05));addBuff(t,'regen',2)}break;
+   case'druid_grove_life':for(const t of allFriends)t._edLifeNetwork=3;break;
+   case'druid_claw_form':u._edForm='claw';u._edFormTurns=3;break;
+   case'druid_feather_form':u._edForm='feather';u._edFormTurns=3;break;
+   case'druid_primal_aspect':if(u._edForm==='claw'&&foes[0])await hit(foes[0],.55);else if(u._edForm==='feather')addBuff(u,'haste',2);else addBuff(u,'defup',2);u._edForm=null;break;
+   case'druid_poison_bloom':for(const t of foes)applySt(t,{st:[['poison',.4,3]]},u);break;
+   case'druid_dark_moon':for(const t of foes)applySt(t,{st:[['blind',.3,2]]},u);break;
+   case'druid_eclipse':for(const t of foes){if(t._edFields&&t._edFields.druid_moon)await hit(t,.45);applySt(t,{st:[['defdn',.3,2]]},u)}break;
+   case'monk_read_pulse':for(const t of foes)if(t.charging){t.charging=null;applySt(t,{st:[['stun',.2,1]]},u)}break;
+   case'monk_stone_palm':for(const t of foes)if(t.st.defup)delete t.st.defup;break;
+   case'monk_quake_wave':for(const t of foes)if(t.st.stun)await hit(t,.25);break;
+   case'monk_void_step':u._edKi=Math.min(5,(u._edKi||0)+2);break;
+   case'monk_hold_breath':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'monk_perfect_flow':if((u._edFlowBranches||0)>=3){for(const t of foes)await hit(t,.25);u._edFlowBranches=0}else addBuff(u,'haste',1);break;
+   case'monk_redirect':for(const t of foes){applySt(t,{st:[['atkdn',.35,2]]},u);t._edRedirectOwner=u}break;
+   case'monk_catch_miss':u._edFreeNext=1;break;
+   case'monk_nerve_cut':for(const t of foes)t.charging=null;break;
+   case'monk_silent_nerve':for(const t of foes)if(!t.boss)t.charging=null;break;
+   case'blood_reaver_hook':if(foes[0])await healUnit(u,Math.round(u.atk*.35));break;
+   case'blood_last_drop':if(u.hp<u.maxHp*.18){await healUnit(u,Math.round(u.maxHp*.15));u._edLastStand=1}break;
+   case'blood_vein_shield':u._edBloodPool=(u._edBloodPool||0)+Math.round(u.maxHp*.05);break;
+   case'blood_pain_share':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.35};break;
+   case'blood_hunger_tongue':if(foes[0])await healUnit(u,Math.round(foes[0].hp*.08));break;
+   case'blood_sated_heart':{const t=allFriends.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(t)await healUnit(t,Math.round(t.maxHp*.1));break}
+   case'blood_rune_inscribe':u._edBloodPool=(u._edBloodPool||0)+Math.round(u.maxHp*.04);break;
+   case'blood_vein_network':for(const t of foes)applySt(t,{st:[['bleed',.3,2]]},u);break;
+   case'blood_cold_grave':for(const t of foes){delete t.st.regen;applySt(t,{st:[['atkdn',.35,2]]},u)}break;
+   case'blood_dead_debt':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.04));u.mp=Math.min(u.maxMp,u.mp+2);break;
+   case'blood_oath':u._edBloodPool=(u._edBloodPool||0)+Math.round(u.maxHp*(x.hpCost||.05));break;
+   case'blood_pain_share':break;
+   case'shaman_totem_link':u._edTotemTurns=Math.max(u._edTotemTurns||0,3);break;
+   case'shaman_ancient_pillar':u._edTotemTurns=Math.max(u._edTotemTurns||0,5);for(const t of allFriends)addBuff(t,'defup',1);break;
+   case'shaman_spirit_gate':for(const t of allFriends)for(const k of (BADST||[]))if(t.st[k]){delete t.st[k];break}break;
+   case'shaman_lineage_chain':for(const t of allFriends)t._edLineage=2;break;
+   case'shaman_storm_drum':u._edStormCharge=2;break;
+   case'shaman_thunder_ritual':for(const t of foes)applySt(t,{st:[['atkdn',.4,2]]},u);break;
+   case'shaman_frost_breath':for(const t of allFriends){for(const k of (BADST||[]))delete t.st[k];addBuff(t,'defup',1)}break;
+   case'shaman_silent_snow':for(const t of foes)applySt(t,{st:[['slow',.6,2]]},u);break;
+   case'shaman_earth_cover':for(const t of allFriends)addBuff(t,'shield',2);break;
+   case'shaman_mountain_awake':for(const t of foes)await hit(t,.35);break;
+   case'shaman_ash_sprinkle':for(const t of allFriends)addBuff(t,'defup',2);break;
+   case'shaman_fire_circle':for(const t of allFriends)for(const k of ['freeze','slow'])delete t.st[k];break;
+  }
+ }
+ function triggerTextPassive(trigger){return trigger.replace(/^on_/,'').replaceAll('_',' ')}
+ function passiveNodes(u){
+  if(!u||!u.isP||!G.p||!T9[u.cls])return[];
+  return T9[u.cls][0].nodes.filter(n=>n.kind==='pas'&&(G.p.tal[n.id]||0)>0);
+ }
+ function triggerPassives(u,event,ctx={}){
+  const pass=passiveNodes(u);for(const n of pass){const p=n._eldoriaPassive;if(!p||p.trigger!==event)continue;
+   const effect=p.effect;
+   if(effect.includes('shield')||effect.includes('guard')||effect.includes('shell'))addBuff(u,'shield',1);
+   if(effect.includes('heal')||effect.includes('regen')){u.hp=Math.min(u.maxHp,u.hp+Math.max(1,Math.round(u.maxHp*.025)))}
+   if(effect.includes('resource')||effect.includes('mana')||effect.includes('rage')||effect.includes('ki')||effect.includes('blood'))u.mp=Math.min(u.maxMp,u.mp+2);
+   if(effect.includes('extend')&&ctx.target&&ctx.target._edFields){for(const k in ctx.target._edFields)if(ctx.target._edFields[k])ctx.target._edFields[k].turns++}
+   if(effect.includes('discount')||effect.includes('refund'))u._edFreeNext=1;
+   if(effect.includes('crit')||effect.includes('focus'))addBuff(u,'critup',1);
+   if(effect.includes('counter')||effect.includes('riposte'))u._edCounter={turns:1,power:.35};
+   if(effect.includes('cleanse'))for(const k of (BADST||[]))delete u.st[k];
+   if(effect.includes('spread')&&ctx.target&&ctx.target._edFields){const other=(G.bt.foes||[]).find(t=>t.alive&&t!==ctx.target);if(other)other._edFields=Object.assign({},ctx.target._edFields)}
+   if(effect.includes('pierce')||effect.includes('fracture'))u._edPierceNext=.2;
+   if(effect.includes('mark')&&ctx.target)ctx.target._edHunted={turns:2,owner:u};
+   if(effect.includes('echo'))u._edEchoNext=1;
+   if(effect.includes('protect')||effect.includes('intercept'))u._edProtectNext=1;
+  }
+ }
+ function applyField(u,t,ed){
+  if(!t||!t.alive)return;t._edFields=t._edFields||{};
+  t._edFields[ed.key]={key:ed.key,family:ed.family||fieldFamilyFor(ed.key),turns:ed.extra.turns||3,stacks:ed.extra.stacks||1,owner:u};
+  if(ed.extra.mark&&ed.extra.mark!==ed.key)t._edFields[ed.extra.mark]={key:ed.extra.mark,family:ed.family,turns:3,stacks:1,owner:u};
+  triggerPassives(u,'on_field',{target:t,field:t._edFields[ed.key]});
+ }
+ async function applyMechanic(u,spec,targets){
+  const ed=spec&&spec._eldoria;if(!ed||!u||!u.isP||!G.p)return false;
+  let combo=false;
+  if(ed.kind==='field'){for(const t of targets)applyField(u,t,ed)}
+  if(ed.kind==='finisher'){
+   for(const t of targets){
+    if(!t||!t.alive||!t._edFields)continue;
+    let key=ed.consume,field=t._edFields[key];
+    if(!field){key=Object.keys(t._edFields).find(k=>t._edFields[k]&&t._edFields[k].owner===u);field=key&&t._edFields[key]}
+    if(field){const f=Object.assign({},field);combo=await comboReaction(u,t,spec,f)||combo}
+   }
+  }
+  if(ed.kind==='stance'){u._edStance={name:ed.extra.stance||ed.branch,turns:ed.extra.turns||2,branch:ed.branch};}
+  if(ed.kind==='sacrifice'&&ed.extra.hpCost){const pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*ed.extra.hpCost));u.hp-=pay;u._edBloodPool=(u._edBloodPool||0)+pay;popup(u,'-'+pay,'#c65b70',15)}
+  if(ed.kind==='resource'){u.mp=Math.min(u.maxMp,u.mp+(ed.extra.amount||5));}
+  if(ed.kind==='special')await runSpecial(u,spec,targets);
+  if(spec._eldoria.extra&&spec._eldoria.extra.op)await runSpecial(u,spec,targets);
+  const last=u._edLastBranch;if(last&&last!==ed.branch){u._edFlowBranches=Math.min(5,(u._edFlowBranches||0)+1);triggerPassives(u,'on_cross_branch',{target:targets[0],skill:spec})}else if(last===ed.branch)u._edFlowBranches=0;
+  u._edLastBranch=ed.branch;u._edLastSkill=spec.id;
+  triggerPassives(u,'on_skill',{target:targets[0],skill:spec});
+  if(combo)triggerPassives(u,'on_combo',{target:targets[0],skill:spec});
+  if(spec.pow>0)triggerPassives(u,'on_hit',{target:targets[0],skill:spec});
+  if(spec.heal||spec.healAll)triggerPassives(u,'on_heal',{target:targets[0],skill:spec});
+  return combo;
+ }
+ // Wrap battle damage to support interception, damage memory and defensive counters.
+ const oldDealRaw=dealRaw;
+ dealRaw=async function(t,d,col,label){
+  if(t&&t._edProtectedBy&&t._edProtectedBy.turns>0&&t._edProtectedBy.guard&&t._edProtectedBy.guard.alive){
+   const g=t._edProtectedBy.guard,portion=Math.min(d,Math.round(d*t._edProtectedBy.ratio));if(portion>0){t._edProtectedBy.turns--;await oldDealRaw.apply(this,[g,portion,'#c4a6b8','Koruma']);d-=portion}
+  }
+  if(t&&t.isP)t._edDamageTaken=(t._edDamageTaken||0)+d;
+  const result=await oldDealRaw.apply(this,[t,d,col,label]);
+  if(t&&t.isP&&t._edCounter&&t._edCounter.turns>0&&G.bt){t._edCounter.turns--;const target=(G.bt.foes||[]).find(x=>x.alive);if(target)await oldDealRaw.apply(this,[target,Math.max(1,Math.round(t.atk*t._edCounter.power)),'#e7d19a','Karşılık'])}
+  return result;
+ };
+ const oldEndTurn=endTurn;
+ endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0)delete u._edFields[k]}}if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0)u._edForm=null}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
+ const oldCalc=calcHit;
+ calcHit=function(a,t,spec,el){
+  const r=oldCalc.apply(this,arguments);if(!r||r.miss||!a||!a.isP||!spec)return r;
+  if(a._edPierceNext){r.d=Math.round(r.d*(1+a._edPierceNext));a._edPierceNext=0}
+  if(a._edMomentum){r.d=Math.round(r.d*1.1);a._edMomentum--}
+  if(a._edExecuteReady&&t.hp/t.maxHp<.5){r.d=Math.round(r.d*1.2);a._edExecuteReady=0}
+  if(a._edThunderCharges&&el==='thun'){r.d=Math.round(r.d*1.15);a._edThunderCharges--}
+  if(a._edStance&&a._edStance.name==='claw'&&el==='phys')r.d=Math.round(r.d*1.12);
+  return r;
+ };
+ const oldDoSpec=doSpec;
+ doSpec=async function(u,spec,label,picked){
+  const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
+  const before=targets.map(t=>({t,alive:t.alive,hp:t.hp}));
+  const res=await oldDoSpec.apply(this,arguments);
+  if(u&&u.isP&&ed){
+   const combo=await applyMechanic(u,spec,targets);
+   const killed=before.some(x=>x.alive&&x.t.side==='e'&&!x.t.alive);
+   if(killed)triggerPassives(u,'on_kill',{targets:before.map(x=>x.t),skill:spec});
+   if(spec.st&&spec.st.length)triggerPassives(u,'on_status',{targets,skill:spec});
+   if(u._edFreeNext&&u._edFreeNext>0){u._edFreeNext=0;u._edNextCostFree=1}
+   if(u._edEchoNext&&spec.pow>0&&!spec._edEchoCopy){u._edEchoNext=0;const echo=Object.assign({},spec,{_edEchoCopy:1,_eldoria:null,pow:spec.pow*.35,st:null,buff:null,cost:0});await oldDoSpec.apply(this,[u,echo,spec.n+' · Yankı',picked])}
+  }
+  return res;
+ };
+ // Rebuild player skills and progression.
+ classSkills=function(p){return p&&SK[p.cls]?SK[p.cls]:[]};
+ heroSkills=function(p){if(!p||!SK[p.cls])return[];const out=[];for(const id of p.load||[]){const s=SKX[id];if(s&&p.sk[id]&&s.cls===p.cls&&s.lv<=p.lvl)out.push(Object.assign({},s,{rank:1}))}return out};
+ talPv=function(p,pv){if(!p||!SK[p.cls])return;pv._eldoriaCodex={class:p.cls,passives:T9[p.cls][0].nodes.filter(n=>n.kind==='pas'&&p.tal[n.id]).map(n=>n._eldoriaPassive)}};
+ function verifyCatalog(){
+  const names=new Set(),descs=new Set(),profiles=new Set(),passives=new Set();let active=0,passive=0,duplicates=[];
+  for(const cls of CLASSES)for(const b of ELDORIA_SKILL_CATALOG[cls].branches){
+   for(const raw of b.skills){active++;const s=SKX['ed_'+cls+'_'+b.id+'_a'+b.skills.indexOf(raw)];const profile=JSON.stringify({cls,branch:b.id,n:s.n,d:s.d,tgt:s.tgt,el:s.el,pow:s.pow,st:s.st,buff:s.buff,ed:s._eldoria});if(names.has(s.n)||descs.has(s.d)||profiles.has(profile))duplicates.push(s.id);names.add(s.n);descs.add(s.d);profiles.add(profile)}
+   for(const raw of b.passives){passive++;const id='ed_'+cls+'_'+b.id+'_p'+b.passives.indexOf(raw),n=NODE_INDEX[id],profile=JSON.stringify({cls,n:n.n,d:n.d,trigger:n.passive.trigger,effect:n.passive.effect});if(names.has(n.n)||descs.has(n.d)||passives.has(profile))duplicates.push(id);names.add(n.n);descs.add(n.d);passives.add(profile)}
+  }
+  return{active,passive,uniqueNames:names.size,uniqueDescriptions:descs.size,uniqueProfiles:profiles.size+passives.size,duplicates};
+ }
+ const QA=verifyCatalog();
+ if(QA.duplicates.length)console.error('[Eldoria Codex] Duplicate talent records',QA.duplicates);
+ console.info('[Eldoria Codex] Bespoke talents loaded',COUNTS,'QA',QA);
+ if(typeof window!=='undefined')window.EldoriaCodex={counts:COUNTS,qa:QA,tree:T9,skills:SK};
+ const link=document.createElement('link');link.rel='stylesheet';link.href='css/eldoria_codex.css';document.head.appendChild(link);
+ if(typeof classQuestHTML==='function')classQuestHTML=function(){return''};
+ if(typeof trainerHTML==='function')trainerHTML=function(){return'<div class="qcard"><h6>Ustalık Mührü</h6><p>Yetenekler sınıfına ait tek haritada bulunur. Mühürler birbirine bağlandıkça yeni savaş yolları açılır.</p></div>'};
+ if(G&&G.p&&SK[G.p.cls]){ensure(G.p);updatePassiveSnapshot(G.p)}
+})();
