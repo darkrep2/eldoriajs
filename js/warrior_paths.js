@@ -109,11 +109,11 @@
   a:[
    {n:'Kan Bedeli',d:'Canının bir kısmını öfkeye çevirip saldırını beslersin. Bu bedel seni öldürmez.',pow:1.05,cost:8,wr:{type:'bloodPrice',life:.07,power:.42}},
    {n:'Damar Aç',d:'Rakibin zırh altındaki damarını bulup kalıcı kanama başlatırsın.',pow:.72,cost:15,st:[['bleed',.9,4]],wr:{type:'mark',stacks:1,turns:3}},
-   {n:'Kan Hasadı',d:'Hedefin üzerindeki kanamayı tüketip yarayı aniden patlatırsın.',pow:.82,cost:22,wr:{type:'bleedHarvest',perStack:.3,heal:.025}},
+   {n:'Yara Boşaltımı',d:'Hedefin üzerindeki kanamayı tüketip yarayı aniden patlatırsın.',pow:.82,cost:22,wr:{type:'bleedHarvest',perStack:.3,heal:.025}},
    {n:'Kızıl Akış',d:'Kendini yaralayarak kanı bedenine geri döndüren vahşi bir döngü başlatırsın.',pow:.64,cost:24,drain:1,wr:{type:'bloodPrice',life:.05,power:.24}},
-   {n:'Acıdan Güç',d:'Yaralarını bastırmak yerine onları saldırı yakıtına dönüştürürsün.',tgt:'self',cost:20,wr:{type:'bloodFury',turns:3,power:.22}},
+   {n:'Acıdan Güç',d:'Yaralarını bastırmak yerine onları saldırı yakıtına dönüştürürsün.',tgt:'self',cost:20,buff:[['atkup',1]],wr:{type:'bloodFury',turns:3,power:.22}},
    {n:'Yara Mührü',d:'Kanayan hedefe mühür vurur; sonraki hasat bütün yaraları aynı anda açar.',pow:.78,cost:27,st:[['bleed',.75,3]],wr:{type:'mark',stacks:2,turns:3}},
-   {n:'Ölüm Paktı',d:'Canını tehlikeye atıp kısa süreliğine ölümcül bir saldırı duruşuna girersin.',tgt:'self',cost:28,wr:{type:'bloodStance',turns:3,power:.3}},
+   {n:'Ölüm Paktı',d:'Canını tehlikeye atıp kısa süreliğine ölümcül bir saldırı duruşuna girersin.',tgt:'self',cost:28,buff:[['atkup',1]],wr:{type:'bloodStance',turns:3,power:.3}},
    {n:'Kızıl Yağmur',d:'Bütün düşmanlara kesik açarsın; kanayan hedefler daha fazla yara alır.',pow:.64,cost:34,tgt:'all',st:[['bleed',.6,3]],wr:{type:'bloodRain'}},
    {n:'Kalp Sök',d:'Kanayan ve zayıflamış hedefin yaralarını tek darbede tüketmeye çalışırsın.',pow:1.45,cost:44,exec:.28,wr:{type:'bleedHarvest',perStack:.42,heal:.05}}
   ],
@@ -207,7 +207,7 @@
    {n:'Düşen Av',d:'Tuzak veya kanama altında kalan hedefi yere bastırıp yarasını tüketirsin.',pow:.85,cost:28,wr:{type:'bleedHarvest',perStack:.22,heal:.02}},
    {n:'Pusu Kur',d:'Savaşın başında rakip farkına varmadan saldırı üstünlüğü kazanırsın.',pow:1.08,cost:30,wr:{type:'ambush',factor:.48}},
    {n:'Kapan Çenesi',d:'Bütün düşmanların ayağına kapan kurar, saldırı ritimlerini yavaşlatırsın.',pow:.3,cost:36,tgt:'all',wr:{type:'trap',turns:2,slow:1}},
-   {n:'Son Av',d:'İşaretli ya da tuzağa düşmüş hedefi tek bir kararlı vuruşla bitirmeye çalışırsın.',pow:1.3,cost:42,exec:.25,wr:{type:'finishMark',factor:.38}}
+   {n:'Son Av',d:'İşaretli ya da tuzağa düşmüş hedefi tek bir kararlı vuruşla bitirmeye çalışırsın.',pow:1.3,cost:42,tgt:'marked',exec:.25,wr:{type:'finishMark',factor:.38}}
   ],
   p:[
    ['İz Sürücü','İşaretli hedefleri vurduğunda avın izini daha iyi takip edersin.',{key:'markPower',value:.08}],
@@ -454,7 +454,9 @@
     for(const t of targets)if(t.alive){t.st.atkdn=Math.max(t.st.atkdn||0,wr.turns||2);if(t.charging)t.charging=null}
     break;
    case 'rally':case 'banner':case 'grandBanner':case 'rallyHeal':case 'grandPlan':
-    u.wrBannerT=Math.max(u.wrBannerT||0,(wr.turns||3)+wpValue(u,'rallyDuration'));wpEvent(u,'onRally',{});
+    u.wrBannerT=Math.max(u.wrBannerT||0,(wr.turns||3)+wpValue(u,'rallyDuration'));
+    for(const h of G.bt.heroes.filter(x=>x.alive))for(const k of ['atkup','defup','haste','shield','regen'])if(h.st[k])h.st[k]+=wpValue(u,'rallyDuration');
+    wpEvent(u,'onRally',{});
     if(wr.type==='rallyHeal')for(const h of G.bt.heroes.filter(x=>x.alive))h.hp=Math.min(h.maxHp,h.hp+Math.round(h.maxHp*.06));
     break;
    case 'tauntTarget':
