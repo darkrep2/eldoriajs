@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eldoria Efsanesi</title>
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+<div id="stage">
+ <canvas id="cv"></canvas>
+ <div id="ui">
+  <div id="hud" hidden>
+   <div id="pf" class="hit" data-act="inv">
+    <div class="medal"><canvas id="pav" width="80" height="80"></canvas><b id="plvl"></b><b id="ptsb" hidden></b></div>
+    <div class="pinfo">
+     <div class="pname"><b id="pname"></b><small id="pcls"></small></div>
+     <div class="bar hp"><i id="hpf"></i><span id="hpt"></span></div>
+     <div class="bar mp"><i id="mpf"></i><span id="mpt"></span></div>
+     <div class="pmeta"><span id="gold"></span><span id="pmats"></span><span id="pdur"></span></div>
+    </div>
+   </div>
+   <div id="zplate"><div class="zp"><b id="zl"></b><small id="zlv"></small></div><div id="clock" class="hit"></div><div id="evt"></div><div id="hunt" class="hit" hidden></div></div>
+   <div id="tr" class="hit">
+    <div class="mmring"><canvas id="mm" width="220" height="220"></canvas><div class="mmn">N</div></div>
+    <div class="mmbtns"><button class="rb" data-act="map" title="Bölge Haritası (M)">⌖</button><button class="rb" data-act="bes" title="Yaratık Rehberi (B)">☠</button><button class="rb" data-act="ach" title="Başarımlar (J)">★</button></div>
+   </div>
+   <div id="tracker" class="hit"></div>
+   <div id="feed"></div>
+   <div id="dock" class="hit">
+    <div id="bar"></div>
+    <div id="xpwrap"><div class="bar xp"><i id="xpf"></i><span id="xpt"></span></div></div>
+   </div>
+   <div id="menu" class="hit">
+    <button class="mb" data-act="inv" title="Karakter (C)"><canvas class="ico" width="64" height="64" data-ico="c_plate_iron"></canvas><span>Karakter</span><em>C</em></button>
+    <button class="mb" data-act="skills" title="Yetenekler (K)"><canvas class="ico" width="64" height="64" data-ico="tome2"></canvas><span>Yetenek</span><em>K</em></button>
+    <button class="mb" data-act="team" title="Takım (T)"><canvas class="ico" width="64" height="64" data-ico="s_crusader"></canvas><span>Takım</span><em>T</em></button>
+    <button class="mb" data-act="quest" title="Görevler (L)"><canvas class="ico" width="64" height="64" data-ico="mat_scroll"></canvas><span>Görev</span><em>L</em></button>
+    <button class="mb" data-act="map" title="Harita (M)"><canvas class="ico" width="64" height="64" data-ico="mat_map"></canvas><span>Harita</span><em>M</em></button>
+    <button class="mb" data-act="menu" title="Menü (Esc)"><canvas class="ico" width="64" height="64" data-ico="ring_gold"></canvas><span>Menü</span><em>Esc</em></button>
+   </div>
+  </div>
+  <div id="banner"><h2 id="bnT"></h2><p id="bnS"></p></div>
+  <div id="toasts"></div>
+
+  <div id="bt" hidden>
+   <div id="btTop" class="hit"><button class="mbtn" data-act="spd" id="spdBtn">Hız ×1</button><button class="mbtn" data-act="auto" id="autoBtn">Oto: Kapalı</button><button class="mbtn sndBtn" data-act="snd">Ses: Açık</button></div>
+   <div id="btOrder"></div><div id="btInfo" hidden></div><div id="btLog" hidden></div><div id="btHint" hidden></div><div id="btTgt" hidden></div>
+   <div id="btParty"></div>
+   <div id="btCmd" class="frame" hidden></div>
+  </div>
+
+  <div id="pInv" class="panel">
+   <button class="xbtn" data-act="close:pInv">✕</button>
+   <h3>Karakter</h3>
+   <div class="invgrid">
+    <div>
+     <div class="paper">
+      <div class="eqcol" id="eqL"></div><canvas id="prev" width="220" height="260"></canvas><div class="eqcol" id="eqR"></div>
+     </div>
+     <div id="eqgrid" hidden></div>
+     <div class="stats" id="stats"></div>
+    </div>
+    <div>
+     <div class="tabs"><button class="tab on" data-act="invtab:bag" id="tabBag">Çanta</button><button class="tab" data-act="invtab:mat" id="tabMat">Malzemeler</button></div>
+     <div class="bag" id="bag"></div>
+     <div class="detail" id="detail"></div>
+     <div class="pot-line" id="potline"></div>
+    </div>
+   </div>
+  </div>
+  <div id="pPuz" class="panel"><button class="xbtn" data-act="close:pPuz">✕</button><h3 id="puzTitle">Kadim Mühür</h3><div id="puzBody"></div></div>
+  <div id="pFish" class="panel"><button class="xbtn" data-act="close:pFish">✕</button><h3>🎣 Balıkçılık</h3><div id="fishBody"></div></div>
+  <div id="pMap" class="panel"><button class="xbtn" data-act="close:pMap">✕</button><div class="tabs mtabs"><button class="tab on" data-act="maptab:zone" id="mtZone">Bölge Haritası</button><button class="tab" data-act="maptab:world" id="mtWorld">Eldoria</button></div><div id="mapBody"><canvas id="zmap" width="1000" height="625"></canvas><div id="mapSide"></div></div><div id="worldList" hidden></div></div>
+  <div id="pSkills" class="panel"><button class="xbtn" data-act="close:pSkills">✕</button><h3>Yetenekler</h3><div id="skBody"></div></div>
+  <div id="pAch" class="panel"><button class="xbtn" data-act="close:pAch">✕</button><h3>Başarımlar</h3><div id="achBody"></div></div>
+  <div id="pQuest" class="panel"><button class="xbtn" data-act="close:pQuest">✕</button><h3>Görev Günlüğü</h3><div id="questBody"></div></div>
+  <div id="pTeam" class="panel"><button class="xbtn" data-act="close:pTeam">✕</button><h3>Yoldaşlar</h3><div id="teamBody"></div></div>
+  <div id="pNpc" class="panel"><button class="xbtn" data-act="close:pNpc">✕</button><div class="npchead"><canvas id="npcPor" width="72" height="72"></canvas><h3 id="npcName"></h3></div><div id="npcBody"></div></div>
+  <div id="pWorld" class="panel"><button class="xbtn" data-act="close:pWorld">✕</button><h3>Eldoria Haritası</h3><div id="worldBody"></div></div>
+  <div id="pBes" class="panel"><button class="xbtn" data-act="close:pBes">✕</button><h3>Yaratık Rehberi</h3><div id="besBody"></div></div>
+  <div id="pMenu" class="panel">
+   <button class="xbtn" data-act="close:pMenu">✕</button>
+   <h3>Menü</h3>
+   <ul class="help">
+    <li><b>Sol tık</b> yere: yürü (basılı tutarsan fareyi izler). Düşmana tıkla: savaş başlar, ilk hamle senin.</li>
+    <li><b>Savaşta</b>: menüden eylem seç, sonra hedefe tıkla. Sağ tık geri alır. Yeteneklerin yanında tahmini hasar ve ▲ zayıflık / ▼ direnç işaretleri görünür.</li>
+    <li><b>Yetenek Ustası</b> her kampta: yetenekleri altınla öğren, kademesini yükselt, savaşa götüreceklerini seç (K).</li>
+    <li><b>Işınlanma Taşı</b> (kamptaki parlayan taş): sadece oradan bölgeler arası ışınlanabilirsin. Bölgeler arasında geçitlerden yürüyerek de gidebilirsin.</li>
+    <li>Eşyalar savaşta <b>aşınır</b>; kırılan eşya hiçbir şey vermez. Demirci tamir eder ve +15'e kadar basar.</li>
+    <li>Sv 30'da <b>alt sınıf</b>, Sv 70'te <b>Uyanış</b> görevi Yetenek Ustası'ndan alınır.</li>
+   </ul>
+   <div class="vols"><span>Müzik</span><input type="range" min="0" max="1" step="0.05" id="volM" oninput="act('vol:'+this.value)"><button class="btn sm ghost sndBtn" data-act="snd">Ses: Açık</button><button class="btn sm ghost wfxBtn" data-act="wfx">Hava efekti: Açık</button></div>
+   <div class="col" style="margin-top:1em"><button class="btn" data-act="close:pMenu">Oyuna Dön</button><button class="btn" data-act="title">Ana Menü</button></div>
+  </div>
+  <div id="pVic" class="panel"><h3>Zafer!</h3><div id="vicBody"></div><div style="margin-top:1em"><button class="btn" data-act="vicok">Devam</button></div></div>
+  <div id="pDead" class="panel"><h3>Yenildin</h3><p style="font-size:1.3em">Takımın yaralarını sarmak için kampa döneceksin. Altınının onda birini kaybettin.</p><button class="btn" data-act="respawn">Kampta Dirril</button></div>
+  <div id="pWin" class="panel"><h3>Eldoria Kurtuldu</h3><p style="font-size:1.3em">Azhrakal, Yıldız Yiyen yıkıldı ve Kadim Yemin tamamlandı. Yıldızlar yeniden parlıyor. Bölgeleri gezip efsanevi eşyaları toplamaya devam edebilirsin.</p><button class="btn" data-act="close:pWin">Maceraya Devam Et</button></div>
+
+  <div id="pStart" class="panel">
+   <h1>ELDORIA</h1><div class="tag">Kadim Yeminin Efsanesi</div>
+   <div id="titleMain">
+    <div id="slots"></div>
+    <button class="btn" data-act="newgame" style="font-size:1.5em">Yeni Kahraman Yarat</button>
+    
+   </div>
+   <div id="creator" hidden>
+    <canvas id="ccPrev" width="240" height="280"></canvas>
+    <div>
+     <div class="ccrow"><span>Sınıf</span><div id="ccCls"></div><p id="ccDesc"></p></div>
+     <div class="ccrow"><span>Cinsiyet</span><div id="ccSex"></div></div>
+     <div class="ccrow"><span>Ten</span><div id="ccSkin"></div></div>
+     <div class="ccrow"><span>Saç</span><div id="ccHair"></div></div>
+     <div class="ccrow"><span>Saç Rengi</span><div id="ccHc"></div></div>
+     <div class="ccrow"><span>Göz</span><div id="ccEyes"></div></div>
+     <div class="ccrow"><span>İsim</span><input id="pName" type="text" maxlength="16" value="Kahraman" aria-label="Karakter adı"></div>
+     <div class="acts"><button class="btn" data-act="start" style="font-size:1.4em">Maceraya Başla</button><button class="btn ghost" data-act="back">Geri</button></div>
+     
+    </div>
+   </div>
+  </div>
+  <div id="tip" hidden></div>
+ </div>
+ <div id="fade"></div>
+ <div id="loading"><div><h1>ELDORIA</h1><p id="loadTxt">Yükleniyor...</p><div class="bar"><i id="loadBar"></i></div></div></div>
+</div>
+<script src="js/manifest.js"></script>
+<script src="js/lpcx.js"></script>
+<script src="js/lpcdl.js"></script>
+<script src="js/world_assets.js"></script>
+<script src="js/icon_assets.js"></script>
+<script src="js/core.js"></script>
+<script src="js/data_classes.js"></script>
+<script src="js/gacha.js"></script>
+<script src="js/puzzle.js"></script>
+<script src="js/data_world.js"></script>
+<script src="js/items.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/player.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/systems2.js"></script>
+<script src="js/systems3.js"></script>
+<script src="js/systems4.js"></script>
+<script src="js/pixicons.js"></script>
+<script src="js/systems5.js"></script>
+<script src="js/main.js"></script>
+<script src="js/systems6.js"></script>
+<script src="js/systems7.js"></script>
+<script src="js/fx2.js"></script>
+<script src="js/systems8.js"></script>
+<script src="js/systems9.js"></script>
+<script src="js/systems10.js"></script>
+<script src="js/systems11.js"></script>
+<script src="js/town_assets.js"></script>
+<script src="js/systems12.js"></script>
+<script src="js/systems13.js"></script><script src="js/systems14.js"></script><script src="js/systems15.js"></script><script src="js/systems16.js"></script><script src="js/ic7.js"></script><script src="js/systems17.js"></script>
+</body>
+</html>
