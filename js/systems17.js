@@ -20,11 +20,37 @@ function r7(key){if(!key)return null;const k=String(key);if(k.startsWith('7:'))r
 /* ---------- yetenekler ---------- */
 const SKW7={warrior:'S_Sword',bloodknight:'S_Sword',ranger:'S_Bow',rogue:'S_Dagger',lancer:'S_Physic',monk:'S_Physic',mage:'S_Magic',cleric:'S_Holy',druid:'S_Earth',shaman:'S_Thunder'};
 const SKE7={fire:'S_Fire',ice:'S_Ice',thun:'S_Thunder',earth:'S_Earth',wind:'S_Wind',holy:'S_Holy',dark:'S_Shadow',water:'S_Water'};
-function skill7(s){if(!s)return null;const st=(s.st||[]).map(x=>x[0]);let b;
- if(s.heal||s.revive||s.tgt==='dead')b=(s.el==='thun'||(s.cls==='shaman'))?'S_Water':/Işık|Ata|Nur|Güneş/.test(s.n||'')?'S_Light':'S_Holy';
- else if(!s.pow&&(s.buff||s.cure))b='S_Buff';else if(st.includes('poison'))b='S_Poison';else if(SKE7[s.el])b=SKE7[s.el];else if(st.includes('wet'))b='S_Water';
- else{const c=s.cls||(G.p&&G.p.cls);b=SKW7[c]||'S_Sword';if(c==='warrior'&&/Balta|Yarma|Kıran/.test(s.n||''))b='S_Axe';if(c==='lancer')b=/Mızrak|Dürt|Kazık/.test(s.n||'')?'S_Sword':'S_Physic'}
- return ic7(b,s.id||s.n)}
+function skill7(s){
+ if(!s)return null;
+ const name=String(s.n||''),st=(s.st||[]).map(x=>x[0]),buff=(s.buff||[]).map(x=>x[0]);
+ const cls=s.cls||(G.p&&G.p.cls);
+ let b=null;
+ // Prefer the ability's actual mechanic over its class-wide fallback.
+ if(s._pic){const exact=IC7[s._pic]!=null?s._pic:r7(s._pic);if(exact&&IC7[exact]!=null)return exact}
+ if(s.scan)b='S_Magic';
+ else if(s.heal||s.revive||s.tgt==='dead'||(s.healAll))b=/Doğa|Orman|Kök/.test(name)?'S_Earth':'S_Holy';
+ else if(st.includes('poison')||/zehir|toksin/i.test(name))b='S_Poison';
+ else if(st.includes('bleed')||/kanama|kesik|hançer|bıçak/i.test(name))b='S_Dagger';
+ else if(st.includes('burn')||/ateş|alev|meteor|kor/i.test(name))b='S_Fire';
+ else if(st.includes('freeze')||/buz|donma|donmuş/i.test(name))b='S_Ice';
+ else if(st.includes('stun')||/şimşek|yıldırım|sersem|gök gür/i.test(name))b='S_Thunder';
+ else if(s.el&&SKE7[s.el])b=SKE7[s.el];
+ else if(buff.length){
+  if(buff.some(k=>['shield','defup','taunt','regen'].includes(k))||/kalkan|bariyer|savun|muhafız|koruma|duruş/i.test(name))b='S_Buff';
+  else if(buff.some(k=>['haste','evade','slow'].includes(k)))b='S_Wind';
+  else if(buff.some(k=>['atkup','critup','focus'].includes(k)))b=cls==='ranger'?'S_Bow':cls==='rogue'?'S_Dagger':'S_Axe';
+  else b='S_Buff';
+ }else if(s.cure||/arın|kutsal|ışık|nur|güneş/i.test(name))b='S_Light';
+ else if(/gölge|karanlık|lanet|ruh|ölüm|hiçlik/i.test(name))b='S_Shadow';
+ else if(/mızrak|kazık|delici|yumruk|tekme|darbe|hücum|çarpma/i.test(name))b='S_Physic';
+ else if(/ok|atış|yay|yağmur/i.test(name))b='S_Bow';
+ else if(/balta|yarm|kıran/i.test(name))b='S_Axe';
+ else if(/kılıç|kes|savuruş|kasırga|saldırı/i.test(name))b='S_Sword';
+ else if(/su|dalga|şifa/i.test(name))b='S_Water';
+ else b=SKW7[cls]||'S_Sword';
+ // Use the first authored sprite for each semantic family; no hash-based random variants.
+ return (IC7N[b]&&IC7N[b][0])||null;
+}
 {const _si=skillIcon;skillIcon=function(s,style){try{const n=skill7(s);if(n)return '7:'+n}catch(e){}return _si.apply(this,arguments)}}
 
 /* ---------- yetenek ağacı pasifleri ---------- */
