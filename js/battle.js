@@ -91,7 +91,7 @@ async function takeTurn(u){
  if(u.st.regen){await healUnit(u,Math.ceil(u.maxHp*ST.regen.hot))}
  if(u.regenF&&u.alive&&u.hp<u.maxHp){u.hp=Math.min(u.maxHp,u.hp+u.regenF)}
  let skip=null;for(const k of ['freeze','stun','sleep'])if(u.st[k])skip=k;
- if(skip){popup(u,ST[skip].n+'!',ST[skip].c,18);setMsg(u.name+' hareket edemiyor ('+ST[skip].n+')');await wait(650);endTurn(u);return}
+ if(skip){setMsg(u.name+' bu tur eylem yapamıyor.');await wait(650);endTurn(u);return}
  if(u.side==='p'){
   const freshTurn=u._cpRegenRound!==bt.round;if(freshTurn)u._cpRegenRound=bt.round;
   const pv=u.pv||{};if(freshTurn&&!(u.isP&&u.cls==='warrior'))u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(freshTurn&&pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
