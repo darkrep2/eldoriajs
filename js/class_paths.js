@@ -18,7 +18,7 @@
   burn:['İlk Kor','Köz Kalkanı','Alev Yelpazesi','Kül Patlaması','Yanık Duruşu','Alev Paylaşımı','Kor İnfazı','Ateş Hattı','Cehennem Çemberi'],
   frost:['Kırağı Dokunuşu','Buz Örgüsü','Don Dalgası','Kristal Kırımı','Kış Nefesi','Buzul Bağı','Çatlak Avı','Sıfır Noktası','Sonsuz Kış'],
   storm:['Statik Yük','Fırtına Duruşu','Yıldırım Zinciri','Aşırı Yük','Gök Gürleyişi','Fırtına Bağı','İletken Açık','Şimşek Halkası','Gök Yarığı'],
-  poison:['Zehir Damlasi','Panzehir Karşıtı','Toksin Yayılımı','Doz Patlaması','Zehir Derisi','Avcı Karışımı','Ölümcül Doz','Veba Bulutu','Son Damla'],
+  poison:['Zehir Damlası','Panzehir Karşıtı','Toksin Yayılımı','Doz Patlaması','Zehir Derisi','Avcı Karışımı','Ölümcül Doz','Veba Bulutu','Son Damla'],
   bleed:['İlk Kesik','Kan Ritmi','Yara Yelpazesi','Kan Hasadı','Kızıl Duruş','Kan Payı','Açık Atardamar','Kasap Çemberi','Son Kesik'],
   trap:['İz Kapanı','Tetik Düzeneği','Kapan Alanı','Tuzak Tetikleme','Sessiz Hazırlık','Av Sahası','Hamle Kesici','Dar Koridor','Ölüm Kapanı'],
   shadow:['Gölge İzi','Perde Adımı','Karanlık Yayılım','Gölge Kopuşu','Sis Duruşu','Gece Bağı','Kör Nokta','Hiçlik Yarığı','Gece Hükmü'],
@@ -396,7 +396,6 @@
    if(u.cpEchoT>0)u.cpEchoT--;
    if(u.cpTotemT>0){u.cpTotemT--;if(u.cpTotemT===0)u.cpTotemMode=null}
    if(u.cpState)for(const k of Object.keys(u.cpState)){const s=u.cpState[k];s.turns--;if(s.turns<=0)delete u.cpState[k]}
-   if(u.mp!==undefined&&u.maxMp&&u._cpResourceRound!==bt?.round){u._cpResourceRound=bt?.round}
    if(u._ccDR>0){u._ccDecay=(u._ccDecay||0)+1;if(u._ccDecay>=3){u._ccDecay=0;u._ccDR--}}
   }
  };
@@ -438,6 +437,12 @@
   for(const cls of CLASSES)for(const B of T9[cls]||[])for(const N of B.nodes||[])if(N.act&&SKX[N.act]){SKX[N.act].group='base';N.awk=false}
  };
  stateIcons();
+ /* Use the correct elemental atlas glyph for the new passive nodes. */
+ const _treeIcon=t9Ico;
+ t9Ico=function(N,sz){
+  if(N&&N.cpass){const key=MODE_ICON[N.rune]||ICON_EL[N.rune]||'S_Magic01';return icoHTML('7:'+key,sz)}
+  return _treeIcon.apply(this,arguments)
+ };
  const _drawBattle=drawBattle;
  function iconFor(key,obj){
   if(key==='cpRune'||key==='wrRune')return ICON_EL[(obj&&obj.el)||'fire']||'S_Magic01';
