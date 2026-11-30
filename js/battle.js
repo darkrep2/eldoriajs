@@ -34,8 +34,8 @@ async function startBattle(e,adv){if($('pPuz'))$('pPuz').classList.remove('open'
  G.scene='battleIntro';
  let group=e.custom?e.custom.map(g=>({type:g.type,lvl:g.lvl,elite:g.elite,cg:1})):[e];
  if(!e.custom&&(e.boss||e.d.fb)){(e.d.mm||[]).slice(0,2).forEach(t=>group.push({type:t,lvl:Math.max(1,e.lvl-2),extra:1}));if(e.d.mm&&e.d.mm.length===1)group.push({type:e.d.mm[0],lvl:Math.max(1,e.lvl-2),extra:1})}
- if(!e.custom&&!e.boss&&!e.d.fb&&!e.d.mimic&&!e.duel){const P=G.p,cand=G.enemies.filter(o=>o!==e&&!o.boss&&!o.d.fb&&!o.d.mimic&&!o.dead&&o.st!=='ret'&&(dst(o,e)<190||(o.st==='chase'&&dst(o,P)<330))).sort((a,b)=>dst(a,P)-dst(b,P));
-  const groupCap=p.lvl<12?3:p.lvl<30?4:5;for(const o of cand){if(group.length>=groupCap)break;if(dst(o,e)<190||(o.st==='chase'&&dst(o,P)<330))group.push(o)}}
+ if(!e.custom&&!e.boss&&!e.d.fb&&!e.d.mimic&&!e.duel){const P=G.p,groupRange=p.lvl<3?135:p.lvl<5?155:190,alertRange=p.lvl<3?220:330,cand=G.enemies.filter(o=>o!==e&&!o.boss&&!o.d.fb&&!o.d.mimic&&!o.dead&&o.st!=='ret'&&(dst(o,e)<groupRange||(o.st==='chase'&&dst(o,P)<alertRange))).sort((a,b)=>dst(a,P)-dst(b,P));
+  const groupCap=p.lvl<2?1:p.lvl<5?2:p.lvl<12?3:p.lvl<30?4:5;for(const o of cand){if(group.length>=groupCap)break;if(dst(o,e)<groupRange||(o.st==='chase'&&dst(o,P)<alertRange))group.push(o)}}
  const foes=group.map(g=>g.extra?newFoe(g.type,g.lvl,false,true):g.cg?newFoe(g.type,g.lvl,g.elite,false,g.elite?rollAff(G.zi):null):Object.assign(newFoe(g.type,g.lvl,g.elite,false,g.aff),{map:g}));
  foes.forEach(mechInit);riftApplyMods(foes);
  if(p.hp<=0)p.hp=1;
