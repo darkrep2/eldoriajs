@@ -23,8 +23,9 @@
   };
   try{_turnQ20.apply(this,arguments)}finally{genItem=oldGen;q.item=oldItem}
   if(milestone){
-   const slots=['weapon','helm','chest','legs','boots','gloves','ring','amulet','offhand'];
-   const slot=slots[rollW([1,2,2,2,2,2,1,1,1])];
+   const slots=p.lvl<10?['helm','chest','legs','boots','gloves','ring','amulet','offhand']:['weapon','helm','chest','legs','boots','gloves','ring','amulet','offhand'];
+   const weights=p.lvl<10?[2,2,2,2,2,1,1,1]:[1,2,2,2,2,2,1,1,1];
+   const slot=slots[rollW(weights)];
    const rar=Math.min(1,cap),it=oldGen.call(this,Math.min(Math.max(1,q.lv+1),p.lvl+1),rar,slot,p.cls);
    giveItem(it);toast('Görev ekipmanı: <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>',true);saveGame();
   }
