@@ -147,7 +147,7 @@ function skill(cls,b,j,lv){
   if(style==='bloodlord'){s.treeFx.bloodSpend=1;s.exec=.12+g*.05;if(v%3===0)all()}
   if(s.pow>0)s.drain=1;
  }else if(cls==='shaman'){
-  s.el=style==='stormcaller'?'thun':style==='frostcaller'?'ice':style==='flamekeeper'?'fire':style==='spiritwalker'?'wind':style==='lifesinger'?'water':'earth';
+  s.el=style==='stormcaller'?'thun':style==='frostcaller'?'ice':style==='flamekeeper'?'fire':style==='spiritwalker'?'wind':style==='lifesinger'?'water':style==='ancestral'?'wind':'earth';
   if(style==='totemist'&&v%3===0){delete s.pow;s.tgt='self';s.buff=[['regen',3],['defup',1]];s.treeFx.totem=3}
   if(style==='spiritwalker'){s.hits=2;s.treeFx.spirit=1;s.treeFx.manaReturn=5+v}
   if(style==='stormcaller'){s.hits=2;s.st=[['stun',.16,1]];s.treeFx.chain=1}
