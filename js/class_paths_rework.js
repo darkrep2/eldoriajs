@@ -588,12 +588,15 @@
   if(s.d.length>148)s.d=s.d.slice(0,145).replace(/\s+\S*$/,'')+'…';
  }
  for(const cls of Object.keys(CLS))for(const s of SK[cls]||[])improveDescription(s);
+ if(SKX.l13)SKX.l13.d='Alevle sertleşmiş mızrağı tek hedefe saplar; doğrudan ateş hasarı verir.';
+ if(SKX.k11)SKX.k11.d='Ejder tekmesiyle tek hedefe alevli darbe indirir; fiziksel savunmayı aşan ateş hasarı verir.';
+
  // Every class's first two abilities are available early and use a role-specific mechanic.
  const EARLY={
   warrior:{w2:{lv:2,n:'Yarma',d:'Hedefi keserek 3 tur kanatır; sonraki darbeler kanamadan faydalanır.'}},
   mage:{m2:{lv:1,n:'Büyü Çözümlemesi',d:'Hedefin element direncini ve zayıflığını açığa çıkarır; hasar yerine hazırlık sağlar.'}},
   ranger:{r14:{lv:2,n:'Çift Tüy',d:'Aynı hedefe art arda iki hafif ok gönderir; her ok ayrı isabet kontrolü yapar.'}},
-  rogue:{g14:{lv:2,n:'Arkadan Bıçak',d:'Savunması açık hedefe hızlı bir kesik indirir; sersemlemiş rakibe daha ağır vurur.'}},
+  rogue:{g1:{lv:1,n:'Kara İğne',pow:1.2,critB:5,st:[['poison',.58,3]],d:'Tek hedefe zehirli hançer saplar; 3 tur zehir uygular.'},g14:{lv:2,n:'Arkadan Bıçak',d:'Savunması açık hedefe hızlı bir kesik indirir; sersemlemiş rakibe daha ağır vurur.'}},
   lancer:{l1:{lv:1,n:'Menzil Delici',pow:1.35,pierce:.32,st:[['slow',.55,2]],d:'Mızrağı tek hedefe uzatır; zırhının %32’sini deler ve 2 tur yavaşlatır.'},l14:{lv:2,n:'Kancalı Geri Çekiş',pow:.8,st:[['slow',.82,2]],d:'Mızrak ucuyla hedefi kendine çeker; 2 tur yavaşlatıp kaçışını keser.'}},
   druid:{d2:{lv:2,n:'Filizlenen Şifa',d:'Bir müttefiği az iyileştirir ve 3 tur boyunca can yenilenmesi sağlar.'}},
   monk:{k14:{lv:2,n:'Basınç Mührü',pow:.7,hits:1,st:[['defdn',.68,3],['slow',.5,2]],d:'Hedefin zayıf noktasına basar; savunmasını 3 tur düşürür ve yavaşlatır.'}},
