@@ -5,7 +5,7 @@
  if(!T9||!T9.warrior||!SKX||!CTALN)return;
 
  const LEVELS=[2,9,16,23,31,42,55,70,86];
- const REQS =[0,1,2,4,6,8,11,14,18];
+ const REQS =[0,1,2,4,6,8,10,12,15];
  const COLORS={
   duelist:'#d7a6ff',bulwark:'#91c9e8',lancer:'#e1c17b',tactician:'#93c9a6',
   blood:'#d85e68',gladiator:'#e7a26b',banner:'#e3d38a',rune:'#77cfe1',hunter:'#9bc57c'
@@ -324,7 +324,19 @@
   if(t.wrExposeT>0)m*=1.15+wpValue(a,'exposePower');
   if(t.st&&t.st.bleed)m*=1+wpValue(a,'bleedPower');
   if(t.wrTrapT>0)m*=1+wpValue(a,'trapPower');
-  if(t.wrRune&&t.wrRuneT>0)m*=1+wpValue(a,'runePower');
+  if(t.wrRune&&t.wrRuneT>0){
+   m*=1+wpValue(a,'runePower');
+   if(t.wrRune.el==='fire'&&wpValue(a,'runeBurn')>0)applySt(t,{st:[['burn',Math.min(.95,.25+wpValue(a,'runeBurn')*.08),2]]},a);
+   if(t.wrRune.el==='ice'&&wpValue(a,'runeControl')>0)t.st.slow=Math.max(t.st.slow||0,2);
+  }
+  if(spec&&spec.wr&&spec.wr.type==='shatter')m*=1+wpValue(a,'shatterPower');
+  if(spec&&spec.tgt==='all')m*=1+wpValue(a,'multiTargetPower');
+  if(G.bt&&G.bt.foes.filter(x=>x.alive).length===1)m*=1+wpValue(a,'lastEnemyPower');
+  if(G.bt&&G.bt.foes.filter(x=>x.alive).slice(-1)[0]===t&&G.bt.foes.filter(x=>x.alive).length>1)m*=1+wpValue(a,'backlinePower');
+  if(t.hp/t.maxHp<.4)m*=1+wpValue(a,'lowTargetPower');
+  if(t.st&&(t.st.stun||t.st.slow||t.st.freeze))m*=1+wpValue(a,'controlPower');
+  if(G.bt&&G.bt.round===1)m*=1+wpValue(a,'firstPower');
+  if(r.crit)m*=1+wpValue(a,'critPower');
   if(a.wrBannerT>0)m*=1+wpValue(a,'bannerPower');
   if(a.wrBloodT>0)m*=1+wpValue(a,'bloodPower');
   if(a.wrComboT>0)m*=1+wpValue(a,'comboPower');
@@ -339,7 +351,7 @@
   if(a.wrNextPow>0){m*=1+a.wrNextPow;a.wrNextPow=0}
   if(t.wrGuardCharges>0){
    const owner=t.isP?t:G.bt.heroes.find(x=>x.isP&&x.cls==='warrior');
-   const red=cl((t.wrGuardPct||.45)+wpValue(owner,'guardPower'),.1,.9);
+   const red=cl((t.wrGuardPct||.45)+wpValue(owner,'guardPower')+wpValue(owner,'interceptPower')+wpValue(owner,'bannerGuard'),.1,.9);
    r.d=Math.max(1,Math.round(r.d*(1-red)));
    t.wrGuardCharges--;if(t.isP&&t.cls==='warrior')wpEvent(t,'onBlock',{target:a});else if(owner)wpEvent(owner,'onAllyBlock',{target:a});
   }
@@ -405,7 +417,7 @@
     break;
    case 'combo':
     if(u.wrComboTag&&u.wrComboTag!==wr.tag&&u.wrComboT>0)skill.pow=(skill.pow||.6)+(wr.factor||.25)+wpValue(u,'comboPower');
-    u.wrComboTag=wr.tag;u.wrComboT=3;
+    u.wrComboTag=wr.tag;u.wrComboT=3+wpValue(u,'comboDuration');
     break;
    case 'elementShift':
     u.wrOldElement=u.wrOldElement||u.attEl;u.attEl=wr.el||'earth';u.wrElementT=wr.turns||3;wpEvent(u,'onElementShift',{});
@@ -422,16 +434,16 @@
 
   switch(wr.type){
    case 'mark':
-    for(const t of targets)if(t.alive){t.wrMark=(t.wrMark||0)+(wr.stacks||1);t.wrMarkT=Math.max(t.wrMarkT||0,wr.turns||3);wpEvent(u,'onMark',{target:t})}
+    for(const t of targets)if(t.alive){t.wrMark=(t.wrMark||0)+(wr.stacks||1);t.wrMarkT=Math.max(t.wrMarkT||0,(wr.turns||3)+wpValue(u,'markDuration'));wpEvent(u,'onMark',{target:t})}
     break;
    case 'expose':
     for(const t of targets)if(t.alive)t.wrExposeT=Math.max(t.wrExposeT||0,wr.turns||2);
     break;
    case 'pin':
-    for(const t of targets)if(t.alive){t.wrTrapT=Math.max(t.wrTrapT||0,wr.turns||2);t.st.slow=Math.max(t.st.slow||0,wr.turns||2)}
+    for(const t of targets)if(t.alive){t.wrTrapT=Math.max(t.wrTrapT||0,(wr.turns||2)+wpValue(u,'trapDuration'));t.st.slow=Math.max(t.st.slow||0,wr.turns||2)}
     break;
    case 'trap':
-    for(const t of targets)if(t.alive){t.wrTrapT=Math.max(t.wrTrapT||0,wr.turns||3);t.st.slow=Math.max(t.st.slow||0,wr.turns||2);if(wr.stun&&Math.random()<.3)t.st.stun=1}
+    for(const t of targets)if(t.alive){t.wrTrapT=Math.max(t.wrTrapT||0,(wr.turns||3)+wpValue(u,'trapDuration'));t.st.slow=Math.max(t.st.slow||0,wr.turns||2);if(wr.stun&&Math.random()<.3)t.st.stun=1}
     break;
    case 'interrupt':
     for(const t of targets)if(t.alive){if(t.charging){t.charging=null;t.fireNow=false;t.st.stun=Math.max(t.st.stun||0,1);wpEvent(u,'onInterrupt',{target:t})}else t.st.atkdn=Math.max(t.st.atkdn||0,2)}
@@ -440,7 +452,7 @@
     for(const t of targets)if(t.alive){t.st.atkdn=Math.max(t.st.atkdn||0,wr.turns||2);if(t.charging)t.charging=null}
     break;
    case 'rally':case 'banner':case 'grandBanner':case 'rallyHeal':case 'grandPlan':
-    u.wrBannerT=Math.max(u.wrBannerT||0,wr.turns||3);wpEvent(u,'onRally',{});
+    u.wrBannerT=Math.max(u.wrBannerT||0,(wr.turns||3)+wpValue(u,'rallyDuration'));wpEvent(u,'onRally',{});
     if(wr.type==='rallyHeal')for(const h of G.bt.heroes.filter(x=>x.alive))h.hp=Math.min(h.maxHp,h.hp+Math.round(h.maxHp*.06));
     break;
    case 'tauntTarget':
@@ -461,7 +473,7 @@
     for(const t of targets)if(t.alive)t.wrExposeT=Math.max(t.wrExposeT||0,1);
     break;
    case 'rune':
-    for(const t of targets)if(t.alive){t.wrRune={el:wr.el||'fire',stacks:(t.wrRune&&t.wrRune.stacks||0)+(wr.stacks||1)};t.wrRuneT=Math.max(t.wrRuneT||0,wr.turns||3)}
+    for(const t of targets)if(t.alive){t.wrRune={el:wr.el||'fire',stacks:(t.wrRune&&t.wrRune.stacks||0)+(wr.stacks||1)};t.wrRuneT=Math.max(t.wrRuneT||0,(wr.turns||3)+wpValue(u,'runeDuration'))}
     break;
    case 'bannerStrike':
     u.wrBannerT=2;for(const t of targets)if(t.alive)t.wrExposeT=Math.max(t.wrExposeT||0,2);
@@ -489,14 +501,14 @@
    if(damage>0){
     if(u.isP&&u.cls==='warrior'){
      wpEvent(u,'onHit',{target:t,damage,spec});
-     if(q.bleed)wpEvent(u,'onBleed',{target:t,damage});
+     if(q.bleed){wpEvent(u,'onBleed',{target:t,damage});const heal=Math.round(damage*wpValue(u,'bleedHeal'));if(heal>0)u.hp=Math.min(u.maxHp,u.hp+heal);if(t.st&&t.st.bleed)t.st.bleed+=wpValue(u,'bleedDuration');}
      if(t.hp<=0)wpEvent(u,'onKill',{target:t,damage});
      if(targets.length>1)wpEvent(u,'onMultiHit',{target:t,damage});
     }else if(u.side==='e'&&t.isP&&t.cls==='warrior'){
      wpEvent(t,'onTakeHit',{target:u,damage,spec});
      if(G.bt.heroes.some(h=>!h.isP&&h===t)){const owner=G.bt.heroes.find(h=>h.isP&&h.cls==='warrior');if(owner)wpEvent(owner,'onAllyHit',{target:t,damage,spec})}
      if(t.wrCounterCharges>0&&t.wrCounterT>0&&u.alive){
-      const pow=t.wrCounterPow||.55;t.wrCounterCharges--;
+      const pow=(t.wrCounterPow||.55)*(1+wpValue(t,'counterPower'));t.wrCounterCharges--;
       const rr=calcHit(t,u,{pow,tgt:'one',pierce:.08},'phys');
       if(!rr.miss&&rr.d>0)await dealRaw(u,rr.d,'#d7c5a1','Karşılık');
       if(t.wrCounterCharges<=0)t.wrCounterT=0;
