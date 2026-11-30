@@ -22,7 +22,7 @@
   q.item=requestedItem?Math.max(1,Math.min(requestedItem,Math.max(1,Math.min(2,cap)))):0;
   if(milestone)q.item=0;
   genItem=function(ilvl,rar,slot,cls,opt){
-   if(p.lvl<10&&slot==='weapon')slot=pick(['helm','chest','legs','boots','gloves','ring','amulet','offhand']);
+   if(p.lvl<10&&(!slot||slot==='weapon'))slot=pick(['helm','chest','legs','boots','gloves','ring','amulet','offhand']);
    return oldGen.call(this,Math.min(Math.max(1,Number(ilvl)||1),p.lvl+1),Math.min(Math.max(0,Number(rar)||0),Math.min(2,cap)),slot,cls,opt);
   };
   try{_turnQ20.apply(this,arguments)}finally{genItem=oldGen;q.item=oldItem}
