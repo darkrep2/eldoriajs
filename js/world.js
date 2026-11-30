@@ -272,7 +272,7 @@ function updEnemy(e,dt){
 function updMap(dt){
  const p=G.p;p.safeT=Math.max(0,p.safeT-dt);p.play+=dt;
  const safe=inSafe(p);
- const rate=safe?.12:.008;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*rate*dt);if(p.cls==='warrior'){p.rageDecayT=(p.rageDecayT||0)+dt;if(p.rageDecayT>=12){const ticks=Math.floor(p.rageDecayT/12);p.mp=Math.max(0,Math.floor(p.mp||0)-ticks*4);p.rageDecayT-=ticks*12;}}else p.mp=Math.min(p.maxMp,p.mp+p.maxMp*(safe?.12:.003)*dt);
+ const rate=safe?.12:.008;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*rate*dt);if(p.cls==='warrior'){p.mp=Math.floor(p.mp||0);p.rageDecayT=(p.rageDecayT||0)+dt;if(p.rageDecayT>=12){const ticks=Math.floor(p.rageDecayT/12);p.mp=Math.max(0,Math.floor(p.mp||0)-ticks*4);p.rageDecayT-=ticks*12;}}else p.mp=Math.min(p.maxMp,p.mp+p.maxMp*(safe?.12:.003)*dt);
  for(const id in p.allies){const a=p.allies[id],s=allyStats(id,p.lvl);a.hp=Math.min(s.maxHp,a.hp+s.maxHp*rate*dt);a.mp=Math.min(s.maxMp,a.mp+s.maxMp*rate*dt)}
  if(G.mouse.hold&&G.mouse.down&&!p.pend&&!anyPanel()){p.dest={x:G.mouse.wx,y:G.mouse.wy};p.target=null}
  let goal=null,stopD=4;const pe=p.pend;
