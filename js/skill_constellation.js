@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 if(typeof T9==='undefined'||typeof CTALN==='undefined'||typeof SKX==='undefined'||typeof SK==='undefined')return;
+const CLASSES=['warrior','mage','ranger','rogue','cleric','lancer','druid','monk','bloodknight','shaman'];
 const C={
 warrior:['Savaşçı','⚔','#df865c','Öfke, çelik, siper ve savaş alanı hâkimiyeti',['Çelik Disiplini','Kızıl Hiddet','Kalkan Sanatı','Düello Yemini','Savaş Sancağı','Zırh Parçalayan','Kasap Çemberi','Cellat Yemini','Çelik İrade','Kadim Şampiyon'],['blade','fury','guard','duel','banner','breaker','cleave','execute','fortitude','champion'],['rage','wound','guard','counter','execute','armor','warcry','tenacity','cleave','resolve'],['rageP','dot','defP','ctr','exP','pierce','atkP','hpP','critd','boss']],
 mage:['Büyücü','✧','#9d82e8','Element zincirleri, rünler ve mana manipülasyonu',['Kor Dokuyucusu','Buz Mimarisi','Fırtına Dokuyucusu','Rün Yazarı','Arkanist','Zaman Eğirici','Hiçlik Çağıran','Prizma Ustası','Element Ustası','Yıldız Büyücüsü'],['pyre','glacier','tempest','runes','arcane','chronist','void','prism','elemental','starweaver'],['reaction','overload','mana','element','focus','echo','void','prism','mastery','star'],['el_fire','el_ice','mpT','stCh','critd','spd','el_dark','el_thun','atkP','boss']],
