@@ -97,6 +97,28 @@
   sacrifice:['low','life','regen','atkP','dot','hpP','defP','crit','boss'],
   execute:['exP','crit','pierce','first','atkP','dot','stCh','critd','boss']
  };
+ const PASSIVE_TRAITS={
+  burn:[{key:'condDamage',state:'burn',value:.025,desc:'Yanmakta olan hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'burn',value:.012,desc:'Yanık hedefe vurduğunda hasarın bir kısmını canına çevirirsin.'},{key:'statusDuration',state:'burn',value:.25,desc:'Yanma etkilerin bir tur daha uzun sürer.'}],
+  frost:[{key:'condDamage',state:'slow',value:.025,desc:'Yavaşlamış hedeflere daha fazla buz hasarı verirsin.'},{key:'statusLeech',state:'slow',value:.012,desc:'Yavaş hedefe vurduğunda küçük miktarda can kazanırsın.'},{key:'statusDuration',state:'freeze',value:.25,desc:'Donma etkilerin daha uzun sürer.'}],
+  storm:[{key:'condDamage',state:'stun',value:.025,desc:'Sersemlemiş hedeflere şimşek hasarın artar.'},{key:'resourceOnStatus',state:'stun',value:.015,desc:'Sersemlettiğin hedef başına bir miktar kaynak kazanırsın.'},{key:'statusDuration',state:'slow',value:.25,desc:'Fırtına yavaşlatmaları daha uzun sürer.'}],
+  poison:[{key:'condDamage',state:'poison',value:.025,desc:'Zehirli hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'poison',value:.012,desc:'Zehirli hedefe vurduğunda hasarının bir kısmını canına alırsın.'},{key:'statusDuration',state:'poison',value:.25,desc:'Zehir etkilerin daha uzun sürer.'}],
+  bleed:[{key:'condDamage',state:'bleed',value:.025,desc:'Kanayan hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'bleed',value:.015,desc:'Kanayan hedefe vurdukça ek can kazanırsın.'},{key:'statusDuration',state:'bleed',value:.25,desc:'Kanama etkilerin daha uzun sürer.'}],
+  trap:[{key:'condDamage',state:'slow',value:.025,desc:'Yavaşlamış hedefler tuzak saldırılarından daha çok hasar alır.'},{key:'resourceOnStatus',state:'slow',value:.015,desc:'Tuzakta kalan hedefe vurduğunda kaynak kazanırsın.'},{key:'statusDuration',state:'slow',value:.25,desc:'Yavaşlatma ve kapan izleri daha uzun sürer.'}],
+  shadow:[{key:'condDamage',state:'blind',value:.025,desc:'Kör hedeflere gölge hasarın artar.'},{key:'statusLeech',state:'blind',value:.012,desc:'Kör hedefe vurduğunda az miktarda can kazanırsın.'},{key:'statusDuration',state:'blind',value:.25,desc:'Körlük etkilerin daha uzun sürer.'}],
+  curse:[{key:'condDamage',state:'atkdn',value:.025,desc:'Lanetlenmiş ve zayıflamış hedeflere daha sert vurursun.'},{key:'statusLeech',state:'atkdn',value:.012,desc:'Zayıflamış hedefe vurduğunda can kazanırsın.'},{key:'statusDuration',state:'atkdn',value:.25,desc:'Lanet ve zayıflatmalar daha uzun sürer.'}],
+  mark:[{key:'condDamage',state:'defdn',value:.025,desc:'Savunması açılmış hedeflere verdiğin hasar artar.'},{key:'statusLeech',state:'defdn',value:.012,desc:'Açık hedefe vurduğunda ek kaynak kazanırsın.'},{key:'statusDuration',state:'defdn',value:.25,desc:'İşaret ve savunma açıkları daha uzun sürer.'}],
+  rune:[{key:'condDamage',state:'slow',value:.025,desc:'Rünle yavaşlatılmış hedeflere element hasarın artar.'},{key:'statusLeech',state:'slow',value:.012,desc:'Rünlü hedefe vurduğunda kaynak kazanırsın.'},{key:'statusDuration',state:'slow',value:.25,desc:'Element mühürlerin daha uzun sürer.'}],
+  ward:[{key:'damageReduction',value:.012,desc:'Aldığın doğrudan hasarı azaltırsın.'},{key:'counterDamage',value:.02,desc:'Savunma duruşundan sonra karşı vuruşun güçlenir.'},{key:'resourceOnBlock',value:.015,desc:'Kalkanla karşıladığın darbeler kaynak kazandırır.'}],
+  heal:[{key:'healAmp',value:.02,desc:'Yaptığın tüm iyileştirmeler güçlenir.'},{key:'shieldOnHeal',value:.02,desc:'İyileştirdiğin müttefiğe küçük bir kalkan verirsin.'},{key:'resourceOnHeal',value:.015,desc:'Bir müttefiği iyileştirdiğinde kaynak kazanırsın.'}],
+  totem:[{key:'regenAmp',value:.02,desc:'Yenilenme etkilerin daha fazla can kazandırır.'},{key:'resourcePerTurn',value:.012,desc:'Her tam turda ek ruh kaynağı yenilersin.'},{key:'totemDuration',value:.25,desc:'Totem alanların bir tur daha uzun kalır.'}],
+  echo:[{key:'echoDamage',value:.025,desc:'Yankı ve tekrar vuruşların daha fazla hasar verir.'},{key:'resourceOnEcho',value:.015,desc:'Yankı tetiklendiğinde kaynak kazanırsın.'},{key:'critAfterEcho',value:.015,desc:'Yankıdan sonraki saldırının kritik şansı yükselir.'}],
+  combo:[{key:'comboDamage',value:.025,desc:'Farklı dalları art arda kullandığında kombo hasarın artar.'},{key:'resourceOnCombo',value:.015,desc:'Dal değiştirerek kombo kurduğunda kaynak kazanırsın.'},{key:'multiHitDamage',value:.012,desc:'Çok vuruşlu yeteneklerin ek hasar kazanır.'}],
+  drain:[{key:'drainAmp',value:.03,desc:'Can çalma yeteneklerin daha fazla can geri kazandırır.'},{key:'lowHealthDamage',value:.02,desc:'Canın azaldıkça saldırıların güçlenir.'},{key:'resourceOnKill',value:.015,desc:'Düşman öldürdüğünde kaynak ve can kazanırsın.'}],
+  stance:[{key:'damageReduction',value:.012,desc:'Duruştayken aldığın hasar azalır.'},{key:'counterDamage',value:.02,desc:'Karşı saldırıların daha ağır vurur.'},{key:'lowHealthGuard',value:.02,desc:'Canın kritik seviyeye indiğinde savunman artar.'}],
+  companion:[{key:'companionDamage',value:.03,desc:'Yoldaş ve birlikte saldırı hasarın artar.'},{key:'resourceOnPet',value:.015,desc:'Yoldaşın vurduğunda kaynak kazanırsın.'},{key:'petHeal',value:.015,desc:'Yoldaş saldırıları küçük miktarda canını yeniler.'}],
+  sacrifice:[{key:'hpCostReduction',value:.025,desc:'Can bedeli isteyen yetenekler daha az can harcar.'},{key:'bloodDamage',value:.025,desc:'Canını feda ettiğinde sonraki kan saldırın güçlenir.'},{key:'lowHealthDamage',value:.02,desc:'Canın azaldıkça kan saldırıların güçlenir.'}],
+  execute:[{key:'executeThreshold',value:.02,desc:'İnfaz yeteneklerin daha yüksek can eşiğinde çalışır.'},{key:'executeDamage',value:.025,desc:'İnfaz vuruşların daha fazla hasar verir.'},{key:'killHeal',value:.02,desc:'İnfazla düşman öldürdüğünde can yenilersin.'}]
+ };
  const PASSIVE_END={
   burn:['Köz Hafızası','Kor İştahı','Alev Sezgisi','Kül Odağı','Yanık Döngüsü','Kor Çeliği','Avcı Köz','Kül Zırhı','Ateş Mirası'],
   frost:['Kırağı Adımı','Buz Gözü','Donma İradesi','Kristal Kabuk','Kış Bedeni','Buz Akışı','Keskin Ayaz','Buz Delgisi','Sonsuz Kış'],
@@ -409,7 +431,8 @@
   if(index===0&&bias[stat]){
    if(stat==='el'){fx.el[el]+=bias[stat]}else fx[stat]=(fx[stat]||0)+bias[stat];
   }
-  return {stat,fx};
+  const ixMap={1:0,4:1,7:2},trait=PASSIVE_TRAITS[mode]&&PASSIVE_TRAITS[mode][ixMap[index]];
+  return {stat,fx,trait:trait?Object.assign({},trait):null};
  }
  function passiveDesc(stat,fx){
   if(stat==='el'){const e=Object.keys(fx.el||{})[0]||'phys';return (ELEMENT_NAME[e]||'Element')+' hasarın +%'+((fx.el||{})[e]*100).toFixed(1)+' artar.'}
@@ -469,8 +492,8 @@
     }else if(N.kind==='pas'){
      const ix=N.tier!==undefined?cl(N.tier,0,8):0,profile=passiveFx(mode,ix,sample&&SKX[sample.act]?SKX[sample.act].el:'phys',cls);
      const suffix=(PASSIVE_END[mode]||PASSIVE_END.combo)[ix]||'Ustalığı';
-     N.n=prefix+' '+suffix;N._reforgeFx=profile.fx;N.fx=copyFx(profile.fx);N.max=3;N.rune=mode;
-     N.d=passiveDesc(profile.stat,profile.fx);
+     N.n=prefix+' '+suffix;N._reforgeFx=profile.fx;N.fx=copyFx(profile.fx);N._reforgeTrait=profile.trait;N.max=3;N.rune=mode;
+     N.d=passiveDesc(profile.stat,profile.fx)+(profile.trait?' '+profile.trait.desc:'');
      N.cpass=null;
     }
    }
