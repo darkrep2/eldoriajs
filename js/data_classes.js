@@ -515,7 +515,7 @@ w19:{n:'Demir İrade',lv:70,cost:28,tgt:'self',buff:[['defup',4],['regen',3]],cu
 w20:{n:'Kızıl Hücum',lv:74,cost:42,tgt:'one',pow:2,st:[['bleed',.75,3]],d:'Güçlü bir yara açan hücum.'},
 w21:{n:'Kasap Dansı',lv:78,cost:48,tgt:'all',pow:.68,hits:2,bonus:['bleed',1.2],d:'Kanayan düşmanlara iki aşamalı alan kombosu.'},
 w22:{n:'Kıran Darbe',lv:82,cost:52,tgt:'one',pow:2.45,pierce:.35,bonus:['defdn',1.4],d:'Savunması kırılmış hedefi ezen darbe.'},
-w23:{n:'Kana Susamışlık',lv:86,cost:40,tgt:'self',buff:[['atkup',3],['life',2]],d:'Saldırı gücünü ve can çalmayı artırır.'},
+w23:{n:'Kana Susamışlık',lv:86,cost:40,tgt:'self',buff:[['atkup',3],['regen',3]],d:'Saldırı gücünü ve savaş içi yenilenmeni artırır.'},
 w24:{n:'Yüz Parça',lv:90,cost:56,tgt:'one',pow:.42,hits:6,bonus:['bleed',1.25],d:'Kanayan hedefe altı vuruşluk kombo.'},
 w25:{n:'Son Kale',lv:93,cost:42,tgt:'allies',buff:[['shield',3],['defup',3],['regen',2]],d:'Takımın etrafında koruyucu savunma hattı kurar.'},
 w26:{n:'Ölüm Fermanı',lv:96,cost:62,tgt:'one',pow:2.65,exec:.35,bonus:['bleed',1.5],d:'Canı az ve kanayan hedeflere infaz.'},
