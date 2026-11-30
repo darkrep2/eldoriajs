@@ -119,7 +119,7 @@
   sacrifice:['Son Çare','Kan Bağı','Acıdan Güç','Kızıl Yenilenme','Yaralı Gücü','Kurban Bedeni','Kan Zırhı','Öfke Gözü','Kızıl Miras'],
   execute:['Cellat Eşiği','Keskin Göz','Delici Hüküm','İlk Kan','Hüküm Gücü','Yara Hasadı','İrade Kıvılcımı','Kritik Hüküm','Son Miras']
  };
- const ICON_BY_ROLE={dot:'S_Fire01',guard:'S_Buff01',spread:'S_Fire03',consume:'S_Dagger03',resource:'S_Magic02',rally:'S_Holy02',execute:'S_Sword16',control:'S_Thunder01',ultimate:'S_Magic09',slowHit:'S_Ice01',dodge:'S_Wind02',aoeSlow:'S_Ice04',shatter:'S_Earth03',heal:'S_Holy02',ward:'S_Buff03',freeze:'S_Ice07',shock:'S_Thunder01',chain:'S_Thunder04',haste:'S_Wind01',break:'E_Metal05',poison:'S_Poison01',spreadPoison:'S_Poison04',drain:'S_Shadow03',trap:'S_Earth02',interrupt:'S_Buff06',line:'S_Sword08',blind:'S_Shadow03',spreadBlind:'S_Shadow07',shadowBurst:'S_Shadow10',focus:'S_Magic02',teamEvasion:'S_Wind04',weaken:'S_Shadow02',plague:'S_Poison08',teamWard:'S_Buff04',mark:'S_Bow01',spreadMark:'S_Bow05',consumeMark:'S_Bow09',rune:'S_Magic01',elementSwitch:'S_Magic04',detonate:'S_Fire05',shieldAlly:'S_Buff03',counter:'S_Sword17',healSelf:'S_Holy03',taunt:'S_Buff05',lastStand:'S_Buff14',selfRegen:'S_Holy02',cleanse:'S_Holy04',shieldHeal:'S_Holy06',groupHeal:'S_Holy08',lowHeal:'S_Holy03',bigHeal:'S_Holy10',totem:'S_Earth02',strike:'S_Sword01',aoe:'S_Sword05',consumeTotem:'S_Earth07',echoBurst:'S_Magic05',teamHaste:'S_Wind03',delayed:'S_Magic07',multi:'S_Dagger04',setup:'S_Buff02',comboBurst:'S_Sword20',stance:'S_Buff07',selfBuff:'S_Buff02',teamRally:'S_Holy03',debuff:'S_Shadow02',petStrike:'S_Bow02',petBoost:'S_Buff08',pairStrike:'S_Bow05',packAttack:'S_Bow09',petGuard:'S_Buff03',hunt:'S_Bow03',stun:'S_Thunder03',teamBuff:'S_Holy05',bloodPrice:'S_Dagger02',selfAmp:'S_Fire02',aoeBleed:'S_Dagger06',consumeHeal:'S_Dagger08',regen:'S_Holy07',bigRisk:'S_Fire08'};
+ const ICON_BY_ROLE={dot:'S_Fire01',guard:'S_Buff01',spread:'S_Fire03',consume:'S_Dagger03',resource:'S_Magic02',rally:'S_Holy02',execute:'S_Sword16',control:'S_Thunder01',ultimate:'S_Magic09',slowHit:'S_Ice01',dodge:'S_Wind02',aoeSlow:'S_Ice04',shatter:'S_Earth03',heal:'S_Holy02',ward:'S_Buff03',freeze:'S_Ice07',shock:'S_Thunder01',chain:'S_Thunder04',haste:'S_Wind01',break:'E_Metal05',poison:'S_Poison01',spreadPoison:'S_Poison04',drain:'S_Shadow03',trap:'S_Earth02',interrupt:'S_Buff06',line:'S_Sword08',blind:'S_Shadow03',spreadBlind:'S_Shadow07',shadowBurst:'S_Shadow10',focus:'S_Magic02',teamEvasion:'S_Wind04',weaken:'S_Shadow02',plague:'S_Poison08',teamWard:'S_Buff04',mark:'S_Bow01',spreadMark:'S_Bow05',consumeMark:'S_Bow09',rune:'S_Magic01',elementSwitch:'S_Magic04',detonate:'S_Fire05',shieldAlly:'S_Buff03',counter:'S_Sword17',healSelf:'S_Holy03',taunt:'S_Buff05',lastStand:'S_Buff14',selfRegen:'S_Holy02',cleanse:'S_Holy04',shieldHeal:'S_Holy06',groupHeal:'S_Holy08',lowHeal:'S_Holy03',bigHeal:'S_Holy10',totem:'S_Earth02',strike:'S_Sword01',aoe:'S_Sword05',consumeTotem:'S_Earth07',echoBurst:'S_Magic05',teamHaste:'S_Wind03',delayed:'S_Magic07',multi:'S_Dagger04',setup:'S_Buff02',comboBurst:'S_Sword20',stance:'S_Buff07',selfBuff:'S_Buff02',teamRally:'S_Holy03',debuff:'S_Shadow02',petStrike:'S_Bow02',petBoost:'S_Buff08',pairStrike:'S_Bow05',packAttack:'S_Bow09',petGuard:'S_Buff03',hunt:'S_Bow03',stun:'S_Thunder03',teamBuff:'S_Holy05',bloodPrice:'S_Dagger02',selfAmp:'S_Fire02',aoeBleed:'S_Dagger06',consumeHeal:'S_Dagger06',regen:'S_Holy07',bigRisk:'S_Fire08'};
  const FX_DESC={
   atkP:v=>'Saldırı gücün +%'+(v*100).toFixed(1)+' artar.',crit:v=>'Kritik şansın +'+v.toFixed(1)+' puan artar.',critd:v=>'Kritik hasarın +%'+v.toFixed(1)+' artar.',
   dot:v=>'Yanma, zehir ve kanama hasarın +%'+(v*100).toFixed(1)+' artar.',stCh:v=>'Durum etkilerini uygulama şansın +%'+(v*100).toFixed(1)+' artar.',
@@ -194,13 +194,13 @@
    case 'dodge':set('self');s.buff=[['evade',3],['haste',1]];break;
    case 'aoe':case 'chain':case 'line':case 'ultimate':case 'ultimateFire':case 'ultimateFrost':case 'ultimateStorm':case 'ultimatePoison':
     set(role==='line'?'line':'all',role==='ultimate'||role.startsWith('ultimate')?1.65:role==='chain'?.48:role==='line'?.68:.62);
-    if(role==='chain'){s.hits=2;s.rand=1}
+    if(role==='chain'){s.hits=2;s.rand=1;st('slow',.38,2)}
     if(role==='line')s.pierce=.28;
     if(role==='ultimate'||role.startsWith('ultimate')){st(status,.58,3);s.cd=3;s.cost=Math.round((s.cost||15)*1.3)}
     break;
    case 'heal':set('ally');s.heal=.82;s.buff=[['regen',2]];break;
    case 'selfRegen':case 'regen':set('self');s.buff=[['regen',4],['defup',1]];break;
-   case 'ward':case 'shieldAlly':case 'petGuard':set('allies');s.buff=[['shield',2],['defup',2]];break;
+   case 'ward':case 'teamWard':case 'shieldAlly':case 'petGuard':set('allies');s.buff=[['shield',2],['defup',2]];break;
    case 'haste':case 'teamHaste':case 'petBoost':set(role==='teamHaste'||role==='petBoost'?'allies':'self');s.buff=[['haste',2],['atkup',1]];break;
    case 'delayed':set('self');s.buff=[['focus',2]];s._pathMeta.echoNext=1;break;
    case 'cleanse':set('ally');s.heal=.48;s.cure=1;break;
@@ -310,7 +310,7 @@
    line:'Aynı hizada duran düşmanları delen bir mızrak hattı oluşturur.',
    weaken:'Hedefin saldırı ve savunmasını 3 tur düşürür.',
    mark:'Hedefi işaretler ve savunmasını 3 tur azaltır; takip saldırısı işareti kullanabilir.',
-   rune:'Hedefe element rünü işler; aynı hedefteki rün tüketen yetenek ek hasar verir.',
+   rune:'Üç tur süren element mührü bırakır; Rün Patlaması bu mührü tüketip ek hasar verir.',
    elementSwitch:'Bir sonraki element saldırının gücünü hazırlar; kaynak kaybetmeden element değiştirirsin.',
    counter:'Kendine kalkan ve savunma verir; sıradaki darbeye karşılık hazırlarsın.',
    healSelf:'Kendini iyileştirir ve 2 tur yenilenme başlatırsın.',
@@ -497,20 +497,44 @@
  // Existing skills with placeholder-sized descriptions receive a concise, mechanic-aware explanation.
  function improveDescription(s){
   if(!s||!s.d)return;
-  const generic=/^(Ateş hasarı|Buz hasarı|Şimşek hasarı|Toprak hasarı|Rüzgâr hasarı|Kutsal hasar|Yüksek kritik\.?|Zehirler\.?|Sersemletme şansı\.?|Kötü etkileri siler\.?|Düşük hasar\.?|Büyük darbe\.?|Can çalar\.?|Yakar\.?|Ucuz .+\.?)$/i;
-  if(s.d.length>88||!generic.test(s.d.trim()))return;
-  const e=ELEMENT_NAME[s.el]||'fiziksel',t=(s.st||[]).map(x=>STATUS_NAME[x[0]]||x[0]).filter(Boolean);
-  let base=s.pow>0?(s.tgt==='all'?'Tüm düşmanlara ':s.tgt==='line'?'Aynı hattaki hedeflere ':'Tek hedefe ')+e+' hasarı verir.':'';
-  if(s.hits)base+=' '+s.hits+' vuruş yapar.';
-  if(s.heal)base+=' '+(s.tgt==='allies'?'Takımı':s.tgt==='self'?'Kendini':'Bir müttefiği')+' iyileştirir.';
-  if(s.drain)base+=' Verdiği hasarın %40 kadarını canına dönüştürür.';
-  if(s.buff)base+=' '+s.buff.map(x=>({atkup:'saldırı gücü',defup:'savunma',shield:'kalkan',regen:'yenilenme',haste:'hız',evade:'kaçınma',critup:'kritik',focus:'odak',taunt:'kışkırtma'}[x[0]]||x[0])+' sağlar.').join(' ');
-  if(t.length)base+=' '+t.join(' ve ')+' etkisi uygular.';
-  if(s.st&&s.st.length)base+=' Süre: '+Math.max(...s.st.map(x=>x[2]||1))+' tur.';
-  if(s.exec)base+=' Canı %'+Math.round(s.exec*100)+' altındaki hedefe ek hasar verir.';
-  if(s.bonus)base+=' '+STATUS_NAME[s.bonus[0]]+' taşıyan hedefe daha güçlü vurur.';
-  if(s.scan)base='Düşmanın element zayıflıklarını açığa çıkarır; sonraki saldırılarda doğru elementi seçmeni sağlar.';
-  s.d=base.trim().slice(0,150);
+  const original=String(s.d).trim();
+  if(original.length>68)return;
+  const element=ELEMENT_NAME[s.el]||'fiziksel';
+  const target=s.tgt==='all'?'Tüm düşmanlara':s.tgt==='allies'?'Tüm takıma':s.tgt==='self'?'Kendine':s.tgt==='ally'?'Bir müttefiğe':s.tgt==='dead'?'Düşen bir müttefiğe':s.tgt==='line'?'Aynı hizada duran düşmanlara':'Tek hedefe';
+  const parts=[];
+  if(s.scan)parts.push('Düşmanın element zayıflıklarını açığa çıkarır; sonraki saldırıda doğru elementi seçmeni sağlar.');
+  else {
+   if(s.pow>0){
+    if(s.hits)parts.push(target+' '+s.hits+' hızlı '+element+' vuruşu yapar.');
+    else parts.push(target+' '+element+' hasarı verir.');
+   }
+   if(s.heal)parts.push(target+' kayıp canı yeniler.');
+   if(s.revive)parts.push('Düşen müttefiği '+Math.round(s.revive*100)+'% canla diriltir.');
+   if(s.mpgain)parts.push('Maksimum kaynağının %'+Math.round(s.mpgain*100)+' kadarını yeniler.');
+   if(s.drain)parts.push('Verdiği hasarın %40 kadarını canına çevirir.');
+   if(s.buff&&s.buff.length){
+    const buffNames={atkup:'saldırı gücü',defup:'savunma',shield:'kalkan',regen:'yenilenme',haste:'hız',evade:'kaçınma',critup:'kritik',focus:'odak',taunt:'kışkırtma',pen:'zırh delme',aoeup:'alan hasarı'};
+    const names=s.buff.map(x=>buffNames[x[0]]||x[0]);
+    parts.push((s.tgt==='self'?'Kendine ':s.tgt==='allies'?'Takıma ':'Hedefe ')+names.join(', ')+' kazandırır.');
+   }
+   if(s.st&&s.st.length){
+    const statusLines=s.st.map(x=>{
+     const n=STATUS_NAME[x[0]]||x[0],chance=Math.round((x[1]||0)*100),duration=x[2]||1;
+     return chance>=95?duration+' tur '+n: '%'+chance+' şansla '+duration+' tur '+n;
+    });
+    parts.push(statusLines.join(' ve ')+' uygular.');
+   }
+   if(s.cure)parts.push('Bir kötü etkiyi temizler.');
+   if(s.exec)parts.push('Canı %'+Math.round(s.exec*100)+' altındaki hedefe ek hasar verir.');
+   if(s.bonus)parts.push((STATUS_NAME[s.bonus[0]]||s.bonus[0])+' taşıyan hedefe daha sert vurur.');
+   if(s.det)parts.push((STATUS_NAME[s.det[0]]||s.det[0])+' etkisini tüketerek ek hasar verir.');
+   if(s.critB)parts.push('Kritik şansına +'+s.critB+' puan ekler.');
+   if(s.call)parts.push('Savaş alanına yardımcı yaratık çağırır.');
+   if(s.charge)parts.push('Güç toplar; sonraki turda ağır saldırı yapar.');
+  }
+  if(!parts.length)return;
+  s.d=parts.join(' ').replace(/\s+/g,' ').trim();
+  if(s.d.length>148)s.d=s.d.slice(0,145).replace(/\s+\S*$/,'')+'…';
  }
  for(const cls of Object.keys(CLS))for(const s of SK[cls]||[])improveDescription(s);
  // Every class's first two abilities are available early and use a role-specific mechanic.
