@@ -337,14 +337,19 @@ function openChest(c){
  const p=G.p;if(p.opened.includes(c.id))return;
  p.opened.push(c.id);for(const id in p.q){const q=QS[id];if(q.kind==='chest'&&q.z===G.zi&&p.q[id].n<q.n)p.q[id].n++}renderTracker();
  if(c.mimic){toast('Bu bir Mimik!');const e=makeMapEnemy('mimic',c.x,c.y,G.Z.lv[1]+1,false);G.enemies.push(e);startBattle(e,'enemy');return}
- sfx('open-chest');burst(c.x,c.y-14,'#ffd24a',26,220,.9,3);ring(c.x,c.y,60,'#ffd24a',.6);
- const lv=G.Z.lv[1],r=Math.random();let msg='';const gm=c.gold?2:1;
- const g=Math.round(rnd(2,4)*(8+lv*4)*gm);p.gold+=g;msg=g+' altın';sfx('gold');
- if(r<.35){const k=pick(['hp','mp','cure','rev']),n=k==='rev'?1:ri(1,2);p.pot[k]+=n;msg+=', '+n+' '+POTN[k]}
- if(Math.random()<.4*gm){const n=ri(1,2);addMat('Güçlendirme Taşı',n);msg+=', '+n+' Güçlendirme Taşı'}
- if(c.gold&&Math.random()<.25){addMat(Math.random()<.5?'Şans Tozu':'Koruma Tılsımı',1);msg+=', nadir malzeme!'}
- if(Math.random()<(c.gold?.7:.3)){const rar=rollW(c.gold?[0,50,38,10,2,0]:[50,38,10,2,0,0]),it=genItem(evLv(lv),rar,undefined,p.cls,{anyCls:true});giveItem(it);msg+=', <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>'}
- toast('Sandık: '+msg,true);saveGame();
+ sfx('open-chest');burst(c.x,c.y-14,c.rar>=3?'#c58cff':c.rar>=2?'#7fd8ff':c.rar===1?'#ffd27a':'#b69b70',26,220,.9,3);ring(c.x,c.y,60,c.rar>=2?'#8ecbff':'#ffd27a',.6);
+ const lv=G.Z.lv[1],rar=cl(c.rar==null?(c.gold?1:0):c.rar,0,3),cfg=[
+  {gold:.62,pot:.2,stone:.13,item:.07,mat:.02},
+  {gold:1.15,pot:.28,stone:.26,item:.22,mat:.08},
+  {gold:2.25,pot:.36,stone:.5,item:.62,mat:.24},
+  {gold:4.1,pot:.45,stone:.82,item:.95,mat:.58}
+ ][rar];let msg='';
+ const g=Math.round((4+lv*1.25)*rnd(1,2)*cfg.gold);p.gold+=g;msg=g+' altın';sfx('gold');
+ if(Math.random()<cfg.pot){const k=pick(['hp','mp','cure','rev']),n=k==='rev'?1:ri(1,rar>=2?3:2);p.pot[k]+=n;msg+=', '+n+' '+POTN[k]}
+ if(Math.random()<cfg.stone){const n=ri(1,rar>=3?5:rar>=2?3:2);addMat('Güçlendirme Taşı',n);msg+=', '+n+' Güçlendirme Taşı'}
+ if(Math.random()<cfg.mat){const m=rar>=2&&Math.random()<.5?'Koruma Tılsımı':'Şans Tozu';addMat(m,1);msg+=', '+m}
+ if(Math.random()<cfg.item){const pools=[[76,21,3,0,0,0],[28,52,18,2,0,0],[0,20,48,27,5,0],[0,0,15,48,32,5]],drop=rollW(pools[rar]),it=genItem(evLv(lv),drop,undefined,p.cls,{anyCls:true});giveItem(it);msg+=', <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>'}
+ toast((['Sıradan','İşlenmiş','Nadir','Destansı'][rar]+' Sandık: ')+msg,true);saveGame();
 }
 
 /* WoW tarzı algılama: seviye farkına göre menzil; gri (çok düşük) yaratıklar saldırmaz */
