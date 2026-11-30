@@ -43,10 +43,10 @@ function saveGame(){try{if(!G.p||G.scene==='title'||G.scene==='boot'||G.testFast
 /* ---- Düşman ölçekleme ---- */
 function foeStats(d,L,elite){
  const eDef=d.def*REF.def(L)*.55,early=Math.min(1,(L+3)/20);
- // Normal enemies should take roughly 3-5 focused hits; elites and rares remain tougher.
- const hp=(.85+.15*early)*d.hp*(d.boss?(L<12?.78:.82)*(1+L/150):1.5)*REF.atk(L)*dmgFactor(eDef,L)*(elite?1.65:1)*(d.rare?1.5:1)*(d.fb?3.2:1);
- // Lower per-hit damage leaves room for multi-enemy pulls without making combat trivial.
- const atk=(.6+.4*early)*(d.atk||1)*.035*(d.boss?1:1+L/260)*REF.hp(L)/dmgFactor(REF.def(L),L)*(elite?1.18:1)*(d.rare?1.1:1)*(d.fb?1.35:1)*(d.boss?(d.acts>1?.8:1):1);
+ // Regular enemies should demand focus; groups are dangerous, but not unavoidable.
+ const hp=(.9+.1*early)*d.hp*(d.boss?(L<12?3.5:4.1)*(1+L/150):3.8*(1+L/60))*REF.atk(L)*dmgFactor(eDef,L)*(elite?1.9:1)*(d.rare?1.65:1)*(d.fb?4.2:1);
+ // Restore meaningful enemy threat while keeping early multi-enemy pulls survivable with smart play.
+ const atk=(.85+.15*early)*(d.atk||1)*.062*(d.boss?1:1+L/220)*REF.hp(L)/dmgFactor(REF.def(L),L)*(elite?1.3:1)*(d.rare?1.2:1)*(d.fb?1.5:1)*(d.boss?(d.acts>1?.8:1.02):1);
  return{maxHp:Math.round(hp),atk:Math.round(atk),def:Math.round(eDef),spd:(d.spd||10)+L*.25};
 }
 function xpFor(d,L,elite,pl){let x=(d.xp||1)*need(L)/36*(elite?2.5:1)*(d.rare?6:1)*(d.fb?9:1)*(d.boss?2:1);const diff=pl-L;if(diff>5)x*=Math.max(.1,1-(diff-5)*.15);return Math.max(1,Math.round(x))}
