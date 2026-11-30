@@ -45,8 +45,8 @@ const N=Object.create(null),OLD=Object.create(null);for(const id in CTALN)if(CTA
 function passiveFx(cls,b,j){
  const stats=C[cls][7],k=stats[(b*3+j)%10],k2=stats[(b*7+j*3+1)%10],f={},seed=b*20+j,classBias=CLASSES.indexOf(cls);
  const put=(key,value)=>{if(key.startsWith('el_')){f.el=f.el||{};f.el[key.slice(3)]=value}else f[key]=value};
- const scale1=1+(j%5)*.11+(b%4)*.045+seed*.0005+classBias*.0017;
- const scale2=.45+(j%4)*.07+(b%3)*.04+seed*.0004+classBias*.0013;
+ const scale1=1+(j%5)*.11+(b%4)*.045+seed*.003+classBias*.05;
+ const scale2=.45+(j%4)*.07+(b%3)*.04+seed*.002+classBias*.04;
  put(k,+((STAT[k]||.004)*scale1).toFixed(4));
  if(k2!==k)put(k2,+((STAT[k2]||.004)*scale2).toFixed(4));
  if(cls==='bloodknight'&&j%4===0)f.life=.16+seed*.0003+classBias*.0007;
@@ -216,10 +216,11 @@ const TRAIT_EFFECTS={
 };
 
 function pnode(cls,b,j,lv){
- const c=C[cls],key=c[6][(b*2+j)%10],val=+(0.008+(j%5)*.002+(b%4)*.001).toFixed(3),fx=passiveFx(cls,b,j),mode=(MODE_BY_STYLE[cls]||{})[c[5][b]]||'combo',pool=TRAIT_EFFECTS[mode]||TRAIT_EFFECTS.combo,tr=j<3?Object.assign({},pool[j]):null,title=c[4][b];
- return{id:'csn_'+cls+'_p'+b+'_'+j,kind:'pas',n:c[0]+' · '+title+' · '+PFX[j],lv,max:1,tier:lv,pos:b*40+j*2+1,req:0,b:'constellation',cls,theme:b,order:j*2+1,d:(TRAIT[key]||'Sınıf ustalığını geliştirir.')+' '+VTEXT[j%10],fx,_reforgeFx:fx,_reforgeTrait:tr,passive:{key,value:val,desc:TRAIT[key]||'Sınıf ustalığını geliştirir.'}}
+ const c=C[cls],key=c[6][(b*2+j)%10],fx=passiveFx(cls,b,j),mode=(MODE_BY_STYLE[cls]||{})[c[5][b]]||'combo',pool=TRAIT_EFFECTS[mode]||TRAIT_EFFECTS.combo,base=Object.assign({},pool[(j+Math.floor(b/3))%3]),seed=b*20+j,classBias=CLASSES.indexOf(cls);
+ base.value=(base.key==='statusDuration'||base.key==='totemDuration') ? 0.05+seed*.00005+classBias*.0015 : 0.0012+seed*.000002+classBias*.00015;
+ const tr=base,title=c[4][b],traitDesc=tr.desc||TRAIT[key]||'Sınıf ustalığını geliştirir.';
+ return{id:'csn_'+cls+'_p'+b+'_'+j,kind:'pas',n:c[0]+' · '+title+' · '+PFX[j],lv,max:1,tier:lv,pos:b*40+j*2+1,req:0,b:'constellation',cls,theme:b,order:j*2+1,d:traitDesc+' '+(TRAIT[key]||'Sınıf ustalığını geliştirir.')+' '+VTEXT[j%10],fx,_reforgeFx:fx,_reforgeTrait:tr,passive:{key:tr.key,value:tr.value,desc:traitDesc}}
 }
-
 function anode(cls,b,j,lv){const s=skill(cls,b,j,lv);SKX[s.id]=s;return{id:'csn_'+cls+'_a'+b+'_'+j,kind:'act',act:s.id,n:s.n,lv,max:1,tier:lv,pos:b*40+j*2,req:0,b:'constellation',cls,theme:b,order:j*2,d:s.d,big:j===9||j===19,free:(b===0&&j===0)||(b===1&&j===0)}}
 const counts={};
 function build(cls){
