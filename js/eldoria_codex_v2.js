@@ -6,7 +6,7 @@
  const LEVELS_ACTIVE=[[1,11,33,67],[3,14,37,71],[5,17,41,75],[7,20,45,79],[9,23,49,83],[11,26,53,87]];
  const LEVELS_PASSIVE=[[2,26,55],[4,30,60],[6,34,65],[8,38,70],[10,42,75],[12,46,80]];
  const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
- const W=5600,H=3600,CX=2800,CY=1800;
+ const W=4200,H=3100,CX=2100,CY=1850;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clone=o=>JSON.parse(JSON.stringify(o));
@@ -66,14 +66,14 @@
   for(const n of nodes){NODE_INDEX[n.id]=n}
  }
  // Tree geometry — branches spiral around a clear, gently bending central route.
- function branchAnchor(bi){return{x:460+bi*655,y:CY+Math.sin(bi*.78)*475+Math.cos(bi*1.13)*95}}
+ function branchAnchor(bi){return{x:360+bi*675,y:CY+Math.sin(bi*.78)*340+Math.cos(bi*1.13)*80}}
  function nodePoint(n){
   const a=branchAnchor(n.branch),slot=n.slot,pass=n.kind==='pas';
   const k=n.kind==='act'?slot:slot+.48;
   const base=-1.72+n.branch*.88;
   const angle=base+k*.92+(n.branch%2?-.08:.08);
-  const radius=92+k*68+(pass?18:0);
-  const sway=Math.sin((k+1)*1.2+n.branch*.8)*36;
+  const radius=78+k*54+(pass?15:0);
+  const sway=Math.sin((k+1)*1.2+n.branch*.8)*28;
   return{x:Math.round(a.x+Math.cos(angle)*radius+slot*28),y:Math.round(a.y+Math.sin(angle)*radius+sway)};
  }
  for(const cls of CLASSES)for(const n of T9[cls][0].nodes){const q=nodePoint(n);n.x=q.x;n.y=q.y}
@@ -188,7 +188,7 @@
  restorePlayer=function(o){const p=oldRestore.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
  if(G&&G.p&&SK[G.p.cls])ensure(G.p);
  function view(){
-  if(!G.edView)G.edView={s:.48,x:0,y:0,ready:false};
+  if(!G.edView)G.edView={s:.21,x:0,y:0,ready:false};
   return G.edView;
  }
  function placeMap(){
@@ -200,14 +200,16 @@
   const nodes=T9[p.cls][0].nodes,edges=[];
   const anchors=ELDORIA_SKILL_CATALOG[p.cls].branches.map((b,i)=>branchAnchor(i));
   let trunk='';for(let i=0;i<anchors.length;i++){if(i===0)trunk+='M '+anchors[i].x+' '+anchors[i].y;else{const a=anchors[i-1],b=anchors[i],midX=(a.x+b.x)/2,midY=(a.y+b.y)/2+(i%2?100:-100);trunk+=' Q '+midX+' '+midY+' '+b.x+' '+b.y}}
-  edges.push('<path class="ed-spine" d="'+trunk+'"/>');
+  edges.push('<path class="ed-spine" d="'+trunk+'"/>');edges.push('<path class="ed-spine ed-rootline" d="M '+CX+' 470 Q '+(CX+100)+' 1050 '+CX+' '+CY+'"/>');
   for(const n of nodes)for(const id of n.parents||[]){const q=NODE_INDEX[id];if(!q)continue;edges.push('<path class="ed-edge'+(n.kind==='pas'?' passive-link':'')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" d="'+edgePath(q,n,.13)+'"/>')}
   for(let i=0;i<anchors.length;i++){const a=anchors[i],b=ELDORIA_SKILL_CATALOG[p.cls].branches[i];edges.push('<g class="ed-branch-label"><rect x="'+(a.x-75)+'" y="'+(a.y-26)+'" width="150" height="28"/><text x="'+a.x+'" y="'+(a.y-7)+'" text-anchor="middle">'+esc2(b.n)+'</text></g>')}
-  let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><pattern id="edStone" width="48" height="40" patternUnits="userSpaceOnUse"><path d="M0 10h18v8h12v-8h18M8 30h18v-8h14v8h8" fill="none" stroke="rgba(201,185,151,.10)" stroke-width="2"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="url(#edStone)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-82)+'px;top:'+(CY-60)+'px"><span>ELDORIA</span><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</b><small>USTALIK MÜHRÜ</small></div>';
+  let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><pattern id="edStone" width="48" height="40" patternUnits="userSpaceOnUse"><path d="M0 10h18v8h12v-8h18M8 30h18v-8h14v8h8" fill="none" stroke="rgba(201,185,151,.10)" stroke-width="2"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="url(#edStone)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-82)+'px;top:350px"><span>ELDORIA</span><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</b><small>USTALIK MÜHRÜ</small></div>';
   for(const n of nodes){
    const rank=p.tal[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
    const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
-   const symbol=active?(ELDORIA_SKILL_CATALOG[p.cls].branches[n.branch].symbol||ELDORIA_SKILL_CATALOG[p.cls].icon):'✧';
+   const family=ELDORIA_SKILL_CATALOG[p.cls].branches[n.branch].family;
+   const glyphs={steel:['⚒','▣','✧','♜'],blood:['◉','⌁','✹','♥'],ward:['▤','⌑','⬡','⛨'],shadow:['◈','⌁','✦','◉'],spirit:['✧','☼','◌','♧'],fire:['♨','☄','✹','✦'],frost:['❄','◇','✧','❅'],storm:['ϟ','⌁','⚡','✦'],rune:['⌘','◇','✧','⌬'],echo:['◷','◌','⌁','✧'],root:['♧','❧','◆','✿'],venom:['☠','⚗','◉','✹'],wind:['≋','➶','⌁','✧'],water:['◉','≈','✧','♧'],earth:['◆','▣','⬟','✹']};
+   const symbol=active?(glyphs[family]||[ELDORIA_SKILL_CATALOG[p.cls].icon])[n.slot]||ELDORIA_SKILL_CATALOG[p.cls].icon:'✧';
    h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch:'+ELDORIA_SKILL_CATALOG[p.cls].color+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span>'+esc2(symbol)+'</span><i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
   }
   return h+'</div>';
@@ -230,7 +232,7 @@
  }
  function bind(){
   const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap||vp._edBound)return;vp._edBound=true;
-  const preview=$('edPreview'),pinned=$('edPinned'),V=view();let drag=null,hoverId=null;
+  const preview=$('edPreview'),pinned=$('edPinned'),V=view();if(!V.ready){V.x=vp.clientWidth/2-CX*V.s;V.y=vp.clientHeight/2-CY*V.s;V.ready=true}wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';let drag=null,hoverId=null;
   const showPreview=node=>{
    const id=node&&node.dataset.node,n=NODE_INDEX[id];if(!n||id===G.edPinned||!preview)return;
    hoverId=id;preview.innerHTML=tooltip(n,false);preview.hidden=false;preview.style.visibility='hidden';repositionCard(preview,node,vp);preview.style.visibility='visible';
