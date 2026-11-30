@@ -281,7 +281,7 @@
   venom:{impact:'toxin_crack',projectile:'venom_dart',chain:'spore_chain',whirl:'toxic_mist',blast:'volatile',siphon:'venom_leech',precision:'weak_blood'},
   water:{impact:'steam',projectile:'healing_drop',chain:'water_chain',whirl:'tidal_ring',blast:'cleanse_wave',siphon:'water_mana',precision:'pressure'}
  };
- function comboReaction(u,t,skill,field){
+ async function comboReaction(u,t,skill,field){
   const ed=skill._eldoria,rx=(REACTIONS[field.family]||{})[ed.finisher];if(!rx)return false;
   const p=G.p,base=Math.max(1,Math.round(u.atk*(.12+(field.stacks||1)*.045)));
   const doDamage=async(factor=1)=>{if(t.alive)await dealRaw(t,Math.max(1,Math.round(base*factor)),'#b9e5da','Kombo')};
@@ -289,7 +289,7 @@
    case'flare':await doDamage(1.35);applySt(t,{st:[['burn',.35,2]]},u);break;
    case'spread_burn':await doDamage(.7);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,2))applySt(x,{st:[['burn',.35,2]]},u);break;
    case'ember_chain':await doDamage(1);applySt(t,{st:[['burn',.45,2]]},u);break;
-   case'ash_ring':for(const x of (G.bt.foes||[]).filter(q=>q.alive))await doDamage(.45);break;
+   case'ash_ring':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){if(x!==t)await dealRaw(x,Math.max(1,Math.round(base*.45)),'#c5a77e','Kül Girdabı');else await doDamage(.45)}break;
    case'cinder_burst':await doDamage(1.5);applySt(t,{st:[['burn',.5,2]]},u);break;
    case'warmth':await doDamage(.6);await healUnit(u,Math.round(base*.65));break;
    case'brand_burn':await doDamage(1.1);applySt(t,{st:[['burn',.45,3]]},u);break;
@@ -512,7 +512,6 @@
   if(ed.kind==='stance'){u._edStance={name:ed.extra.stance||ed.branch,turns:ed.extra.turns||2,branch:ed.branch};}
   if(ed.kind==='sacrifice'&&ed.extra.hpCost){const pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*ed.extra.hpCost));u.hp-=pay;u._edBloodPool=(u._edBloodPool||0)+pay;popup(u,'-'+pay,'#c65b70',15)}
   if(ed.kind==='resource'){u.mp=Math.min(u.maxMp,u.mp+(ed.extra.amount||5));}
-  if(ed.kind==='special')await runSpecial(u,spec,targets);
   if(spec._eldoria.extra&&spec._eldoria.extra.op)await runSpecial(u,spec,targets);
   const last=u._edLastBranch;if(last&&last!==ed.branch){u._edFlowBranches=Math.min(5,(u._edFlowBranches||0)+1);triggerPassives(u,'on_cross_branch',{target:targets[0],skill:spec})}else if(last===ed.branch)u._edFlowBranches=0;
   u._edLastBranch=ed.branch;u._edLastSkill=spec.id;
