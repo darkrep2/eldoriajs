@@ -260,11 +260,11 @@
   let h='<div class="t9d" style="--tc:'+B.c+'"><div class="t9dh"><div class="t9di '+N.kind+'">'+t9Ico(N,56)+'</div><div><small>'+(s?'Aktif Yetenek':'Pasif')+(N.awk?' · Uyanış':'')+'</small><h4>'+N.n+'</h4><span class="mt">'+B.n+' · Seviye '+N.lv+'</span></div></div>';
   if(s){
    h+='<p>'+s.d+'</p><div class="t9st">'+warriorDescription(s,Math.max(1,r||1))+'</div>';
-   h+='<p class="mt">Bu yetenek karakter seviyenle güçlenmez. Her talent puanı bir kademe kazandırır; her kademe hasar/iyileştirmeyi %12 artırır. Durum etkisi şansı da kademeyle yükselir.</p>';
+   h+='<p class="mt">Bu yetenek karakter seviyenle güçlenmez. Her yetenek puanı bir kademe kazandırır; her kademe hasar/iyileştirmeyi %12 artırır. Durum etkisi şansı da kademeyle yükselir.</p>';
    if(r<N.max)h+='<div class="t9next"><small>Sonraki kademe · K'+(r+1)+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
   }else h+='<p>'+N.d+'</p><p class="mt">Bu pasifi her geliştirdiğinde etkisi biraz daha artar. Karakter seviyen tek başına bu bonusu yükseltmez.</p>';
   h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
-  const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş talent puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
+  const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş yetenek puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
   h+='<div class="t9act">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+N.id+'">'+(r?'Geliştir':'Aç')+' · 1 puan</button>':'<span class="'+(st==='max'?'ok':'mt')+'">'+(why[st]||'Bu düğüm henüz açılamıyor.')+'</span>');
   if(s&&r)h+='<button class="btn sm ghost" data-act="ldo:'+s.id+'">'+(p.load.includes(s.id)?'Yuvadan çıkar':'Yuvaya koy')+'</button>';
   h+='</div></div>';return h;
@@ -276,7 +276,7 @@
   const free=talPts(p)-talSpent(p);
   let bk=G.t9b;if(!WBRANCHES.some(b=>b.k===bk))bk='arm';
   let B=WBRANCHES.find(b=>b.k===bk);G.t9b=bk;
-  let h='<div class="t9"><div class="t9top"><div class="t9pt"><b>'+free+'</b><span>boş puan</span></div><div class="t9tx mt">Her seviye <b>2 talent puanı</b> kazandırır. Aktif yeteneklerin kademesi yalnızca buraya verdiğin puanlarla yükselir; karakter seviyesi tek başına yetenek gücünü artırmaz.</div>';
+  let h='<div class="t9"><div class="t9top"><div class="t9pt"><b>'+free+'</b><span>boş yetenek puanı</span></div><div class="t9tx mt">Her seviye <b>2 yetenek puanı</b> kazandırır. Aktif yeteneklerin kademesi yalnızca buraya verdiğin puanlarla yükselir; karakter seviyesi tek başına yetenek gücünü artırmaz.</div>';
   const rc=typeof brResetCost==='function'?brResetCost(p,bk):0;
   h+='<button class="btn sm ghost" data-act="talrb:'+bk+'"'+(rc?'':' disabled')+'>'+(B.n)+' dalını sıfırla · '+fmtN(rc)+' altın</button></div>';
   h+='<div class="t9tabs">';
