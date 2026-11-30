@@ -178,7 +178,7 @@ async function perform(u,act){
   else if(it==='mp'){const v=Math.round(Math.min(t.maxMp-t.mp,t.maxMp*.5*pm));t.mp+=v;popup(t,'+'+v+' MP','#7ab0ff',19);fxAt(t,'water',.9);setMsg(u.name+': Mana İksiri');await wait(500)}
   else if(it==='cure'){for(const k of BADST)delete t.st[k];popup(t,'Arındı','#fff',16);fxAt(t,'holy',.8);setMsg(u.name+': Panzehir');await wait(500)}
   else if(it==='rev'){if(!t.alive){t.alive=true;t.hp=Math.round(t.maxHp*.5);t.anim=null;popup(t,'Dirildi!','#fff2b0',19);fxAt(t,'beam',1.2);sfx('magic-holy-1')}else{p.pot[it]++;setMsg('Etkisiz')}await wait(600)}
-  else if(it==='elixir'){for(const h of bt.heroes){if(!h.alive){h.alive=true;h.anim=null}h.hp=h.maxHp;h.mp=h.maxMp;fxAt(h,'beam',1.1)}sfx('magic-holy-1');setMsg('Kutsal Su: takım tamamen yenilendi!');await wait(800)}
+  else if(it==='elixir'){for(const h of bt.heroes){if(!h.alive){h.alive=true;h.anim=null}h.hp=h.maxHp;h.mp=h.isP&&h.cls==='warrior'?h.mp:h.maxMp;fxAt(h,'beam',1.1)}sfx('magic-holy-1');setMsg('Kutsal Su: takım tamamen yenilendi!');await wait(800)}
   return}
  let spec,label;
  if(act.kind==='attack'){spec={pow:1,el:u.attEl||'phys',tgt:'one',basic:1,hits:u.pv&&Math.random()<(u.pv.dbl||0)?2:1};label=null}
@@ -236,7 +236,7 @@ async function doSpec(u,spec,label,picked){
    if(!t.alive&&!spec.revive&&!spec.healAll)continue;
    if(spec.scan){const k=G.p.bes[t.type]||(G.p.bes[t.type]={k:0,sc:0});k.sc=1;t.scanned=1;popup(t,'Analiz!','#9ad0ff',17);fxAt(t,'wind',.9);sfx('magic-faeriefire');setMsg(t.name+' — Zayıf: '+(t.weak.map(w=>EL[w].n).join(', ')||'yok')+' | Dirençli: '+(t.res.map(w=>EL[w].n).join(', ')||'yok'),3.6);continue}
    if(spec.revive){if(!t.alive){t.alive=true;t.hp=Math.round(t.maxHp*spec.revive);t.anim=null;popup(t,'Dirildi!','#fff2b0',19);fxAt(t,'beam',1.3);sfx('magic-holy-1')}continue}
-   if(spec.healAll){if(!t.alive){t.alive=true;t.anim=null}t.hp=t.maxHp;t.mp=Math.max(t.mp,Math.round(t.maxMp*.5));for(const k of BADST)delete t.st[k];popup(t,'Tam İyileşme','#fff2b0',17);fxAt(t,'beam',1.2);continue}
+   if(spec.healAll){if(!t.alive){t.alive=true;t.anim=null}t.hp=t.maxHp;if(!(t.isP&&t.cls==='warrior'))t.mp=Math.max(t.mp,Math.round(t.maxMp*.5));for(const k of BADST)delete t.st[k];popup(t,'Tam İyileşme','#fff2b0',17);fxAt(t,'beam',1.2);continue}
    if(spec.heal&&!spec.pow){const hv=spec.heal*(u.atk*.95+u.lvl*4)*rnd(.95,1.05)*(1+((u.pv&&u.pv.heal)||0));await healUnit(t,hv);if(spec.cure)for(const k of BADST)delete t.st[k];if(spec.buff)for(const [k,d] of spec.buff)addBuff(t,k,d);continue}
    if(spec.cure)for(const k of BADST)delete t.st[k];
    if(spec.mpgain&&!spec.pow){const v=Math.round(t.maxMp*spec.mpgain);t.mp=Math.min(t.maxMp,t.mp+v);popup(t,'+'+v+' '+(t.res_n||'MP'),'#7ab0ff',17);fxAt(t,'water',.9);if(!spec.buff)continue}
@@ -352,7 +352,7 @@ function pickTarget(u){const t=G.bt.targeting;if(!validTarget(u))return;const cb
 /* ---- Bitiş ---- */
 async function finish(r){
  const bt=G.bt;await wait(300);
- for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));ref.mp=h.mp}
+ for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));ref.mp=h.isP&&h.cls==='warrior'?0:h.mp}
  const p=G.p;p.limit=Math.floor(bt.limit);G.lastRound=bt.round;
  await endBattle(r);
 }
@@ -402,7 +402,7 @@ async function endBattle(r){
 }
 function closeBattle(){const p=G.p;const rw=G.riftWon;G.riftWon=0;G.bt=null;G.scene='play';setBattleUI(false);$('pVic').classList.remove('open');G.mouse.down=false;G.mouse.hold=false;recalc(p);refreshPlayerSprite();renderTracker();music(G.Z.music);if(G.won&&!G.wonShown){G.wonShown=1;$('pWin').classList.add('open')}saveGame();if(rw&&G.rift)setTimeout(riftAfterWin,G.testFast?0:300)}
 function respawn(){
- const p=G.p;if(G.rift)riftEnd(true);$('pDead').classList.remove('open');p.gold=Math.floor(p.gold*.9);p.hp=Math.round(p.maxHp*.5);p.mp=p.cls==='warrior'?0:p.maxMp;
+ const p=G.p;if(G.rift)riftEnd(true);$('pDead').classList.remove('open');p.gold=Math.floor(p.gold*.9);p.hp=Math.round(p.maxHp*.5);p.mp=0;
  for(const id in p.allies){const s=allyStats(id,p.lvl);Object.assign(p.allies[id],{hp:Math.round(s.maxHp*.5),mp:s.maxMp})}
  const bt=G.bt;if(bt)for(const g of bt.foes)if(g.map)g.map.cool=6;
  G.bt=null;G.scene='play';setBattleUI(false);startTrans(G.zi,null);saveGame();
