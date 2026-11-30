@@ -410,9 +410,10 @@
    case 'elementShift':
     u.wrOldElement=u.wrOldElement||u.attEl;u.attEl=wr.el||'earth';u.wrElementT=wr.turns||3;wpEvent(u,'onElementShift',{});
     break;
-   case 'duel':
-    if(target){u.wrDuelTarget=target;u.wrDuelT=wr.turns||3}
-    break;
+   case 'duel':{
+    const duelTarget=target===u||!target||target.side==='p'?pick(G.bt.foes.filter(x=>x.alive)):target;
+    if(duelTarget){u.wrDuelTarget=duelTarget;u.wrDuelT=wr.turns||3}
+    break}
    case 'feint':
     u.wrNextPow=(u.wrNextPow||0)+(wr.power||.2);
     break;
