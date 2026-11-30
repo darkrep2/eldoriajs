@@ -258,19 +258,19 @@
  }
  function migrateWarriorBranches(){
   const tree=T9.warrior;if(!tree)return;
-  const old=tree.filter(b=>b.k==='paladin'||b.k==='berserker');
+  const old=tree.filter(b=>['paladin','berserker'].includes(b.sub||String(b.k||'').replace(/^sub_/,'')));
   if(!old.length)return;
   const targets={banner:['pa1','pa3','pa4','pa6','aw_paladin0'],bulwark:['pa2','pa5','aw_paladin1'],blood:['be1','be2','be4','be5','aw_berserker1'],gladiator:['be3','be6','aw_berserker0']};
   for(const B of old)for(const N of B.nodes||[]){
-   let destKey='banner';
+   const legacy=B.sub||String(B.k||'').replace(/^sub_/,'');
+   let destKey=legacy==='paladin'?'banner':'blood';
    if(N.act){for(const k in targets)if(targets[k].includes(N.act)){destKey=k;break}}
-   else destKey=B.k==='paladin'?'banner':'blood';
    const dest=tree.find(x=>x.k===destKey);if(!dest)continue;
    N.b=dest.k;N.cls='warrior';N.sub=undefined;N.awk=false;N.req=Math.min(N.req||0,20);
    if(N.act&&SKX[N.act]){SKX[N.act].group='base';SKX[N.act].lv=Math.max(LEVELS[0],Math.min(LEVELS[8],SKX[N.act].lv||30))}
    dest.nodes.push(N);CTALN[N.id]=N;
   }
-  for(let i=tree.length-1;i>=0;i--)if(tree[i].k==='paladin'||tree[i].k==='berserker')tree.splice(i,1);
+  for(let i=tree.length-1;i>=0;i--)if(['paladin','berserker'].includes(tree[i].sub||String(tree[i].k||'').replace(/^sub_/,'')))tree.splice(i,1);
   for(const B of tree){B.tiers=[...new Set(B.nodes.map(n=>n.tier||0))].sort((a,b)=>a-b);B.nodes.sort((a,b)=>(a.tier||0)-(b.tier||0)||a.lv-b.lv)}
  }
  migrateWarriorBranches();
