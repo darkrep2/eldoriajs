@@ -23,10 +23,7 @@ DROPT.rareX=[0,0,55,40,5,0];
 /* ---------- 3) ZORLUK ---------- */
 {const _nf=newFoe0;newFoe0=function(type,lvl,elite,added){const f=_nf.apply(this,arguments);if(!f)return f;const z=G.zi||0,hm=z<1?1.15:z<4?1.35:1.5,am=z<1?1.05:z<4?1.18:1.28;
  f.maxHp=Math.round(f.maxHp*hm);f.hp=f.maxHp;f.atk=Math.round(f.atk*am);f.def=Math.round(f.def*(z<2?1.05:1.15));if(elite){f.crit+=6}if(z>=3&&!f.boss)f.crit+=4;return f}}
-// alışma: aynı yeteneği art arda kullanınca düşman o saldırıya alışır (hasar azalır), başka yeteneğe geçince unutur
-{const _ch=calcHit;calcHit=function(a,t,spec,el){const r=_ch.apply(this,arguments);try{if(r&&!r.miss&&r.d>0&&a.side==='p'&&t.side==='e'&&spec&&spec.pow>0){t._ad=t._ad||{};const key=spec.id||spec.n||el||'atk',c=t._ad[key]||0;
- if(c>0){r.d=Math.max(1,Math.round(r.d*Math.max(.5,1-.14*c)));if(c===2&&!t._adMsg){t._adMsg=1;popup(t,'Alıştı!','#c8b8ff',16)}}
- for(const k in t._ad)if(k!==key)t._ad[k]=Math.max(0,t._ad[k]-1);t._ad[key]=c+1}}catch(e){}return r}}
+// Yetenek alışma sistemi kaldırıldı; aynı komboyu tekrarlamak hasarı düşürmez.
 // öfke: elit ve bosslar canı %40'ın altına inince güçlenir
 {const _et=endTurn;endTurn=function(u){const r=_et.apply(this,arguments);try{const bt=G.bt;if(bt)for(const f of bt.foes)if(f.alive&&!f._rage&&(f.elite||f.boss||(f.d&&f.d.fb))&&f.hp<f.maxHp*.4){f._rage=1;addBuff(f,'atkup',3);addBuff(f,'haste',2);popup(f,'ÖFKELENDİ!','#ff6a4a',20);try{sfx('hiss-big',.4)}catch(e){}}}catch(e){}return r}}
 
