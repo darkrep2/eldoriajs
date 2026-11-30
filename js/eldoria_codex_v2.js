@@ -504,13 +504,14 @@
   on_heal:['on_ally_heal','on_bloom_heal','on_low_health_heal','on_foresight_heal','on_intercept_heal','on_blood_heal'],
   on_status:['on_haste_apply','on_dual_status','on_control_poison','on_slow_storm','on_stun_apply','on_pressure_element'],
   on_field:['on_field_switch','on_storm_feed','on_rune_stack','on_dual_rune','on_totem_variety','on_element_weave','on_totem_combo','on_moon_phase','on_element_cycle'],
-  on_combo:['on_combo_kill','on_boss_combo','on_branch_chain','on_three_skills','on_three_skills_same_target'],
+  on_combo:['on_combo_kill','on_boss_combo'],
+  on_cross_branch:['on_branch_chain','on_spell_weave'],
   on_dodge:['on_pre_attack_dodge','on_prey_dodge','on_feather_dodge'],
-  on_intercept:['on_block','on_guard_hit','on_damage_share','on_ally_critical','on_intervene'],
+  on_intercept:['on_block','on_guard_hit','on_damage_share','on_ally_critical','on_intervene','on_take_wound','on_intercept_heal'],
   on_cleanse:['on_poison_cleanse','on_dark_cleanse','on_frost_cleanse','on_burn_cleanse','on_spirit_cleanse'],
   on_turn:['on_wait_turn','on_life_link_turn','on_breath_cycle','on_cover_turn']
  };
- function passiveTriggerMatches(p,event,ctx){
+ function passiveTriggerMatches(u,p,event,ctx){
   if(p.trigger===event)return true;
   if(!(PASSIVE_ALIASES[event]||[]).includes(p.trigger))return false;
   const t=ctx.target,before=ctx.before||{},st=Object.assign({},before.st||{},t&&t.st||{}),field=t&&t._edFields||{};
@@ -567,7 +568,7 @@
  function triggerPassives(u,event,ctx={}){
   if(!u||!u.isP)return;
   const pass=passiveNodes(u);
-  for(const n of pass){const p=n._eldoriaPassive;if(!p||!passiveTriggerMatches(p,event,ctx))continue;passiveEffect(u,p.effect,ctx)}
+  for(const n of pass){const p=n._eldoriaPassive;if(!p||!passiveTriggerMatches(u,p,event,ctx))continue;passiveEffect(u,p.effect,ctx)}
  }
  function applyField(u,t,ed){
   if(!t||!t.alive)return;t._edFields=t._edFields||{};
@@ -578,21 +579,22 @@
  async function applyMechanic(u,spec,targets){
   const ed=spec&&spec._eldoria;if(!ed||!u||!u.isP||!G.p)return false;
   let combo=false;
-  if(ed.kind==='field'){for(const t of targets)applyField(u,t,ed)}
+  if(ed.kind==='field'){for(const t of targets){applyField(u,t,ed);const count=Object.keys(t._edFields||{}).filter(k=>t._edFields[k]).length;if(count>=2){triggerPassives(u,'on_rune_stack',{target:t,skill:spec,field:t._edFields[ed.key]});triggerPassives(u,'on_dual_rune',{target:t,skill:spec,field:t._edFields[ed.key]})}}}
   if(ed.kind==='finisher'){
    for(const t of targets){
     if(!t||!t.alive||!t._edFields)continue;
     let key=ed.consume,field=t._edFields[key];
     if(!field){key=Object.keys(t._edFields).find(k=>t._edFields[k]&&t._edFields[k].owner===u);field=key&&t._edFields[key]}
-    if(field){const f=Object.assign({},field);combo=await comboReaction(u,t,spec,f)||combo}
+    if(field){const f=Object.assign({},field);combo=await comboReaction(u,t,spec,f)||combo;triggerPassives(u,'on_rune_consume',{target:t,skill:spec,field:f});if(t.boss)triggerPassives(u,'on_boss_rune_burst',{target:t,skill:spec,field:f})}
    }
   }
   if(ed.kind==='stance'){u._edStance={name:ed.extra.stance||ed.branch,turns:ed.extra.turns||2,branch:ed.branch};}
   if(ed.kind==='sacrifice'&&ed.extra.hpCost){const pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*ed.extra.hpCost));u.hp-=pay;u._edBloodPool=(u._edBloodPool||0)+pay;popup(u,'-'+pay,'#c65b70',15)}
   if(ed.kind==='resource'){u.mp=Math.min(u.maxMp,u.mp+(ed.extra.amount||5));}
   if(spec._eldoria.extra&&spec._eldoria.extra.op)await runSpecial(u,spec,targets);
-  const last=u._edLastBranch;if(last&&last!==ed.branch){u._edFlowBranches=Math.min(5,(u._edFlowBranches||0)+1);triggerPassives(u,'on_cross_branch',{target:targets[0],skill:spec})}else if(last===ed.branch)u._edFlowBranches=0;
-  u._edLastBranch=ed.branch;u._edLastSkill=spec.id;
+  const last=u._edLastBranch,lastEl=u._edLastElement;if(spec.el==='fire'&&lastEl==='water'||spec.el==='water'&&lastEl==='fire')triggerPassives(u,'on_fire_water_combo',{target:targets[0],skill:spec});if(last&&last!==ed.branch){u._edFlowBranches=Math.min(5,(u._edFlowBranches||0)+1);triggerPassives(u,'on_cross_branch',{target:targets[0],skill:spec});triggerPassives(u,'on_branch_chain',{target:targets[0],skill:spec});if(lastEl&&lastEl!==spec.el)triggerPassives(u,'on_element_weave',{target:targets[0],skill:spec})}else if(last===ed.branch)u._edFlowBranches=0;
+  if(lastEl&&lastEl!==spec.el)triggerPassives(u,'on_field_switch',{target:targets[0],skill:spec});u._edSkillHistory=u._edSkillHistory||[];u._edSkillHistory.push({id:spec.id,branch:ed.branch,target:targets[0]&&targets[0].id});u._edSkillHistory=u._edSkillHistory.slice(-3);if(u._edSkillHistory.length===3&&new Set(u._edSkillHistory.map(x=>x.id)).size===3)triggerPassives(u,'on_three_skills',{target:targets[0],skill:spec});if(u._edSkillHistory.length===3&&u._edSkillHistory.every(x=>x.target&&x.target===u._edSkillHistory[0].target))triggerPassives(u,'on_three_skills_same_target',{target:targets[0],skill:spec});
+  u._edLastBranch=ed.branch;u._edLastSkill=spec.id;u._edLastElement=spec.el;
   triggerPassives(u,'on_skill',{target:targets[0],skill:spec});
   if(combo)triggerPassives(u,'on_combo',{target:targets[0],skill:spec});
   if(spec.pow>0)triggerPassives(u,'on_hit',{target:targets[0],skill:spec});
@@ -605,7 +607,7 @@
   if(t&&t._edForesight){d=Math.round(d*.55);delete t._edForesight;triggerPassives(t,'on_intercept',{target:t,intercept:1})}
   if(t&&t._edLeafArmor){t._edLeafArmor--;t._edStoredHeal=(t._edStoredHeal||0)+Math.round(d*.08)}
   if(t&&t._edProtectedBy&&t._edProtectedBy.turns>0&&t._edProtectedBy.guard&&t._edProtectedBy.guard.alive){
-   const g=t._edProtectedBy.guard,portion=Math.min(d,Math.round(d*t._edProtectedBy.ratio));if(portion>0){t._edProtectedBy.turns--;await oldDealRaw.apply(this,[g,portion,'#c4a6b8','Koruma']);d-=portion}
+   const g=t._edProtectedBy.guard,portion=Math.min(d,Math.round(d*t._edProtectedBy.ratio));if(portion>0){t._edProtectedBy.turns--;triggerPassives(g,'on_intercept',{target:t,intercept:1});triggerPassives(g,'on_damage_share',{target:t,intercept:1});await oldDealRaw.apply(this,[g,portion,'#c4a6b8','Koruma']);d-=portion}
   }
   if(t&&t.isP)t._edDamageTaken=(t._edDamageTaken||0)+d;
   const result=await oldDealRaw.apply(this,[t,d,col,label]);
@@ -631,16 +633,16 @@
  let ED_ACTOR=null;const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassives(ED_ACTOR,'on_heal',{target,overheal:amount>target.maxHp-before});if(target.hp/target.maxHp<.36)triggerPassives(ED_ACTOR,'on_low_health_heal',{target})}return result};
  const oldDoSpec=doSpec;
  doSpec=async function(u,spec,label,picked){
-  const priorActor=ED_ACTOR;ED_ACTOR=u;u._edHadAction=1;
+  const priorActor=ED_ACTOR;ED_ACTOR=u;u._edHadAction=1;if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
   const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
   const before=targets.map(t=>({t,alive:t.alive,hp:t.hp,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{})}));
   const res=await oldDoSpec.apply(this,arguments);
   if(u&&u.isP&&ed){
    const combo=await applyMechanic(u,spec,targets);
    const killed=before.some(x=>x.alive&&x.t.side==='e'&&!x.t.alive);
-   for(const x of before){if(x.t.hp<x.hp)triggerPassives(u,'on_hit',{target:x.t,skill:spec,before:x});if(x.alive&&!x.t.alive){triggerPassives(u,'on_kill',{target:x.t,skill:spec,before:x});if(x.st.burn)triggerPassives(u,'on_burn_kill',{target:x.t,skill:spec,before:x});if(x.st.bleed)triggerPassives(u,'on_bleed_kill',{target:x.t,skill:spec,before:x});if(x.fields.prey_mark||x.fields.deadeye_mark)triggerPassives(u,'on_mark_kill',{target:x.t,skill:spec,before:x})}}
+   for(const x of before){if(x.t.hp<x.hp)triggerPassives(u,'on_hit',{target:x.t,skill:spec,before:x});if(x.alive&&!x.t.alive){triggerPassives(u,'on_kill',{target:x.t,skill:spec,before:x});if(x.st.burn)triggerPassives(u,'on_burn_kill',{target:x.t,skill:spec,before:x});if(x.st.poison)triggerPassives(u,'on_poison_kill',{target:x.t,skill:spec,before:x});if(x.st.bleed)triggerPassives(u,'on_bleed_kill',{target:x.t,skill:spec,before:x});if(x.fields.prey_mark||x.fields.deadeye_mark)triggerPassives(u,'on_mark_kill',{target:x.t,skill:spec,before:x})}}
    if(killed)triggerPassives(u,'on_kill',{targets:before.map(x=>x.t),skill:spec});
-   if(spec.st&&spec.st.length)triggerPassives(u,'on_status',{targets,skill:spec});
+   if(spec.st&&spec.st.length){triggerPassives(u,'on_status',{targets,skill:spec});for(const x of targets){if(x.st&&x.st.stun&&x.boss)triggerPassives(u,'on_boss_stun',{target:x,skill:spec});if(x.st&&x.st.poison&&spec.st.some(a=>a[0]==='slow'||a[0]==='stun'))triggerPassives(u,'on_control_poison',{target:x,skill:spec})}}
    if(u._edFreeNext&&u._edFreeNext>0){u._edFreeNext=0;u._edNextCostFree=1}
    if(u._edEchoNext&&spec.pow>0&&!spec._edEchoCopy){u._edEchoNext=0;const echo=Object.assign({},spec,{_edEchoCopy:1,_eldoria:null,pow:spec.pow*.35,st:null,buff:null,cost:0});await oldDoSpec.apply(this,[u,echo,spec.n+' · Yankı',picked])}
   }
