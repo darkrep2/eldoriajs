@@ -262,7 +262,7 @@
   const out=[];for(const k in N.fx||{}){
    const v=N.fx[k],L=labels[k];if(!L)continue;
    const per=frac.has(k)?v*100:v,total=per*(rank||0),unit=k==='spd'?'':'%';
-   out.push(L[0]+' +'+per.toFixed(2).replace(/\\.?0+$/,'')+unit+'/kademe'+((rank||0)?' · şu an +'+total.toFixed(2).replace(/\\.?0+$/,'')+unit:''));
+   out.push(L[0]+' +'+per.toFixed(2).replace(/\.?0+$/,'')+unit+'/kademe'+((rank||0)?' · şu an +'+total.toFixed(2).replace(/\.?0+$/,'')+unit:''));
   }
   return out.join(' · ');
  }
