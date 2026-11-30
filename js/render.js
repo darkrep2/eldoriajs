@@ -245,18 +245,7 @@ function drawBattle(c){
   c.globalAlpha=1;
   if(u.alive)drawStatusFx(c,u,x,y,unitH(u));
   if(u.alive){
-   // durumlar
-   const ks=Object.keys(u.st),top=y-unitH(u)-(u.side==='e'?30:18);ks.forEach((s,i)=>{const sx=x-(ks.length-1)*11+i*22;c.fillStyle=ST[s].c;c.beginPath();c.arc(sx,top,9,0,TAU);c.fill();c.strokeStyle='#000';c.lineWidth=1.5;c.stroke();label(c,ST[s].n.slice(0,2),sx,top+4,'#111',9,'bold ')});
-   const tags=[];
-   if(u.wrMark>0&&u.wrMarkT>0)tags.push(['İŞ'+u.wrMark,'#e7b45e']);
-   if(u.wrExposeT>0)tags.push(['AÇIK','#ff8c72']);
-   if(u.wrRune&&u.wrRuneT>0)tags.push(['RÜN',EL[u.wrRune.el]?EL[u.wrRune.el].c:'#8edfff']);
-   if(u.wrTrapT>0)tags.push(['TUZAK','#a7d37d']);
-   if(u.wrStanceT>0)tags.push([u.wrStance==='guard'?'SİPER':u.wrStance==='blood'?'KAN':'AKIŞ','#c8c0f0']);
-   if(u.wrGuardCharges>0)tags.push(['KALKAN','#9bdcff']);
-   if(u.wrDuelT>0)tags.push(['DÜELLO','#f2c27b']);
-   tags.slice(0,4).forEach((q,i)=>{const tx=x+(i-(Math.min(4,tags.length)-1)/2)*36,ty=top-17;c.fillStyle='rgba(9,14,22,.88)';c.fillRect(tx-16,ty-8,32,15);c.strokeStyle=q[1];c.lineWidth=1;c.strokeRect(tx-16,ty-8,32,15);label(c,q[0],tx,ty+3,q[1],8,'bold ')});
-
+   // Durumlar ve sınıf mekanikleri, atlas ikonları olarak class_paths.js tarafından çizilir.
    if(u.side==='e'){const w=cl(monW(u.d,u.sc)*.8,90,200),by=y-unitH(u)-14,bx=x-w/2;c.fillStyle='rgba(0,0,0,.7)';c.fillRect(bx-2,by-2,w+4,10);const f=u.hp/u.maxHp;c.fillStyle=u.boss?'#e0502a':u.elite?'#d8a830':'#c8453d';c.fillRect(bx,by,w*f,6);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(bx,by,w*f,2);
     if(u.shd>0){c.fillStyle='rgba(138,200,255,.9)';c.fillRect(bx,by+7,w*u.shd/u.shdMax,4);c.save();c.globalAlpha=.18+Math.sin(G.t*4)*.05;c.strokeStyle='#8ac8ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-unitH(u)*.45,Math.max(40,w*.5),unitH(u)*.55,0,0,TAU);c.stroke();c.fillStyle='#8ac8ff';c.globalAlpha=.07;c.fill();c.restore()}
     if(u.charging){c.save();c.globalAlpha=.5+Math.sin(G.t*10)*.3;c.strokeStyle='#ff5a4a';c.lineWidth=4;c.beginPath();c.ellipse(x,y-4,w*.55,16,0,0,TAU);c.stroke();c.restore();label(c,'⚠ GÜÇ TOPLUYOR',x,by-22,'#ff5a4a',13,'bold ')}
@@ -338,8 +327,8 @@ function drawStatusFx(c,u,x,y,h){
   if(Math.floor(t*6)%5===0){c.fillStyle='#fff';c.fillRect(x+Math.sin(t*3)*h*.2,y-h*.6,3,3)}}
  if(st.poison){c.globalAlpha=.8;for(let i=0;i<6;i++){const k=(t*.7+i*.17)%1,bx=x+Math.sin(ph+i*1.7)*h*.25,by=y-h*.2-k*h*.8,r=2+((i*7)%4);c.fillStyle='rgba(120,230,80,'+(1-k)*.8+')';c.beginPath();c.arc(bx,by,r,0,TAU);c.fill();c.strokeStyle='rgba(220,255,200,'+(1-k)*.7+')';c.lineWidth=1;c.stroke()}}
  if(st.bleed){c.fillStyle='#d01818';for(let i=0;i<4;i++){const k=(t*1.3+i*.25)%1;c.globalAlpha=1-k;c.beginPath();c.ellipse(x+Math.sin(ph+i*2)*h*.2,y-h*.6+k*h*.55,2.2,3.5,0,0,TAU);c.fill()}}
- if(st.stun){c.globalAlpha=1;for(let i=0;i<3;i++){const a=t*4+i*TAU/3,sx=x+Math.cos(a)*22,sy=y-h-8+Math.sin(a)*7;c.fillStyle='#ffe24a';c.font='bold 18px "Alegreya Sans",sans-serif';c.textAlign='center';c.fillText('★',sx,sy)}}
- if(st.sleep){c.font='900 16px "Cinzel",serif';c.textAlign='center';for(let i=0;i<3;i++){const k=(t*.5+i/3)%1;c.globalAlpha=1-k;c.fillStyle='#bfc8ff';c.fillText('z',x+14+k*18,y-h-4-k*30)}}
+ if(st.stun){c.globalCompositeOperation='lighter';c.globalAlpha=.9;for(let i=0;i<3;i++){const a=t*4+i*TAU/3,sx=x+Math.cos(a)*22,sy=y-h-8+Math.sin(a)*7;c.fillStyle='#ffe24a';c.beginPath();c.moveTo(sx,sy-5);c.lineTo(sx+3,sy);c.lineTo(sx,sy+5);c.lineTo(sx-3,sy);c.closePath();c.fill()}c.globalCompositeOperation='source-over'}
+ if(st.sleep){for(let i=0;i<3;i++){const k=(t*.5+i/3)%1;c.globalAlpha=1-k;c.strokeStyle='#bfc8ff';c.lineWidth=1.5;c.beginPath();c.arc(x+14+k*18,y-h-4-k*30,2+k*3,0,TAU);c.stroke()}}
  if(st.blind){c.globalAlpha=.7;c.fillStyle='#202028';for(let i=0;i<4;i++){c.beginPath();c.arc(x-12+i*8+Math.sin(t*3+i)*2,y-h*.82,7,0,TAU);c.fill()}}
  if(st.regen){c.globalAlpha=.9;c.fillStyle='#6cf08a';c.font='bold 14px "Alegreya Sans",sans-serif';c.textAlign='center';for(let i=0;i<3;i++){const k=(t*.6+i/3)%1;c.globalAlpha=1-k;c.fillText('+',x+Math.sin(i*2.1)*h*.25,y-h*.2-k*h*.7)}}
  if(st.atkup){c.globalAlpha=.8;c.strokeStyle='#ff8a3a';c.lineWidth=2.5;for(let i=0;i<2;i++){const k=(t*1.2+i*.5)%1,yy=y-k*h*.6;c.globalAlpha=1-k;c.beginPath();c.moveTo(x-h*.3,yy+8);c.lineTo(x-h*.3+6,yy);c.lineTo(x-h*.3+12,yy+8);c.stroke()}}
