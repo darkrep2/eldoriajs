@@ -210,6 +210,7 @@
     break;
    case 'resource':set('self');s.mpgain=.18;s.buff=[['focus',2]];break;
    case 'rally':case 'teamBuff':case 'teamRally':set('allies');s.buff=[['atkup',2],['defup',1]];break;
+   case 'teamWard':set('allies');s.buff=[['shield',2],['defup',2]];break;
    case 'execute':set('one',1.55);s.exec=.30;s.critB=12;s.bonus=[status,1.22];break;
    case 'control':case 'freeze':case 'stun':set('one',.62);s.st=role==='freeze'?[['slow',.8,3],['freeze',.18,1]]:[['stun',.24,1],['slow',.4,2]];break;
    case 'slowHit':break;
@@ -233,6 +234,7 @@
    case 'slowHit':set('one',.88);st('slow',.78,3);break;
    case 'shock':set('one',1.0);st('stun',.2,1);break;
    case 'weaken':case 'debuff':set(role==='debuff'?'all':'one',role==='debuff'?.4:.62);s.st=[['atkdn',.68,3],['defdn',.38,3]];break;
+   case 'break':set('one',1.02);s.pierce=.32;st('defdn',.68,3);break;
    case 'mark':set('one',.58);st('defdn',.48,3);s._pathMeta.applyState='mark';break;
    case 'rune':set('one',.78);st(status,.7,3);s._pathMeta.applyState='rune';break;
    case 'elementSwitch':set('self');s.buff=[['focus',2],['atkup',1]];s._pathMeta.elementSwitch=1;break;
