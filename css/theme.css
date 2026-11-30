@@ -1791,3 +1791,6 @@ body.indg #ui .mmring,body.indg #ui #mm,body.indg #ui .mmbtns,body.indg #ui #tra
 #ui #pf .bar.mp.rage i{background:linear-gradient(180deg,#ff8b78 0%,#e33135 52%,#8e171e 100%)}
 #ui #pf .bar.mp.energy i{background:linear-gradient(180deg,#fff18a 0%,#e9b92e 52%,#9a6712 100%)}
 #ui #pf .bar.mp span{text-shadow:0 1px 2px #000,0 0 3px #000}
+
+/* Oyuncu kaynak barinda bolmeli/kesikli gorunumu kaldir. */
+#ui #pf .bar.mp::after{background:linear-gradient(#ffffff22,#ffffff05 45%,#0000 50%,#0002)!important}
