@@ -5,15 +5,15 @@
  if(!T9||!SKX||!CTALN||!G)return;
  const CLASSES=['mage','ranger','rogue','cleric','lancer','druid','monk','bloodknight','shaman'];
  const PREFIX={
-  mage:{pyre:'Kor',glacier:'Buzul',tempest:'Fırtına',arcanist:'Arkan',chronist:'Zaman',void:'Hiçlik',spellblade:'Büyü',runecaster:'Rün',conjurer:'Ruh'},
-  ranger:{deadeye:'Kartal',trapper:'Kapan',beastmaster:'Sürü',pathfinder:'İzci',venom:'Engerek',warden:'Orman',skirmisher:'Akın',stormshot:'Şimşek',huntmaster:'Avcı'},
+  mage:{pyre:'Kor',glacier:'Buzul',tempest:'Kıvılcım',arcanist:'Arkan',chronist:'Zaman',void:'Hiçlik',spellblade:'Büyü',runecaster:'Rün',conjurer:'Çağrı'},
+  ranger:{deadeye:'Kartal',trapper:'Kapan',beastmaster:'Sürü',pathfinder:'İzci',venom:'Engerek',warden:'Orman',skirmisher:'Gezgin',stormshot:'Şimşek',huntmaster:'Avcı'},
   rogue:{assassin:'Suikast',shadow:'Gölge',venom:'Zehir',duelist:'Düello',saboteur:'Sabotaj',cutthroat:'Atardamar',gambler:'Kumar',phantom:'Hayalet',executioner:'Cellat'},
-  cleric:{inquisitor:'Güneş',oracle:'Kâhin',lifebinder:'Şifa',exorcist:'Ruh',templar:'Kutsal',dawnpriest:'Şafak',martyr:'Adak',arbiter:'Hüküm',apothecary:'Eczacı'},
-  lancer:{dragoon:'Ejder',spearwall:'Siper',impaler:'Kazık',skirmisher:'Akın',tempest:'Gök',forgeguard:'Ocak',cavalry:'Atlı',bannerman:'Sancak',dragonheart:'Kızıl'},
-  druid:{rootwarden:'Kök',stormcaller:'Fırtına',lifegrower:'Filiz',wildshaper:'Yaban',thornkeeper:'Diken',grovekeeper:'Koru',mooncaller:'Ay',plaguebloom:'Veba',primalist:'İlkel'},
+  cleric:{inquisitor:'Güneş',oracle:'Kâhin',lifebinder:'Şifa',exorcist:'Ruhban',templar:'Kutsal',dawnpriest:'Şafak',martyr:'Adak',arbiter:'Hüküm',apothecary:'Eczacı'},
+  lancer:{dragoon:'Ejder',spearwall:'Siper',impaler:'Kazık',skirmisher:'Mızrak',tempest:'Gök',forgeguard:'Ocak',cavalry:'Atlı',bannerman:'Sancak',dragonheart:'Kızıl'},
+  druid:{rootwarden:'Kök',stormcaller:'Gök Gürültüsü',lifegrower:'Filiz',wildshaper:'Yaban',thornkeeper:'Diken',grovekeeper:'Koru',mooncaller:'Ay',plaguebloom:'Veba',primalist:'İlkel'},
   monk:{flow:'Akış',ironfist:'Demir',windwalker:'Rüzgâr',breathkeeper:'Nefes',spiritfist:'Ruh',countermaster:'Karşılık',palmweaver:'Basınç',serenity:'Huzur',dragonstyle:'Ejder'},
   bloodknight:{reaver:'Kızıl',bloodguard:'Kan',leech:'Sülük',hemomancer:'Hemo',gravebrand:'Mezar',crimsonduelist:'Düello',predator:'Yırtıcı',covenant:'Yemin',deathspiral:'Ölüm'},
-  shaman:{totemist:'Totem',spiritwalker:'Ata',stormcaller:'Gök',frostcaller:'Buz',earthspeaker:'Toprak',flamekeeper:'Alev',lifesinger:'Yaşam',hexweaver:'Lanet',soulbinder:'Ruh'}
+  shaman:{totemist:'Totem',spiritwalker:'Ata',stormcaller:'Gök',frostcaller:'Buz',earthspeaker:'Toprak',flamekeeper:'Alev',lifesinger:'Yaşam',hexweaver:'Lanet',soulbinder:'Bağ'}
  };
  const MODE_STATUS={burn:'burn',frost:'slow',storm:'slow',poison:'poison',bleed:'bleed',trap:'slow',shadow:'blind',curse:'atkdn',mark:'defdn',rune:'slow',ward:'atkdn',heal:'regen',totem:'regen',echo:'defdn',combo:'bleed',drain:'atkdn',stance:'defdn',companion:'slow',sacrifice:'bleed',execute:'defdn'};
  const STATUS_NAME={burn:'yanma',freeze:'donma',slow:'yavaşlama',stun:'sersemletme',poison:'zehir',bleed:'kanama',blind:'körlük',atkdn:'saldırı zayıflığı',defdn:'savunma açığı',regen:'yenilenme'};
@@ -146,9 +146,11 @@
   const set=(t,p)=>{s.tgt=t;if(p!==undefined)s.pow=p};
   const st=(k,ch=.68,d=3)=>{s.st=[[k,ch,d]]};
   switch(role){
-   case 'dot':case 'bleed':case 'poison':case 'trap':case 'blind':case 'shock':case 'strike':case 'slowHit':
+   case 'dot':case 'bleed':case 'poison':case 'trap':case 'blind':case 'shock':case 'strike':case 'slowHit':case 'cleaveBleed':case 'leech':
     set('one',role==='strike'?1.12:role==='slowHit'?1.0:.82);
-    if(role==='dot'||role==='bleed'||role==='poison')st(status,.72,4);
+    if(role==='dot'||role==='bleed'||role==='poison'||role==='cleaveBleed')st(role==='cleaveBleed'?'bleed':status,.72,4);
+    if(role==='cleaveBleed'){s.tgt='all';s.pow=.48}
+    if(role==='leech'){s.pow=.86;s.drain=1}
     if(role==='trap'){st('slow',.82,3);s._pathMeta.applyState='trap'}
     if(role==='blind')st('blind',.68,2);
     if(role==='shock')st('stun',.22,1);
@@ -162,7 +164,7 @@
     if(role==='aoeTrap')s._pathMeta.applyState='trap';
     break;
    case 'consume':case 'consumeMark':case 'consumeTotem':case 'detonate':case 'shatter':case 'trigger':case 'harvest':case 'consumeHeal':case 'shadowBurst':case 'echoBurst':case 'comboBurst':
-    set('one',1.42);s.det=[role==='consumeMark'?'defdn':role==='consumeHeal'||role==='harvest'?'bleed':role==='shadowBurst'?'blind':role==='shatter'?'slow':status,.28];
+    set('one',1.42);s.det=[role==='consumeMark'?'defdn':role==='consumeHeal'||role==='harvest'?'bleed':role==='shadowBurst'?'blind':role==='shatter'?'slow':role==='consumeTotem'?'slow':status,.28];
     if(role==='consumeHeal'||role==='harvest'||mode==='drain')s.drain=1;
     break;
    case 'resource':set('self');s.mpgain=.18;s.buff=[['focus',2]];break;
@@ -181,6 +183,7 @@
    case 'selfRegen':case 'regen':set('self');s.buff=[['regen',4],['defup',1]];break;
    case 'ward':case 'shieldAlly':case 'petGuard':set('allies');s.buff=[['shield',2],['defup',2]];break;
    case 'haste':case 'teamHaste':case 'petBoost':set(role==='teamHaste'||role==='petBoost'?'allies':'self');s.buff=[['haste',2],['atkup',1]];break;
+   case 'delayed':set('self');s.buff=[['focus',2]];s._pathMeta.echoNext=1;break;
    case 'cleanse':set('ally');s.heal=.48;s.cure=1;break;
    case 'shieldHeal':set('ally');s.heal=.55;s.buff=[['shield',2]];break;
    case 'groupHeal':set('allies');s.heal=.46;s.buff=[['regen',2]];break;
@@ -441,9 +444,9 @@
   mage:{m2:{lv:1,n:'Büyü Çözümlemesi',d:'Hedefin element direncini ve zayıflığını açığa çıkarır; hasar yerine hazırlık sağlar.'}},
   ranger:{r14:{lv:2,n:'Çift Tüy',d:'Aynı hedefe art arda iki hafif ok gönderir; her ok ayrı isabet kontrolü yapar.'}},
   rogue:{g14:{lv:2,n:'Arkadan Bıçak',d:'Savunması açık hedefe hızlı bir kesik indirir; sersemlemiş rakibe daha ağır vurur.'}},
-  lancer:{l14:{lv:2,n:'Kancalı Geri Çekiş',d:'Mızrak ucuyla hedefi yavaşlatır; sonraki delici saldırı için mesafesini bozar.'}},
+  lancer:{l14:{lv:2,n:'Kancalı Geri Çekiş',pow:.8,st:[['slow',.82,2]],d:'Mızrak ucuyla hedefi yavaşlatır; sonraki delici saldırı için mesafesini bozar.'}},
   druid:{d2:{lv:2,n:'Filizlenen Şifa',d:'Bir müttefiği az iyileştirir ve 3 tur boyunca can yenilenmesi sağlar.'}},
-  monk:{k14:{lv:2,n:'Basınç Mührü',d:'Hedefin zayıf noktasına basar; savunmasını 3 tur düşürür ve yavaşlatır.'}},
+  monk:{k14:{lv:2,n:'Basınç Mührü',pow:.7,hits:1,st:[['defdn',.68,3],['slow',.5,2]],d:'Hedefin zayıf noktasına basar; savunmasını 3 tur düşürür ve yavaşlatır.'}},
   bloodknight:{bk_w1:{lv:1,n:'Kızıl Isırık',drain:1,d:'Kanlı bir darbe indirir; verdiğin hasarın %40 kadarını canına çevirirsin.'},bk_w15:{lv:2,n:'Damar Kesisi',drain:1,st:[['bleed',.68,3]],d:'Damarı açar ve 3 tur kanatır; vuruş hasarının %40 kadarını geri kazanırsın.'}},
   shaman:{sh_c2:{lv:1,n:'Ata Bağı',heal:.72,buff:[['regen',3]],cure:1,d:'Bir müttefiği iyileştirir, 3 tur yenilenme verir ve bir kötü etkiyi temizler.'}}
  };
@@ -473,6 +476,8 @@
   if(!meta||!u||!G.bt)return;
   const tg=targetsOf(u,use,picked).filter(t=>t&&t.side!==u.side&&t.alive);
   if(meta.elementSwitch)u._pathElementNext=meta.el==='fire'?'ice':meta.el==='ice'?'thun':meta.el==='thun'?'earth':'fire';
+  if(meta.echoNext)u._pathEcho=2;
+  if(u._pathEcho>0&&meta.role!=='delayed'&&use.pow>0){const echoDamage=Math.max(1,Math.round(u.atk*use.pow*.2));const echoTarget=tg[0];if(echoTarget){await dealRaw(echoTarget,echoDamage,'#a98be8',null);fxAt(echoTarget,'holy',.5)}u._pathEcho=0}
   if(meta.applyState){
    const key=meta.applyState,icon=MODE_ICON[meta.mode]||MODE_ICON.rune;
    for(const t of tg){t._pathStates=t._pathStates||{};const q=t._pathStates[key]||{stacks:0,turns:0};q.stacks=Math.min(4,q.stacks+1);q.turns=Math.max(q.turns,3);q.el=meta.el;q.icon=icon;q.label=key==='mark'?'Av İşareti':key==='trap'?'Kapan İzi':key==='rune'?(ELEMENT_NAME[meta.el]||'Element')+' Rünü':'Totem İzi';q.desc=key==='mark'?'İşaret 3 tur kalır; işaretli hedefe yapılan bitirici vuruş ek hasar kazanır.':key==='trap'?'Kapan 3 tur kalır; yavaşlayan hedefleri kontrol ve takip saldırılarına açık bırakır.':key==='rune'?'Rün 3 tur kalır; rün tüketen vuruşlar yük başına ek hasar verir.':'Totem bağı 3 tur sürer; destek yetenekleri bu hedefin üzerinde güçlenir.';t._pathStates[key]=q}
