@@ -261,7 +261,7 @@
   for(const k in N.fx||[]){
    const L=labels[k];if(!L)continue;
    const total=N.fx[k]*L[1]*(rank||0);
-   out.push(L[0]+' +'+(Number.isInteger(total)?total:total.toFixed(2).replace(/0+$/,'').replace(/\\.$/,''))+L[2]);
+   out.push(L[0]+' +'+(Number.isInteger(total)?total:total.toFixed(2).replace(/0+$/,'').replace(/\.$/,''))+L[2]);
   }
   return out.join(' · ');
  }
