@@ -317,7 +317,7 @@
      else toast('Yetenek açıldı. Savaşa götürmek için bir yuvaya yerleştir.');
     }
    }
-   G.t9n=v;blip(640);banner(before?'Yetenek geliştirildi':'Yeni yetenek',N.n);
+   G.t9n=v;blip(640);banner(N.act?(before?'Yetenek güçlendi':'Yeni yetenek açıldı'):(before?'Pasif güçlendi':'Yeni pasif kazanıldı'),N.n);
   }else if(k==='talreset'){
    const c=talResetCost();if(p.gold<c){toast('Yeterli altının yok');return}p.gold-=c;
    for(const B of WBRANCHES)for(const N of B.nodes){
