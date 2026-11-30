@@ -68,7 +68,7 @@
    {n:'Denge Boz',d:'Rakibin saldırı hazırlığını mızrağın sapıyla kesersin.',pow:.76,cost:24,wr:{type:'interrupt'}},
    {n:'Mızrak Çemberi',d:'Mızrağı geniş bir yayla savurur, ön saftaki herkesi geri çekilmeye zorlarsın.',pow:.66,hits:2,cost:30,tgt:'all',st:[['bleed',.35,2]],wr:{type:'sweep'}},
    {n:'Siper Yaran',d:'Kalkanları ve savunma büyülerini aşan sert bir deliş yaparsın.',pow:1.22,cost:32,pierce:.42,wr:{type:'shatter',bonus:.3}},
-   {n:'Tek Hat',d:'Mızrağını tek doğrultuda sürerek aynı hatta duran iki düşmanı delersin.',pow:.94,cost:34,tgt:'line',wr:{type:'linePierce'}},
+   {n:'Tek Hat',d:'Mızrağını tek doğrultuda sürerek aynı hatta duran iki düşmanı delersin.',pow:.94,cost:34,tgt:'line',pierce:.32,wr:{type:'linePierce'}},
    {n:'Yıldırım İleri',d:'Mızrağı düşmana saplayıp geri çekerek yarayı diğer hedefe taşırsın.',pow:1.28,cost:42,wr:{type:'chain',ratio:.52}}
   ],
   p:[
@@ -458,7 +458,7 @@
     if(wr.type==='rallyHeal')for(const h of G.bt.heroes.filter(x=>x.alive))h.hp=Math.min(h.maxHp,h.hp+Math.round(h.maxHp*.06));
     break;
    case 'tauntTarget':
-    if(target&&target.alive)target.st.taunt=Math.max(target.st.taunt||0,wr.turns||2);
+    addBuff(u,'taunt',wr.turns||2);
     break;
    case 'lastStand':
     u.wrGuardCharges=(u.wrGuardCharges||0)+(wr.charges||2);u.wrGuardPct=Math.max(u.wrGuardPct||0,wr.reduce||.4);u.wrGuardT=3;
@@ -546,7 +546,7 @@
   if(u.wrBannerT<=0)u.wrBannerT=0;
   if(u.wrBloodT<=0)u.wrBloodT=0;
   if(u.wrCounterT<=0){u.wrCounterT=0;u.wrCounterCharges=0}
-  if(u.wrGuardT<=0){u.wrGuardT=0;if((u.wrGuardCharges||0)<=0)u.wrGuardPct=0}
+  if(u.wrGuardT<=0){u.wrGuardT=0;u.wrGuardCharges=0;u.wrGuardPct=0}
   if(u.wrComboT<=0){u.wrComboT=0;u.wrComboTag=null}
   if(u.wrElementT<=0&&u.wrOldElement){u.attEl=u.wrOldElement;u.wrOldElement=null;u.wrElementT=0}
  };
