@@ -586,13 +586,58 @@
  };
 
  // Make it explicit how many distinct choices now exist without changing the old panel layout.
+ const WR_EXPLAIN={
+  stance:'Duruş: Seçtiğin dövüş ritmi belirli turlar boyunca saldırı ve savunma davranışını değiştirir.',
+  mark:'İşaret: Hedef üzerinde birikir. İşareti tüketen bitirişler biriken yüke göre güç kazanır.',
+  burstMark:'İşaret tüketimi: Hedefteki bütün işaret yüklerini tek vuruşta ek güce dönüştürür.',
+  finishMark:'Bitiriş: Önce işaretli hedefi seçer; mevcut işaret yükleri ve can eşiği vuruşa eklenir.',
+  parry:'Parry: Gelen hasarı belirli sayıda kez azaltır ve saldırgana karşılık penceresi açar.',
+  counter:'Karşılık: Sonraki düşman vuruşlarından sonra otomatik fiziksel karşı saldırı yaparsın.',
+  expose:'Açık: Hedefin savunmasında süreli bir gedik açar; sonraki saldırılar bu gediği kullanır.',
+  combo:'Kombo: Önceki yetenek farklı bir kombo etiketine sahipse bu hamle ek güç kazanır.',
+  guard:'Blok: Sınırlı sayıda gelen darbeyi azaltır; süre bittiğinde kullanılmayan blok yükleri silinir.',
+  intercept:'Araya girme: Yaşayan takım üyelerine sınırlı sayıda hasar azaltan koruma yükü verir.',
+  shatter:'Parçalama: Hedefteki savunma ve güçlendirme etkilerini kırar; kırılan etki sayısı vuruşa eklenir.',
+  rally:'Komuta: Takım güçlendirmelerini sancak süresiyle ilişkilendirir; sancaktar pasifleri tetiklenebilir.',
+  banner:'Sancak: Takımın saldırı ve savunma ritmini süreli bir savaş alanı etkisine bağlar.',
+  tauntTarget:'Meydan okuma: Düşmana meydan okuyup saldırı odağını savaşçıya çekersin.',
+  lastStand:'Son siper: Canını toparlar ve birkaç darbeyi azaltan son savunma yükü oluşturur.',
+  pin:'Sabitleme: Hedefi yavaşlatır ve tuzak etkisine sokar; avcı pasifleri bu durumu kullanır.',
+  interrupt:'Kesme: Hedef güç topluyorsa hazırladığı hamleyi iptal eder; değilse saldırı gücünü düşürür.',
+  sweep:'Süpürme: Birden çok hedefe ulaşır ve hedeflerde sonraki vuruşların kullanacağı açıklık bırakır.',
+  linePierce:'Hat delişi: İlk iki düşmanı aynı doğrultuda hedefler; delme değeri zırhı aşmaya yardım eder.',
+  chain:'Zincir: Ana hedefe ek olarak yaşayan başka bir düşmana oranlı fiziksel darbe sıçratır.',
+  grandPlan:'Büyük plan: Takımı güçlendirirken yaşayan düşmanların tamamında saldırıya açık bir gedik oluşturur.',
+  bloodPrice:'Kan bedeli: Canını 1 HP altına düşürmeden öder, bu bedeli saldırı gücüne çevirirsin.',
+  bleedHarvest:'Kan hasadı: Hedefin kanamasını tüketir; biriken kanama süresi vuruş gücüne eklenir ve iyileşme sağlayabilir.',
+  bloodFury:'Kan hiddeti: Yaralı bedenini kısa süreli saldırı duruşuna çevirir.',
+  bloodStance:'Kan duruşu: Canı risk ederek geçici saldırı artışı ve sonraki vuruşa ek güç kazanırsın.',
+  bloodRain:'Kan yağmuru: Alan saldırısından sağ çıkan hedeflere kanama bırakır.',
+  duel:'Düello: Rastgele bir rakibi veya seçili hedefi odak hedefin yapar; o hedefe karşı vuruşların güçlenir.',
+  rallyHeal:'Toparlanma: Takımın savunma ve yenilenme etkilerinin yanında anlık küçük iyileşme almasını sağlar.',
+  bannerStrike:'Sancak darbesi: Saldırıyı takip eden kısa süre içinde takımın açık bırakılan hedefe yüklenebilir.',
+  grandBanner:'Kralların sancağı: Geniş takım güçlendirmelerini tek bir uzun sancak penceresinde birleştirir.',
+  rune:'Rün: Hedefe element kimliği ve yük biriktiren süreli bir işaret işler.',
+  detonateRune:'Rün patlatma: Hedefteki rün yükünü tüketerek ek hasar oluşturur.',
+  elementShift:'Element değiştirme: Silahının saldırı elementini süreliğine değiştirir; süre bitince eski element geri gelir.',
+  runeChain:'Rün zinciri: Rünlü ana hedeften başka bir yaşayan düşmana ek darbe sıçratır.',
+  detonateAll:'Toplu patlatma: Alan saldırısındaki her hedefin rün yükünü ayrı ayrı tüketerek ek hasar verir.',
+  trap:'Tuzak: Hedefi süreli yavaşlatır ve tuzağa düşmüş kabul eder; avcı pasifleri bu durumu güçlendirir.',
+  disarm:'Silahsız bırakma: Hedefin saldırı gücünü düşürür ve güç toplama hamlesini iptal eder.',
+  ambush:'Pusu: Savaşın ilk turunda kullanılırsa hazırlıksız hedefe ek güçle vurur.'
+ };
  const _talHTML=talHTML;
  talHTML=function(){
   let h=_talHTML.apply(this,arguments);
   if(G.p&&G.p.cls==='warrior'){
    const all=T9.warrior.flatMap(b=>b.nodes),a=all.filter(n=>n.kind==='act').length,p=all.filter(n=>n.kind==='pas').length;
    h=h.replace('<div class="t9top">','<div class="t9top"><div class="t9tx mt">Savaşçı arşivi: <b>'+a+' aktif</b> · <b>'+p+' pasif</b> · her yol farklı bir savaş döngüsü açar.</div>');
-   const selected=CTALN[G.t9n];if(selected&&selected.wrp)h=h.replace('<div class="t9sum">','<div class="t9sum"><p class="mt">'+txa(selected.d)+'</p>');
+   const selected=CTALN[G.t9n];
+   if(selected&&selected.wrp)h=h.replace('<div class="t9sum">','<div class="t9sum"><p class="mt">'+txa(selected.d)+'</p>');
+   else if(selected&&selected.act&&SKX[selected.act]&&SKX[selected.act].wr){
+    const mechanic=WR_EXPLAIN[SKX[selected.act].wr.type]||'Bu yetenek özel savaş mekaniği kullanır.';
+    h=h.replace('<div class="t9sum">','<div class="t9sum"><p class="mt"><b>Özel mekanik:</b> '+txa(mechanic)+'</p>');
+   }
   }
   return h;
  };
