@@ -49,7 +49,11 @@
   be3:{n:'Kemik Kıran',lv:50,cost:34,tgt:'one',el:'phys',pow:.82,hits:3,st:[['stun',.22,1]],ic:'attacks/hammer',group:'berserker',d:'Üç ağır darbeyi arka arkaya indirirsin. Son vuruş hedefi sersemletebilir.'},
   be4:{n:'Kızıl Girdap',lv:60,cost:44,tgt:'all',el:'phys',pow:1.05,hits:2,drain:1,st:[['bleed',.4,3]],ic:'attacks/warblade-red',group:'berserker',d:'Düşmanların arasına girip iki kez savurursun. Verdiğin hasarın bir kısmını canına çevirirsin.'},
   be5:{n:'Acı Yok',lv:80,cost:30,tgt:'self',buff:[['regen',4],['defup',2]],cure:1,cd:4,ic:'attacks/claws',group:'berserker',d:'Acıyı ve tereddüdü geride bırakırsın. Kötü etkileri siler, kısa süreliğine toparlanmanı sağlar.'},
-  be6:{n:'Katliam',lv:90,cost:60,tgt:'all',el:'phys',pow:.86,hits:3,rand:1,st:[['bleed',.55,3]],ic:'attacks/battleaxe',group:'berserker',d:'Üç dalga hâlinde rastgele düşmanlara saldırırsın. Kalabalık savaşlarda ortalığı kana bularsın.'}
+  be6:{n:'Katliam',lv:90,cost:60,tgt:'all',el:'phys',pow:.86,hits:3,rand:1,st:[['bleed',.55,3]],ic:'attacks/battleaxe',group:'berserker',d:'Üç dalga hâlinde rastgele düşmanlara saldırırsın. Kalabalık savaşlarda ortalığı kana bularsın.'},
+  aw_paladin0:{n:'Işığın Kılıcı',lv:72,cost:55,tgt:'one',el:'holy',pow:3.2,ic:'attacks/sword-holy',group:'paladin_awk',d:'Uyanışınla kılıcını saf ışığa dönüştürür, tek hedefe ağır bir kutsal darbe indirirsin.'},
+  aw_paladin1:{n:'Kutsal Kale',lv:88,cost:58,tgt:'allies',buff:[['shield',4],['defup',4],['regen',4]],ic:'attacks/heater-shield',group:'paladin_awk',d:'Uyanmış gücünle takımının çevresinde kutsal bir kale kurarsın.'},
+  aw_berserker0:{n:'Kızıl Fırtına',lv:72,cost:62,tgt:'all',el:'phys',pow:1.15,hits:5,rand:1,drain:1,ic:'attacks/warblade-red',group:'berserker_awk',d:'Öfken zincirlerinden kurtulur. Beş dalgalı saldırın düşmanlar arasında savrulur; verdiğin hasar seni ayakta tutar.'},
+  aw_berserker1:{n:'Ölümsüz Öfke',lv:88,cost:58,tgt:'self',buff:[['atkup',5],['regen',4],['haste',4]],cure:1,ic:'attacks/frenzy',group:'berserker_awk',d:'Acıyı ve korkuyu tamamen susturursun. Saldırın, hızın ve yenilenmen büyük ölçüde artar.'}
  };
  for(const id in SKILLS)patchSkill(id,SKILLS[id]);
  if(SK.warrior)SK.warrior.sort((a,b)=>a.lv-b.lv);
@@ -61,9 +65,10 @@
  }
  for(const id of Object.keys(CTALN))if(CTALN[id]&&CTALN[id].cls==='warrior')delete CTALN[id];
 
- function addActive(B,id,tier){
-  const s=SKX[id],N={id:'wt_'+B.k+'_a'+B.nodes.filter(x=>x.kind==='act').length,kind:'act',act:id,n:s.n,lv:WLV[tier],max:5,tier,req:WREQ[tier],b:B.k,cls:'warrior',pos:tier,d:s.d};
-  s.lv=N.lv;s._b9=B.k;s.cls='warrior';N.big=tier>=8;B.nodes.push(N);CTALN[N.id]=N;
+ function addActive(B,id,tier,level){
+  const s=SKX[id],lv=level||WLV[tier],awk=!!(B.sub&&s.group===B.sub+'_awk');
+  const N={id:'wt_'+B.k+'_a'+B.nodes.filter(x=>x.kind==='act').length,kind:'act',act:id,n:s.n,lv,max:5,tier,req:WREQ[tier],b:B.k,cls:'warrior',pos:tier,d:s.d,awk};
+  s.lv=lv;s._b9=B.k;s.cls='warrior';N.big=tier>=8||awk;B.nodes.push(N);CTALN[N.id]=N;
  }
  function addPassive(B,tier,tpl,name,desc,mul){
   const N=t9Pas('warrior',B.k,B.nodes.filter(x=>x.kind==='pas').length,[tpl,name],WLV[tier],3,mul||1.5);
@@ -73,7 +78,7 @@
  function makeBranch(k,n,c,d,sub,actives,passives){
   const B={k,n,c,d,nodes:[],tiers:Array.from({length:10},(_,i)=>i)};
   if(sub)B.sub=sub;
-  for(const a of actives)addActive(B,a[0],a[1]);
+  for(const a of actives)addActive(B,a[0],a[1],a[2]);
   for(const p of passives)addPassive(B,p[0],p[1],p[2],p[3],p[4]);
   if(sub)for(const N of B.nodes)N.sub=sub;
   B.nodes.sort((a,b)=>a.tier-b.tier||(a.kind==='act'?0:1)-(b.kind==='act'?0:1)||a.lv-b.lv);
@@ -128,7 +133,7 @@
    [8,'ct','Uyanık Nöbet','Karşı saldırı ihtimalin yükselir.',1.3],
    [9,'ki','Avcı Sezgisi','Düşman düşürdüğünde can yenilersin.',1.3]]);
  const pal=makeBranch('paladin','Paladin','#e8cf82','Kutsal güçle takımını ayakta tut. Kalkan, şifa ve ışık darbeleriyle hem koruyucu hem de yargıç ol.', 'paladin',
-  [['pa1',3],['pa2',4],['pa3',5],['pa4',6],['pa5',8],['pa6',9]],
+  [['pa1',3],['pa2',4],['pa3',5],['pa4',6],['aw_paladin0',7,72],['pa5',8],['aw_paladin1',8,88],['pa6',9]],
   [[3,'holy','Işığın Rehberi','Kutsal saldırıların güçlenir.',1.4],
    [4,'hp','Kutsanmış Beden','Azami canın artar.',1.4],
    [5,'df','Kutsal Zırh','Savunman artar.',1.4],
@@ -136,7 +141,7 @@
    [7,'rg','Sükûnet','Her tur can yenilersin.',1.4],
    [8,'ct','Koruyucu Refleks','Karşı saldırı ihtimalin yükselir.',1.4]]);
  const bers=makeBranch('berserker','Berserker','#cf5960','Canını riske at, karşılığında yıkıcı güç kazan. Kan emen darbeler ve uzun saldırı zincirleri bu yolun temelidir.', 'berserker',
-  [['be1',3],['be2',4],['be3',5],['be4',6],['be5',8],['be6',9]],
+  [['be1',3],['be2',4],['be3',5],['be4',6],['aw_berserker0',7,72],['be5',8],['aw_berserker1',8,88],['be6',9]],
   [[3,'a','Kana Bulanmış Güç','Saldırı gücün artar.',1.5],
    [4,'wr','Öfke Taşkını','Daha hızlı Öfke kazanırsın.',1.5],
    [5,'lo','Ölümle Dans','Canın azaldıkça saldırı gücün yükselir.',1.5],
@@ -189,6 +194,7 @@
   const r=(p.tal||{})[N.id]||0;
   if(r>=N.max)return 'max';
   if(N.sub&&p.sub!==N.sub)return 'sub';
+  if(N.awk&&!p.awk)return 'awk';
   if(p.lvl<N.lv)return 'lv';
   if(talSpent(p,N.b)<N.req)return 'req';
   if(talPts(p)-talSpent(p)<=0)return 'pt';
@@ -242,7 +248,7 @@
   if(!p||p.cls!=='warrior')return oldClassSkills(p);
   t9Ensure(p);
   const L=[];
-  for(const B of WBRANCHES){if(B.sub&&p.sub!==B.sub)continue;for(const N of B.nodes)if(N.act&&(p.tal[N.id]||0)>0)L.push(SKX[N.act])}
+  for(const B of WBRANCHES){if(B.sub&&p.sub!==B.sub)continue;for(const N of B.nodes)if(N.act&&(p.tal[N.id]||0)>0&&(!N.awk||p.awk))L.push(SKX[N.act])}
   return [...new Map(L.map(s=>[s.id,s])).values()].sort((a,b)=>a.lv-b.lv);
  };
 
@@ -255,7 +261,7 @@
    if(r<N.max)h+='<div class="t9next"><small>Sonraki kademe · K'+(r+1)+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
   }else h+='<p>'+N.d+'</p><p class="mt">Bu pasifi her geliştirdiğinde etkisi biraz daha artar. Karakter seviyen tek başına bu bonusu yükseltmez.</p>';
   h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
-  const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş talent puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
+  const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş talent puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
   h+='<div class="t9act">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+N.id+'">'+(r?'Geliştir':'Aç')+' · 1 puan</button>':'<span class="'+(st==='max'?'ok':'mt')+'">'+(why[st]||'Bu düğüm henüz açılamıyor.')+'</span>');
   if(s&&r)h+='<button class="btn sm ghost" data-act="ldo:'+s.id+'">'+(p.load.includes(s.id)?'Yuvadan çıkar':'Yuvaya koy')+'</button>';
   h+='</div></div>';return h;
