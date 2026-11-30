@@ -85,7 +85,7 @@ for(const cls in CTAL)CTAL[cls].forEach((B,bi)=>{const nodes=[];const P=B.p;cons
  const lvA=18,lvB=55;defSk(cls,[[aid,B.a1[0],lvA,.2,B.a1[1],B.a1[2],B.a1[3]],[bid,B.a2[0],lvB,.32,B.a2[1],B.a2[2],B.a2[3]]],'tal');
  SKX[aid].tn='t_'+cls+'_'+B.k+'_A1';SKX[bid].tn='t_'+cls+'_'+B.k+'_A2';SKX[aid].talB=B.n;SKX[bid].talB=B.n;
  if(cls==='warrior'&&B.a3&&B.a4&&B.a5){
-  const extra=[['A3',B.a3,32,.22,3],['A4',B.a4,46,.28,4],['A5',B.a5,60,.34,5]];
+  const extra=[['A3',B.a3,28,.22,3],['A4',B.a4,38,.28,4],['A5',B.a5,50,.34,5]];
   for(const [tag,A,lv,cost,tier] of extra){const sid='T_'+cls+'_'+B.k+'_'+tag,nid='t_'+cls+'_'+B.k+'_'+tag;
    const node={id:nid,n:A[0],act:sid,max:1,tier,d:'Aktif yetenek: '+A[3],b:B.k,cls,req:TREQ[tier]};nodes.push(node);CTALN[nid]=node;
    defSk(cls,[[sid,A[0],lv,cost,A[1],A[2],A[3]]],'tal');SKX[sid].tn=nid;SKX[sid].talB=B.n;
