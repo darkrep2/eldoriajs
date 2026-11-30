@@ -257,8 +257,8 @@
  };
 
  function passiveEffectText(N,rank){
-  const labels={atkP:['Saldırı',1],crit:['Kritik şansı',2],critd:['Kritik hasarı',2],first:['İlk hamle hasarı',1],pierce:['Zırh delme',1],exP:['İnfaz eşiği',1],life:['Can çalma',2],boss:['Boss hasarı',1],hpP:['Azami can',1],defP:['Savunma',1],eva:['Kaçınma',2],thorns:['Hasar yansıtma',1],ctr:['Karşı saldırı',1],regen:['Tur başına can yenileme',1],pot:['İksir etkisi',1],low:['Düşük candayken hasar',1],rageP:['Öfke kazanımı',1],heal:['İyileştirme gücü',1],stCh:['Durum etkisi şansı',1],dot:['Kanama/yanma/zehir hasarı',1],spd:['Hız',3],kill:['Öldürünce can yenileme',1],mpP:['Azami kaynak',1],mpT:['Tur başına kaynak yenileme',1]};
-  const frac=new Set(['atkP','first','pierce','exP','boss','hpP','defP','thorns','ctr','regen','pot','low','rageP','heal','stCh','dot','kill','mpP','mpT']);
+  const labels={atkP:['Saldırı',1],crit:['Kritik şansı',2],critd:['Kritik hasarı',2],first:['İlk hamle hasarı',1],pierce:['Zırh delme',1],exP:['İnfaz eşiği',1],life:['Can çalma',2],boss:['Boss hasarı',1],hpP:['Azami can',1],defP:['Savunma',1],eva:['Kaçınma',2],thorns:['Hasar yansıtma',1],ctr:['Karşı saldırı',1],regen:['Tur başına can yenileme',1],pot:['İksir etkisi',1],low:['Düşük candayken hasar',1],rageP:['Öfke kazanımı',1],heal:['İyileştirme gücü',1],stCh:['Durum etkisi şansı',1],dot:['Kanama/yanma/zehir hasarı',1],spd:['Hız',3],kill:['Öldürünce can yenileme',1],mpP:['Azami kaynak',1],mpT:['Tur başına kaynak yenileme',1],el_phys:['Fiziksel hasar',1],el_holy:['Kutsal hasar',1]};
+  const frac=new Set(['atkP','first','pierce','exP','boss','hpP','defP','thorns','ctr','regen','pot','low','rageP','heal','stCh','dot','kill','mpP','mpT','el_phys','el_holy']);
   const out=[];for(const k in N.fx||{}){
    const v=N.fx[k],L=labels[k];if(!L)continue;
    const per=frac.has(k)?v*100:v,total=per*(rank||0),unit=k==='spd'?'':'%';
