@@ -188,6 +188,10 @@
   const tgt=i===2||i===7||i===8?'all':i===4?'self':i===5?'allies':'one';
   const cost=Math.max(4,Math.round((mpRef(cls,lv)||80)*(.055+i*.003)+lv*.22));
   const st=MODE_STATUS[mode],out={lv,cost,tgt,el,pow,d:descFor(mode,i,el),cx:{mode,phase,path:path[0],el},_pic:MODE_ICON[mode]||ICON_EL[el]||'S_Magic01'};
+  if(mode==='ward'&&i===0){delete out.pow;out.tgt='self';out.buff=[['defup',2],['shield',1]]}
+  if(mode==='stance'&&i===0){delete out.pow;out.tgt='self';out.buff=[['defup',1],['haste',1]]}
+  if(mode==='heal'&&i===6){delete out.pow;out.heal=1.35;out.tgt='ally'}
+  if(mode==='heal'&&i===7){delete out.pow;out.heal=.38;out.tgt='allies';out.buff=[['defup',2],['regen',3]];out.cure=1}
   if(mode==='burn')out.st=[['burn',i===7?.55:.72,3]];
   if(mode==='frost')out.st=[['slow',.75,3],['freeze',i===7?.22:.1,1]];
   if(mode==='storm')out.st=[['stun',i===7?.22:.12,1]];
@@ -199,7 +203,7 @@
   if(mode==='mark'||mode==='execute')out.critB=i===6?28:12;
   if(mode==='combo')out.hits=i===2?3:i===8?4:i===3?2:1;
   if(mode==='drain')out.drain=1;
-  if(mode==='heal'){if(i===0||i===3||i===5||i===8){out.heal=i===8?1.5:i===5?.75:.8;delete out.pow;out.tgt=i===0?'ally':i===5||i===8?'allies':'one';if(i===8)out.buff=[['regen',3]]}}
+  if(mode==='heal'){if(i===0||i===3||i===5||i===8){out.heal=i===8?1.0:i===5?.38:.8;delete out.pow;out.tgt=i===0?'ally':i===5||i===8?'allies':'one';if(i===8)out.buff=[['regen',3]]}}
   if(mode==='ward'||mode==='stance'){
    if(i===1||i===4) {delete out.pow;out.tgt='self';out.buff=[['defup',3],['shield',2]]}
    if(i===5||i===8){delete out.pow;out.tgt='allies';out.buff=[['defup',i===8?4:2],['shield',i===8?3:1]]}
@@ -210,7 +214,7 @@
   if(mode==='companion'&&i===5){delete out.pow;out.tgt='allies';out.buff=[['atkup',2],['haste',2]]}
   if(i===6)out.bonus=[st||'slow',1.2];
   if(i===8){out.cd=3;out.cost=Math.round(cost*1.35)}
-  if(i===2||i===7||i===8)out.pow=pow*(i===8?.95:1);
+  if((i===2||i===7||i===8)&&!(mode==='heal'&&(i===6||i===7||i===8))&&!(mode==='ward'&&i===8)&&!(mode==='stance'&&i===8))out.pow=pow*(i===8?.95:1);
   if(i===5&&!out.heal){out.tgt='allies';out.buff=out.buff||[['atkup',2]];delete out.pow}
   return out;
  }
@@ -327,7 +331,7 @@
     const factor=(phase===8?.18:.22)*stacks*sig;
     const bonus=Math.max(1,Math.round(u.atk*factor));
     fxAt(t,profile.fx==='blood'?'dark':profile.fx,.95);
-    awaitDamage(t,bonus);
+    await awaitDamage(t,bonus);
    }
   }
   if(phase===4){
@@ -347,7 +351,7 @@
    if(mode==='totem'){u.cpTotemT=Math.max(u.cpTotemT||0,3);u.cpTotemMode=mode;fxAt(u,'earth',1.2)}
   }
   if(phase===6){
-   for(const t of foes){const st=cpState(t,mode);if(st&&st.stacks>0){const b=Math.max(1,Math.round(u.atk*(.16+cpPassive(u,'execute'))*st.stacks));awaitDamage(t,b)}}
+   for(const t of foes){const st=cpState(t,mode);if(st&&st.stacks>0){const b=Math.max(1,Math.round(u.atk*(.16+cpPassive(u,'execute'))*st.stacks));await awaitDamage(t,b)}}
   }
   if(phase===7&&mode==='trap')for(const t of foes)if(t.charging)t.charging=null;
   if(phase===7&&mode==='mark')for(const t of foes)applySt(t,{st:[['defdn',.7,duration]]},u);
