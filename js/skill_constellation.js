@@ -269,11 +269,11 @@ function loc(n){
  const b=n.theme,j=Math.floor(n.order/2),cluster=Math.floor(j/4),slot=j%4,lane=n.kind==='act'?0:1;
  const base=-Math.PI/2+b*Math.PI*2/10;
  const bend=Math.sin((cluster+1)*.83+b*1.17)*.17+Math.cos((cluster+2)*.57+b*.71)*.055;
- const a=base+bend,r=390+cluster*315+Math.sin(cluster*1.31+b*.63)*32;
+ const a=base+bend,r=520+cluster*315+Math.sin(cluster*1.31+b*.63)*32;
  const drift=Math.sin(cluster*.9+b*1.4)*48;
  const cx=CX+Math.cos(a)*r+Math.cos(a+Math.PI/2)*drift;
  const cy=CY+Math.sin(a)*r+Math.sin(a+Math.PI/2)*drift;
- const orbit=88+((slot+lane+cluster)%2)*15,oa=(slot*2+lane)*Math.PI/4+b*.19+cluster*.23;
+ const orbit=65+((slot+lane+cluster)%2)*10,oa=(slot*2+lane)*Math.PI/4+b*.19+cluster*.23;
  return{x:Math.round(cx+Math.cos(oa)*orbit),y:Math.round(cy+Math.sin(oa)*orbit)}
 }
 for(const c of CLASSES)for(const n of T9[c][0].nodes){const q=loc(n);n.x=q.x;n.y=q.y}
