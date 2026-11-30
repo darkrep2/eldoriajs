@@ -35,34 +35,34 @@
  setNeed('j4',{'Yıldız Demiri':4,'Ay Ağacı Odunu':2});
  // Simya: seviye ilerledikçe farklı bölgelerin otlarıyla güçlü ve amaca yönelik iksirler.
  const addR=(id,name,job,lv,mats,gold,fn,desc)=>RCP.push([id,name,job,lv,mats,gold,fn,desc]);
- addR('a10','Çelik Deri İksiri','alch',22,{'Gümüş Huş':2,'Gümüşyaprak':2},260,p=>mapBuff('def',.28,1500,'Çelik Deri İksiri'),'25 dk · Savunma +%28');
- addR('a11','Fırtına İksiri','alch',28,{'Ejder Otu':2,'Altın Cevheri':1},420,p=>mapBuff('atk',.3,1500,'Fırtına İksiri'),'25 dk · Saldırı +%30');
- addR('a12','Yıldız Özü','alch',36,{'Ruh Çiçeği':2,'Mithril Cevheri':1},700,p=>mapBuff('xp',.35,1800,'Yıldız Özü'),'30 dk · TP +%35');
- addR('a13','Kadim Yaşam İksiri','alch',44,{'Dünya Özü':2,'Yıldız Ağacı Kerestesi':1},1100,p=>{p.pot.elixir++;mapBuff('hp',.2,1800,'Kadim Yaşam İksiri')},'Bir takım yenileme iksiri ve 30 dk +%20 can');
- addR('a14','Ejder Kanı','alch',50,{'Dünya Özü':3,'Yıldız Demiri':1},1800,p=>mapBuff('atk',.42,2100,'Ejder Kanı'),'35 dk · Saldırı +%42');
+ addR('a10','Çelik Deri İksiri','alch',24,{'Gümüş Huş':2,'Gümüşyaprak':2},260,p=>mapBuff('def',.28,1500,'Çelik Deri İksiri'),'25 dk · Savunma +%28');
+ addR('a11','Fırtına İksiri','alch',32,{'Ejder Otu':2,'Altın Cevheri':1},420,p=>mapBuff('atk',.3,1500,'Fırtına İksiri'),'25 dk · Saldırı +%30');
+ addR('a12','Yıldız Özü','alch',40,{'Ruh Çiçeği':2,'Mithril Cevheri':1},700,p=>mapBuff('xp',.35,1800,'Yıldız Özü'),'30 dk · TP +%35');
+ addR('a13','Kadim Yaşam İksiri','alch',56,{'Dünya Özü':2,'Yıldız Ağacı Kerestesi':1},1100,p=>{p.pot.elixir++;mapBuff('def',.2,1800,'Kadim Yaşam İksiri')},'Bir takım yenileme iksiri ve 30 dk +%20 can');
+ addR('a14','Ejder Kanı','alch',58,{'Dünya Özü':3,'Yıldız Demiri':1},1800,p=>mapBuff('atk',.42,2100,'Ejder Kanı'),'35 dk · Saldırı +%42');
  // Demircilik: yalnızca taş değil, ilerleyen kademelerde kalıcı/işlevsel zanaat ürünleri.
- addR('s5','Gümüş Güçlendirme Taşı ×8','smith',20,{'Gümüş Cevheri':4,'Gümüş Huş':1},240,p=>addMat('Güçlendirme Taşı',8),'8 Güçlendirme Taşı');
- addR('s6','Altın Güçlendirme Taşı ×12','smith',30,{'Altın Cevheri':4,'Kadim Kök':2},520,p=>addMat('Güçlendirme Taşı',12),'12 Güçlendirme Taşı');
- addR('s7','Mithril Koruma Mührü','smith',38,{'Mithril Cevheri':4,'Dünya Ağacı Dalı':2},900,p=>addMat('Koruma Tılsımı',2),'2 Koruma Tılsımı');
- addR('s8','Yıldız Dövmesi Tozu ×3','smith',46,{'Yıldız Demiri':3,'Ay Ağacı Odunu':2},1500,p=>addMat('Şans Tozu',3),'3 Şans Tozu');
+ addR('s5','Gümüş Güçlendirme Taşı ×8','smith',24,{'Gümüş Cevheri':4,'Gümüş Huş':1},240,p=>addMat('Güçlendirme Taşı',8),'8 Güçlendirme Taşı');
+ addR('s6','Altın Güçlendirme Taşı ×12','smith',32,{'Altın Cevheri':4,'Kadim Kök':2},520,p=>addMat('Güçlendirme Taşı',12),'12 Güçlendirme Taşı');
+ addR('s7','Mithril Koruma Mührü','smith',40,{'Mithril Cevheri':4,'Dünya Ağacı Dalı':2},900,p=>addMat('Koruma Tılsımı',2),'2 Koruma Tılsımı');
+ addR('s8','Yıldız Dövmesi Tozu ×3','smith',56,{'Yıldız Demiri':3,'Ay Ağacı Odunu':2},1500,p=>addMat('Şans Tozu',3),'3 Şans Tozu');
  // Mücevhercilik: gerçek gem kademeleri, yeni madenlerle açılır.
- addR('j5','Gümüş Kakmalı Mücevher','jewel',18,{'Gümüş Cevheri':3,'Gümüş Huş':1},260,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,2),2)},'2 adet kaliteli mücevher');
- addR('j6','Altın Yontu Mücevheri','jewel',28,{'Altın Cevheri':3,'Ay Çiçeği':2},520,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,3),1)},'Kusursuz mücevher');
- addR('j7','Mithril Prizma','jewel',38,{'Mithril Cevheri':3,'Ruh Çiçeği':2},900,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,3),2)},'2 adet kusursuz mücevher');
- addR('j8','Yıldız Kalbi','jewel',48,{'Yıldız Demiri':3,'Dünya Özü':2},1600,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,4),1)},'Kraliyet mücevheri');
+ addR('j5','Gümüş Kakmalı Mücevher','jewel',24,{'Gümüş Cevheri':3,'Gümüş Huş':1},260,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,2),2)},'2 adet kaliteli mücevher');
+ addR('j6','Altın Yontu Mücevheri','jewel',32,{'Altın Cevheri':3,'Ay Çiçeği':2},520,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,3),1)},'Kusursuz mücevher');
+ addR('j7','Mithril Prizma','jewel',40,{'Mithril Cevheri':3,'Ruh Çiçeği':2},900,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,3),2)},'2 adet kusursuz mücevher');
+ addR('j8','Yıldız Kalbi','jewel',56,{'Yıldız Demiri':3,'Dünya Özü':2},1600,p=>{const t=pick(Object.keys(GEMT));addMat(gemName(t,4),1)},'Kraliyet mücevheri');
  // Odunculuk artık yalnızca olta ve sap üretmez: kamp ekipmanı, avcı malzemesi ve üst seviye yardımcılar.
  const woodRecipe=(id,n,lv,m,g,d,fx)=>WOODR.push({id,n,t:Math.min(7,Math.max(1,Math.ceil(lv/8))),lv,m,g,d,ok:()=>true,need:()=>true,fx});
- woodRecipe('camp2','Gezgin Kamp Seti',8,{'Kara Çam':4,'Demir Cevheri':2},90,'20 dk · TP +%18 ve savunma +%8',p=>mapBuff('xp',.18,1200,'Gezgin Kamp Seti'));
- woodRecipe('hunterkit','Avcı Donanımı',16,{'Gümüş Huş':5,'Gümüş Cevheri':2,'Kanotu':2},220,'20 dk · Altın +%25 ve saldırı +%10',p=>{mapBuff('gold',.25,1200,'Avcı Donanımı')});
- woodRecipe('wayfarer','Yolcu Erzak Sandığı',24,{'Kadim Kök':5,'Ay Çiçeği':2,'Av Eti':2},420,'Can ve kaynakları yeniler · 25 dk +%15 TP',p=>{p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('xp',.15,1500,'Yolcu Erzak Sandığı')});
- woodRecipe('mooncamp','Ayışığı Kampı',34,{'Dünya Ağacı Dalı':4,'Mithril Cevheri':2,'Ruh Çiçeği':2},780,'30 dk · Saldırı +%20, savunma +%15',p=>{mapBuff('atk',.2,1800,'Ayışığı Kampı')});
- woodRecipe('starcache','Yıldız Ağacı Sandığı',44,{'Yıldız Ağacı Kerestesi':5,'Yıldız Demiri':1,'Dünya Özü':2},1400,'35 dk · TP +%25 ve altın +%25',p=>mapBuff('xp',.25,2100,'Yıldız Ağacı Sandığı'));
+ woodRecipe('camp2','Gezgin Kamp Seti',10,{'Kara Çam':4,'Demir Cevheri':2},90,'20 dk · TP +%18 ve savunma +%8',p=>mapBuff('xp',.18,1200,'Gezgin Kamp Seti'));
+ woodRecipe('hunterkit','Avcı Donanımı',24,{'Gümüş Huş':5,'Gümüş Cevheri':2,'Kanotu':2},220,'20 dk · Altın +%25 ve saldırı +%10',p=>{mapBuff('gold',.25,1200,'Avcı Donanımı')});
+ woodRecipe('wayfarer','Yolcu Erzak Sandığı',32,{'Kadim Kök':5,'Ay Çiçeği':2,'Av Eti':2},420,'Can ve kaynakları yeniler · 25 dk +%15 TP',p=>{p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('xp',.15,1500,'Yolcu Erzak Sandığı')});
+ woodRecipe('mooncamp','Ayışığı Kampı',40,{'Dünya Ağacı Dalı':4,'Mithril Cevheri':2,'Ruh Çiçeği':2},780,'30 dk · Saldırı +%20, savunma +%15',p=>{mapBuff('atk',.2,1800,'Ayışığı Kampı')});
+ woodRecipe('starcache','Yıldız Ağacı Sandığı',56,{'Yıldız Ağacı Kerestesi':5,'Yıldız Demiri':1,'Dünya Özü':2},1400,'35 dk · TP +%25 ve altın +%25',p=>mapBuff('xp',.25,2100,'Yıldız Ağacı Sandığı'));
  // Üst seviye pişirme: et ve balık kademeleri karakter gelişimine eşlik eder.
  MEAT.push('Gümüşpençe Eti','Yıldız Ejder Eti');
  COOKR.push(
-  ['Gümüşpençe Şiş',22,{'Gümüşpençe Eti':2,'Gümüşyaprak':2},null,260,p=>mapBuff('atk',.25,1500,'Gümüşpençe Şiş'),'25 dk · Saldırı +%25'],
-  ['Mithril Balık Güveci',30,{'Mithril Cevheri':1,'Kanotu':2},[2,4,2],480,p=>{p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('def',.25,1800,'Mithril Balık Güveci')},'Can/kaynak yeniler · 30 dk +%25 savunma'],
-  ['Yıldız Ejder Ziyafeti',42,{'Yıldız Ejder Eti':2,'Dünya Özü':1},[3,4,2],1200,p=>mapBuff('xp',.4,2100,'Yıldız Ejder Ziyafeti'),'35 dk · TP +%40']
+  ['Gümüşpençe Şiş',48,{'Gümüşpençe Eti':2,'Gümüşyaprak':2},null,260,p=>mapBuff('atk',.25,1500,'Gümüşpençe Şiş'),'25 dk · Saldırı +%25'],
+  ['Mithril Balık Güveci',40,{'Mithril Cevheri':1,'Kanotu':2},[2,4,2],480,p=>{p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('def',.25,1800,'Mithril Balık Güveci')},'Can/kaynak yeniler · 30 dk +%25 savunma'],
+  ['Yıldız Ejder Ziyafeti',56,{'Yıldız Ejder Eti':2,'Dünya Özü':1},[3,4,2],1200,p=>mapBuff('xp',.4,2100,'Yıldız Ejder Ziyafeti'),'35 dk · TP +%40']
  );
  // 5. kademeden sonra da et düşüşü sürsün.
  const oldDrops19=rollDrops;
