@@ -33,7 +33,7 @@ const BLD={timber:{shop:'b_timber_inn',smith:'b_timber_smithy',lore:'b_timber_ch
 function buildZone(zi){
  const Zn=ZONES[zi],T=THM[Zn.theme]||THM.meadow,R=mulb(zi*7919+13);WZ.w=zi===0?9600:11520;WZ.h=zi===0?6016:7200;TW=WZ.w/TS;TH=WZ.h/TS;const W=WZ.w,H=WZ.h,AR=W*H/(3840*2400);G.zi=zi;G.Z=Zn;
  const N1=vnoise(zi*31+7),N2=vnoise(zi*57+3),N3=vnoise(zi*91+11);
- const tier=zi<6?0:zi<14?1:2;const camp={x:[1000,1150,1300][tier],y:Math.round(H/2+(R()-.5)*600),r:[480,620,800][tier],tier};Zn.camp=camp;
+ const tier=zi<2?0:zi<8?1:2;const camp={x:[1000,1150,1300][tier],y:Math.round(H/2+(R()-.5)*600),r:[480,620,800][tier],tier};Zn.camp=camp;
  const boss={x:W-640,y:340+R()*(H-680)};Zn.bossPos=boss;
  const portals=[];
  if(zi>0)portals.push({x:150,y:camp.y+40,to:zi-1,dir:'prev',label:ZONES[zi-1].name});
@@ -128,8 +128,9 @@ function buildZone(zi){
  const mini=buildMiniMap(V,LAY,VWd,VHd,obs,camp);
  const chests=[];tries=0;let mimics=0;
  const chestRarity=()=>{const r=R(),late=Math.min(.02,zi*.0007);return r<.004+late?3:r<.032+late*1.8?2:r<.22+late*2?1:0};
- pois.forEach((P,i)=>{chests.push({x:P.x+(i%2?-60:60),y:P.y+50,id:zi+'_p'+i,mimic:false,r:16,rar:0,gold:false})});
- while(chests.length<Math.round(1.6*AR)&&tries++<3000){const x=200+R()*(W-400),y=200+R()*(H-400);if(cellBlockedRaw(x,y)||segD(x,y)<80)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+100||townNear0(x,y,120))continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+34))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<320))continue;const mm=mimics<(zi?1:0)&&R()<.08&&Math.hypot(x-camp.x,y-camp.y)>1500;if(mm)mimics++;const rar=chestRarity();chests.push({x,y,id:zi+'_'+chests.length,mimic:mm,r:16,rar,gold:rar>=1})}
+ pois.forEach((P,i)=>{if(R()<.22)chests.push({x:P.x+(i%2?-60:60),y:P.y+50,id:zi+'_p'+i,mimic:false,r:16,rar:0,gold:false})});
+ const chestTarget=Math.max(2,Math.round(.55*AR));
+ while(chests.length<chestTarget&&tries++<3000){const x=200+R()*(W-400),y=200+R()*(H-400);if(cellBlockedRaw(x,y)||segD(x,y)<80)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+100||townNear0(x,y,120))continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+34))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<560))continue;const mm=mimics<(zi?1:0)&&R()<.08&&Math.hypot(x-camp.x,y-camp.y)>1500;if(mm)mimics++;const rar=chestRarity();chests.push({x,y,id:zi+'_'+chests.length,mimic:mm,r:16,rar,gold:rar>=1})}
  const puz=[];{const np=7+(zi>=8?1:0);let pt=0;while(puz.length<np&&pt++<4000){const x=260+R()*(W-520),y=240+R()*(H-480);if(cellBlockedRaw(x,y)||segD(x,y)<60||segD(x,y)>600)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+500||townNear0(x,y,300))continue;if(Math.hypot(x-boss.x,y-boss.y)<600)continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+50))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<200)||puz.some(c=>Math.hypot(c.x-x,c.y-y)<900))continue;
   puz.push({x,y,id:'pz'+zi+'_'+puz.length,type:PZORDER[(zi*3+puz.length)%PZORDER.length],d:Math.min(5,pzDiff(zi)+(puz.length>=5?1:0)+(puz.length>=7?1:0))})}}
  G.W={wetAt,segD,edges,rnodes:nodes,obs,grid,gw,gh,cs,mini,blocked,camp,boss,T,lights,way,regions,towns:villages,npcPos:Zn._npcPos||{},vnpcs:Zn._vnpcs||[],pois,routes,puz,ponds,chunks:{},cl:[],
