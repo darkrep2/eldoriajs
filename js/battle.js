@@ -93,7 +93,7 @@ async function takeTurn(u){
  let skip=null;for(const k of ['freeze','stun','sleep'])if(u.st[k])skip=k;
  if(skip){popup(u,ST[skip].n+'!',ST[skip].c,18);setMsg(u.name+' hareket edemiyor ('+ST[skip].n+')');await wait(650);endTurn(u);return}
  if(u.side==='p'){
-  const pv=u.pv||{};u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
+  const pv=u.pv||{};if(!(u.isP&&u.cls==='warrior'))u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
   if(u.isP&&G.p.lfx&&G.p.lfx.storm&&Math.random()<G.p.lfx.storm){const fo=bt.foes.filter(f=>f.alive);if(fo.length){const t=pick(fo),r=calcHit(u,t,{pow:.7,tgt:'one'},'thun');if(!r.miss&&r.d){fxAt(t,'thun',1.2);sfx('lightning',.6);await dealRaw(t,r.d,'#ffe24a','Fırtına Çağrısı');if(checkEnd())return}}}
   const act=G.auto?autoChoose(u):await chooseAction(u);chk();
   await perform(u,act);
@@ -168,7 +168,7 @@ function targetsOf(u,spec,picked){
 /* ---- Eylem ---- */
 async function perform(u,act){
  const bt=G.bt;
- if(act.kind==='guard'){u.guard=true;setMsg(u.name+' savunmaya geçti');fxAt(u,'buff',.8);u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*.1));sfx('mace',.4);await wait(550);return}
+ if(act.kind==='guard'){u.guard=true;setMsg(u.name+' savunmaya geçti');fxAt(u,'buff',.8);if(u.isP&&u.cls==='warrior')gainWarriorRage(u,8,'guard');else u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*.1));sfx('mace',.4);await wait(550);return}
  if(act.kind==='flee'){if(bt.boss){setMsg('Bu savaştan kaçılamaz!');await wait(800);return}const ok=Math.random()<.65;setMsg(ok?'Kaçmayı başardın!':'Kaçamadın!');await wait(800);if(ok)bt.flee=true;return}
  if(act.kind==='item'){
   const p=G.p,it=act.item,t=act.target;if(p.pot[it]<=0){setMsg('Eşya kalmadı');return}
@@ -181,11 +181,12 @@ async function perform(u,act){
   return}
  let spec,label;
  if(act.kind==='attack'){spec={pow:1,el:u.attEl||'phys',tgt:'one',basic:1,hits:u.pv&&Math.random()<(u.pv.dbl||0)?2:1};label=null}
- else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec);u.mp-=Math.round((spec.cost||0)*(u.isP&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
+ else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec);u.mp-=Math.round((spec.cost||0)*(u.isP&&u.cls!=='warrior'&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
  else if(act.kind==='limit'){spec=Object.assign({},heroLimit(G.p),{limit:1});label=spec.n;bt.limit=0;G.p.limit=0}
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
  else if(act.kind==='enemy'){spec=act.spec;label=spec.n;if(spec&&spec.fx===undefined&&typeof skRule==='function'){const R=skRule(spec);spec.fx=R?R.fx:0}}
  await doSpec(u,spec,label,act.target||act.targets);
+ if(act.kind==='attack'&&u.isP&&u.cls==='warrior')gainWarriorRage(u,12,'basic-attack');
  if(u.isP&&G.p.lfx){const LX=G.p.lfx;u._fd=1;const any=()=>G.bt&&G.bt.foes.some(f=>f.alive);
   if(act.kind==='skill'&&spec.pow>0){if(LX.twin&&spec.tgt==='all'&&any()){popup(u,'İKİZ FIRTINA','#9cf0c4',20);await doSpec(u,Object.assign({},spec,{pow:spec.pow*LX.twin,st:null,buff:null,n:null}),null)}
    if(LX.echo&&Math.random()<LX.echo&&any()){popup(u,'YANKI!','#c8a0ff',22);await doSpec(u,Object.assign({},spec,{buff:null}),spec.n+' (Yankı)',act.target&&act.target.alive?act.target:null)}}}
@@ -244,7 +245,7 @@ async function doSpec(u,spec,label,picked){
     if(r.miss){popup(t,r.evade?'Kaçındı':'Iskaladı','#ddd',17);sfx('miss-1',.6);if(t.side==='p'&&t.ch){t.ox=-20;tween(t,'ox',0,200)}continue}
     if(r.d===0){popup(t,'Bağışık','#aaa',16);continue}
     if(t.shd>0)r.d=mechAbsorb(t,r.d);
-    t.hp=Math.max(0,t.hp-r.d);t.flash=.2;if(t.st.sleep)delete t.st.sleep;
+    t.hp=Math.max(0,t.hp-r.d);if(t.isP&&t.cls==='warrior')gainWarriorRage(t,Math.max(1,Math.round(r.d/Math.max(1,t.maxHp)*18)),'hit');t.flash=.2;if(t.st.sleep)delete t.st.sleep;
     const col=r.weak?'#ffe24a':r.res?'#9aa0a8':r.crit?'#ff9a3a':'#fff';
     popup(t,(r.crit?'KRİTİK ':'')+fmtN(r.d)+(r.weak?' ZAYIF!':r.res?' (direnç)':''),col,r.weak||r.crit?28:21);
     if(label&&!spec.basic){bt.fx.push({k:'el',el,x:unitX(t),y:unitY(t),h:unitH(t),t:0,dur:.65/(G.speed||1),seed:Math.floor(Math.random()*997)});if(melee)bt.fx.push({k:'arc',x:unitX(t),y:unitY(t),h:unitH(t),dir:dir,col:EL[el]?EL[el].c:'#fff',t:0,dur:.35/(G.speed||1)});shake(4)}
@@ -400,7 +401,7 @@ async function endBattle(r){
 }
 function closeBattle(){const p=G.p;const rw=G.riftWon;G.riftWon=0;G.bt=null;G.scene='play';setBattleUI(false);$('pVic').classList.remove('open');G.mouse.down=false;G.mouse.hold=false;recalc(p);refreshPlayerSprite();renderTracker();music(G.Z.music);if(G.won&&!G.wonShown){G.wonShown=1;$('pWin').classList.add('open')}saveGame();if(rw&&G.rift)setTimeout(riftAfterWin,G.testFast?0:300)}
 function respawn(){
- const p=G.p;if(G.rift)riftEnd(true);$('pDead').classList.remove('open');p.gold=Math.floor(p.gold*.9);p.hp=Math.round(p.maxHp*.5);p.mp=p.maxMp;
+ const p=G.p;if(G.rift)riftEnd(true);$('pDead').classList.remove('open');p.gold=Math.floor(p.gold*.9);p.hp=Math.round(p.maxHp*.5);p.mp=p.cls==='warrior'?0:p.maxMp;
  for(const id in p.allies){const s=allyStats(id,p.lvl);Object.assign(p.allies[id],{hp:Math.round(s.maxHp*.5),mp:s.maxMp})}
  const bt=G.bt;if(bt)for(const g of bt.foes)if(g.map)g.map.cool=6;
  G.bt=null;G.scene='play';setBattleUI(false);startTrans(G.zi,null);saveGame();
