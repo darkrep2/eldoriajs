@@ -128,10 +128,10 @@ function buildZone(zi){
  const mini=buildMiniMap(V,LAY,VWd,VHd,obs,camp);
  const chests=[];tries=0;let mimics=0;
  const chestRarity=()=>{const r=R(),late=Math.min(.02,zi*.0007);return r<.004+late?3:r<.032+late*1.8?2:r<.22+late*2?1:0};
- pois.forEach((P,i)=>{chests.push({x:P.x+(i%2?-60:60),y:P.y+50,id:zi+'_p'+i,mimic:false,r:16,rar:1,gold:true})});
+ pois.forEach((P,i)=>{chests.push({x:P.x+(i%2?-60:60),y:P.y+50,id:zi+'_p'+i,mimic:false,r:16,rar:0,gold:false})});
  while(chests.length<Math.round(1.6*AR)&&tries++<3000){const x=200+R()*(W-400),y=200+R()*(H-400);if(cellBlockedRaw(x,y)||segD(x,y)<80)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+100||townNear0(x,y,120))continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+34))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<320))continue;const mm=mimics<(zi?1:0)&&R()<.08&&Math.hypot(x-camp.x,y-camp.y)>1500;if(mm)mimics++;const rar=chestRarity();chests.push({x,y,id:zi+'_'+chests.length,mimic:mm,r:16,rar,gold:rar>=1})}
  const puz=[];{const np=7+(zi>=8?1:0);let pt=0;while(puz.length<np&&pt++<4000){const x=260+R()*(W-520),y=240+R()*(H-480);if(cellBlockedRaw(x,y)||segD(x,y)<60||segD(x,y)>600)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+500||townNear0(x,y,300))continue;if(Math.hypot(x-boss.x,y-boss.y)<600)continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+50))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<200)||puz.some(c=>Math.hypot(c.x-x,c.y-y)<900))continue;
-  puz.push({x,y,id:'pz'+zi+'_'+puz.length,type:PZORDER[(zi*3+puz.length)%PZORDER.length],d:Math.min(5,pzDiff(zi)+(puz.length>=2?1:0)+(puz.length>=4?1:0))})}}
+  puz.push({x,y,id:'pz'+zi+'_'+puz.length,type:PZORDER[(zi*3+puz.length)%PZORDER.length],d:Math.min(5,pzDiff(zi)+(puz.length>=5?1:0)+(puz.length>=7?1:0))})}}
  G.W={wetAt,segD,edges,rnodes:nodes,obs,grid,gw,gh,cs,mini,blocked,camp,boss,T,lights,way,regions,towns:villages,npcPos:Zn._npcPos||{},vnpcs:Zn._vnpcs||[],pois,routes,puz,ponds,chunks:{},cl:[],
   draw(c,x0,y0,x1,y1){const CS=1024;for(let cy=Math.floor(y0/CS);cy<=Math.floor((y1-1)/CS);cy++)for(let cx=Math.floor(x0/CS);cx<=Math.floor((x1-1)/CS);cx++){const ch=this.chunk(cx,cy);if(ch)c.drawImage(ch,cx*CS,cy*CS)}},
   chunk(ci,cj){const CS=1024,key=ci+','+cj;if(ci<0||cj<0||ci*CS>=W||cj*CS>=H)return null;if(this.chunks[key])return this.chunks[key];
