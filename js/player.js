@@ -20,7 +20,7 @@ function recalc(p){
   if(P.crit)p.crit+=P.crit*aw;if(P.critd)p.critd+=P.critd*aw;if(P.life)p.life+=P.life*aw;if(P.eva)p.eva+=P.eva*aw;if(P.spd)p.spd+=P.spd*aw}
  p.attEl=p.eq.weapon&&p.eq.weapon.el||'phys';
  p.eres={};for(const k in p.eq){const it=p.eq[k];if(it&&it.el&&k!=='weapon')p.eres[it.el]=(p.eres[it.el]||0)+1}
- if(p.hp>p.maxHp)p.hp=p.maxHp;p.mp=cl(p.mp||0,0,p.maxMp);
+ if(p.hp>p.maxHp)p.hp=p.maxHp;p.mp=p.cls==='warrior'?Math.floor(cl(p.mp||0,0,p.maxMp)):cl(p.mp||0,0,p.maxMp);
  p.lookDirty=true;
 }
 function allyStats(id,L){const A=ALLY[id],aa=G.p&&G.p.allies&&G.p.allies[id],m=(A.rm||1)*(1+((aa&&aa.asc)||0)*.07);return{maxHp:Math.round(A.hp/120*REF.hp(L)*1.05*m),maxMp:Math.round(A.mp*(1+L*.035)),atk:Math.round(A.atk/10*REF.atk(L)*m),def:Math.round(REF.def(L)*.9*m),spd:A.spd+L*.25,crit:8,critd:50}}
@@ -38,7 +38,7 @@ const SAVEKEY=s=>'eldoria_v4_s'+s;
 const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','limit','kills','battles','play','mats','rareK','wbK','sk','load','ps','psl','sub','awk','cq','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','tal','daily','invN','reacN','dailyN','skm','shards','vistas','fishN','fishLeg','mount','mounts','rcp'];
 function serialize(p){const o={};SAVEF.forEach(k=>o[k]=p[k]);o.ts=Date.now();return o}
 function loadSave(s){try{const t=localStorage.getItem(SAVEKEY(s));if(!t)return null;const o=JSON.parse(t);if(!o||!CLS[o.cls]||o.v!==4)return null;for(const k of ['mats','rareK','wbK','sk','ach','rep','ps'])o[k]=o[k]||{};o.load=o.load||[];o.psl=o.psl||[];return o}catch(e){return null}}
-function restorePlayer(o){const p=newPlayer(o.cls,o.name,o.look);for(const k of SAVEF)if(o[k]!==undefined)p[k]=o[k];p.pot=Object.assign({hp:0,mp:0,cure:0,rev:0,elixir:0},o.pot);legUpgradeOld(p);recalc(p);p.hp=cl(o.hp||1,1,p.maxHp);p.mp=cl(o.mp||0,0,p.maxMp);return p}
+function restorePlayer(o){const p=newPlayer(o.cls,o.name,o.look);for(const k of SAVEF)if(o[k]!==undefined)p[k]=o[k];p.pot=Object.assign({hp:0,mp:0,cure:0,rev:0,elixir:0},o.pot);legUpgradeOld(p);recalc(p);p.hp=cl(o.hp||1,1,p.maxHp);p.mp=p.cls==='warrior'?Math.floor(cl(o.mp||0,0,p.maxMp)):cl(o.mp||0,0,p.maxMp);return p}
 function saveGame(){try{if(!G.p||G.scene==='title'||G.scene==='boot'||G.testFast)return;localStorage.setItem(SAVEKEY(G.slot),JSON.stringify(serialize(G.p)))}catch(e){console.warn(e)}}
 /* ---- Düşman ölçekleme ---- */
 function foeStats(d,L,elite){
