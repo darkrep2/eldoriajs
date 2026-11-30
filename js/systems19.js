@@ -6,10 +6,9 @@
   wood:['Meşe Kütüğü','Kara Çam','Gümüş Huş','Kadim Kök','Dünya Ağacı Dalı','Ay Ağacı Odunu','Yıldız Ağacı Kerestesi']
  };
  Object.keys(tierNames).forEach(k=>{NODEK[k].mats=tierNames[k]});
- const oldNodeTier=nodeTier;
- nodeTier=()=>Math.min(7,1+Math.floor((G.zi||0)/2));
+ const zoneTier19=()=>Math.min(7,1+Math.floor((G.zi||0)/2));
  const oldSpawnNodes=spawnNodes;
- spawnNodes=function(){oldSpawnNodes.apply(this,arguments);for(const n of G.nodes||[])n.tier=Math.min(7,nodeTier()+(Math.random()<.14?1:0))};
+ spawnNodes=function(){oldSpawnNodes.apply(this,arguments);for(const n of G.nodes||[])n.tier=Math.min(7,zoneTier19()+(Math.random()<.14?1:0))};
  // Meslekler seviye başına daha sık ilerler; toplama, balıkçılık ve üretim aynı XP eğrisini kullanır.
  profXp=function(k,n,label){
   const P=profGet(k),gain=Math.max(1,Math.round((Number(n)||1)*3+8));
@@ -60,7 +59,6 @@
  woodRecipe('starcache','Yıldız Ağacı Sandığı',44,{'Yıldız Ağacı Kerestesi':5,'Yıldız Demiri':1,'Dünya Özü':2},1400,'35 dk · TP +%25 ve altın +%25',p=>mapBuff('xp',.25,2100,'Yıldız Ağacı Sandığı'));
  // Üst seviye pişirme: et ve balık kademeleri karakter gelişimine eşlik eder.
  MEAT.push('Gümüşpençe Eti','Yıldız Ejder Eti');
- addR('dummy','dummy','alch',99,{},0,()=>{},'');RCP.pop();
  COOKR.push(
   ['Gümüşpençe Şiş',22,{'Gümüşpençe Eti':2,'Gümüşyaprak':2},null,260,p=>mapBuff('atk',.25,1500,'Gümüşpençe Şiş'),'25 dk · Saldırı +%25'],
   ['Mithril Balık Güveci',30,{'Mithril Cevheri':1,'Kanotu':2},[2,4,2],480,p=>{p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('def',.25,1800,'Mithril Balık Güveci')},'Can/kaynak yeniler · 30 dk +%25 savunma'],
@@ -68,7 +66,7 @@
  );
  // 5. kademeden sonra da et düşüşü sürsün.
  const oldDrops19=rollDrops;
- rollDrops=function(f){const r=oldDrops19.apply(this,arguments);try{if(f&&!f.added&&f.d&&!G.rift&&nodeTier()>=6){const vk=voxKind(f);if(['beast','boar','dragon','troll'].includes(vk)&&Math.random()<(f.boss?.8:f.elite?.35:.16)){const nm=MEAT[nodeTier()-1]||MEAT[MEAT.length-1];addMat(nm,f.boss?2:1)}}}catch(e){}return r};
+ rollDrops=function(f){const r=oldDrops19.apply(this,arguments);try{if(f&&!f.added&&f.d&&!G.rift&&nodeTier()>=6){const vk=voxKind(f);if(['beast','boar','dragon','troll'].includes(vk)&&Math.random()<(f.boss?.8:f.elite?.35:.16)){const nm=MEAT[zoneTier19()-1]||MEAT[MEAT.length-1];addMat(nm,f.boss?2:1)}}}catch(e){}return r};
  PROFN.ore='Madencilik';PROFN.herb='Bitkicilik';PROFN.wood='Odunculuk';PROFN.fish='Balıkçılık';PROFN.cook='Aşçılık';PROFN.alch='Simya';PROFN.smith='Demircilik';PROFN.jewel='Mücevhercilik';
  const jobTabs=[['alch','⚗ Simya'],['smith','⚒ Demircilik'],['forge','⚔ Eşya Döv'],['jewel','◆ Mücevher'],['wood','🪵 Odunculuk'],['cook','🍲 Aşçılık']];
  const profKeys=['ore','herb','wood','fish','cook','alch','smith','jewel'];
