@@ -451,6 +451,25 @@
   }
   return out;
  }
+ function pathTraitTotal(u,key,state){
+  if(!u)return 0;
+  const p=u.ref||u,cls=p.cls||u.cls,tal=u.tal||p.tal||{};
+  let total=0;
+  for(const B of T9[cls]||[])for(const N of B.nodes||[]){
+   const tr=N._reforgeTrait;if(!tr||tr.key!==key||(state&&tr.state!==state))continue;
+   total+=Math.min(N.max||1,tal[N.id]||0)*tr.value;
+  }
+  return Math.min(.45,total);
+ }
+ function pathTraitEntries(u,key){
+  if(!u)return [];
+  const p=u.ref||u,cls=p.cls||u.cls,tal=u.tal||p.tal||{},out=[];
+  for(const B of T9[cls]||[])for(const N of B.nodes||[]){
+   const tr=N._reforgeTrait;if(!tr||tr.key!==key)continue;
+   const rank=Math.min(N.max||1,tal[N.id]||0);if(rank>0)out.push({state:tr.state,value:tr.value*rank,node:N});
+  }
+  return out;
+ }
  function mergePv(base,extra){
   const out=Object.assign({},base||{});
   for(const k in extra||{}){
