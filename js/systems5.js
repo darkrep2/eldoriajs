@@ -7,7 +7,7 @@ const TPL={
  pi:[{pierce:.03},'Düşman savunmasının %3\'ünü yok sayar'],ex:[{exP:.05},'Canı az düşmanlara (infaz) +%5 hasar'],li:[{life:.6},'Verilen hasarın %0.6\'sı can olarak döner'],bo:[{boss:.04},'Boss ve elitlere +%4 hasar'],
  hp:[{hpP:.03},'Can +%3'],df:[{defP:.03},'Savunma +%3'],ev:[{eva:.8},'Kaçınma +%0.8'],th:[{thorns:.03},'Alınan hasarın %3\'ü saldırana yansır'],ct:[{ctr:.025},'%2.5 karşı saldırı şansı'],
  rg:[{regen:.005},'Her tur canın %0.5\'i yenilenir'],po:[{pot:.07},'İksirler +%7 etkili'],lo:[{low:.05},'Canın %35\'in altındayken +%5 hasar'],
- mp:[{mpP:.04},'Kaynak +%4'],mt:[{mpT:.005},'Her tur kaynağın %0.5\'i yenilenir'],he:[{heal:.05},'İyileştirme gücü +%5'],st:[{stCh:.05},'Durum etkisi uygulama şansı +%5'],
+ mp:[{mpP:.04},'Kaynak +%4'],mt:[{mpT:.005},'Her tur kaynağın %0.5\'i yenilenir'],wr:[{rageP:.05},'Savaşta kazanılan Öfke +%5'],he:[{heal:.05},'İyileştirme gücü +%5'],st:[{stCh:.05},'Durum etkisi uygulama şansı +%5'],
  dt:[{dot:.08},'Yanık, zehir ve kanama hasarı +%8'],sp:[{spd:1},'Hız +1'],ki:[{kill:.008},'Düşman öldürünce canın %0.8\'i yenilenir'],
  fire:[{el_fire:.03},'Ateş hasarı +%3'],ice:[{el_ice:.03},'Buz hasarı +%3'],thun:[{el_thun:.03},'Şimşek hasarı +%3'],earth:[{el_earth:.03},'Toprak hasarı +%3'],
  wind:[{el_wind:.03},'Rüzgâr hasarı +%3'],holy:[{el_holy:.03},'Kutsal hasar +%3'],dark:[{el_dark:.03},'Karanlık hasar +%3'],phys:[{el_phys:.03},'Fiziksel hasar +%3']};
@@ -19,7 +19,7 @@ const CTAL={
  warrior:[
   {k:'arm',n:'Silah Ustalığı',c:'#ff7a5a',p:[['a','Ağır El'],['cr','Kemik Kıran'],['cd','Vahşet'],['pi','Zırh Yarıcı'],['ex','Cellat'],['dt','Derin Yaralar'],['fi','İlk Kan'],['bo','Dev Avcısı'],['phys','Çelik Disiplini'],['li','Kan Susuzluğu']],
    a1:['Savunma Yarığı','one',{pow:1.7,st:[['defdn',.8,3]]},'Tek hedefin savunmasını derin biçimde kırar.'],a2:['Cellat Hükmü','one',{pow:3.8,bonus:['bleed',1.5]},'Kanayan hedefe karşı ölümcül bitirici.']},
-  {k:'fury',n:'Berserker',c:'#ffb050',p:[['sp','Kızgın Kan'],['a','Hiddet'],['lo','Çaresiz Öfke'],['cr','Kör Öfke'],['li','Kana Doymayan'],['ki','Zafer Sarhoşluğu'],['fire','Alevli Ruh'],['cd','Katliam'],['mt','Bitmeyen Öfke'],['a','Savaş Çılgını']],
+  {k:'fury',n:'Berserker',c:'#ffb050',p:[['sp','Kızgın Kan'],['a','Hiddet'],['lo','Çaresiz Öfke'],['cr','Kör Öfke'],['li','Kana Doymayan'],['ki','Zafer Sarhoşluğu'],['fire','Alevli Ruh'],['cd','Katliam'],['wr','Savaş Öfkesi'],['a','Savaş Çılgını']],
    a1:['Kanlı Hiddet','self',{buff:[['atkup',4],['haste',3],['critup',3]]},'Öfkeyi saldırı gücüne dönüştürür.'],a2:['Kızıl Kasırga','all',{pow:1.6,hits:2,el:'fire',st:[['bleed',.7,3]]},'Öfkesini iki kez savurduğu kanlı kasırgaya dönüştürür.']},
   {k:'prot',n:'Muhafız',c:'#8ac8ff',p:[['hp','Kalın Deri'],['df','Demir Duruş'],['th','Diken Zırh'],['ct','Karşı Saldırı'],['rg','Yaralara Alışkın'],['po','Sahra Hekimi'],['ev','Kalkan Refleksi'],['hp','Dağ Gibi'],['df','Kale Duvarı'],['lo','Son Direniş']],
    a1:['Kalkan Duvarı','allies',{buff:[['shield',3],['defup',3]]},'Tüm takımı kalkanla korur.'],a2:['Yıkılmaz Bekçi','self',{buff:[['taunt',3],['defup',4],['regen',4],['shield',4]]},'Tüm saldırıları üstüne çeker ve dayanır.']}],
