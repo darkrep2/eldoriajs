@@ -296,3 +296,19 @@ if(QS.q0_m0)QS.q0_m0.xpf=0.7;
   return G.zi===0&&!e.boss&&!e.d.rare?r*.82:r;
  };
 }
+
+{
+ const _party76=buildPartyCards;
+ buildPartyCards=function(){
+  const r=_party76.apply(this,arguments);
+  try{
+   (G.bt&&G.bt.heroes||[]).forEach((u,i)=>{
+    const bar=document.querySelector('#hc'+i+' .bar.mp'),fill=bar&&bar.querySelector('i');
+    if(!fill)return;
+    if(u.res_n==='Öfke'||u.res_n==='Kan')fill.style.setProperty('background','linear-gradient(180deg,#ff9a86 0%,#e33135 52%,#8e171e 100%)','important');
+    else if(u.res_n==='Enerji')fill.style.setProperty('background','linear-gradient(180deg,#fff18a 0%,#e9b92e 52%,#9a6712 100%)','important');
+   });
+  }catch(e){}
+  return r;
+ };
+}
