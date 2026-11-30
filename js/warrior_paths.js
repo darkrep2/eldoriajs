@@ -258,6 +258,11 @@
 
  function wpTraits(u){return u&&u.wpassives||[]}
  function wpValue(u,key){let v=0;for(const t of wpTraits(u))if(t.key===key)v+=t.value||0;return v}
+ function wpPassiveChain(u,target,v){
+  const L=G.bt&&G.bt.foes.filter(x=>x.alive&&x!==target);if(!L||!L.length)return;
+  const t=L[Math.floor(Math.random()*L.length)];
+  dealRaw(t,Math.max(1,Math.round(u.atk*v)),'#d5bd8d','Pasif zincir');
+ }
  function wpEvent(u,event,ctx){
   if(!u||!u.isP||u.cls!=='warrior'||!G.bt)return;
   ctx=ctx||{};
@@ -266,7 +271,7 @@
    const v=t.value||0,target=ctx.target;
    switch(t.effect){
     case 'rage':gainWarriorRage(u,Math.max(1,Math.round(v)),'yetenek ustalığı');break;
-    case 'heal':{const n=Math.max(1,Math.round(u.maxHp*v));u.hp=Math.min(u.maxHp,u.hp+n);if(n>0)popup(u,'+'+Math.min(n,u.maxHp-u.hp+n),'#7be07b',14);break}
+    case 'heal':{const before=u.hp,n=Math.max(1,Math.round(u.maxHp*v));u.hp=Math.min(u.maxHp,u.hp+n);const gained=u.hp-before;if(gained>0)popup(u,'+'+gained,'#7be07b',14);break}
     case 'guard':u.wrGuardCharges=(u.wrGuardCharges||0)+Math.max(1,Math.round(v));u.wrGuardPct=Math.max(u.wrGuardPct||0,.35);u.wrGuardT=Math.max(u.wrGuardT||0,2);break;
     case 'counter':u.wrCounterCharges=(u.wrCounterCharges||0)+1;u.wrCounterPow=Math.max(u.wrCounterPow||0,.45+v);u.wrCounterT=Math.max(u.wrCounterT||0,2);break;
     case 'next':u.wrNextPow=(u.wrNextPow||0)+v;break;
@@ -279,29 +284,10 @@
     case 'expose':if(target&&target.alive)target.wrExposeT=Math.max(target.wrExposeT||0,2);break;
     case 'bleed':if(target&&target.alive)applySt(target,{st:[['bleed',.8,2]]},u);break;
     case 'taunt':addBuff(u,'taunt',2);break;
-    case 'chain':{const f=G.bt.foes.filter(x=>x.alive&&x!==target);if(f.length){const q=f[Math.floor(Math.random()*f.length)],d=Math.max(1,Math.round(u.atk*v));awaitNoop;dealRaw(q,d,'#d5bd8d','Pasif zincir');}break}
+    case 'chain':wpPassiveChain(u,target,v);break;
    }
   }
  }
- // Fix the chain passive without introducing an asynchronous side path into event iteration.
- function wpPassiveChain(u,target,v){
-  const L=G.bt&&G.bt.foes.filter(x=>x.alive&&x!==target);if(!L||!L.length)return;
-  const t=L[Math.floor(Math.random()*L.length)];
-  dealRaw(t,Math.max(1,Math.round(u.atk*v)),'#d5bd8d','Pasif zincir');
- }
- // Replace the small placeholder chain branch with the actual safe helper.
- const _event=wpEvent;
- wpEvent=function(u,event,ctx){
-  if(!u||!u.isP||u.cls!=='warrior'||!G.bt)return;
-  ctx=ctx||{};
-  for(const t of wpTraits(u)){
-   if(t.event!==event)continue;
-   const v=t.value||0,target=ctx.target;
-   if(t.effect==='chain'){wpPassiveChain(u,target,v);continue}
-   _event(u,event,Object.assign({},ctx,{skipChain:1}));
-  }
- };
- 
  const _makeHero=mkHeroUnit;
  mkHeroUnit=function(p){
   const u=_makeHero.apply(this,arguments);
@@ -352,9 +338,10 @@
   }
   if(a.wrNextPow>0){m*=1+a.wrNextPow;a.wrNextPow=0}
   if(t.wrGuardCharges>0){
-   const red=cl((t.wrGuardPct||.45)+wpValue(t,'guardPower'),.1,.9);
+   const owner=t.isP?t:G.bt.heroes.find(x=>x.isP&&x.cls==='warrior');
+   const red=cl((t.wrGuardPct||.45)+wpValue(owner,'guardPower'),.1,.9);
    r.d=Math.max(1,Math.round(r.d*(1-red)));
-   t.wrGuardCharges--;wpEvent(t,'onBlock',{target:a});
+   t.wrGuardCharges--;if(t.isP&&t.cls==='warrior')wpEvent(t,'onBlock',{target:a});else if(owner)wpEvent(owner,'onAllyBlock',{target:a});
   }
   if(a.wrMark&&a.wrMarkT>0&&t===a.wrDuelTarget)m*=1+wpValue(a,'duelPower');
   r.d=Math.max(1,Math.round(r.d*m));
@@ -433,7 +420,7 @@
   await _perform.call(this,u,nextAct);
 
   switch(wr.type){
-   case 'mark':case 'finishMark':
+   case 'mark':
     for(const t of targets)if(t.alive){t.wrMark=(t.wrMark||0)+(wr.stacks||1);t.wrMarkT=Math.max(t.wrMarkT||0,wr.turns||3);wpEvent(u,'onMark',{target:t})}
     break;
    case 'expose':
@@ -506,6 +493,7 @@
      if(targets.length>1)wpEvent(u,'onMultiHit',{target:t,damage});
     }else if(u.side==='e'&&t.isP&&t.cls==='warrior'){
      wpEvent(t,'onTakeHit',{target:u,damage,spec});
+     if(G.bt.heroes.some(h=>!h.isP&&h===t)){const owner=G.bt.heroes.find(h=>h.isP&&h.cls==='warrior');if(owner)wpEvent(owner,'onAllyHit',{target:t,damage,spec})}
      if(t.wrCounterCharges>0&&t.wrCounterT>0&&u.alive){
       const pow=t.wrCounterPow||.55;t.wrCounterCharges--;
       const rr=calcHit(t,u,{pow,tgt:'one',pierce:.08},'phys');
@@ -575,6 +563,7 @@
   if(G.p&&G.p.cls==='warrior'){
    const all=T9.warrior.flatMap(b=>b.nodes),a=all.filter(n=>n.kind==='act').length,p=all.filter(n=>n.kind==='pas').length;
    h=h.replace('<div class="t9top">','<div class="t9top"><div class="t9tx mt">Savaşçı arşivi: <b>'+a+' aktif</b> · <b>'+p+' pasif</b> · her yol farklı bir savaş döngüsü açar.</div>');
+   const selected=CTALN[G.t9n];if(selected&&selected.wrp)h=h.replace('<div class="t9sum">','<div class="t9sum"><p class="mt">'+txa(selected.d)+'</p>');
   }
   return h;
  };
