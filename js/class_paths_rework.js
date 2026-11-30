@@ -597,13 +597,13 @@
  const EARLY={
   warrior:{w2:{lv:2,n:'Yarma',d:'Hedefi keserek 3 tur kanatır; sonraki darbeler kanamadan faydalanır.'}},
   mage:{m2:{lv:1,n:'Büyü Çözümlemesi',d:'Hedefin element direncini ve zayıflığını açığa çıkarır; hasar yerine hazırlık sağlar.'}},
-  ranger:{r14:{lv:2,n:'Çift Tüy',d:'Aynı hedefe art arda iki hafif ok gönderir; her ok ayrı isabet kontrolü yapar.'}},
+  ranger:{r14:{lv:2,n:'Çift Tüy',pow:.55,hits:2,d:'Aynı hedefe art arda iki hafif ok gönderir; her ok ayrı isabet kontrolü yapar.'}},
   rogue:{g1:{lv:1,n:'Kara İğne',pow:1.2,critB:5,st:[['poison',.58,3]],d:'Tek hedefe zehirli hançer saplar; 3 tur zehir uygular.'},g14:{lv:2,n:'Arkadan Bıçak',d:'Savunması açık hedefe hızlı bir kesik indirir; sersemlemiş rakibe daha ağır vurur.'}},
-  lancer:{l1:{lv:1,n:'Menzil Delici',pow:1.35,pierce:.32,st:[['slow',.55,2]],d:'Mızrağı tek hedefe uzatır; zırhının %32’sini deler ve 2 tur yavaşlatır.'},l14:{lv:2,n:'Kancalı Geri Çekiş',pow:.8,st:[['slow',.82,2]],d:'Mızrak ucuyla hedefi kendine çeker; 2 tur yavaşlatıp kaçışını keser.'}},
-  druid:{d2:{lv:2,n:'Filizlenen Şifa',d:'Bir müttefiği az iyileştirir ve 3 tur boyunca can yenilenmesi sağlar.'}},
+  lancer:{l1:{lv:1,n:'Menzil Delici',pow:1.35,pierce:.32,st:[['slow',.55,2]],d:'Mızrağı tek hedefe uzatır; zırhının %32’sini deler ve 2 tur yavaşlatır.'},l14:{lv:2,n:'Kancalı Geri Çekiş',pow:.8,st:[['slow',.82,2]],d:'Mızrak kancasıyla hedefin hızını 2 tur düşürür; kaçış hamlelerini zorlaştırır.'}},
+  druid:{d2:{lv:2,n:'Filizlenen Şifa',buff:[['regen',3]],d:'Bir müttefiği az iyileştirir ve 3 tur boyunca can yenilenmesi sağlar.'}},
   monk:{k14:{lv:2,n:'Basınç Mührü',pow:.7,hits:1,st:[['defdn',.68,3],['slow',.5,2]],d:'Hedefin zayıf noktasına basar; savunmasını 3 tur düşürür ve yavaşlatır.'}},
   bloodknight:{bk_w1:{lv:1,n:'Kızıl Isırık',drain:1,d:'Kanlı bir darbe indirir; verdiğin hasarın %40 kadarını canına çevirirsin.'},bk_w15:{lv:2,n:'Damar Kesisi',drain:1,st:[['bleed',.68,3]],d:'Damarı açar ve 3 tur kanatır; vuruş hasarının %40 kadarını geri kazanırsın.'}},
-  shaman:{sh_c2:{lv:1,n:'Ata Bağı',heal:.45,buff:[['shield',2],['regen',3]],cure:1,d:'Bir müttefiğe ruh kalkanı verir; 3 tur yenilenme ve küçük bir şifa sağlar.'}}
+  shaman:{sh_c2:{lv:1,n:'Ata Bağı',heal:.45,buff:[['shield',2],['regen',3]],cure:1,d:'Bir müttefiğe ruh kalkanı ve küçük bir şifa verir; 3 tur yenilenme başlatıp bir kötü etkiyi siler.'}}
  };
  for(const cls in EARLY)for(const id in EARLY[cls])if(SKX[id])Object.assign(SKX[id],EARLY[cls][id]);
  // First two starter skill ranks are not hidden behind the level-3 passive buffer.
