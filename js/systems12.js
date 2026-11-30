@@ -89,8 +89,8 @@ function buildTowns(o){const {W,H,camp,villages,obs,lights,gdeco,T,R,zi,Zn,drawP
   if(tier>=1)for(let i=0;i<3;i++){const a=i*2.1+.5;if(prop('td_lamp',vx+Math.cos(a)*100,vy+Math.sin(a)*70,1.3,5,6))lights.push({x:vx+Math.cos(a)*100,y:vy+Math.sin(a)*70-55,r:110})}
   lights.push({x:vx,y:vy-10,r:220});
   const eid='el'+zi+'_'+vi;v.ids=[eid,'in'+zi+'_'+vi,'vs'+zi+'_'+vi];
-  const villageInn=b(tier>=1?'inn_great':'inn');bld(villageInn,vx,vy-275,1.05,10);
-  npcPos[eid]=[vx-60,vy+40];npcPos['in'+zi+'_'+vi]=[vx,vy-230];npcPos['vs'+zi+'_'+vi]=[vx+150,vy-10];
+  const villageInn=b(tier>=1?'inn_great':'inn');bld(villageInn,vx,vy-315,1.05,10);
+  npcPos[eid]=[vx-60,vy+40];npcPos['in'+zi+'_'+vi]=[vx,vy-270];npcPos['vs'+zi+'_'+vi]=[vx+150,vy-10];
   vnpcs.push({id:eid,n:ELDN[(zi+vi)%ELDN.length],role:'elder',hi:nm+' köyüne hoş geldin. Burada herkes birbirini tanır; dertlerimizi de.',quests:(Zn.vq&&Zn.vq[vi])||[]},
    {id:'in'+zi+'_'+vi,n:INNN[(zi+vi)%INNN.length],role:'inn',hi:'Sıcak bir yatak ve sıcak bir çorba. Yorgun görünüyorsun, gezgin.'},
    {id:'vs'+zi+'_'+vi,n:VSHN[(zi*2+vi)%VSHN.length],role:'shop',hi:'Şehre gitmene gerek yok, ne lazımsa bende var.'})});
@@ -195,7 +195,7 @@ let _lt=performance.now();setInterval(()=>{const n=performance.now(),dt=Math.min
   c.save();c.imageSmoothingEnabled=false;c.drawImage(im,fr*fw,row*fh,fw,fh,Math.round(ev.x-fw*s/2),Math.round(ev.y-fh*s*.9),fw*s,fh*s);c.restore();return}
  if(ev.k==='carv'){if(G.car)drawCaravan(c,G.car);return}
  return _de.apply(this,arguments)}}
-{const _ue=useEvent;useEvent=function(ev){if(ev.k==='folk'){txt(ev.x,ev.y-80,'“'+ev.say+'”','#f0e8d0');ev.wait=3;ev.mv=false;const p=G.p;ev.dir=Math.abs(p.x-ev.x)>Math.abs(p.y-ev.y)?(p.x<ev.x?1:3):(p.y<ev.y?0:2);ev.say=pick(FOLKSAY);return}
+{const _ue=useEvent;useEvent=function(ev){if(ev.k==='folk'){txt(ev.x,ev.y-80,'“'+ev.say+'”','#f0e8d0');ev.wait=3;ev.mv=false;const p=G.p;ev.dir=Math.abs(p.x-ev.x)>Math.abs(p.y-ev.y)?(p.x<ev.x?1:3):(p.y<ev.y?0:2);ev.say=pick(FOLKLINES).say;return}
  if(ev.k==='animal'){const S={cow:'Möö!',sheep:'Mee!',pig:'Hırr!',chicken:'Gıt gıdak!',llama:'...'};txt(ev.x,ev.y-50,S[ev.a]||'!','#fff');ev.wait=2;return}if(ev.k==='carv')return;return _ue.apply(this,arguments)}}
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o.t==='v'&&o.o){const e=o.o;if(e.k==='folk')return '<div class=ttl>'+e.n+'</div><p class=mt>Tıkla: konuş</p>';if(e.k==='animal')return '<div class=ttl>'+({cow:'İnek',sheep:'Koyun',pig:'Domuz',chicken:'Tavuk',llama:'Lama'}[e.a])+'</div>';if(e.k==='carv')return '<div class=ttl>Kervan</div><p>Mal: %'+Math.round(G.car?G.car.hp:0)+'</p>'}return _mt.apply(this,arguments)}}
 
