@@ -270,19 +270,19 @@
  };
  // Unique cross-skill field/finisher reactions.
  const REACTIONS={
-  fire:{impact:'flare',projectile:'spread_burn',chain:'ember_chain',whirl:'ash_ring',blast:'cinder_burst',siphon:'warmth',precision:'brand_burn',leap:'fire_leap',generic:'flare'},
-  frost:{impact:'shatter',projectile:'ice_shard',chain:'rime_chain',whirl:'snowblind',blast:'glacier',siphon:'cold_focus',precision:'crystal_weak',shatter:'shatter',generic:'shatter'},
-  storm:{impact:'stagger',projectile:'arc',chain:'overload',whirl:'storm_ring',blast:'thunderclap',siphon:'static_mana',precision:'conduct'},
-  blood:{impact:'rupture',projectile:'blood_dart',chain:'vein_chain',whirl:'harvest',blast:'blood_surge',siphon:'blood_heal',precision:'artery',execution:'blood_execution',purify:'blood_purify',generic:'rupture'},
-  shadow:{impact:'dark_cut',projectile:'shade_bolt',chain:'night_chain',whirl:'afterimage',blast:'blind_burst',siphon:'shadow_drain',precision:'ambush',purify:'shadow_purify',generic:'dark_cut'},
-  steel:{impact:'fracture',projectile:'shrapnel',chain:'iron_chain',whirl:'steel_ring',blast:'armor_burst',siphon:'resolve',precision:'weakpoint',execution:'steel_execution',cut:'steel_cut',generic:'fracture'},
-  ward:{impact:'rebound',projectile:'ward_splinter',chain:'guard_chain',whirl:'shield_arc',blast:'team_aegis',siphon:'ward_mana',precision:'counter_window',riposte:'ward_riposte',generic:'rebound'},
-  spirit:{impact:'ancestor_strike',projectile:'soul_bolt',chain:'spirit_chain',whirl:'echo_wind',blast:'ancestral_wave',siphon:'spirit_mana',precision:'soul_mark',echo:'spirit_echo',leap:'spirit_leap',generic:'ancestor_strike'},
+  fire:{impact:'flare',projectile:'spread_burn',chain:'ember_chain',whirl:'ash_ring',blast:'cinder_burst',siphon:'warmth',precision:'brand_burn',leap:'fire_leap',cinder_circle:'cinder_circle',generic:'flare'},
+  frost:{impact:'shatter',projectile:'ice_shard',chain:'rime_chain',whirl:'snowblind',blast:'glacier',siphon:'cold_focus',precision:'crystal_weak',shatter:'shatter',freeze_burst:'frost_burst',generic:'shatter'},
+  storm:{impact:'stagger',projectile:'arc',chain:'overload',whirl:'storm_ring',blast:'thunderclap',siphon:'static_mana',precision:'conduct',lance_chain:'lancer_chain',storm_harvest:'druid_storm_harvest',conduit_chain:'shaman_conduit_chain'},
+  blood:{impact:'rupture',projectile:'blood_dart',chain:'vein_chain',whirl:'harvest',blast:'blood_surge',siphon:'blood_heal',precision:'artery',execution:'blood_execution',pin_execution:'pin_execution',purify:'blood_purify',generic:'rupture'},
+  shadow:{impact:'dark_cut',projectile:'shade_bolt',chain:'night_chain',whirl:'afterimage',blast:'blind_burst',siphon:'shadow_drain',precision:'ambush',purify:'shadow_purify',assassin_execution:'assassin_final',grave_siphon:'grave_siphon',generic:'dark_cut'},
+  steel:{impact:'fracture',projectile:'shrapnel',chain:'iron_chain',whirl:'steel_ring',blast:'armor_burst',siphon:'resolve',precision:'weakpoint',execution:'steel_execution',cut:'steel_cut',linebreak:'steel_linebreak',stagger:'monk_stagger',generic:'fracture'},
+  ward:{impact:'rebound',projectile:'ward_splinter',chain:'guard_chain',whirl:'shield_arc',blast:'team_aegis',siphon:'ward_mana',precision:'counter_window',riposte:'ward_riposte',blood_counter:'blood_counter',generic:'rebound'},
+  spirit:{impact:'ancestor_strike',projectile:'soul_bolt',chain:'spirit_chain',whirl:'echo_wind',blast:'ancestral_wave',siphon:'spirit_mana',precision:'soul_mark',echo:'spirit_echo',leap:'spirit_leap',phantom_echo:'phantom_echo',omen_replay:'oracle_omen_replay',ancestor_echo:'ancestor_echo',generic:'ancestor_strike'},
   root:{impact:'root_crush',projectile:'thornshot',chain:'vine_chain',whirl:'bloom',blast:'earth_burst',siphon:'sap_heal',precision:'entangle',shatter:'root_shatter',generic:'root_crush'},
-  venom:{impact:'toxin_crack',projectile:'venom_dart',chain:'spore_chain',whirl:'toxic_mist',blast:'volatile',siphon:'venom_leech',precision:'weak_blood',detonate:'venom_detonate',generic:'toxin_crack'},
-  water:{impact:'steam',projectile:'healing_drop',chain:'water_chain',whirl:'tidal_ring',blast:'cleanse_wave',siphon:'water_mana',precision:'pressure',purify:'water_purify',generic:'steam'},
-  rune:{detonate:'rune_detonate',chain:'rune_chain',echo:'rune_echo',generic:'rune_detonate'},
-  wind:{projectile:'wind_projectile',rush:'wind_rush',whirl:'wind_whirl',generic:'wind_projectile'},
+  venom:{impact:'toxin_crack',projectile:'venom_dart',chain:'spore_chain',whirl:'toxic_mist',blast:'volatile',siphon:'venom_leech',precision:'weak_blood',detonate:'venom_detonate',volatile_mix:'volatile_mix',generic:'toxin_crack'},
+  water:{impact:'steam',projectile:'healing_drop',chain:'water_chain',whirl:'tidal_ring',blast:'cleanse_wave',siphon:'water_mana',precision:'pressure',purify:'water_purify',bloom_convert:'bloom_convert',breath_release:'breath_release',generic:'steam'},
+  rune:{detonate:'rune_detonate',chain:'rune_chain',echo:'rune_echo',blood_rune:'blood_rune_burst',generic:'rune_detonate'},
+  wind:{projectile:'wind_projectile',rush:'wind_rush',whirl:'wind_whirl',wind_vortex:'wind_vortex',generic:'wind_projectile'},
   holy:{judgment:'holy_judgment',purify:'holy_purify',generic:'holy_judgment'},
   echo:{echo:'echo_burst',generic:'echo_burst'},
   drain:{siphon:'drain_siphon',generic:'drain_siphon'},
@@ -371,6 +371,26 @@
    case'cleanse_wave':for(const x of G.bt.heroes.filter(q=>q.alive)){for(const k of (BADST||[]))delete x.st[k];addBuff(x,'regen',1)}break;
    case'water_mana':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.08));break;
    case'pressure':await doDamage(1.15);break;
+   case'steel_linebreak':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){await dealRaw(x,Math.max(1,Math.round(base*.85)),'#d4b98d','Saf Kırılması');delete x.st.defup;applySt(x,{st:[['defdn',.3,2]]},u)}break;
+   case'monk_stagger':await doDamage(t.st.stun?1.65:1.15);applySt(t,{st:[['stun',.28,1],['defdn',.25,2]]},u);break;
+   case'assassin_final':await doDamage(t.st.blind?1.8:1.25);delete t.st.blind;u._edPhantomTurns=1;break;
+   case'frost_burst':await doDamage(t.st.freeze?1.7:1.1);delete t.st.freeze;applySt(t,{st:[['slow',.7,2]]},u);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,1))applySt(x,{st:[['slow',.35,2]]},u);break;
+   case'lancer_chain':{let targets=(G.bt.foes||[]).filter(q=>q.alive).slice(0,3);for(let i=0;i<targets.length;i++){await dealRaw(targets[i],Math.max(1,Math.round(base*(1-i*.18))),'#8bd8e5','Mızrak Zinciri');applySt(targets[i],{st:[['defdn',.2,2]]},u)}break}
+   case'druid_storm_harvest':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){await dealRaw(x,Math.max(1,Math.round(base*.9)),'#8bd8e5','Fırtına Hasadı');if(x._edFields)delete x._edFields.druid_tempest}u.mp=Math.min(u.maxMp,u.mp+4);break;
+   case'shaman_conduit_chain':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){await dealRaw(x,Math.max(1,Math.round(base*.78)),'#8bd8e5','İletken Hasat');applySt(x,{st:[['stun',.15,1]]},u)}break;
+   case'blood_rune_burst':await doDamage(1.55);if(t.st.bleed){delete t.st.bleed;await doDamage(.6)}u._edBloodPool=(u._edBloodPool||0)+Math.round(base*.12);break;
+   case'phantom_echo':await doDamage(1.0);await dealRaw(t,Math.max(1,Math.round(base*.45)),'#b5a5d3','Hayalet İkizi');u._edPhantomTurns=2;break;
+   case'oracle_omen_replay':await doDamage(1.0);t._edOmenDelay=1;applySt(t,{st:[['slow',.5,2]]},u);break;
+   case'ancestor_echo':await doDamage(.9);u._edEchoNext=1;for(const x of G.bt.heroes.filter(q=>q.alive))addBuff(x,'regen',1);break;
+   case'grave_siphon':await doDamage(1.35);for(const k of ['regen','shield','defup'])delete t.st[k];await healUnit(u,Math.round(base*.55));break;
+   case'volatile_mix':await doDamage(1.35);applySt(t,{st:[['poison',.4,3],['burn',.3,2]]},u);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,1))applySt(x,{st:[['poison',.25,2]]},u);break;
+   case'pin_execution':await doDamage(t.st.slow?1.7:1.2);if(t.charging)t.charging=null;applySt(t,{st:[['bleed',.45,2],['stun',.18,1]]},u);break;
+   case'cinder_circle':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){await dealRaw(x,Math.max(1,Math.round(base*.85)),'#e99554','Kor Çemberi');applySt(x,{st:[['burn',.4,2]]},u)}for(const x of G.bt.heroes.filter(q=>q.alive))addBuff(x,'shield',1);break;
+   case'bloom_convert':for(const x of G.bt.heroes.filter(q=>q.alive)){await healUnit(x,Math.max(1,Math.round(base*.35)));addBuff(x,'regen',2)}u._edBloomGuard=1;break;
+   case'breath_release':await healUnit(u,Math.round(base*.75));{const low=G.bt.heroes.filter(q=>q.alive&&q!==u).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(low)await healUnit(low,Math.round(base*.7))}u._edKi=Math.max(0,(u._edKi||0)-3);break;
+   case'wind_vortex':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){await dealRaw(x,Math.max(1,Math.round(base*.8)),'#a9d5d3','Hortum Dönüşü');applySt(x,{st:[['slow',.35,2]]},u)}addBuff(u,'evade',1);break;
+   case'blood_counter':await doDamage(1.05);u._edBloodPool=(u._edBloodPool||0)+Math.round(base*.2);u._edCounter={turns:1,power:.6};break;
+ 
    case'steel_execution':await doDamage(t.hp/t.maxHp<.45?1.9:1.3);if(t.hp/t.maxHp<.45)applySt(t,{st:[['stun',.22,1]]},u);break;
    case'steel_cut':await doDamage(1.1);applySt(t,{st:[['bleed',.4,3],['defdn',.25,2]]},u);break;
    case'rune_detonate':await doDamage(1.25);applySt(t,{st:[['defdn',.4,2]]},u);if(t._edFields)for(const k of Object.keys(t._edFields))delete t._edFields[k];break;
