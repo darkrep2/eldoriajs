@@ -414,7 +414,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Tüy Biçimi','Ruh kuşu biçimine geçerek kaçınma kazanırsın; sonraki büyün başka bir elemente dönüşür.','self','wind',0,17,'special',{op:'druid_feather_form',buff:[['evade',2],['haste',1]]}),
    A('Yabanın Gerçek Yüzü','Seçtiğin biçimin biriktirdiği izi tüketerek farklı bir sonuca dönüşür: koruma, kanama veya element patlaması.','one','phys',1.3,30,'special',{op:'druid_primal_aspect'})
   ],[
-   P('Biçim Hafızası','Biçim değiştirdikten sonra başka bir daldan yetenek kullanırsan dönüşüm süresi uzar.','on_form_switch','form_extend'),
+   P('Biçim Hafızası','Biçim değiştirdikten sonra başka bir daldan yetenek kullanırsan dönüşüm süresi uzar.','on_cross_branch','form_extend'),
    P('Yaban İçgüdüsü','Yırtıcı biçimde öldürme yaptığında can kazanırsın.','on_claw_kill','wild_heal'),
    P('Ruh Derisi','Kuş biçiminde kaçındığın ilk saldırı küçük bir kaynak yeniler.','on_feather_dodge','feather_resource')
   ]),
