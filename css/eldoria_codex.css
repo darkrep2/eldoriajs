@@ -495,3 +495,6 @@
  #ui .ed-pinned:not([hidden]),#ui .ed-preview:not([hidden]){animation:none}
  #ui .ed-node{transition:none}
 }
+
+/* State badge alignment for round passive sockets */
+#ui .ed-node.passive .ed-state{right:-1px;top:-1px;transform:none}
