@@ -77,10 +77,10 @@
   panels:[{x:40,y:28},{x:840,y:28},{x:1640,y:28},{x:40,y:542},{x:840,y:542},{x:1640,y:542}],
   nodes:[
    {act:[[680,315],[515,230],[320,300],[125,220]],pas:[[610,145],[430,125],[230,140]]},
-   {act:[[380,315],[560,230],[380,145],[195,85]],pas:[[200,290],[650,150],[200,145]]},
+   {act:[[380,315],[560,230],[380,145],[195,85]],pas:[[200,290],[650,150],[260,200]]},
    {act:[[80,315],[245,230],[440,300],[635,220]],pas:[[150,145],[330,125],[530,140]]},
    {act:[[680,95],[515,180],[320,110],[125,195]],pas:[[610,280],[430,300],[230,285]]},
-   {act:[[380,95],[560,180],[380,265],[195,190]],pas:[[200,105],[650,260],[200,265]]},
+   {act:[[380,95],[560,180],[380,265],[195,190]],pas:[[200,105],[650,300],[260,305]]},
    {act:[[80,95],[245,180],[440,110],[635,195]],pas:[[150,280],[330,300],[530,285]]}
   ],
   colors:['#c4a477','#c96f5b','#83aaa5','#a48cbb','#c4ad70','#bc7c69']
@@ -436,7 +436,7 @@
   }
   const pattern='<defs><pattern id="edWarriorGrid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#b49a6b" stroke-opacity=".065" stroke-width="1" shape-rendering="crispEdges"/><path d="M8 8h2M32 32h2" stroke="#d9c18e" stroke-opacity=".12" stroke-width="2" shape-rendering="crispEdges"/></pattern></defs>';
   let h='<div class="ed-map ed-warrior-map" style="width:'+dims.w+'px;height:'+dims.h+'px"><svg class="ed-lines ed-warrior-lines" viewBox="0 0 '+dims.w+' '+dims.h+'" width="'+dims.w+'" height="'+dims.h+'">'+pattern+'<rect width="'+dims.w+'" height="'+dims.h+'" fill="#101719"/><rect width="'+dims.w+'" height="'+dims.h+'" fill="url(#edWarriorGrid)"/>'+edges.join('')+'</svg>';
-  h+='<div class="ed-core ed-warrior-core"><span>⚔</span><b>SAVAŞÇI ÇEKİRDEĞİ</b><small>6 UZMANLIK · 42 MÜHÜR</small></div>';
+  h+='<div class="ed-core ed-warrior-core" style="left:'+(dims.cx-90)+'px;top:'+(dims.cy-36)+'px"><span>⚔</span><b>SAVAŞÇI ÇEKİRDEĞİ</b><small>6 UZMANLIK · 42 MÜHÜR</small></div>';
   h+=headers.join('')+buttons.join('')+'</div>';
   return h;
  }
