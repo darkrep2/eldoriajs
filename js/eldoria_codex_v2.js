@@ -20,9 +20,10 @@
    const group={branch:b,active:[],passive:[],anchor:null};
    b.skills.forEach((raw,si)=>{
     const id='ed_'+cls+'_'+b.id+'_a'+si;
-    const lv=LEVELS_ACTIVE[bi][si];
+    const lv=((bi===0||bi===1)&&si===0)?1:LEVELS_ACTIVE[bi][si];
     const ed={kind:raw.kind,branch:b.id,field:b.field,family:b.family,defaultFinisher:b.finisher,extra:clone(raw.extra||{})};
-    if(raw.kind==='field')ed.key=raw.extra&&raw.extra.mark||b.field;
+    if(raw.extra&&raw.extra.mark)ed.key=raw.extra.mark;
+    else if(raw.kind==='field')ed.key=b.field;
     if(raw.kind==='finisher'){ed.consume=raw.extra&&raw.extra.consume||b.field;ed.finisher=raw.extra&&raw.extra.finisher||b.finisher}
     const skill={
      id,n:raw.n,cls,group:'eldoria_codex',branch:b.id,branchName:b.n,lv,
@@ -75,11 +76,11 @@
  };
  function warriorAnchor(bi){
   const angle=(-150+bi*60)*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle);
-  return{x:Math.round(CX+dx*215),y:Math.round(CY+dy*215),dx,dy};
+  return{x:Math.round(CX+dx*260),y:Math.round(CY+dy*260),dx,dy};
  }
  function branchLabelPoint(bi,cls){
   const a=cls==='warrior'?{x:CX,y:CY,dx:Math.cos((-150+bi*60)*Math.PI/180),dy:Math.sin((-150+bi*60)*Math.PI/180)}:BRANCH_LAYOUT[bi];
-  const dist=cls==='warrior'?465:320;
+  const dist=cls==='warrior'?735:320;
   return{x:Math.round(CX+a.dx*dist),y:Math.round(CY+a.dy*dist)};
  }
  function branchAnchor(bi,cls){return cls==='warrior'?warriorAnchor(bi):BRANCH_LAYOUT[bi]}
@@ -87,17 +88,19 @@
   const a=branchAnchor(n.branch,n.cls),t={x:-a.dy,y:a.dx};
   if(n.cls==='warrior'){
    if(n.kind==='act'){
-    const d=[-95,-10,75,160][n.slot]||0;
+    // Four active keystones follow one deliberate radial route from the class core.
+    const d=[-90,40,200,360][n.slot]||0;
     return{x:Math.round(a.x+a.dx*d),y:Math.round(a.y+a.dy*d)};
    }
-   const along=[-52,33,118][n.slot]||0,side=(n.slot%2===0?-1:1)*58;
+   // Passive mastery nodes form alternating side-arms between active milestones.
+   const along=[55,215,375][n.slot]||0,side=[-125,125,-125][n.slot]||125;
    return{x:Math.round(a.x+a.dx*along+t.x*side),y:Math.round(a.y+a.dy*along+t.y*side)};
   }
   const o=NODE_LAYOUT[n.kind==='act'?'act':'pas'][n.slot];
   return{x:Math.round(a.x+t.x*o.x+a.dx*o.y),y:Math.round(a.y+t.y*o.x+a.dy*o.y)};
  }
  for(const cls of CLASSES)for(const n of T9[cls][0].nodes){const q=nodePoint(n);n.x=q.x;n.y=q.y}
- function edgePath(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),bend=Math.min(34,len*.09),cx=mx-(dy/len)*bend,cy=my+(dx/len)*bend;return'M '+a.x+' '+a.y+' Q '+Math.round(cx)+' '+Math.round(cy)+' '+b.x+' '+b.y}
+ function edgePath(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),bend=Math.min(58,len*.14),cx=mx-(dy/len)*bend,cy=my+(dx/len)*bend;return'M '+a.x+' '+a.y+' Q '+Math.round(cx)+' '+Math.round(cy)+' '+b.x+' '+b.y}
  function iconHTML(n){
   const c=ELDORIA_SKILL_CATALOG[n.cls],branch=c.branches[n.branch];
   const symbol=n.kind==='pas'?'✧':(branch.symbol||c.icon||'✦');
@@ -129,13 +132,13 @@
    blood_oath:'Önce Kan Yemini kullan. Ödediğin can kan havuzunda birikir.'
   };
   if(personal[key])return personal[key];
-  const branch=ELDORIA_SKILL_CATALOG[cls]&&ELDORIA_SKILL_CATALOG[cls].branches[branchIndex];
-  if(!branch)return'Bu yük aynı uzmanlık yolundaki hazırlık yeteneğiyle oluşturulur.';
-  const producer=branch.skills.find(x=>x.extra&&x.extra.mark===key);
-  if(producer)return'Önce '+producer.n+' kullanarak '+fieldLabel(key)+' yükünü oluştur.';
-  const branchProducer=branch.skills.find(x=>x.kind==='field'&&branch.field===key);
-  if(branchProducer)return'Önce '+branchProducer.n+' kullanarak '+fieldLabel(key)+' yükünü oluştur.';
-  return branch.n+' yolundaki hazırlık yeteneğiyle '+fieldLabel(key)+' yükünü oluştur.';
+  const branches=ELDORIA_SKILL_CATALOG[cls]&&ELDORIA_SKILL_CATALOG[cls].branches||[];
+  const producerBranch=branches.find(b=>b.skills.some(x=>x.extra&&x.extra.mark===key));
+  const producer=producerBranch&&producerBranch.skills.find(x=>x.extra&&x.extra.mark===key);
+  if(producer)return'Önce '+producer.n+' ('+producerBranch.n+') yeteneğini kullanarak '+fieldLabel(key)+' yükünü oluştur.';
+  const branch=branches[branchIndex];
+  if(branch){const fallback=branch.skills.find(x=>x.kind==='field'&&branch.field===key);if(fallback)return'Önce '+fallback.n+' kullanarak '+fieldLabel(key)+' yükünü oluştur.';return branch.n+' yolunda bu yükü oluşturan özel hazırlık mekaniklerini kullan.'}
+  return'Bu yükü oluşturan hazırlık yeteneği bulunamadı; bu açıklama katalogda tamamlanmalı.';
  }
  function tooltip(n,pinned){
   const p=G.p,rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),skill=n.act&&SKX[n.act];
@@ -147,7 +150,7 @@
    if(skill.heal)h+='<div class="ed-stat">İyileştirme <b>%'+Math.round(skill.heal*100)+'</b></div>';
    if(skill.st&&skill.st.length)h+='<div class="ed-stat">Durum etkisi <b>'+skill.st.map(x=>statusText(x[0])+' · %'+Math.round(x[1]*100)+' · '+x[2]+' tur').join(' / ')+'</b></div>';
    if(skill.buff&&skill.buff.length)h+='<div class="ed-stat">Destek <b>'+skill.buff.map(x=>statusText(x[0])+' · '+x[1]+' tur').join(' / ')+'</b></div>';
-   if(skill._eldoria.kind==='field')h+='<div class="ed-combo"><b>HAZIRLADIĞI ETKİ</b><span>'+esc2(fieldLabel(skill._eldoria.key))+' · '+esc2(branch.d)+'</span></div>';
+   if(skill._eldoria.key)h+='<div class="ed-combo"><b>HAZIRLADIĞI İZ</b><span>'+esc2(fieldLabel(skill._eldoria.key))+' bırakır. Bu iz, ilgili bitiriş yeteneğinin özel reaksiyonunu hazırlar.</span></div>';
    if(skill._eldoria.kind==='finisher'){
     const consume=skill._eldoria.consume;
     h+='<div class="ed-combo"><b>KOMBOSU</b><span>'+esc2(fieldLabel(consume))+' yükünü tüketir. '+esc2(finisherHint(skill._eldoria.finisher))+'</span></div>';
@@ -314,25 +317,27 @@
  restorePlayer=function(o){const p=oldRestore.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
  if(G&&G.p&&SK[G.p.cls])ensure(G.p);
  function view(){
-  if(!G.edView)G.edView={s:.68,x:0,y:0,ready:false,userMoved:false,version:4};
+  if(!G.edView)G.edView={s:.52,x:0,y:0,ready:false,userMoved:false,version:6};
   const V=G.edView;
-  if(V.version!==5){V.s=.68;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=5}
-  if(!Number.isFinite(V.s)||V.s<.35){V.s=.68;V.ready=false}
+  if(V.version!==6){V.s=.52;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=6}
+  if(!Number.isFinite(V.s)||V.s<.12){V.s=.52;V.ready=false}
   return V;
  }
  function graphBounds(cls){
   const nodes=T9[cls][0].nodes;
   let minX=CX-106,maxX=CX+106,minY=CY-106,maxY=CY+106;
   for(const n of nodes){const r=n.kind==='act'?48:40;minX=Math.min(minX,n.x-r);maxX=Math.max(maxX,n.x+r);minY=Math.min(minY,n.y-r);maxY=Math.max(maxY,n.y+r)}
-  for(let i=0;i<BRANCH_LAYOUT.length;i++){const q=branchLabelPoint(i,cls);minX=Math.min(minX,q.x-112);maxX=Math.max(maxX,q.x+112);minY=Math.min(minY,q.y-24);maxY=Math.max(maxY,q.y+24)}
+  const branchCount=ELDORIA_SKILL_CATALOG[cls].branches.length;
+  for(let i=0;i<branchCount;i++){const q=branchLabelPoint(i,cls);minX=Math.min(minX,q.x-116);maxX=Math.max(maxX,q.x+116);minY=Math.min(minY,q.y-26);maxY=Math.max(maxY,q.y+26)}
   return{minX,maxX,minY,maxY};
  }
  function placeMap(){
   const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap)return;
   const V=view();
   if(!V.ready){
-   const b=graphBounds(G.p.cls),pad=44,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY);
-   V.s=cl(Math.min((vp.clientWidth-pad*2)/w,(vp.clientHeight-pad*2)/h,1.05),.38,1.05);
+   const b=graphBounds(G.p.cls),pad=36,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY);
+   const fitW=Math.max(140,vp.clientWidth-pad*2),fitH=Math.max(140,vp.clientHeight-pad*2);
+   V.s=cl(Math.min(fitW/w,fitH/h,1.05),.12,1.05);
    V.x=vp.clientWidth/2-((b.minX+b.maxX)/2)*V.s;
    V.y=vp.clientHeight/2-((b.minY+b.maxY)/2)*V.s;
    V.ready=true;V.userMoved=false;
@@ -342,26 +347,28 @@
  function mapHTML(p){
   const nodes=T9[p.cls][0].nodes,edges=[];
   const anchors=ELDORIA_SKILL_CATALOG[p.cls].branches.map((b,i)=>branchAnchor(i,p.cls));
+  const warriorPalette=['#d98b69','#d9b66f','#83b8ad','#b69bd0','#98add2','#c87973'];
+  const branchColor=i=>p.cls==='warrior'?warriorPalette[i%warriorPalette.length]:ELDORIA_SKILL_CATALOG[p.cls].color;
   for(let i=0;i<anchors.length;i++){
-   const b=ELDORIA_SKILL_CATALOG[p.cls].branches[i],q=branchLabelPoint(i,p.cls);
-   edges.push('<g class="ed-branch-label"><rect x="'+(q.x-108)+'" y="'+(q.y-19)+'" width="216" height="38"/><text x="'+q.x+'" y="'+(q.y+5)+'" text-anchor="middle">'+esc2(b.n)+'</text></g>');
+   const b=ELDORIA_SKILL_CATALOG[p.cls].branches[i],q=branchLabelPoint(i,p.cls),accent=branchColor(i);
+   edges.push('<g class="ed-branch-label" style="--branch-color:'+accent+'"><rect x="'+(q.x-108)+'" y="'+(q.y-19)+'" width="216" height="38"/><text x="'+q.x+'" y="'+(q.y+5)+'" text-anchor="middle">'+esc2(b.n)+'</text></g>');
    const root=nodes.find(n=>n.branch===i&&n.kind==='act'&&n.slot===0);
-   if(root)edges.push('<path class="ed-edge ed-core-link" d="'+edgePath({x:CX,y:CY},root)+'"/>');
+   if(root)edges.push('<path class="ed-edge ed-core-link" style="--branch-color:'+accent+'" d="'+edgePath({x:CX,y:CY},root)+'"/>');
   }
   for(const n of nodes)for(const id of n.parents||[]){
-   const q=NODE_INDEX[id];if(!q)continue;
-   edges.push('<path class="ed-edge '+(n.kind==='pas'?'passive-link':'main-link')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" d="'+edgePath(q,n)+'"/>');
+   const q=NODE_INDEX[id];if(!q)continue;const accent=branchColor(n.branch);
+   edges.push('<path class="ed-edge branch-'+n.branch+' '+(n.kind==='pas'?'passive-link':'main-link')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" style="--branch-color:'+accent+'" d="'+edgePath(q,n)+'"/>');
   }
   let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><pattern id="edPixelDust" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M2 4h2M15 15h3M7 21h2" stroke="#a6b5cc" stroke-opacity=".12" stroke-width="2" shape-rendering="crispEdges"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="#0a101a"/><rect width="'+W+'" height="'+H+'" fill="url(#edPixelDust)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-88)+'px;top:'+(CY-88)+'px"><span class="ed-core-icon">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><b>ELDORIA</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</small></div>';
   for(const n of nodes){
-   const rank=p.tal[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
+   const rank=p.tal[n.id]||0,state=canLearn(p,n),active=n.kind==='act',accent=branchColor(n.branch);
    const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
    const family=ELDORIA_SKILL_CATALOG[p.cls].branches[n.branch].family;
    const glyphs={steel:['⚒','▣','✧','♜'],blood:['◉','⌁','✹','♥'],ward:['▤','⌑','⬡','⛨'],shadow:['◈','⌁','✦','◉'],spirit:['✧','☼','◌','♧'],fire:['♨','☄','✹','✦'],frost:['❄','◇','✧','❅'],storm:['ϟ','⌁','⚡','✦'],rune:['⌘','◇','✧','⌬'],echo:['◷','◌','⌁','✧'],root:['♧','❧','◆','✿'],venom:['☠','⚗','◉','✹'],wind:['≋','➶','⌁','✧'],water:['◉','≈','✧','♧'],earth:['◆','▣','⬟','✹']};
    const symbol=active?(glyphs[family]||[ELDORIA_SKILL_CATALOG[p.cls].icon])[n.slot]||ELDORIA_SKILL_CATALOG[p.cls].icon:'✧';
    let art=esc2(symbol);
    if(active&&typeof skillIcon==='function'&&typeof icoHTML==='function'&&typeof CLS!=='undefined'&&CLS[p.cls]){try{art=icoHTML(skillIcon(SKX[n.act],CLS[p.cls].style),30)}catch(_e){}}
-   h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch:'+ELDORIA_SKILL_CATALOG[p.cls].color+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span class="ed-node-art">'+art+'</span>'+(active?'<b class="ed-order">'+(n.slot+1)+'</b>':'')+'<i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
+   h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch-color:'+accent+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span class="ed-node-art">'+art+'</span>'+(active?'<b class="ed-order">'+(n.slot+1)+'</b>':'')+'<i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
   }
   return h+'</div>';
  }
@@ -393,7 +400,7 @@
  }
  function bind(){
   const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap||vp._edBound)return;vp._edBound=true;
-  const preview=$('edPreview'),pinned=$('edPinned'),V=view();placeMap();let drag=null,hoverId=null;
+  const preview=$('edPreview'),pinned=$('edPinned'),V=view();placeMap();requestAnimationFrame(()=>{V.ready=false;placeMap();syncCards()});let drag=null,hoverId=null;
   const syncCards=()=>{
    if(pinned&&!pinned.hidden){const n=NODE_INDEX[G.edPinned],node=n&&vp.querySelector('[data-node="'+G.edPinned+'"]');if(node)repositionCard(pinned,node,vp)}
    if(preview&&!preview.hidden){const n=NODE_INDEX[hoverId],node=n&&vp.querySelector('[data-node="'+hoverId+'"]');if(node)repositionCard(preview,node,vp)}
@@ -420,9 +427,9 @@
   vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ed-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};V.userMoved=true;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
   vp.addEventListener('pointermove',e=>{if(!drag)return;V.x=drag.ox+e.clientX-drag.x;V.y=drag.oy+e.clientY-drag.y;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()});
   const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
-  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,z=cl(V.s*(e.deltaY<0?1.09:.917),.35,1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
+  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,z=cl(V.s*(e.deltaY<0?1.09:.917),.12,1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
   if(window._edCodexResize)window.removeEventListener('resize',window._edCodexResize);
-  window._edCodexResize=()=>{V.ready=false;placeMap();syncCards()};
+  window._edCodexResize=()=>{requestAnimationFrame(()=>{V.ready=false;placeMap();syncCards()})};
   window.addEventListener('resize',window._edCodexResize);
   showPinned();
  }
@@ -436,7 +443,7 @@
   if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
    p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=id;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
   if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
-  if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const z=cl(V.s*(s.endsWith('in')?1.16:.862),.38,1.25),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;renderSkills()}return}
+  if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const z=cl(V.s*(s.endsWith('in')?1.16:.862),.12,1.25),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;renderSkills()}return}
   if(s==='ed-zoom:home'){const V=view();V.ready=false;V.userMoved=false;renderSkills();return}
   if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;renderSkills();return}
   return oldAct.apply(this,arguments);
