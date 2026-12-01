@@ -231,6 +231,7 @@ function townGround(x,y,camp,vils){const P=camp._p||(camp._p=townPlan(camp));
  return false}
 
 buildTowns=function(o){const {camp,villages,obs,lights,gdeco,T,R,zi,Zn,segD}=o,tier=camp.tier||0,cx=camp.x,cy=camp.y,r=camp.r;
+ const VILN=['Değirmenköy','Söğütlü','Kuzuluk','Taşpınar','Ardıçlı','Yelkovan','Karaağaç','Gümüşdere','Ilıcak','Kırlangıç','Meşelik','Ballıca','Sazlıdere','Ulupınar','Kayabaşı','Dutluk','Akçakavak','Çamlıbel','Yazlık','Börkçü','Elmalı','Çınarlı','Kuyucak','Altınova','Bozdoğan','Yeşilyurt','Tilkili','Pınarbaşı','Koyunlu','Tepeköy'];
  const P0=camp._p||(camp._p=townPlan(camp)),{A,B,pr,ST}=P0;const rects=[],npcPos={},bd0=T.bld||'timber';
  for(let i=gdeco.length-1;i>=0;i--){const q=gdeco[i];if(!/tree|pine|bush|oak|cn_|palm|birch|willow|spruce/.test(q[0]))continue;if(((q[1]-cx)/(A+110))**2+((q[2]-cy)/(B+110))**2<1||villages.some(v=>Math.hypot(q[1]-v.x,(q[2]-v.y)*1.2)<520))gdeco.splice(i,1)}
  for(let i=obs.length-1;i>=0;i--){const q=obs[i];if(q.way||q.k==='runegate')continue;if(((q.x-cx)/(A+110))**2+((q.y-cy)/(B+110))**2<1||villages.some(v=>Math.hypot(q.x-v.x,(q.y-v.y)*1.2)<520))obs.splice(i,1)}
