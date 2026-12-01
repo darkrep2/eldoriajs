@@ -59,9 +59,16 @@
    {act:[[],[0],[1],[0,2],[3]],pas:[[0],[2],[4]]}
   ];
   for(let bi=0;bi<branchNodes.length;bi++){
-   const g=branchNodes[bi],spec=WARRIOR_GRAPH[bi];
-   g.active.forEach((n,i)=>n.parents=spec.act[i].map(parent=>g.active[parent].id));
-   g.passive.forEach((n,i)=>n.parents=spec.pas[i].map(parent=>g.active[parent].id));
+   const g=branchNodes[bi];
+   // The five-node Warrior routes must never be reused for a shorter class branch.
+   // Generic branches converge toward their final active node without dangling links.
+   const generic={
+    act:g.active.map((n,i)=>i===0?[]:i===1||i===2?[0]:i===3?[1,2]:[i-1]),
+    pas:g.passive.map((n,i)=>[Math.min(i===0?0:i===1?2:g.active.length-1,Math.max(0,g.active.length-1))])
+   };
+   const spec=cls==='warrior'?(WARRIOR_GRAPH[bi]||generic):generic;
+   g.active.forEach((n,i)=>n.parents=(spec.act[i]||[]).filter(parent=>g.active[parent]).map(parent=>g.active[parent].id));
+   g.passive.forEach((n,i)=>n.parents=(spec.pas[i]||[]).filter(parent=>g.active[parent]).map(parent=>g.active[parent].id));
   }
   nodes.sort((a,b)=>a.lv-b.lv||a.pos-b.pos);
   const tree={k:'eldoria_codex',n:def.name+' · Ustalık Haritası',c:def.color,d:def.desc,nodes,tiers:[...new Set(nodes.map(n=>n.lv))],eldoria:1};
