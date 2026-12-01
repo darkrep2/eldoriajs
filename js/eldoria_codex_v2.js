@@ -702,7 +702,6 @@
   if(defenceStripped.length)event('on_defence_strip',{target:defenceStripped[0].t,targets:defenceStripped.map(x=>x.t)});
   if(regenStripped.length)event('on_regen_strip',{target:regenStripped[0].t});
   if(shattered.length){event('on_shatter',{target:shattered[0].t});event('on_freeze_shatter',{target:shattered[0].t})}
-  if(newlyStunned.length)event('on_stun_apply',{target:newlyStunned[0].t});
   if(changes.some(x=>x.dualDebuff))event('on_dual_debuff',{target:changes.find(x=>x.dualDebuff).t});
   if(['warrior_siege','lancer_break_formation'].includes(x.op)){
    if(multiFractured.length>=2)event('on_multi_fracture',{targets:multiFractured.map(x=>x.t),target:multiFractured[0].t});
@@ -1000,6 +999,8 @@
   if(!a||!a.isP||!spec)return r;
   if(a._edNextHolyPower&&el==='holy'){r.d=Math.round(r.d*(1+a._edNextHolyPower));a._edNextHolyPower=0}
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
+  if(t&&t.isP&&a&&a.side!==t.side&&t._edStoneBody){r.d=Math.round(r.d*(1-t._edStoneBody));t._edStoneBody=0}
+  if(a&&a.isP&&t&&t.st){if(t.st.stun)triggerPassives(a,'on_stun_hit',{target:t,skill:spec});if(t.st.bleed)triggerPassives(a,'on_bleed_hit',{target:t,skill:spec});if(t._edFields&&t._edFields.void_brand)triggerPassives(a,'on_void_hit',{target:t,skill:spec});if(t.st.haste)triggerPassives(a,'on_haste_hit',{target:t,skill:spec});if(t.st.slow&&el==='thun')triggerPassives(a,'on_slow_lightning',{target:t,skill:spec});if(t.st.slow&&spec&&spec._eldoria&&spec._eldoria.family==='storm')triggerPassives(a,'on_slow_storm',{target:t,skill:spec})}
   if(r.crit&&t&&t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]))triggerPassives(a,'on_mark_crit',{target:t,skill:spec});
   if(a._edPierceNext){r.d=Math.round(r.d*(1+a._edPierceNext));a._edPierceNext=0}
   if(a._edMomentum){r.d=Math.round(r.d*1.1);a._edMomentum--}
@@ -1008,7 +1009,38 @@
   if(a._edStance&&a._edStance.name==='claw'&&el==='phys')r.d=Math.round(r.d*1.12);
   return r;
  };
- let ED_ACTOR=null,ED_SPEC=null;const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassives(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassives(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassives(ED_ACTOR,'on_low_health_heal',{target})}return result};
+ let ED_ACTOR=null,ED_SPEC=null;
+ const oldApplySt=applySt;
+ applySt=function(t,spec,src){
+  if(!t||!spec||!spec.st)return oldApplySt.apply(this,arguments);
+  const before=Object.assign({},t.st||{}),source=src||ED_ACTOR;
+  let applied=spec;
+  if(t._edCompanionSenses>0){const filtered=spec.st.filter(x=>!['blind','slow'].includes(x[0]));if(!filtered.length)return;applied=Object.assign({},spec,{st:filtered})}
+  const result=oldApplySt.apply(this,[t,applied,src]);
+  if(source&&source.isP){
+   const fresh=(applied.st||[]).filter(x=>!before[x[0]]&&t.st&&t.st[x[0]]);
+   for(const x of fresh){
+    if(x[0]==='stun'){triggerPassives(source,'on_stun_apply',{target:t,skill:ED_SPEC});if(t.boss)triggerPassives(source,'on_boss_stun',{target:t,skill:ED_SPEC})}
+    if(x[0]==='slow'&&t.st&&t.st.poison)triggerPassives(source,'on_control_poison',{target:t,skill:ED_SPEC});
+    if(x[0]==='freeze'&&source._edFields&&source._edFields.rime_lattice)triggerPassives(source,'on_shatter',{target:t,skill:ED_SPEC});
+   }
+   const beforeBad=Object.keys(before).filter(k=>BADST.includes(k)&&before[k]).length,afterBad=Object.keys(t.st||{}).filter(k=>BADST.includes(k)&&t.st[k]).length;
+   if(beforeBad<2&&afterBad>=2)triggerPassives(source,'on_dual_status',{target:t,skill:ED_SPEC});
+   if(t.st&&t.st.slow&&t.st.poison)triggerPassives(source,'on_control_poison',{target:t,skill:ED_SPEC});
+  }
+  return result;
+ };
+ const oldAddBuff=addBuff;
+ addBuff=function(t,k,d){
+  const result=oldAddBuff.apply(this,arguments);
+  if(t&&t._edFields&&k){
+   const owners=new Set(Object.values(t._edFields).filter(f=>f&&f.owner&&f.owner.isP).map(f=>f.owner));
+   for(const owner of owners)triggerPassives(owner,'on_mark_buff',{target:t,buff:k});
+  }
+  if(ED_ACTOR&&ED_ACTOR.isP&&k==='haste')triggerPassives(ED_ACTOR,'on_haste_apply',{target:t});
+  return result;
+ };
+ const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassives(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassives(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassives(ED_ACTOR,'on_low_health_heal',{target})}return result};
  const oldDoSpec=doSpec;
  doSpec=async function(u,spec,label,picked){
   const priorActor=ED_ACTOR,priorSpec=ED_SPEC;ED_ACTOR=u;u._edHadAction=1;
