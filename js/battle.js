@@ -186,7 +186,7 @@ async function perform(u,act){
   return}
  let spec,label;
  if(act.kind==='attack'){spec={pow:1,el:u.attEl||'phys',tgt:'one',basic:1,hits:u.pv&&Math.random()<(u.pv.dbl||0)?2:1};label=null}
- else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec);u.mp-=Math.round((spec.cost||0)*(u.isP&&u.cls!=='warrior'&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
+ else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec,act.target||act.targets);u.mp-=Math.round((spec.cost||0)*(u.isP&&u.cls!=='warrior'&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
  else if(act.kind==='limit'){spec=Object.assign({},heroLimit(G.p),{limit:1});label=spec.n;bt.limit=0;G.p.limit=0}
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
  else if(act.kind==='enemy'){spec=act.spec;label=spec.n;if(spec&&spec.fx===undefined&&typeof skRule==='function'){const R=skRule(spec);spec.fx=R?R.fx:0}}
