@@ -5,8 +5,8 @@
  const CLASSES=Object.keys(ELDORIA_SKILL_CATALOG);
  const LEVELS_ACTIVE=[[1,11,33,67],[3,14,37,71],[5,17,41,75],[7,20,45,79],[9,23,49,83],[11,26,53,87]];
  const LEVELS_PASSIVE=[[2,26,55],[4,30,60],[6,34,65],[8,38,70],[10,42,75],[12,46,80]];
- const WARRIOR_LEVELS_ACTIVE=[[1,3,6,9,13],[1,4,7,10,14],[2,5,8,11,15],[2,5,9,12,16],[3,6,10,13,17],[3,7,10,14,18]];
- const WARRIOR_LEVELS_PASSIVE=[[2,6,11],[3,7,12],[4,8,13],[5,9,14],[6,10,15],[7,11,16]];
+ const WARRIOR_LEVELS_ACTIVE=[[1,12,24,36,48,60,72,84],[1,12,24,36,48,60,72,84],[2,13,25,37,49,61,73,85],[2,13,25,37,49,61,73,85],[3,14,26,38,50,62,74,86],[3,14,26,38,50,62,74,86]];
+ const WARRIOR_LEVELS_PASSIVE=[[8,28,48,68,88],[9,29,49,69,89],[10,30,50,70,90],[11,31,51,71,91],[12,32,52,72,92],[13,33,53,73,93]];
  const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
  const W=2200,H=1800,CX=1100,CY=900;
  function mapDimensions(cls){return cls==='warrior'?{w:WARRIOR_BOARD.w,h:WARRIOR_BOARD.h,cx:WARRIOR_BOARD.w/2,cy:WARRIOR_BOARD.h/2}:{w:W,h:H,cx:CX,cy:CY}}
@@ -37,7 +37,7 @@
     };
     for(const key of ['pierce','critB','exec','heal','drain','mpgain','revive','cure','hits','rand','call','summon','charge'])if(raw.extra&&raw.extra[key]!==undefined)skill[key]=raw.extra[key];
     SKX[id]=skill;active.push(skill);
-    const node={id:'edn_'+id,kind:'act',act:id,n:skill.n,lv,max:1,tier:lv,pos:bi*10+si*2,b:b.id,cls,branch:bi,slot:si,d:skill.d,big:cls==='warrior'?si===4:si===3,icon:skill._pic,ed:skill._eldoria};
+    const node={id:'edn_'+id,kind:'act',act:id,n:skill.n,lv,max:1,tier:lv,pos:bi*10+si*2,b:b.id,cls,branch:bi,slot:si,d:skill.d,big:cls==='warrior'?si===7:si===3,icon:skill._pic,ed:skill._eldoria};
     if((bi===0||bi===1)&&si===0)node.free=true;
     group.active.push(node);nodes.push(node);CTALN[node.id]=node;NODE_INDEX[node.id]=node;
    });
@@ -51,12 +51,12 @@
    branchNodes.push(group);
   });
   const WARRIOR_GRAPH=[
-   {act:[[],[0],[0],[1,2],[3]],pas:[[0],[2],[4]]},
-   {act:[[],[0],[0],[1,2],[3]],pas:[[0],[2],[4]]},
+   {act:[[],[0],[1],[2],[3],[4],[5],[6]],pas:[[0],[2],[3],[5],[7]]},
+   {act:[[],[0],[1],[2],[3],[4],[5],[6]],pas:[[0],[2],[3],[5],[7]]},
+   {act:[[],[0],[1],[2],[3],[4],[5],[6]],pas:[[0],[2],[3],[5],[7]]},
+   {act:[[],[0],[1],[2],[3],[4],[5],[6]],pas:[[0],[2],[3],[5],[7]]},
    {act:[[],[0],[0],[1,2],[3]],pas:[[0],[1],[4]]},
-   {act:[[],[0],[0],[1,2],[3]],pas:[[0],[2],[4]]},
-   {act:[[],[0],[0],[1,2],[3]],pas:[[0],[1],[4]]},
-   {act:[[],[0],[1],[0,2],[3]],pas:[[0],[2],[4]]}
+   {act:[[],[0],[1],[2],[3],[4],[5],[6]],pas:[[0],[2],[3],[5],[7]]}
   ];
   for(let bi=0;bi<branchNodes.length;bi++){
    const g=branchNodes[bi];
@@ -84,22 +84,22 @@
  ];
  const NODE_LAYOUT={act:[[0,-92],[0,18],[0,128],[0,238]],pas:[[-136,-38],[136,72],[-136,182]]};
  const WARRIOR_BOARD={
-  w:2400,h:2000,panelW:760,panelH:650,
-  panels:[{x:900,y:750},{x:1200,y:650},{x:1500,y:750},{x:1500,y:1250},{x:1200,y:1350},{x:900,y:1250}],
+  w:3000,h:2600,panelW:760,panelH:650,
+  panels:[{x:1330,y:1120},{x:1500,y:1080},{x:1670,y:1120},{x:1670,y:1480},{x:1500,y:1520},{x:1330,y:1480}],
   nodes:[
-   {act:[[0,0],[-125,-90],[-255,-205],[-405,-255],[-555,-390]],pas:[[-105,-220],[-340,-90],[-475,-465]]},
-   {act:[[0,0],[-20,-150],[95,-300],[-70,-455],[80,-610]],pas:[[-165,-245],[165,-390],[170,-565]]},
-   {act:[[0,0],[125,-90],[255,-205],[405,-255],[555,-390]],pas:[[105,-220],[340,-90],[475,-465]]},
-   {act:[[0,0],[135,95],[265,205],[415,260],[565,405]],pas:[[110,225],[350,100],[480,480]]},
-   {act:[[0,0],[-75,145],[85,295],[-85,450],[100,600]],pas:[[-205,220],[205,370],[190,560]]},
-   {act:[[0,0],[-135,95],[-265,205],[-415,260],[-565,405]],pas:[[-110,225],[-350,100],[-480,480]]}
+   {act:[[0,0],[-110,-75],[-220,-150],[-330,-225],[-440,-300],[-550,-375],[-660,-450],[-770,-525]],pas:[[-100,-200],[-260,-60],[-390,-430],[-560,-230],[-700,-600]]},
+   {act:[[0,0],[0,-115],[0,-230],[0,-345],[0,-460],[0,-575],[0,-690],[0,-805]],pas:[[-160,-230],[160,-345],[-160,-575],[160,-690],[0,-930]]},
+   {act:[[0,0],[110,-75],[220,-150],[330,-225],[440,-300],[550,-375],[660,-450],[770,-525]],pas:[[100,-200],[260,-60],[390,-430],[560,-230],[700,-600]]},
+   {act:[[0,0],[110,75],[220,150],[330,225],[440,300],[550,375],[660,450],[770,525]],pas:[[100,200],[260,60],[390,430],[560,230],[700,600]]},
+   {act:[[0,0],[0,115],[0,230],[0,345],[0,460],[0,575],[0,690],[0,805]],pas:[[-160,230],[160,345],[-160,575],[160,690],[0,930]]},
+   {act:[[0,0],[-110,75],[-220,150],[-330,225],[-440,300],[-550,375],[-660,450],[-770,525]],pas:[[-100,200],[-260,60],[-390,430],[-560,230],[-700,600]]}
   ],
   colors:['#c4a477','#c96f5b','#83aaa5','#a48cbb','#c4ad70','#bc7c69']
  };
  function warriorPanel(bi){return WARRIOR_BOARD.panels[bi]||WARRIOR_BOARD.panels[0]}
  function warriorNodeLocal(bi,kind,slot){const group=WARRIOR_BOARD.nodes[bi]||WARRIOR_BOARD.nodes[0],list=kind==='act'?group.act:group.pas;return list[slot]||list[0]}
  function warriorAnchor(bi){const panel=warriorPanel(bi),local=warriorNodeLocal(bi,'act',0);return{x:panel.x+local[0],y:panel.y+local[1],dx:0,dy:0}}
- const WARRIOR_LABELS=[{x:455,y:380},{x:1110,y:165},{x:1650,y:380},{x:1770,y:1530},{x:1120,y:1760},{x:330,y:1530}];
+ const WARRIOR_LABELS=[{x:420,y:420},{x:1320,y:90},{x:2160,y:420},{x:2160,y:2130},{x:1320,y:2470},{x:420,y:2130}];
  function branchLabelPoint(bi,cls){if(cls==='warrior')return WARRIOR_LABELS[bi]||WARRIOR_LABELS[0];const a=BRANCH_LAYOUT[bi];return{x:Math.round(a.x+a.dx*320),y:Math.round(a.y+a.dy*320)}}
  function branchAnchor(bi,cls){return cls==='warrior'?warriorAnchor(bi):BRANCH_LAYOUT[bi]}
  function nodePoint(n){
@@ -212,7 +212,7 @@
     const picked=Object.keys(upgradeState.steps||{}).map(Number).sort((a,b)=>a-b);
     if(picked.length){h+='<div class="ed-rank-picks"><b>SEÇİLEN ALT ÖZELLİKLER</b><div>'+picked.map(r=>{const opt=warriorUpgradeOptions(n.b).find(o=>o.id===upgradeState.steps[r]);return'<span><i>K'+r+'</i> '+esc2(opt?opt.name:upgradeState.steps[r])+'</span>'}).join('')+'</div></div>'}
     if(interactive&&pending){const opts=warriorUpgradeOptions(n.b);h+='<div class="ed-upgrade-block"><b>KADEME '+pending+' · BİR ALT ÖZELLİK SEÇ</b><div class="ed-upgrade-options">'+opts.map(o=>'<button class="ed-upgrade-choice" data-act="ed-pick:'+skill.id+':'+pending+':'+o.id+'"><strong>'+esc2(o.name)+'</strong><small>'+esc2(o.desc)+'</small></button>').join('')+'</div></div>'}
-    else if(interactive&&skillRank<10){const nextLevel=warriorRankLevel(baseSkill,skillRank),cost=warriorRankCost(baseSkill,skillRank);h+='<div class="ed-upgrade-block"><b>SONRAKİ KADEME</b><span>Seviye '+nextLevel+' · '+fmtN(cost)+' altın</span><p>Geliştirme yetenek gücünü artırır. Ardından üç alt özellikten birini seçersin.</p><button class="ed-rank-up" data-act="ed-rank:'+skill.id+'"'+(p.lvl<nextLevel||p.gold<cost?' disabled':'')+'>KADEME '+(skillRank+1)+' YÜKSELT</button>'+(p.lvl<nextLevel?'<small>Karakter seviyesi '+nextLevel+' gerekli</small>':p.gold<cost?'<small>'+fmtN(cost-p.gold)+' altın daha gerekli</small>':'')+'</div>'}
+    else if(interactive&&skillRank<10){const nextLevel=warriorRankLevel(baseSkill,skillRank),free=talPts(p)-talSpentInternal(p);h+='<div class="ed-upgrade-block"><b>SONRAKİ KADEME</b><span>Seviye '+nextLevel+' · 1 yetenek puanı</span><p>Geliştirme yeteneğini güçlendirir. Ardından üç alt özellikten birini seçersin.</p><button class="ed-rank-up" data-act="ed-rank:'+skill.id+'"'+(p.lvl<nextLevel||free<1?' disabled':'')+'>KADEME '+(skillRank+1)+' YÜKSELT</button>'+(p.lvl<nextLevel?'<small>Karakter seviyesi '+nextLevel+' gerekli</small>':free<1?'<small>Yetenek puanın yetersiz</small>':'')+'</div>'}
     else if(interactive)h+='<div class="ed-upgrade-block mastered"><b>USTALAŞILDI</b><span>Bu teknik 10. kademeye ulaştı.</span></div>';
    }
    if(skill.pow)h+='<div class="ed-stat">Vuruş gücü <b>%'+Math.round(skill.pow*100)+(skill.hits>1?' · '+skill.hits+' darbe':'')+'</b></div>';
@@ -379,13 +379,15 @@
  function ensure(p){
   if(!p||!ELDORIA_SKILL_CATALOG[p.cls])return;
   p.tal=p.tal||{};p.talFree=p.talFree||{};p.sk=p.sk||{};p.load=p.load||[];p.skm=p.skm||{};
-  if(p._eldoriaCodexV!==2){
+  if(!p._eldoriaCodexV||p._eldoriaCodexV<2){
    let old=0;for(const id in p.tal)old+=Math.max(0,(p.tal[id]||0)-(p.talFree[id]?1:0));
    p.talB=Math.max(0,p.talB||0)+Math.floor(old/3);
    p.tal={};p.talFree={};p.sk={};p.load=[];
    for(const n of T9[p.cls][0].nodes)if(n.free){p.tal[n.id]=1;p.talFree[n.id]=1;if(n.act){p.sk[n.act]=1;if(!p.load.includes(n.act)&&p.load.length<loadSlots(p))p.load.push(n.act)}}
    p._eldoriaCodexV=2;p._constellationV=2;
   }
+  if((p._eldoriaCodexV||0)<3){if((p.lvl||1)>1)p.talB=Math.max(0,p.talB||0)+20;p.talRankSpent=0;p._eldoriaCodexV=3}
+  p.talRankSpent=Math.max(0,p.talRankSpent||0);
   const allowed=new Set(SK[p.cls].map(s=>s.id));
   for(const id of Object.keys(p.sk))if(!allowed.has(id)){delete p.sk[id];p.load=p.load.filter(x=>x!==id)}
   p.load=p.load.filter(id=>!!p.sk[id]&&allowed.has(id));
@@ -396,9 +398,9 @@
   for(const n of T9[p.cls][0].nodes)if(n.kind==='pas'&&(p.tal[n.id]||0)>0)p._eldoriaPassives.push(n._eldoriaPassive);
  }
  // Export progression functions used by the rest of the game.
- talPts=function(p){const level=(p&&p.lvl)||1;return Math.max(0,Math.floor((level-1)/(p&&p.cls==='warrior'?2:3)))+(p&&p.talB||0)};
+ talPts=function(p){const level=(p&&p.lvl)||1;return Math.max(0,(level-1)*3)+(p&&p.talB||0)};
  talSpent=function(p){return talSpentInternal(p)};
- function talSpentInternal(p){let n=0;for(const id in p&&p.tal||{}){const node=NODE_INDEX[id];if(node&&node.cls===p.cls)n+=Math.max(0,(p.tal[id]||0)-(p.talFree&&p.talFree[id]?1:0))}return n}
+ function talSpentInternal(p){let n=Math.max(0,p&&p.talRankSpent||0);for(const id in p&&p.tal||{}){const node=NODE_INDEX[id];if(node&&node.cls===p.cls)n+=Math.max(0,(p.tal[id]||0)-(p.talFree&&p.talFree[id]?1:0))}return n}
  t9Can=canLearn;
  t9Ensure=ensure;
  const oldClassSkills=classSkills;
@@ -410,7 +412,7 @@
  };
  const oldTalPv=talPv;
  talPv=function(p,pv){if(oldTalPv)oldTalPv.apply(this,arguments);if(!p||!SK[p.cls])return;updatePassiveSnapshot(p);pv._eldoriaCodex={passives:p._eldoriaPassives.slice(),class:p.cls};};
- if(Array.isArray(SAVEF))for(const k of ['_eldoriaCodexV','talB','talFree'])if(!SAVEF.includes(k))SAVEF.push(k);
+ if(Array.isArray(SAVEF))for(const k of ['_eldoriaCodexV','talB','talFree','talRankSpent'])if(!SAVEF.includes(k))SAVEF.push(k);
  const oldNew=newPlayer;
  newPlayer=function(){const p=oldNew.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
  const oldRestore=restorePlayer;
@@ -419,7 +421,7 @@
  function view(){
   if(!G.edView)G.edView={s:.55,x:0,y:0,ready:false,userMoved:false,version:12};
   const V=G.edView;
-  if(V.version!==13){V.s=.55;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=13}
+  if(V.version!==14){V.s=.55;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=14}
   if(!Number.isFinite(V.s)||V.s<.12){V.s=.5;V.ready=false}
   return V;
  }
@@ -518,11 +520,11 @@
   const nodes=T9.warrior[0].nodes,bi=G.edBranchFocus;
   const free=talPts(p)-talSpentInternal(p),learned=nodes.filter(n=>(p.tal||{})[n.id]>0).length;
   const dims=mapDimensions(p.cls),V=view(),resetCost=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;
-  let h='<div class="ed-shell ed-warrior-shell"><header class="ed-warrior-header"><div class="ed-warrior-title"><span class="ed-warrior-crest">⚔</span><div><small>ELDORIA / USTALIK ARŞİVİ</small><h2>SAVAŞÇI <i>·</i> SAVAŞ SANATLARI</h2><p>Hazırlık kollarını kur, kombonu tamamla ve pasiflerini savaş tarzına bağla.</p></div></div><div class="ed-warrior-stats"><div><small>KULLANILABİLİR PUAN</small><b>'+free+'</b></div><div><small>ÖĞRENİLEN MÜHÜR</small><b>'+learned+' <i>/ 48</i></b></div><div><small>KARAKTER SEVİYESİ</small><b>'+p.lvl+'</b></div></div><button class="ed-modal-close" data-act="close:pSkills" aria-label="Yetenek ağacını kapat" title="Kapat">×</button></header>';
+  let h='<div class="ed-shell ed-warrior-shell"><header class="ed-warrior-header"><div class="ed-warrior-title"><span class="ed-warrior-crest">⚔</span><div><small>ELDORIA / USTALIK ARŞİVİ</small><h2>SAVAŞÇI <i>·</i> SAVAŞ SANATLARI</h2><p>Hazırlık kollarını kur, kombonu tamamla ve pasiflerini savaş tarzına bağla.</p></div></div><div class="ed-warrior-stats"><div><small>KULLANILABİLİR PUAN</small><b>'+free+'</b></div><div><small>ÖĞRENİLEN MÜHÜR</small><b>'+learned+' <i>/ 78</i></b></div><div><small>KARAKTER SEVİYESİ</small><b>'+p.lvl+'</b></div></div><button class="ed-modal-close" data-act="close:pSkills" aria-label="Yetenek ağacını kapat" title="Kapat">×</button></header>';
   h+='<nav class="ed-branch-jumps" aria-label="Savaşçı uzmanlık dalları"><button class="ed-branch-jump all '+(bi===null?'selected':'')+'" data-act="ed-focus:all" style="--branch-color:#d5bf94"><span class="ed-jump-mark">✧</span><b>TÜMÜ</b><small>Genel görünüm</small></button>';
   for(let i=0;i<branches.length;i++){
    const b=branches[i],branchNodes=nodes.filter(n=>n.branch===i),done=branchNodes.filter(n=>(p.tal||{})[n.id]>0).length,accent=WARRIOR_BOARD.colors[i];
-   h+='<button class="ed-branch-jump '+(bi===i?'selected':'')+'" data-act="ed-focus:'+i+'" style="--branch-color:'+accent+'"><span class="ed-jump-mark">'+String(i+1).padStart(2,'0')+'</span><b>'+esc2(b.n)+'</b><small>'+done+' / 8 mühür</small></button>';
+   h+='<button class="ed-branch-jump '+(bi===i?'selected':'')+'" data-act="ed-focus:'+i+'" style="--branch-color:'+accent+'"><span class="ed-jump-mark">'+String(i+1).padStart(2,'0')+'</span><b>'+esc2(b.n)+'</b><small>'+done+' / 13 mühür</small></button>';
   }
   h+='</nav><div class="ed-warrior-tools"><div class="ed-warrior-legend"><span><i class="active"></i> Aktif</span><span><i class="passive"></i> Pasif</span><span><i class="ready"></i> Açılabilir</span><span><i class="learned"></i> Öğrenildi</span></div><div class="ed-warrior-controls"><button data-act="ed-zoom:out" title="Uzaklaştır">−</button><button data-act="ed-zoom:in" title="Yakınlaştır">+</button><button data-act="ed-zoom:home" title="Tüm dalları ekrana sığdır">TÜMÜNÜ GÖR</button><button data-act="ed-reset" title="Yetenek puanlarını iade et"'+(talSpentInternal(p)?'':' disabled')+'>YENİDEN ŞEKİLLENDİR · '+resetCost+' ALTIN</button></div></div>';
   h+='<div class="ed-viewport ed-warrior-viewport" id="edViewport"><div id="edMapWrap" style="width:'+dims.w+'px;height:'+dims.h+'px;transform-origin:0 0;transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+')">'+mapHTML(p)+'</div><div class="ed-preview" id="edPreview" hidden></div><div class="ed-viewport-hint"><span>FARE TEKERLEĞİ · YAKINLAŞTIR</span><i></i><span>BOŞ ALANI SÜRÜKLE · HARİTAYI TAŞI</span></div></div></div>';
@@ -602,12 +604,12 @@
    const id=s.slice(8),p=G.p,skill=SKX[id];
    if(!p||p.cls!=='warrior'||!skill||!p.sk[id]){toast('Önce bu yeteneği öğrenmelisin');return}
    p.skm=p.skm||{};p.skm[id]=p.skm[id]||{};
-   const state=p.skm[id],rank=Math.max(1,p.sk[id]||1),required=warriorRankLevel(skill,rank),price=warriorRankCost(skill,rank);
+   const state=p.skm[id],rank=Math.max(1,p.sk[id]||1),required=warriorRankLevel(skill,rank);
    if(state.pendingRank){toast('Önce bu kademenin alt özelliğini seç');return}
    if(rank>=10){toast('Bu yetenek 10. kademeye ulaştı');return}
    if(p.lvl<required){toast('Seviye '+required+' gerekli');return}
-   if(p.gold<price){toast('Yeterli altının yok');return}
-   p.gold-=price;p.sk[id]=rank+1;state.pendingRank=rank+1;
+   if(talPts(p)-talSpentInternal(p)<1){toast('Yetenek puanın yetersiz');return}
+   p.talRankSpent=(p.talRankSpent||0)+1;p.sk[id]=rank+1;state.pendingRank=rank+1;
    const node=T9.warrior[0].nodes.find(n=>n.act===id);if(node)G.edPinned=null;
    blip(700);saveGame();renderSkills();return;
   }
@@ -622,7 +624,7 @@
   }
   if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
   if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const warrior=G.p&&G.p.cls==='warrior',z=cl(V.s*(s.endsWith('in')?1.16:.862),warrior ? .36 : .12,warrior ? 1.45 : 1.25),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;renderSkills()}return}
-  if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];if(p.cls==='warrior')delete p.skm[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;G.edBranchFocus=null;view().ready=false;renderSkills();return}
+  if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;p.talRankSpent=0;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];if(p.cls==='warrior')delete p.skm[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;G.edBranchFocus=null;view().ready=false;renderSkills();return}
   return oldAct.apply(this,arguments);
  };
  // Unique cross-skill field/finisher reactions.
