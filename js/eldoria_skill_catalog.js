@@ -43,7 +43,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Kazananın Hakkı','Düelloyu bitiren vuruş hedefi öldürürse bekleme süresini kısaltır ve öfkenin bir kısmını geri verir.','one','phys',1.9,26,'special',{op:'warrior_duel_claim',exec:.24})
   ],[
    P('Rakip Okuma','Mühürlü hedefin ilk saldırısını gördükten sonra ona karşı kaçınman artar.','on_duel_attacked','read_opponent'),
-   P('Düello Yemini','Aynı hedefe arka arkaya farklı yeteneklerle vurduğunda üçüncü vuruş savunmayı deler.','on_branch_chain','duel_third_strike'),
+   P('Düello Yemini','Aynı hedefe arka arkaya farklı yeteneklerle vurduğunda üçüncü vuruş savunmayı deler.','on_three_skills_same_target','duel_third_strike'),
    P('Zafer Payı','Düello mührü taşıyan hedef ölürse bir sonraki rakibe mühürden kalan güç aktarılır.','on_duel_kill','transfer_duel_mark')
   ]),
   B('warlord','Savaş Sancağı','Takımın ritmini yönet, savunma düzeni kur ve komutları zincirleme hücuma dönüştür.','war_banner','spirit',[
