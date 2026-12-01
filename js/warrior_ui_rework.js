@@ -136,8 +136,7 @@
  document.addEventListener('pointercancel',e=>{if(hold&&e.pointerId===hold.pointerId)clearHold()},true);
  document.addEventListener('pointermove',e=>{
   if(!hold||e.pointerId!==hold.pointerId||hold.done)return;
-  const r=hold.node.getBoundingClientRect(),pad=12;
-  if(e.clientX<r.left-pad||e.clientX>r.right+pad||e.clientY<r.top-pad||e.clientY>r.bottom+pad)clearHold();
+  if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>7)clearHold();
  },true);
  function bindHold(){
   const vp=$('edViewport');if(!vp||vp._wpHoldBound)return;vp._wpHoldBound=true;
