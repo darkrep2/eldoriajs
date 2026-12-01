@@ -946,7 +946,8 @@
   if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
   const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
   const personalFinisher=ed&&ed.kind==='finisher'&&['martyr_vow','blood_oath','monk_counter','blood_guard'].includes(ed.consume);
-  const actionSpec=personalFinisher?Object.assign({},spec,{pow:0,heal:0}):spec;
+  let actionSpec=personalFinisher?Object.assign({},spec,{pow:0,heal:0}):spec;
+  if(ed&&ed.extra&&ed.extra.op==='cleric_take_wounds')actionSpec=Object.assign({},spec,{cure:0,buff:[]});
   ED_SPEC=actionSpec;
   const before=targets.map(t=>({t,alive:t.alive,hp:t.hp,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{})}));
   const args=Array.from(arguments);args[1]=actionSpec;
