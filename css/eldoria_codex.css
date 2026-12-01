@@ -498,3 +498,13 @@
 
 /* State badge alignment for round passive sockets */
 #ui .ed-node.passive .ed-state{right:-1px;top:-1px;transform:none}
+
+/* Keep the new metal socket treatment when nodes change state. */
+#ui .ed-node.active::before,
+#ui .ed-node.active.ready::before,
+#ui .ed-node.active.learned::before,
+#ui .ed-node.active.locked::before,
+#ui .ed-node.passive::before,
+#ui .ed-node.passive.ready::before,
+#ui .ed-node.passive.learned::before,
+#ui .ed-node.passive.locked::before{filter:none!important}
