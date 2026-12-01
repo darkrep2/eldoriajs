@@ -878,3 +878,13 @@
 #ui .ed-prep b{color:#e8c98a!important}
 #ui .ed-prep span{color:#f0e4c9!important}
 @media(prefers-reduced-motion:reduce){#ui .ed-node{transition:none!important}}
+
+
+/* Selected is only a violet frame: retain the underlying locked/ready/learned fill. */
+#ui .ed-node.ready.selected::before{filter:hue-rotate(78deg) saturate(2.15) brightness(1.1)!important}
+#ui .ed-node.learned.selected::before{filter:hue-rotate(155deg) saturate(1.95) brightness(1.02)!important}
+#ui .ed-node.locked.selected::before{filter:grayscale(1) brightness(.48)!important}
+#ui .ed-node:not(.ready):not(.learned):not(.locked).selected::before{filter:grayscale(.15) brightness(.92)!important}
+#ui .ed-node.ready.selected .ed-state{background-color:#72c47a!important;color:#0b2410!important;border-color:#234d2c!important}
+#ui .ed-node.learned.selected .ed-state{background-color:#69b9d0!important;color:#09202a!important;border-color:#28586b!important}
+#ui .ed-node.locked.selected .ed-state{background-color:#747d88!important;color:#161c24!important;border-color:#202833!important}
