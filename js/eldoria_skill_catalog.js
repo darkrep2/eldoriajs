@@ -10,7 +10,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Perçin Sökümü','Hedefin zırhındaki bir bağlantıyı koparır. Kırık zırh üç tur boyunca fiziksel darbeleri daha tehlikeli kılar.','one','phys',1.05,9,'field',{mark:'fracture',st:[['defdn',.55,3]]}),
    A('Kalkanın Sesi','Kalkanını yere vurup kendine siper kurarsın. Siper sürerken sana saldıran ilk düşman sende bir karşılık işareti bırakır.','self','phys',0,12,'stance',{stance:'rebound',buff:[['defup',3],['shield',2]]}),
    A('Çatlak Üzerine Çatlak','Zırhı kırılmış hedefe ağır bir çekiç indirir. Çatlak işareti tüketilir; hedefin savunması yenilenene kadar baskı sürer.','one','phys',1.35,17,'finisher',{consume:'fracture',finisher:'impact',st:[['stun',.25,1]]}),
-   A('Sur Yaran','Ön saftaki bütün düşmanların savunma düzenini bozar. Kalkan taşıyan hedeflerde darbe siperin arkasına da ulaşır.','all','phys',.82,24,'special',{op:'warrior_siege',pierce:.35,st:[['defdn',.35,3]]})
+   A('Sur Yaran','Ön saftaki bütün düşmanların savunma düzenini bozar. Kalkan taşıyan hedeflerde darbe siperin arkasına da ulaşır.','all','phys',.82,24,'special',{op:'warrior_siege',pierce:.35,st:[['defdn',.35,3]]}),
    A('Kıran Dalga','Çatlayan zırhın sarsıntısını yakındaki düşmanlara yayar; savunmaları kısa süreli açar.','all','phys',.78,22,'special',{pierce:.12,st:[['defdn',.28,2]]})
   ],[
    P('Perçin Hafızası','Kırık zırhlı hedefe ilk kez vurduğunda bir sonraki savunma hamlenin bedeli azalır.','on_fracture_hit','free_guard'),
@@ -21,7 +21,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Kızıl Nabız','Öfke kaynağını yeniler ve üzerinde üç tur kalacak Kızıl öfke izi biriktirir. Kızıl Girdap bu izi tüketir.','self','phys',0,5,'resource',{resource:'rage',amount:14,mark:'rage_brand'}),
    A('Acıdan Kudret','Canının bir bölümünü harcayarak iki turluk yıkıcı bir duruşa girersin. Bu duruş iyileştirmeyi değil, doğrudan hasarı ödüllendirir.','self','dark',0,8,'sacrifice',{hpCost:.07,buff:[['atkup',2]]}),
    A('Kızıl Girdap','Üzerinde biriktirdiğin Kızıl öfke izini tüketerek tüm düşmanlara ek bir girdap darbesi indirir. Vuruşlar kanama bırakabilir.','all','phys',1.0,20,'finisher',{consume:'rage_brand',finisher:'whirl',extra:.28,st:[['bleed',.38,2]]}),
-   A('Son Nefes Sözleşmesi','Kendine iki tur savunma artışı ve yenilenme kazandırır. Canın %30’un altındaysa ayrıca %18 can yeniler.','self','dark',0,28,'special',{op:'warrior_last_breath',buff:[['defup',2],['regen',2]]})
+   A('Son Nefes Sözleşmesi','Kendine iki tur savunma artışı ve yenilenme kazandırır. Canın %30’un altındaysa ayrıca %18 can yeniler.','self','dark',0,28,'special',{op:'warrior_last_breath',buff:[['defup',2],['regen',2]]}),
    A('Kızıl Kasırga','Öfkeni iki hızlı dönüşe bölerek bütün düşmanlara kanayan darbeler indirirsin.','all','phys',.64,24,'special',{hits:2,st:[['bleed',.28,2]]})
   ],[
    P('Acı Eşiği','Canın yarının altındayken öfke kazandıran her olay bir miktar kalkan da üretir.','on_low_health','rage_to_shield'),
@@ -32,7 +32,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Siper Duvarı','Kendine kalın bir koruma katmanı örersin. Koruma kırıldığında saldıran hedefin gücü düşer.','self','phys',0,13,'stance',{stance:'bulwark',buff:[['shield',3],['defup',3]]}),
    A('Zincirli Meydan','İki tur boyunca düşmanların hedef seçimini kendine çekersin. Meydan okuduğun düşmanların saldırı gücü de azalır.','all','phys',.35,11,'special',{op:'warrior_challenge',st:[['atkdn',.28,2]]}),
    A('Geri Tepme Kalkanı','Siper altındaki müttefike gelen ilk saldırıyı emip saldırgana geri yansıtır.','allies','phys',0,19,'special',{op:'warrior_interpose',buff:[['shield',2]]}),
-   A('Demir Geçit','Tüm müttefiklere iki tur kalkan ve savunma artışı vererek ortak bir savunma hattı kurar.','allies','holy',0,29,'special',{op:'warrior_iron_gate',buff:[['defup',3],['shield',2]]})
+   A('Demir Geçit','Tüm müttefiklere iki tur kalkan ve savunma artışı vererek ortak bir savunma hattı kurar.','allies','holy',0,29,'special',{op:'warrior_iron_gate',buff:[['defup',3],['shield',2]]}),
    A('Siper Karşılığı','Ön saftaki müttefiklere kalkan kurar; siper hattı saldırıyı karşılayacak şekilde güçlenir.','allies','phys',0,18,'special',{buff:[['shield',2],['defup',1]]})
   ],[
    P('Kalkan Ustası','Siperin bir müttefikin hasarını emdiğinde sonraki iyileştirme ona fazladan can kazandırır.','on_intercept','shielded_heal'),
@@ -43,7 +43,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Meydan Mührü','Tek hedefi düelloya çağırır. Mühürlü rakip başka hedeflere yönelse bile senin saldırıların ona odaklanır.','one','phys',.7,8,'field',{mark:'duel_mark'}),
    A('Kılıç Aralığı','İki tur kaçınma ve bir tur hız kazanırsın. Hazırladığın açı, sonraki fiziksel vuruşunu %20 güçlendirir.','self','wind',0,10,'special',{op:'warrior_feint',buff:[['evade',2],['haste',1]]}),
    A('Tek Söz','Düello mührü taşıyan hedefin kalkanını yok sayıp onu sersemletmeye çalışır. Mühür tüketilir.','one','phys',1.7,19,'finisher',{consume:'duel_mark',finisher:'precision',pierce:.55,st:[['stun',.22,1]]}),
-   A('Kazananın Hakkı','Bu vuruş düello hedefini öldürürse 8 Öfke kazanır ve en uzun beklemedeki yeteneğinin süresi bir tur kısalır.','one','phys',1.9,26,'special',{op:'warrior_duel_claim',exec:.24})
+   A('Kazananın Hakkı','Bu vuruş düello hedefini öldürürse 8 Öfke kazanır ve en uzun beklemedeki yeteneğinin süresi bir tur kısalır.','one','phys',1.9,26,'special',{op:'warrior_duel_claim',exec:.24}),
    A('Açık Avı','Düello hedefinin hareketini okuyup savunmasındaki açığa hassas bir darbe indirirsin.','one','phys',1.22,20,'special',{pierce:.22,critB:8})
   ],[
    P('Rakip Okuma','Mühürlü hedefin ilk saldırısını gördükten sonra ona karşı kaçınman artar.','on_duel_attacked','read_opponent'),
@@ -54,7 +54,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Sancağı Dik','Savaş alanına üç tur kalan bir sancak kurar. Sancak altındaki müttefikler ilk saldırılarını daha güçlü yapar.','allies','holy',0,15,'field',{mark:'war_banner',buff:[['atkup',2]]}),
    A('Hücum Buyruğu','Tüm müttefiklere iki tur hız ve saldırı artışı vererek takımın hücum temposunu yükseltir.','allies','wind',0,17,'special',{op:'warrior_charge_order',buff:[['haste',2]]}),
    A('Sancağın Patlaması','Sancağın gücünü tüketerek takımın savunma ve saldırı desteğini tek bir hücum dalgasında birleştirir.','allies','holy',.35,22,'finisher',{consume:'war_banner',finisher:'blast',buff:[['atkup',2],['shield',1]]}),
-   A('İkinci Saf','Takımın kaybettiği canı savaş disiplinine çevirir; düşük canlı müttefiklere koruma verir.','allies','holy',0,30,'special',{op:'warrior_second_line',buff:[['defup',3]]})
+   A('İkinci Saf','Takımın kaybettiği canı savaş disiplinine çevirir; düşük canlı müttefiklere koruma verir.','allies','holy',0,30,'special',{op:'warrior_second_line',buff:[['defup',3]]}),
    A('Cephe Buyruğu','Tüm müttefiklere kısa süreli saldırı ve savunma disiplini kazandırırsın.','allies','holy',0,23,'special',{buff:[['atkup',2],['defup',2]]})
   ],[
    P('Sancak Hafızası','Sancak kurduktan sonra başka bir daldan yetenek kullanırsan sancak bir tur daha kalır.','on_cross_branch','banner_extend'),
@@ -65,7 +65,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Hüküm Damgası','Hedefi işaretler; canı azaldıkça işaret daha tehlikeli hâle gelir.','one','dark',.55,9,'field',{mark:'sentence_mark',st:[['defdn',.3,3]]}),
    A('Diz Çöktüren Kesit','Savunması açık düşmana vurur ve hücum hazırlığını keser. İşaretli hedefin hazırlığı tamamen bozulur.','one','phys',1.2,13,'special',{op:'warrior_break_cast',st:[['stun',.3,1]]}),
    A('Cellat Adımı','Hedef infaz eşiğine yaklaştıysa ona ek hasar verir; değilse bir sonraki infazın eşiğini hazırlar.','one','phys',1.3,19,'special',{op:'warrior_execution_window',exec:.2}),
-   A('Son Hüküm','Hüküm damgasını tüketir. Hedef düşük canlıysa infaz; değilse savunma kıran ağır bir darbe uygular.','one','phys',2.1,31,'finisher',{consume:'sentence_mark',finisher:'execution',exec:.32,pierce:.4})
+   A('Son Hüküm','Hüküm damgasını tüketir. Hedef düşük canlıysa infaz; değilse savunma kıran ağır bir darbe uygular.','one','phys',2.1,31,'finisher',{consume:'sentence_mark',finisher:'execution',exec:.32,pierce:.4}),
    A('İşaretli Kesik','Hüküm damgası taşıyan hedefin can eşiğini zorlayıp infaz için yarasını derinleştirirsin.','one','phys',1.28,22,'special',{exec:.22,pierce:.22,st:[['bleed',.25,2]]})
   ],[
    P('Cellat Sezgisi','Canı azalan hedefleri ilk işaretlediğinde kritik şansın artar.','on_low_target_mark','execution_crit'),
