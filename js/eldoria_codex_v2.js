@@ -84,8 +84,8 @@
  ];
  const NODE_LAYOUT={act:[[0,-92],[0,18],[0,128],[0,238]],pas:[[-136,-38],[136,72],[-136,182]]};
  const WARRIOR_BOARD={
-  w:2400,h:1800,panelW:760,panelH:650,
-  panels:[{x:900,y:650},{x:1200,y:550},{x:1500,y:650},{x:1500,y:1150},{x:1200,y:1250},{x:900,y:1150}],
+  w:2400,h:2000,panelW:760,panelH:650,
+  panels:[{x:900,y:750},{x:1200,y:650},{x:1500,y:750},{x:1500,y:1250},{x:1200,y:1350},{x:900,y:1250}],
   nodes:[
    {act:[[0,0],[-125,-90],[-255,-205],[-405,-255],[-555,-390]],pas:[[-105,-220],[-340,-90],[-475,-465]]},
    {act:[[0,0],[-20,-150],[95,-300],[-70,-455],[80,-610]],pas:[[-165,-245],[165,-390],[170,-565]]},
@@ -99,7 +99,7 @@
  function warriorPanel(bi){return WARRIOR_BOARD.panels[bi]||WARRIOR_BOARD.panels[0]}
  function warriorNodeLocal(bi,kind,slot){const group=WARRIOR_BOARD.nodes[bi]||WARRIOR_BOARD.nodes[0],list=kind==='act'?group.act:group.pas;return list[slot]||list[0]}
  function warriorAnchor(bi){const panel=warriorPanel(bi),local=warriorNodeLocal(bi,'act',0);return{x:panel.x+local[0],y:panel.y+local[1],dx:0,dy:0}}
- const WARRIOR_LABELS=[{x:455,y:280},{x:1110,y:65},{x:1650,y:280},{x:1770,y:1430},{x:1120,y:1660},{x:330,y:1430}];
+ const WARRIOR_LABELS=[{x:455,y:380},{x:1110,y:165},{x:1650,y:380},{x:1770,y:1530},{x:1120,y:1760},{x:330,y:1530}];
  function branchLabelPoint(bi,cls){if(cls==='warrior')return WARRIOR_LABELS[bi]||WARRIOR_LABELS[0];const a=BRANCH_LAYOUT[bi];return{x:Math.round(a.x+a.dx*320),y:Math.round(a.y+a.dy*320)}}
  function branchAnchor(bi,cls){return cls==='warrior'?warriorAnchor(bi):BRANCH_LAYOUT[bi]}
  function nodePoint(n){
