@@ -941,3 +941,31 @@
  #ui .ed-toolbar{gap:6px}
  #ui .ed-viewport{min-height:0}
 }
+
+
+/* ===== Warrior mastery atlas v9: full-width routes and visible side branches ===== */
+#ui .ed-viewport{
+ background:
+  radial-gradient(ellipse at 50% 50%,rgba(176,139,83,.12),transparent 38%),
+  repeating-linear-gradient(0deg,rgba(175,188,174,.035) 0 1px,transparent 1px 26px),
+  repeating-linear-gradient(90deg,rgba(175,188,174,.035) 0 1px,transparent 1px 26px),
+  #090f16!important;
+}
+#ui .ed-route{
+ fill:none;stroke:var(--branch-color,#b99a6e);stroke-width:12;
+ stroke-linecap:round;stroke-dasharray:2 24;opacity:.22;filter:none
+}
+#ui .ed-edge.main-link{stroke:var(--branch-color,#c9a96f);stroke-width:7;opacity:.98}
+#ui .ed-edge.passive-link{stroke:var(--branch-color,#72998f);stroke-width:4;stroke-dasharray:5 8;opacity:.92}
+#ui .ed-edge.ed-core-link{stroke:var(--branch-color,#e0be7b);stroke-width:8;stroke-dasharray:11 7;opacity:.96}
+#ui .ed-branch-label rect{stroke:var(--branch-color,#b6945c);stroke-width:4;fill:#111a24}
+#ui .ed-branch-label text{font:bold 20px monospace;letter-spacing:.8px;fill:#f1dfbd}
+#ui .ed-node{filter:drop-shadow(0 3px 4px #000d)}
+#ui .ed-node.active{width:70px;height:70px}
+#ui .ed-node.passive{width:56px;height:56px}
+#ui .ed-node.keystone{width:84px;height:84px}
+#ui .ed-node .ed-order{font-size:11px}
+#ui .ed-core{z-index:4}
+@media(max-width:1000px){
+ #ui .ed-viewport{min-height:0}
+}
