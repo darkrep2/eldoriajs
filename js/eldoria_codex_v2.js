@@ -9,7 +9,7 @@
  const WARRIOR_LEVELS_PASSIVE=[[2,6,11],[3,7,12],[4,8,13],[5,9,14],[6,10,15],[7,11,16]];
  const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
  const W=2200,H=1800,CX=1100,CY=900;
- function mapDimensions(cls){return cls==='warrior'?{w:2120,h:1200,cx:1060,cy:600}:{w:W,h:H,cx:CX,cy:CY}}
+ function mapDimensions(cls){return cls==='warrior'?{w:WARRIOR_BOARD.w,h:WARRIOR_BOARD.h,cx:WARRIOR_BOARD.w/2,cy:WARRIOR_BOARD.h/2}:{w:W,h:H,cx:CX,cy:CY}}
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clone=o=>JSON.parse(JSON.stringify(o));
