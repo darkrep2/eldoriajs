@@ -31,9 +31,9 @@ Numaralı `systems.js` dosyaları konu adlarıyla yeniden adlandırıldı. Dosya
 
 Bu proje ES module kullanmaz. Script'ler global kapsamda ve senkron yüklenir. `index.html` içindeki sıra bir bağımlılık sözleşmesidir: `async`, `defer` veya `type="module"` ekleme; özellik script'lerini alfabetik sıralama.
 
-Özellikle yetenek sistemi tek bir dosyadan ibaret değildir. Sınıf/yetenek temel kayıtları ve eski kayıt uyumluluğu, sınıf yolları, yetenek kataloğu, Codex ağacı/savaş bağlayıcıları ve savaşçıya özel basılı-tut etkileşimi sırayla birbirini genişletir. Şimdilik bu katmanlar silinmedi veya yeniden sıralanmadı; bazıları artık ana arayüz tarafından kullanılmayan eski ağaç üreticilerini de içeriyor, bazıları ise savaş/kayıt uyumluluğu sağlıyor. Bunları ayırmak için önce her katmanın gerçek çalışma zamanı etkisini test etmek gerekir.
+Yetenek sistemi yine birden fazla sorumluluk dosyasına ayrılır; ancak artık iki ayrı sınıf ağacı aynı anda üretilmez. Aktif akış: temel yetenek verisi ve kayıt uyumluluğu → sınıf yolları/savaş bağlayıcıları → küçük kaynak-iadesi uyumluluk kancası → el yazımı katalog → Codex v2 ağacı ve savaş bağlayıcıları → savaşçıya özel basılı-tut arayüzü. Eski 200 aktif + 200 pasif düğümlü constellation üreticisi `js/experiments/legacy-skill-constellation.js` içine alındı ve çalışma zamanından çıkarıldı; ondan gerekli kalan kaynak-iadesi davranışı `resource-return-compatibility.js` içinde tutulur.
 
-`js/experiments/warrior-poe2-layout.js` deneysel bir tasarım denemesidir ve `index.html` tarafından yüklenmez.
+`js/experiments/` altındaki eski constellation ve PoE2 yerleşim denemeleri çalışma zamanında yüklenmez.
 
 ## Değişiklik kuralı
 
