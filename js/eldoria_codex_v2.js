@@ -441,7 +441,7 @@
    const b=graphBounds(G.p.cls),pad=36,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY);
    const fitW=Math.max(140,vp.clientWidth-pad*2),fitH=Math.max(140,vp.clientHeight-pad*2);
    const warrior=G.p&&G.p.cls==='warrior';
-   V.s=cl(Math.min(fitW/w,fitH/h,warrior ? .98 : 1.05),warrior ? .36 : .12,warrior ? .98 : 1.05);
+   V.s=cl(Math.min(fitW/w,fitH/h,warrior ? .98 : 1.05),warrior ? .18 : .12,warrior ? .98 : 1.05);
    V.x=vp.clientWidth/2-((b.minX+b.maxX)/2)*V.s;
    V.y=vp.clientHeight/2-((b.minY+b.maxY)/2)*V.s;
    V.ready=true;V.userMoved=false;
@@ -571,7 +571,7 @@
   vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')&&!e.target.closest('.ed-node'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y,moved:false,pointerId:e.pointerId};try{vp.setPointerCapture(e.pointerId)}catch(_e){}});
   vp.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<7)return;drag.moved=true;V.x=drag.ox+dx;V.y=drag.oy+dy;V.userMoved=true;vp.classList.add('dragging');wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()});
   const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
-  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,warrior=G.p&&G.p.cls==='warrior',z=cl(V.s*(e.deltaY<0?1.09:.917),warrior ? .36 : .12,warrior ? 1.45 : 1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
+  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,warrior=G.p&&G.p.cls==='warrior',z=cl(V.s*(e.deltaY<0?1.09:.917),warrior ? .18 : .12,warrior ? 1.45 : 1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
   if(window._edCodexResize)window.removeEventListener('resize',window._edCodexResize);
   window._edCodexResize=()=>{requestAnimationFrame(()=>{V.ready=false;placeMap();syncCards()})};
   window.addEventListener('resize',window._edCodexResize);
