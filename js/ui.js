@@ -123,7 +123,7 @@ function renderTracker(){syncCol();
  $('tracker').innerHTML=h;
 }
 /* ---- NPC ---- */
-const ROLEN={craft:'Zanaatkâr',rift:'Kadim Kapılar',bounty:'Ödül Panosu',quest:'Görev Veren',shop:'Tüccar',smith:'Demirci',side:'Gezgin',lore:'Bilge',ally:'Yoldaş Adayı',trainer:'Yetenek Ustası'};
+const ROLEN={craft:'Zanaatkâr',rift:'Kadim Kapılar',bounty:'Ödül Panosu',quest:'Görev Veren',shop:'Tüccar',smith:'Demirci',side:'Gezgin',lore:'Bilge',ally:'Yoldaş Adayı',trainer:'Sınıf Ustası'};
 function renderNpc(){
  const n=G.openNpc,p=G.p,B=$('npcBody');if(!n)return;
  $('npcName').innerHTML=n.n+' <small class="mt">'+(ROLEN[n.role]||'')+'</small>';{const pc=$('npcPor'),g=pc.getContext('2d');g.clearRect(0,0,pc.width,pc.height);const f=n.ch&&charFaceCanvas(n.ch,pc.width);if(f)g.drawImage(f,0,0)}
@@ -202,19 +202,9 @@ function smithHTML(){
   M.forEach(([k,pr])=>{h+='<div class="shoprow">'+icoHTML(matIcon(k),28)+'<div class="sn"><b>'+k+'</b><small class="mt">Sende ×'+(p.mats[k]||0)+'</small></div><button class="btn sm" data-act="buymat:'+k+':'+pr+'"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+'</button></div>'});h+='</div><p class="mt">Taşlar yaratıklardan da düşer (elit ve bosslardan daha sık).</p>'}
  return h;
 }
-/* ---- Yetenek Ustası ve sınıf görevleri ---- */
-function classSkills(p){return SK[p.cls].filter(s=>s.group==='base'||s.group===p.sub||(p.awk&&s.group===p.sub+'_awk'))}
-function trainerHTML(){
- const p=G.p;let h='';
- h+=classQuestHTML();
- h+='<h5>Öğrenilebilir Yetenekler</h5><p class="mt">Yetenekleri altınla öğren, kademesini yükselt (her kademe +%12 güç). Savaşa götüreceklerini Yetenekler (K) ekranından seç.</p><div class="shoplist">';
- for(const s of classSkills(p)){const r=p.sk[s.id]||0,mx=r>=SKRANK,pr=skPrice(s,r),lock=p.lvl<s.lv+(r?r*4:0);
-  h+='<div class="shoprow" data-skt="'+s.id+'">'+icoHTML(skillIcon(s,CLS[p.cls].style),32)+'<div class="sn"><b style="color:'+(EL[s.el]&&s.pow?EL[s.el].c:'#f0d48e')+'">'+s.n+(r?' <small>K'+r+'</small>':'')+'</b><small class="mt">Sv '+(s.lv+(r?r*4:0))+' · '+skDesc(s,Math.max(1,r))+'</small></div>'+
-   (mx?'<span class="ok">Ustalaştın</span>':'<button class="btn sm" data-act="learn:'+s.id+'"'+(lock||p.gold<pr?' disabled':'')+'>'+(r?'Geliştir ':'Öğren ')+fmtN(pr)+'</button>')+'</div>'}
- h+='</div><h5>Pasif Yetenekler</h5><div class="shoplist">';
- for(const s of Object.values(PSX).filter(x=>x.cls===p.cls).sort((a,b)=>a.lv-b.lv)){const has=p.ps[s.id],pr=psPrice(s);h+='<div class="shoprow">'+icoHTML('ring_purple',28)+'<div class="sn"><b style="color:#d8b0ff">'+s.n+'</b><small class="mt">Sv '+s.lv+' · '+s.d+'</small></div>'+(has?'<span class="ok">Öğrenildi</span>':'<button class="btn sm" data-act="learnps:'+s.id+'"'+(p.lvl<s.lv||p.gold<pr?' disabled':'')+'>Öğren '+fmtN(pr)+'</button>')+'</div>'}
- return h+'</div>';
-}
+/* ---- Sınıf ustalığı; oyuncu yetenek sistemi yeniden kuruluyor ---- */
+function classSkills(){return []}
+function trainerHTML(){return '<div class="qcard lock"><h6>Yetenek sistemi yeniden kuruluyor</h6><p class="mt">Oyuncu yetenekleri ve yetenek ağaçları tüm sınıflarda sıfırlandı. Yeni sistem sınıf sınıf, temiz bir temelle kurulacak.</p></div>'+classQuestHTML()}
 function classQuestHTML(){
  const p=G.p,c=p.cq;let h='';
  if(!p.sub){
@@ -222,22 +212,18 @@ function classQuestHTML(){
   if(!c)return '<div class="qcard new"><h6>Sınıf Ustalığı: Yolun Başlangıcı</h6><p>Bir '+CLS[p.cls].name+' ancak kanıtlanmış savaşçıyla ustalaşır. 25 yaratık yen (Sv 28+), sonra benim şampiyonumla düello et.</p><button class="btn sm" data-act="cq:start">Kabul Et</button></div>';
   if(c.st==='kill')return '<div class="qcard"><h6>Sınıf Ustalığı</h6><div class="qbar"><i style="width:'+Math.min(100,c.n/25*100)+'%"></i><span>'+c.n+' / 25</span></div><p class="mt">Seviye 28 ve üstü yaratıklar sayılır.</p></div>';
   if(c.st==='duel')return '<div class="qcard new"><h6>Şampiyon Düellosu</h6><p>Hazırsan şampiyonumla karşılaş. Yenilirsen tekrar deneyebilirsin.</p><button class="btn sm" data-act="cq:duel">Düelloya Başla</button></div>';
-  if(c.st==='choose'){h='<div class="qcard new"><h6>Yolunu Seç</h6><p>Bu seçim kalıcıdır. Görünüşün, pasiflerin ve yeteneklerin değişecek.</p><div class="subs">';
-   for(const k of SUBOF(p.cls)){const S=SUB[k];h+='<div class="subc" style="border-color:'+S.col+'"><b style="color:'+S.col+'">'+S.n+'</b><p>'+S.d+'</p><small class="mt">Pasif: '+bonusTxt(S.pas)+'</small><small class="mt">Yetenekler: '+SUBSK[k].map(x=>x[1]).join(', ')+'</small><button class="btn sm" data-act="cq:pick:'+k+'">'+S.n+' Ol</button></div>'}
+  if(c.st==='choose'){h='<div class="qcard new"><h6>Yolunu Seç</h6><p>Bu seçim kalıcıdır. Görünüşün, pasif niteliklerin ve sınıf özel gücün değişecek.</p><div class="subs">';
+   for(const k of SUBOF(p.cls)){const S=SUB[k];h+='<div class="subc" style="border-color:'+S.col+'"><b style="color:'+S.col+'">'+S.n+'</b><p>'+S.d+'</p><small class="mt">Pasif: '+bonusTxt(S.pas)+'</small><small class="mt">Yetenekler: '+(SUBSK[k]||[]).map(x=>x[1]).join(', ')+'</small><button class="btn sm" data-act="cq:pick:'+k+'">'+S.n+' Ol</button></div>'}
    return h+'</div></div>'}
  }
  if(p.sub&&!p.awk){
   if(p.lvl<70)return '<div class="qcard"><h6>'+SUB[p.sub].n+'</h6><p class="mt">Seviye 70\'te Uyanış sınavı açılır: kendi gölgenle yüzleşeceksin.</p></div>';
   if(!c||c.st!=='awk')return '<div class="qcard new"><h6>Uyanış: Gölge İkizin</h6><p>İçindeki karanlık, senin bir kopyası olarak vücut buldu. Onu yen ve kanatlarını kazan.</p><button class="btn sm" data-act="cq:awk">Gölgenle Yüzleş</button></div>';
  }
- if(p.awk)return '<div class="qcard"><h6 style="color:'+SUB[p.sub].col+'">'+SUB[p.sub].n+' · Uyanmış</h6><p class="mt">Tüm yolları aştın. Uyanış yetenekleri listede.</p></div>';
+ if(p.awk)return '<div class="qcard"><h6 style="color:'+SUB[p.sub].col+'">'+SUB[p.sub].n+' · Uyanmış</h6><p class="mt">Tüm yolları aştın. Alt sınıfının uyanış etkileri etkin.</p></div>';
  return h;
 }
-function renderSkills(){
- const p=G.p,L=p.load,max=loadSlots(p),fr=talPts(p)-talSpent(p),tabs='<div class="tabs"><button class="tab'+(G.skTab!=='tal'?' on':'')+'" data-act="sktab:sk">Yetenekler</button><button class="tab'+(G.skTab==='tal'?' on':'')+'" data-act="sktab:tal">Yetenek Ağacı'+(fr>0?' <b class="gold">('+fr+')</b>':'')+'</button></div>';
- if(G.skTab==='tal'){$('skBody').innerHTML=tabs+talHTML();return}
- $('skBody').innerHTML=tabs+skBookHTML();
-}
+function renderSkills(){const body=$('skBody');if(!body)return;body.innerHTML='<div class="skill-reset-empty"><h4>Yetenek sistemi yeniden kuruluyor</h4><p>Tüm karakter sınıflarının aktif yetenekleri, pasif yetenekleri ve eski yetenek ağaçları temizlendi.</p><p class="mt">İlk olarak Savaşçı sınıfı için yeni sistem sıfırdan tasarlanacak.</p></div>'}
 function openNpc(n){if(!n)return;if(n.role==='shop'&&n.id&&G.shopEvt){genShop();G.shopEvt=false}G.openNpc=n;closeAll(true);G.openNpc=n;$('pNpc').classList.add('open');renderNpc();blip(500)}
 /* ---- Takım ---- */
 function renderTeam(){
@@ -276,13 +262,12 @@ function renderBes(){
 /* ---- Başarımlar ---- */
 const ACH=[
  ['z6','Gezgin',p=>p.visited.length>=6,'6 bölgeye ayak bas'],['z16','Kâşif',p=>p.visited.length>=16,'16 bölgeye ayak bas'],['zall','Haritacı',p=>p.visited.length>=ZONES.length,'Tüm bölgeleri gez'],
- ['sk12','Öğrenci',p=>Object.keys(p.sk).length>=12,'12 yetenek öğren'],['sk30','Bilge',p=>Object.keys(p.sk).length>=30,'30 yetenek öğren'],
  ['g1','İlk Çağrı',p=>(p.gpulls||0)>=1,'Yıldız Sunağı\'nda çağırma yap'],['g5s','Efsane Çağıran',p=>Object.keys(p.allies).some(id=>ALLY[id].rar>=5),'Bir 5★ yoldaş kazan'],['g6s','Tanrıların Gözdesi',p=>Object.keys(p.allies).some(id=>ALLY[id].rar>=6),'Bir 6★ yoldaş kazan'],['gasc','Yükseliş',p=>Object.values(p.allies).some(a=>(a.asc||0)>=5),'Bir yoldaşı ✦5\'e yükselt'],['g20','Kalabalık Ordu',p=>Object.keys(p.allies).length>=20,'20 farklı yoldaş topla'],
  ['pz1','Mühür Kırıcı',p=>Object.keys(p.puz||{}).length>=1,'Bir Kadim Mühür çöz'],['pz10','Bilmece Ustası',p=>Object.keys(p.puz||{}).length>=10,'10 Kadim Mühür çöz'],['pz30','Kadim Bilge',p=>Object.keys(p.puz||{}).length>=30,'30 Kadim Mühür çöz'],
  ['dg1','Zindan Kaşifi',p=>(p.dgN||0)>=1,'Bir zindanı tamamla'],['dg10','Zindan Efendisi',p=>(p.dgN||0)>=10,'10 zindan tamamla'],['tw10','Kule Tırmanıcısı',p=>(p.towerBest||0)>=10,'Sonsuz Kule\'de 10. kata ulaş'],['tw25','Bulutların Üstü',p=>(p.towerBest||0)>=25,'Sonsuz Kule\'de 25. kata ulaş'],['tw50','Kulenin Efendisi',p=>(p.towerBest||0)>=50,'Sonsuz Kule\'de 50. kata ulaş'],
  ['leg1','Efsane Taşıyıcı',p=>Object.keys(p.lfx||{}).length>=1,'Efsanevi etkili bir eşya kuşan'],['leg3','Efsaneler Ordusu',p=>Object.keys(p.lfx||{}).length>=3,'3 farklı efsanevi etkiyi aynı anda kuşan'],
  ['cr10','Zanaatkâr',p=>Object.values(p.prof||{}).some(x=>x.lv>=10),'Bir zanaatta 10. seviyeye ulaş'],['cr30','Usta Zanaatkâr',p=>Object.values(p.prof||{}).some(x=>x.lv>=30),'Bir zanaatta 30. seviyeye ulaş'],['inv1','Savunucu',p=>(p.invN||0)>=1,'Bir istilayı püskürt'],['inv10','Bölgenin Kalkanı',p=>(p.invN||0)>=10,'10 istilayı püskürt'],
- ['reac50','Element Ustası',p=>(p.reacN||0)>=50,'50 element tepkisi tetikle'],['tal25','Ağacın Kökü',p=>talSpent(p)>=25,'Yetenek ağacına 25 puan harca'],['dly7','Sadık Kahraman',p=>(p.dailyN||0)>=7,'7 gün tüm günlük görevleri bitir'],
+ ['reac50','Element Ustası',p=>(p.reacN||0)>=50,'50 element tepkisi tetikle'],['dly7','Sadık Kahraman',p=>(p.dailyN||0)>=7,'7 gün tüm günlük görevleri bitir'],
  ['vs10','Manzara Avcısı',p=>Object.keys(p.vistas||{}).length>=10,'10 manzara noktası keşfet'],
  ['fish1','Oltacı',p=>(p.fishN||0)>=1,'İlk balığını tut'],['fishL','Efsanevi Av',p=>(p.fishLeg||0)>=1,'Efsanevi bir balık tut'],['mnt','Yolların Efendisi',p=>(p.mounts||[]).length>=1,'Bir binek edin'],['ms100','Avcı Ustası',p=>mTotal(p)>=100,'100 Av Ustalığı yıldızı topla'],
  ['rich','Zengin',p=>p.gold>=100000,'Aynı anda 100.000 altına sahip ol'],['bty','Kelle Avcısı',p=>(p.btyN||0)>=25,'25 ödül sözleşmesi tamamla'],
@@ -294,7 +279,7 @@ const ACH=[
  ['leg','Efsane Taşıyıcı',p=>maxRarity(p)>=4,'Efsanevi bir eşya kuşan'],['myt','Mitik',p=>maxRarity(p)>=5,'Mitik bir eşya kuşan'],['set','Takım Ruhu',p=>Object.keys(SETS).some(k=>setCount(p,k)>=4),'Bir seti tamamla'],
  ['sub','Yolunu Bulan',p=>!!p.sub,'Alt sınıf seç'],['awk','Uyanmış',p=>!!p.awk,'Uyanışa ulaş'],['q50','Yardımsever',p=>p.qdone.length>=50,'50 görev tamamla'],['q150','Halkın Kahramanı',p=>p.qdone.length>=150,'150 görev tamamla'],
  ['lv50','Yarı Yol',p=>p.lvl>=50,'Seviye 50'],['lv100','Ölümsüz Efsane',p=>p.lvl>=100,'Seviye 100'],['allies','Kardeşlik',p=>Object.keys(p.allies).length>=6,'6 yoldaş topla']];
-const ACHR={sh24:[4,'Gökyüzü Taç Mücevheri'],vs10:[3,'Gezginin Dürbünü'],fishL:[4,'Efsanevi Olta'],ms100:[4,'Avcı Ustasının Pelerini'],cr30:[3,'Usta Zanaatkârın Önlüğü'],inv10:[4,'Bölge Kalkanı'],reac50:[3,'Element Ustasının Yüzüğü'],dly7:[3,'Sadakat Nişanı'],dg1:[2,'Zindan Fenerinin Halkası'],dg10:[4,'Zindan Efendisinin Zırhı'],tw10:[3,'Kule Tırmanıcısının Çizmesi'],tw25:[4,'Bulut Yürüyücüsünün Pelerini'],tw50:[5,'Kulenin Mührü'],leg3:[3,'Efsane Avcısının Gözü'],pz1:[1,'Mühürcünün Yüzüğü'],pz10:[3,'Bilmece Ustasının Tacı'],pz30:[4,'Kadim Bilgenin Gözü'],g1:[1,'Çağırıcının Yüzüğü'],g5s:[3,'Yıldız Tozu Pelerini'],g20:[3,'Komutanın Sancağı'],gasc:[4,'Yükselişin Tacı'],g6s:[4,'Tanrısal Lütuf'],z6:[1,'Yolcunun Çizmesi'],sk12:[1,'Çırağın Defteri'],z16:[3,'Kâşifin Pusulası'],sk30:[3,'Bilgenin Mührü'],rich:[3,'Altın Kral Yüzüğü'],bty:[3,'Kelle Avcısının Nişanı'],zall:[4,'Haritacının Gözü'],k100:[1,'Avcının Mührü'],b1:[1,'İlk Zaferin Nişanı'],r1:[2,'Nadir Avcının Tılsımı'],sub:[2,'Yol Bulanın Pelerini'],lv50:[3,'Yarı Yolun Yemini'],k1000:[3,'Katliamcının Dişi'],b8:[3,'Fatihin Tacı'],q50:[3,'Halkın Minneti'],e10:[3,'Örsün Gururu'],leg:[3,'Efsane Arayıcısı'],set:[3,'Birliğin Halkası'],allies:[3,'Kardeşlik Yemini'],wb:[4,'Gizemin Anahtarı'],r10:[4,'Koleksiyoncunun Gözü'],k5000:[4,'Bin Ölümün Efendisi'],q150:[4,'Kahramanın Mirası'],awk:[4,'Uyanışın Kanadı'],e15:[4,'Efsane Ocağının Közü'],myt:[4,'Mitik Yankı'],lv100:[5,'Ölümsüzün Yemini'],wb4:[5,'Dünya Kıyıcının Hükmü'],b24:[5,'Eldoria\'nın Kurtarıcısı']};
+const ACHR={sh24:[4,'Gökyüzü Taç Mücevheri'],vs10:[3,'Gezginin Dürbünü'],fishL:[4,'Efsanevi Olta'],ms100:[4,'Avcı Ustasının Pelerini'],cr30:[3,'Usta Zanaatkârın Önlüğü'],inv10:[4,'Bölge Kalkanı'],reac50:[3,'Element Ustasının Yüzüğü'],dly7:[3,'Sadakat Nişanı'],dg1:[2,'Zindan Fenerinin Halkası'],dg10:[4,'Zindan Efendisinin Zırhı'],tw10:[3,'Kule Tırmanıcısının Çizmesi'],tw25:[4,'Bulut Yürüyücüsünün Pelerini'],tw50:[5,'Kulenin Mührü'],leg3:[3,'Efsane Avcısının Gözü'],pz1:[1,'Mühürcünün Yüzüğü'],pz10:[3,'Bilmece Ustasının Tacı'],pz30:[4,'Kadim Bilgenin Gözü'],g1:[1,'Çağırıcının Yüzüğü'],g5s:[3,'Yıldız Tozu Pelerini'],g20:[3,'Komutanın Sancağı'],gasc:[4,'Yükselişin Tacı'],g6s:[4,'Tanrısal Lütuf'],z6:[1,'Yolcunun Çizmesi'],z16:[3,'Kâşifin Pusulası'],rich:[3,'Altın Kral Yüzüğü'],bty:[3,'Kelle Avcısının Nişanı'],zall:[4,'Haritacının Gözü'],k100:[1,'Avcının Mührü'],b1:[1,'İlk Zaferin Nişanı'],r1:[2,'Nadir Avcının Tılsımı'],sub:[2,'Yol Bulanın Pelerini'],lv50:[3,'Yarı Yolun Yemini'],k1000:[3,'Katliamcının Dişi'],b8:[3,'Fatihin Tacı'],q50:[3,'Halkın Minneti'],e10:[3,'Örsün Gururu'],leg:[3,'Efsane Arayıcısı'],set:[3,'Birliğin Halkası'],allies:[3,'Kardeşlik Yemini'],wb:[4,'Gizemin Anahtarı'],r10:[4,'Koleksiyoncunun Gözü'],k5000:[4,'Bin Ölümün Efendisi'],q150:[4,'Kahramanın Mirası'],awk:[4,'Uyanışın Kanadı'],e15:[4,'Efsane Ocağının Közü'],myt:[4,'Mitik Yankı'],lv100:[5,'Ölümsüzün Yemini'],wb4:[5,'Dünya Kıyıcının Hükmü'],b24:[5,'Eldoria\'nın Kurtarıcısı']};
 function checkAch(){const p=G.p;if(!p)return;for(const [id,n,f,d] of ACH)if(!p.ach[id]&&f(p)){p.ach[id]=Date.now();sfx('fanfare-ach',.7);banner('★ '+n,'Başarım kazanıldı!');feed('<b class="rare">Başarım:</b> '+n+' — '+d,1);p.gold+=50+p.lvl*20;if(ACHR[id]&&ACHR[id][0]>=3)gGrant(ACHR[id][0]-2,'zor başarım');
  const R=ACHR[id];if(R){const it=genItem(p.lvl+1,R[0],pick(SLOTS),p.cls,{name:R[1]});it.unique=1;it.st.xp=(it.st.xp||0)+R[0]*2;giveItem(it);feed('Başarım ödülü: <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>',1)}}}
 function renderAch(){const p=G.p;$('achBody').innerHTML='<p class="mt">Kazanılan: '+Object.keys(p.ach).length+' / '+ACH.length+' · Her başarım altın ödülü verir.</p><div class="achgrid">'+ACH.map(([id,n,f,d])=>'<div class="ach'+(p.ach[id]?' got':'')+'"><b>'+(p.ach[id]?'★ ':'☆ ')+n+'</b><small>'+d+'</small>'+(ACHR[id]?'<small style="color:'+RAR[ACHR[id][0]].c+'">Ödül: '+ACHR[id][1]+' ('+RAR[ACHR[id][0]].n+')</small>':'')+'</div>').join('')+'</div>'}

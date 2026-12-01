@@ -38,15 +38,14 @@ function enhance(id){
 }
 function addStat(k,n){const p=G.p;n=Math.min(n||1,p.pts);if(n<=0)return;p.pts-=n;p.base[k]+=n;recalc(p);blip(700);refreshUI();saveGame()}
 function warp(zi){const p=G.p;if(!nearWay()){toast('Sadece Işınlanma Kapısı\'nın yanından ışınlanabilirsin');return}if(!p.visited.includes(zi))return;closeAll(true);startTrans(zi,null);sfx('magic-faeriefire')}
-function learnSkill(id){const p=G.p,s=SKX[id];if(!s)return;const r=p.sk[id]||0;if(r>=SKRANK)return;if(p.lvl<s.lv+r*4){toast('Seviye '+(s.lv+r*4)+' gerekli');return}const pr=skPrice(s,r);if(p.gold<pr){toast('Yeterli altının yok');return}
- p.gold-=pr;p.sk[id]=r+1;if(!r&&p.load.length<loadSlots(p))p.load.push(id);sfx('magic-holy-1',.6);toast(r?s.n+' kademe '+(r+1)+'!':'Yeni yetenek: '+s.n);refreshUI();saveGame()}
-function learnPs(id){const p=G.p,s=PSX[id];if(!s||p.ps[id])return;if(p.lvl<s.lv){toast('Seviye '+s.lv+' gerekli');return}const pr=psPrice(s);if(p.gold<pr){toast('Yeterli altının yok');return}p.gold-=pr;p.ps[id]=1;if(p.psl.length<psSlots(p))p.psl.push(id);recalc(p);sfx('magic-holy-1',.6);toast('Yeni pasif: '+s.n);refreshUI();saveGame()}
-function togglePs(id){const p=G.p,i=p.psl.indexOf(id);if(i>=0)p.psl.splice(i,1);else{if(!p.ps[id])return;if(p.psl.length>=psSlots(p)){toast('Pasif yuvaların dolu');return}p.psl.push(id)}recalc(p);blip(600);refreshUI();saveGame()}
-function toggleLoad(id){const p=G.p;const i=p.load.indexOf(id);if(i>=0)p.load.splice(i,1);else{if(!p.sk[id])return;if(p.load.length>=loadSlots(p)){toast('Tüm yetenek yuvaları dolu, önce birini çıkar');return}p.load.push(id)}blip(600);refreshUI();saveGame()}
+function learnSkill(){return false}
+function learnPs(){return false}
+function togglePs(){return false}
+function toggleLoad(){return false}
 function classQuest(v,v2){const p=G.p;
  if(v==='start'){p.cq={st:'kill',n:0};toast('Sınıf Ustalığı görevi başladı');}
  else if(v==='duel'){closeAll(true);const k='champ_'+p.cls;mkChampion(p);const e=makeMapEnemy(k,p.x+60,p.y,32,false);e.duel=1;G.enemies.push(e);startBattle(e,'player');return}
- else if(v==='pick'){if(!SUB[v2]||SUB[v2].cls!==p.cls)return;p.sub=v2;p.cq=null;for(const s of SK[p.cls].filter(s=>s.group===v2&&s.lv<=p.lvl).slice(0,1)){p.sk[s.id]=1;if(p.load.length<loadSlots(p))p.load.push(s.id)}recalc(p);refreshPlayerSprite();banner(SUB[v2].n,'Yeni yolun başladı!');sfx('fanfare-short');}
+ else if(v==='pick'){if(!SUB[v2]||SUB[v2].cls!==p.cls)return;p.sub=v2;p.cq=null;recalc(p);refreshPlayerSprite();banner(SUB[v2].n,'Yeni yolun başladı!');sfx('fanfare-short');}
  else if(v==='awk'){closeAll(true);mkShadowTwin(p);const e=makeMapEnemy('shadowtwin',p.x+60,p.y,p.lvl+2,false);e.duel=1;G.enemies.push(e);startBattle(e,'player');return}
  refreshUI();saveGame()}
 function mkChampion(p){const C=CLS[p.cls],L={warrior:['c_plate_steel','l_plate_steel','h_greathelm_steel','w_longsword','s_crusader','cape_red'],mage:['c_robe_purple','h_wizard_purple','m_diamond_gold','cape_purple'],ranger:['c_legion_silver','h_feather_black','b_great_steel','cape_forest'],rogue:['c_leather_black','h_hood_black','w_dagger','cape_black'],cleric:['c_chain','c_tabard_white','h_mail_steel','m_s_gold','s_roundsilver'],lancer:['c_plate_iron','h_armet_steel','sp_halberd','s_kitegray'],druid:['c_robe_forestgreen','m_crystal_green','cape_forest'],monk:['c_tabard_yellow','l_pants_maroon','br_gold'],bloodknight:['c_plate_iron','l_plate_iron','h_horned_steel','w_waraxe','cape_black'],shaman:['c_robe_forestgreen','h_hood_forest','m_gnarled_dark','cape_teal']}[p.cls];

@@ -29,15 +29,18 @@ function newPlayer(cls,name,look){
  const C=CLS[cls];
  const p={v:4,cls,name,look,lvl:1,xp:0,gold:50,base:{...C.base},pts:0,eq:{},bag:[],pot:{hp:5,mp:3,cure:2,rev:1,elixir:0},q:{},qdone:[],zone:0,x:0,y:0,hp:1,mp:1,
   allies:{},team:[],summons:[],bes:{},opened:[],visited:[0],bossK:{},mats:{},rareK:{},wbK:{},limit:0,kills:0,battles:0,play:0,
-  face:2,walk:0,dest:null,target:null,pend:null,stuck:0,safeT:0,sk:{},load:[],ps:{},psl:[],sub:null,awk:false,cq:null,ach:{},rep:{},daily:null};
+  face:2,walk:0,dest:null,target:null,pend:null,stuck:0,safeT:0,sk:{},load:[],ps:{},psl:[],tal:{},skm:{},skillResetV:1,sub:null,awk:false,cq:null,ach:{},rep:{},daily:null};
  const first=SK[cls].filter(s=>s.lv<=1);for(const s of first){p.sk[s.id]=1;p.load.push(s.id)}
  p.eq.weapon=genItem(1,0,'weapon',cls);p.eq.chest=genItem(1,0,'chest',cls);p.eq.legs=genItem(1,0,'legs',cls);
  recalc(p);p.hp=p.maxHp;p.mp=p.maxMp;return p;
 }
 const SAVEKEY=s=>'eldoria_v4_s'+s;
-const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','limit','kills','battles','play','mats','rareK','wbK','sk','load','ps','psl','sub','awk','cq','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','tal','daily','invN','reacN','dailyN','skm','shards','vistas','fishN','fishLeg','mount','mounts','rcp'];
+const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','limit','kills','battles','play','mats','rareK','wbK','sk','load','ps','psl','sub','awk','cq','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','tal','daily','skillResetV','invN','reacN','dailyN','skm','shards','vistas','fishN','fishLeg','mount','mounts','rcp'];
 function serialize(p){const o={};SAVEF.forEach(k=>o[k]=p[k]);o.ts=Date.now();return o}
-function loadSave(s){try{const t=localStorage.getItem(SAVEKEY(s));if(!t)return null;const o=JSON.parse(t);if(!o||!CLS[o.cls]||o.v!==4)return null;for(const k of ['mats','rareK','wbK','sk','ach','rep','ps'])o[k]=o[k]||{};o.load=o.load||[];o.psl=o.psl||[];return o}catch(e){return null}}
+function resetLegacySkillState(o){if(!o||o.skillResetV===1)return false;o.sk={};o.load=[];o.ps={};o.psl=[];o.tal={};o.talFree={};o.skm={};o.skillResetV=1;return true}
+function loadSave(s){try{const t=localStorage.getItem(SAVEKEY(s));if(!t)return null;const o=JSON.parse(t);if(!o||!CLS[o.cls]||o.v!==4)return null;if(resetLegacySkillState(o))localStorage.setItem(SAVEKEY(s),JSON.stringify(o));for(const k of ['mats','rareK','sk','ach','rep','ps','tal','skm'])o[k]=o[k]||{};o.load=o.load||[];o.psl=o.psl||[];return o}catch(e){return null}}
+function migrateAllSavedSkillStates(){for(let s=0;s<5;s++){try{const k=SAVEKEY(s),raw=localStorage.getItem(k);if(!raw)continue;const o=JSON.parse(raw);if(!o||!CLS[o.cls]||o.v!==4)continue;if(resetLegacySkillState(o))localStorage.setItem(k,JSON.stringify(o))}catch(e){console.warn('Yetenek kaydı temizlenemedi:',s,e)}}}
+migrateAllSavedSkillStates();
 function restorePlayer(o){const p=newPlayer(o.cls,o.name,o.look);for(const k of SAVEF)if(o[k]!==undefined)p[k]=o[k];p.pot=Object.assign({hp:0,mp:0,cure:0,rev:0,elixir:0},o.pot);legUpgradeOld(p);recalc(p);p.hp=cl(o.hp||1,1,p.maxHp);p.mp=cl(o.mp||0,0,p.maxMp);return p}
 function saveGame(){try{if(!G.p||G.scene==='title'||G.scene==='boot'||G.testFast)return;localStorage.setItem(SAVEKEY(G.slot),JSON.stringify(serialize(G.p)))}catch(e){console.warn(e)}}
 /* ---- Düşman ölçekleme ---- */
