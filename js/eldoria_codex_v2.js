@@ -960,12 +960,12 @@
    case'grave_damage':u._edNextDarkPower=Math.min(.35,(u._edNextDarkPower||0)+.18);break;
    case'pain_power':u._edPainPower=Math.min(5,(u._edPainPower||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.02)/Math.max(1,u.maxHp)*10)));break;
    case'totem_extend':u._edTotemTurns=Math.min(8,(u._edTotemTurns||0)+1);break;
-   case'totem_shield':for(const x of friends())addBuff(x,'shield',1);break;
+   case'totem_shield':for(const x of friends())addBuff(x,'shield',1);u._edTotemTurns=Math.min(8,(u._edTotemTurns||0)+1);break;
    case'totem_resource':addResource(3);u._edTotemTurns=Math.min(8,(u._edTotemTurns||0)+1);break;
    case'ancestor_resource':addResource(3);u._edEchoCharges=Math.min(3,(u._edEchoCharges||0)+1);u._edEchoNext=1;break;
    case'drum_mark':u._edDrumMark=1;break;
    case'storm_team_resource':for(const x of friends())x.mp=Math.min(x.maxMp,x.mp+2);break;
-   case'frost_resource':addResource(3);addBuff(u,'defup',1);break;
+   case'frost_resource':addResource(3);addBuff(u,'evade',1);break;
    case'snow_shell':for(const x of friends())addBuff(x,'shield',1);break;
    case'earth_power':u._edEarthPower=1;break;
    case'mountain_resource':addResource(2);addBuff(u,'defup',1);break;
