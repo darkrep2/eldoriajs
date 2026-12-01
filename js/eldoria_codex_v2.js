@@ -138,8 +138,9 @@
   };
   if(personal[key])return personal[key];
   const branches=ELDORIA_SKILL_CATALOG[cls]&&ELDORIA_SKILL_CATALOG[cls].branches||[];
-  const producerBranch=branches.find(b=>b.skills.some(x=>x.extra&&x.extra.mark===key));
-  const producer=producerBranch&&producerBranch.skills.find(x=>x.extra&&x.extra.mark===key);
+  const hasMark=x=>(x.extra&&x.extra.mark)||(x.kind==='field'&&branches.find(b=>b.skills.includes(x))?.field);
+  const producerBranch=branches.find(b=>b.skills.some(x=>hasMark(x)===key));
+  const producer=producerBranch&&producerBranch.skills.find(x=>hasMark(x)===key);
   if(producer)return'Önce '+producer.n+' ('+producerBranch.n+') yeteneğini kullanarak '+fieldLabel(key)+' yükünü oluştur.';
   const branch=branches[branchIndex];
   if(branch){const fallback=branch.skills.find(x=>x.kind==='field'&&branch.field===key);if(fallback)return'Önce '+fallback.n+' kullanarak '+fieldLabel(key)+' yükünü oluştur.';return branch.n+' yolunda bu yükü oluşturan özel hazırlık mekaniklerini kullan.'}
@@ -230,8 +231,8 @@
     if(consumers.length)lines.push('<b>BU İZİ TÜKETEN:</b> '+consumers.map(esc2).join(', '));
    }
    if(ed.kind==='finisher'&&ed.consume){
-    const producerBranch=branches.find(b=>b.skills.some(x=>x.extra&&x.extra.mark===ed.consume));
-    const producer=producerBranch&&producerBranch.skills.find(x=>x.extra&&x.extra.mark===ed.consume);
+    const producerBranch=branches.find(b=>b.skills.some(x=>((x.extra&&x.extra.mark)||(x.kind==='field'&&b.field))===ed.consume));
+    const producer=producerBranch&&producerBranch.skills.find(x=>((x.extra&&x.extra.mark)||(x.kind==='field'&&producerBranch.field))===ed.consume);
     lines.push('<b>TÜKETTİĞİ İZ:</b> '+esc2(fieldLabel(ed.consume))+' yükünü tüketir.');
     if(producer)lines.push('<b>İZİ HAZIRLAYAN:</b> '+esc2(producer.n)+' · '+esc2(producerBranch.n));
     lines.push('<b>NASIL HAZIRLANIR?:</b> '+esc2(fieldPreparation(s.cls,Math.max(0,branches.indexOf(branch)),ed.consume)));
