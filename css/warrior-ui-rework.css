@@ -803,30 +803,30 @@
 #ui #pSkills .ed-warrior-map .ed-node.keystone .ed-node-art{width:62px;height:62px;background:radial-gradient(circle,color-mix(in srgb,var(--branch-color) 45%,#26221b),#332b20 52%,transparent 75%)!important;box-shadow:0 0 34px -4px var(--branch-color)!important}
 #ui #pSkills .ed-warrior-map .ed-node.keystone .ed-node-art canvas{width:44px!important;height:44px!important}
 #ui #pSkills .ed-warrior-map .ed-node.keystone .ed-node-name{color:#f5dfb8;font-size:calc(10px * var(--ed-ui-scale,1))}
-#ui #pSkills .ed-pinned,#ui #pSkills .ed-preview{width:min(370px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;filter:drop-shadow(0 14px 32px #0009)}
-#ui #pSkills .ed-tip{position:relative;padding:17px 18px 15px;color:#e6e6da;background:linear-gradient(145deg,rgba(28,40,38,.97),rgba(12,20,21,.985))!important;border:0!important;border-left:3px solid var(--branch-color,#c4a477)!important;border-radius:9px!important;border-image:none!important;box-shadow:inset 0 1px #ffffff10,inset 0 0 28px #0003!important;backdrop-filter:blur(14px)}
-#ui #pSkills .ed-tip::before{display:none!important;content:none!important}
-#ui #pSkills .ed-tiphead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:9px}
-#ui #pSkills .ed-type{color:var(--branch-color);font-size:9px;letter-spacing:1.5px;font-weight:900}
-#ui #pSkills .ed-level{color:#a8b4aa;font-size:9px;white-space:nowrap}
-#ui #pSkills .ed-tip-close{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#ffffff0d;color:#c6d2c7;font:16px/1 monospace;cursor:pointer}
-#ui #pSkills .ed-tip-close:hover{background:#ffffff1c;color:#fff}
-#ui #pSkills .ed-branch-chip{display:inline-block;padding:0;margin:0 0 5px;background:none!important;color:var(--branch-color);font-size:9px;font-weight:900;letter-spacing:.8px}
-#ui #pSkills .ed-tip h3{margin:0 0 7px;color:#f0e6d1;font:900 19px/1.16 var(--display);letter-spacing:.15px;text-shadow:none}
-#ui #pSkills .ed-tip p{margin:0 0 10px;color:#c5d1c7;font-size:12px;line-height:1.5}
-#ui #pSkills .ed-stat{padding:6px 0;border-top:1px solid #ffffff10;color:#9daea2;font-size:11px;line-height:1.35}
-#ui #pSkills .ed-stat b{color:#e8e5d8;font-size:11px}
-#ui #pSkills .ed-combo{display:flex;flex-direction:column;gap:4px;margin-top:9px;padding:8px 0 0;border:0;border-top:1px solid color-mix(in srgb,var(--branch-color) 28%,#ffffff12);background:transparent!important}
-#ui #pSkills .ed-combo b{color:var(--branch-color);font-size:8px;letter-spacing:1.15px}
-#ui #pSkills .ed-combo span{color:#c7d3c9;font-size:11px;line-height:1.42}
-#ui #pSkills .ed-combo.ed-effect,#ui #pSkills .ed-combo.ed-triggered,#ui #pSkills .ed-combo.ed-prep{border-top-color:color-mix(in srgb,var(--branch-color) 32%,#ffffff10)}
-#ui #pSkills .ed-tipfoot{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
-#ui #pSkills .ed-buy,#ui #pSkills .ed-equip{min-height:34px;padding:7px 12px;border:0!important;border-radius:5px!important;background:linear-gradient(105deg,color-mix(in srgb,var(--branch-color) 55%,#65523a),#27332e)!important;color:#fff1d5;font-size:10px;font-weight:900;letter-spacing:.45px;box-shadow:0 3px 12px #0004!important}
-#ui #pSkills .ed-equip{background:#283a35!important;color:#c8e0d1}
-#ui #pSkills .ed-owned{color:#a6d5b1}
-#ui #pSkills .ed-locked{color:#b5afa1;font-size:10px}
-#ui #pSkills .wsk-hold-hint{color:#e5d5ad;font-size:9px;line-height:1.35}
-#ui #pSkills .ed-viewport-hint{border:0;border-radius:4px;background:#0b1315a8;color:#91a197}
+#ui #pSkills .ed-warrior-shell .ed-pinned,#ui #pSkills .ed-warrior-shell .ed-preview{width:min(370px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;filter:drop-shadow(0 14px 32px #0009)}
+#ui #pSkills .ed-warrior-shell .ed-tip{position:relative;padding:17px 18px 15px;color:#e6e6da;background:linear-gradient(145deg,rgba(28,40,38,.97),rgba(12,20,21,.985))!important;border:0!important;border-left:3px solid var(--branch-color,#c4a477)!important;border-radius:9px!important;border-image:none!important;box-shadow:inset 0 1px #ffffff10,inset 0 0 28px #0003!important;backdrop-filter:blur(14px)}
+#ui #pSkills .ed-warrior-shell .ed-tip::before{display:none!important;content:none!important}
+#ui #pSkills .ed-warrior-shell .ed-tiphead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:9px}
+#ui #pSkills .ed-warrior-shell .ed-type{color:var(--branch-color);font-size:9px;letter-spacing:1.5px;font-weight:900}
+#ui #pSkills .ed-warrior-shell .ed-level{color:#a8b4aa;font-size:9px;white-space:nowrap}
+#ui #pSkills .ed-warrior-shell .ed-tip-close{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#ffffff0d;color:#c6d2c7;font:16px/1 monospace;cursor:pointer}
+#ui #pSkills .ed-warrior-shell .ed-tip-close:hover{background:#ffffff1c;color:#fff}
+#ui #pSkills .ed-warrior-shell .ed-branch-chip{display:inline-block;padding:0;margin:0 0 5px;background:none!important;color:var(--branch-color);font-size:9px;font-weight:900;letter-spacing:.8px}
+#ui #pSkills .ed-warrior-shell .ed-tip h3{margin:0 0 7px;color:#f0e6d1;font:900 19px/1.16 var(--display);letter-spacing:.15px;text-shadow:none}
+#ui #pSkills .ed-warrior-shell .ed-tip p{margin:0 0 10px;color:#c5d1c7;font-size:12px;line-height:1.5}
+#ui #pSkills .ed-warrior-shell .ed-stat{padding:6px 0;border-top:1px solid #ffffff10;color:#9daea2;font-size:11px;line-height:1.35}
+#ui #pSkills .ed-warrior-shell .ed-stat b{color:#e8e5d8;font-size:11px}
+#ui #pSkills .ed-warrior-shell .ed-combo{display:flex;flex-direction:column;gap:4px;margin-top:9px;padding:8px 0 0;border:0;border-top:1px solid color-mix(in srgb,var(--branch-color) 28%,#ffffff12);background:transparent!important}
+#ui #pSkills .ed-warrior-shell .ed-combo b{color:var(--branch-color);font-size:8px;letter-spacing:1.15px}
+#ui #pSkills .ed-warrior-shell .ed-combo span{color:#c7d3c9;font-size:11px;line-height:1.42}
+#ui #pSkills .ed-warrior-shell .ed-combo.ed-effect,#ui #pSkills .ed-warrior-shell .ed-combo.ed-triggered,#ui #pSkills .ed-warrior-shell .ed-combo.ed-prep{border-top-color:color-mix(in srgb,var(--branch-color) 32%,#ffffff10)}
+#ui #pSkills .ed-warrior-shell .ed-tipfoot{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+#ui #pSkills .ed-warrior-shell .ed-buy,#ui #pSkills .ed-warrior-shell .ed-equip{min-height:34px;padding:7px 12px;border:0!important;border-radius:5px!important;background:linear-gradient(105deg,color-mix(in srgb,var(--branch-color) 55%,#65523a),#27332e)!important;color:#fff1d5;font-size:10px;font-weight:900;letter-spacing:.45px;box-shadow:0 3px 12px #0004!important}
+#ui #pSkills .ed-warrior-shell .ed-equip{background:#283a35!important;color:#c8e0d1}
+#ui #pSkills .ed-warrior-shell .ed-owned{color:#a6d5b1}
+#ui #pSkills .ed-warrior-shell .ed-locked{color:#b5afa1;font-size:10px}
+#ui #pSkills .ed-warrior-shell .wsk-hold-hint{color:#e5d5ad;font-size:9px;line-height:1.35}
+#ui #pSkills .ed-warrior-shell .ed-viewport-hint{border:0;border-radius:4px;background:#0b1315a8;color:#91a197}
 @media(max-width:1100px){
  #ui #pSkills .ed-branch-jumps{grid-template-columns:repeat(4,minmax(0,1fr))}
  #ui #pSkills .ed-warrior-header{flex-wrap:wrap}
@@ -842,3 +842,6 @@
 
 /* Small spacing correction: branch titlebar clears the passive seal row. */
 #ui #pSkills .ed-branch-heading{height:42px!important}
+
+/* Keep branch descriptions out of the compact map header; full text remains in each tooltip. */
+#ui #pSkills .ed-branch-heading-copy span{display:none!important}
