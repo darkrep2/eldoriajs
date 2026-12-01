@@ -2,7 +2,7 @@
    Yalnızca sunumu değiştirir; warrior_talents.js içindeki yetenekleri,
    puanlama, kayıt, uzmanlık ve savaş hesaplarını kullanmaya devam eder. */
 (function(){
- if(!window.T9||!T9.warrior||typeof t9Can!=='function'||typeof t9Detail!=='function')return;
+ if(typeof T9==='undefined'||!T9.warrior||typeof t9Can!=='function'||typeof t9Detail!=='function')return;
  function layout(B){
   const nodes=B.nodes||[],tiers=[...new Set(nodes.map(n=>n.tier||0))].sort((a,b)=>a-b);
   const groups=tiers.map(t=>nodes.filter(n=>(n.tier||0)===t));
