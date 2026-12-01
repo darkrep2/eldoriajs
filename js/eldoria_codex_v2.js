@@ -809,8 +809,8 @@
    case'wind':return !!(s.cls==='monk'&&ed&&/wind|flow/.test(ed.branch||''));
    case'shot':return !!(s.cls==='ranger'&&s.tgt==='one');
    case'rune':return !!(ed&&(ed.family==='rune'||ed.branch==='runes'));
-   case'shadow':return !!(ed&&ed.family==='shadow');
-   case'blood':return !!(ed&&(ed.family==='blood'||ed.branch==='bloodguard'||ed.branch==='reaver'||ed.branch==='leech'));
+   case'shadow':return !!(ed&&(ed.family==='shadow'||ed.family==='echo'||ed.branch==='phantom'));
+   case'blood':return !!(ed&&(ed.family==='blood'||ed.family==='sacrifice'||ed.branch==='bloodguard'||ed.branch==='reaver'||ed.branch==='leech'||ed.branch==='covenant'));
    default:return false;
   }
  }
@@ -854,7 +854,7 @@
    case'rage_to_shield':if(u.hp/u.maxHp<.5&&!u._edRageShieldLock){addBuff(u,'shield',1);u._edRageShieldLock=2}break;
    case'extend_bleed':u._edBleedExtend=1;break;
    case'rage_on_kill':{const count=(ctx.targets||[t]).filter(x=>x&&x.side!=='p').length;addResource(Math.max(2,Math.min(12,count*6)));break}
-   case'shielded_heal':u._edShieldHealTarget=t;u._edShieldHealBonus=.2;break;
+   case'shielded_heal':if(t){t._edShieldHealOwner=u;t._edShieldHealBonus=.2}break;
    case'stun_resist':u._edStunResistTurns=2;addBuff(u,'defup',1);break;
    case'guardian_shell':if(!u._edGuardianShellUsed){addBuff(u,'shield',2);u._edGuardianShellUsed=1}break;
    case'read_opponent':if(foe){u._edDuelReadTarget=foe;addBuff(u,'evade',1)}break;
@@ -869,7 +869,7 @@
    case'element_pierce':u._edNextElementPierce=.22;break;
    case'mana_on_conduction':addResource(3);break;
    case'chain_focus':u._edChainFocus=Math.min(3,(u._edChainFocus||0)+1);break;
-   case'boss_resist_break':if(foe&&foe.boss){foe._edElementVulnerability=Math.min(.35,(foe._edElementVulnerability||0)+.12);applySt(foe,{st:[['defdn',.12,2]]},u)}break;
+   case'boss_resist_break':if(foe&&foe.boss){foe._edElementVulnerability=Math.min(.35,(foe._edElementVulnerability||0)+.12);foe._edElementVulnerabilityTurns=2;applySt(foe,{st:[['defdn',.12,2]]},u)}break;
    case'mana_on_echo':addResource(3);break;
    case'preserve_shield':if(u._edFields&&u._edFields.bastion)extendField(u,'bastion',1);addBuff(u,'shield',1);break;
    case'mana_on_void':addResource(2);break;
@@ -883,13 +883,13 @@
    case'alpha_spread':u._edAlphaSpread=1;u._edAlphaSource=t&&t.id;break;
    case'trail_preserve':if(foe)extendField(foe,'trail_mark',1);break;
    case'slow_extension':u._edSlowExtend=1;break;
-   case'preserve_toxin':if(foe&&foe.st&&foe.st.poison)foe.st.poison=Math.min(8,foe.st.poison+1);u._edToxinPreserve=1;break;
-   case'antidote_shell':addBuff(u,'shield',1);u._edAntidoteGuard=1;break;
+   case'preserve_toxin':if(foe&&foe.st&&foe.st.poison)foe.st.poison=Math.min(8,foe.st.poison+2);break;
+   case'antidote_shell':addBuff(u,'shield',1);break;
    case'prey_chain':{const n=otherFoe(t);if(n){addField(n,'prey_mark','shadow',2);applySt(n,{st:[['defdn',.2,2]]},u)}break}
    case'steady_pursuit':addBuff(u,'evade',1);addBuff(u,'critup',1);if(foe)extendField(foe,'prey_mark',1);break;
    case'last_trace':if(foe){extendField(foe,'prey_mark',1);extendField(foe,'deadeye_mark',1)}break;
    case'assassin_focus':if(foe){u._edAssassinTarget=foe;u._edAssassinFocus=Math.min(3,(u._edAssassinFocus||0)+1)}break;
-   case'shadow_extend':if(foe)extendField(foe,'umbra_trace',1);u._edShadowTurns=Math.min(5,(u._edShadowTurns||0)+1);break;
+   case'shadow_extend':if(foe)extendField(foe,'umbra_trace',1);addBuff(u,'evade',1);break;
    case'shadow_echo':u._edShadowEchoStacks=(u._edShadowEchoStacks||0)+1;if(u._edShadowEchoStacks>=3){u._edShadowEchoStacks=0;u._edEchoNext=1}break;
    case'poison_reclaim':addResource(3);break;
    case'wrist_crit':if(foe)u._edWristCritTarget=foe;break;
@@ -947,16 +947,16 @@
    case'counter_pierce':u._edCounterPierce=.25;break;
    case'counter_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
    case'pressure_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
-   case'blood_pool':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.035));break;
+   case'blood_pool':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.035)));break;
    case'reaver_power':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.14);break;
-   case'keep_blood':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.025));break;
+   case'keep_blood':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.025)));break;
    case'blood_armor':addBuff(u,'defup',2);addBuff(u,'shield',1);break;
-   case'blood_reserve':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.03)*.15));break;
+   case'blood_reserve':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.03)*.15)));break;
    case'blood_cost_reduce':queueSkillModifier(u,{type:'blood',kind:'discount',scale:.6});break;
    case'leech_capacity':u._edBloodCapacity=Math.min(u.maxHp*.5,(u._edBloodCapacity||0)+Math.round(u.maxHp*.08));break;
-   case'leech_overflow':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(ctx.excess||u.maxHp*.02));break;
+   case'leech_overflow':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round(ctx.excess||u.maxHp*.02)));break;
    case'preserve_bleed':if(foe&&foe.st&&foe.st.bleed)foe.st.bleed=Math.min(8,foe.st.bleed+1);break;
-   case'grave_reserve':if((u._edBloodPool||0)<=0)u._edBloodPool=Math.max(1,Math.round(u.maxHp*.04));break;
+   case'grave_reserve':if((u._edBloodPool||0)<=0)u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),Math.max(1,Math.round(u.maxHp*.04)));break;
    case'grave_damage':u._edNextDarkPower=Math.min(.35,(u._edNextDarkPower||0)+.18);break;
    case'pain_power':u._edPainPower=Math.min(5,(u._edPainPower||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.02)/Math.max(1,u.maxHp)*10)));break;
    case'totem_extend':u._edTotemTurns=Math.min(8,(u._edTotemTurns||0)+1);break;
@@ -1209,7 +1209,7 @@
   return result;
  };
  const oldEndTurn=endTurn;
- endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u.isP){triggerPassives(u,'on_turn',{target:u});if(u._edHadAction!==1)triggerPassives(u,'on_wait_turn',{target:u});u._edHadAction=0}if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0){if(f.owner&&f.owner.isP&&['hunter_snare','rogue_sabotage'].includes(k))triggerPassives(f.owner,'on_trap_escape',{target:u,field:f});delete u._edFields[k]}}}if(u&&u._edAttackLock>0)u._edAttackLock--;if(u&&u._edCompanionSenses>0)u._edCompanionSenses--;if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0){u._edForm=null;u._edFormBranch=null}}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
+ endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u.isP){triggerPassives(u,'on_turn',{target:u});if(u._edHadAction!==1)triggerPassives(u,'on_wait_turn',{target:u});u._edHadAction=0}if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0){if(f.owner&&f.owner.isP&&['hunter_snare','rogue_sabotage'].includes(k))triggerPassives(f.owner,'on_trap_escape',{target:u,field:f});delete u._edFields[k]}}}if(u&&u._edRageShieldLock>0)u._edRageShieldLock--;if(u&&u._edElementVulnerabilityTurns>0&&--u._edElementVulnerabilityTurns===0)u._edElementVulnerability=0;if(u&&u._edAttackLock>0)u._edAttackLock--;if(u&&u._edCompanionSenses>0)u._edCompanionSenses--;if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0){u._edForm=null;u._edFormBranch=null}}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
  const oldCalc=calcHit;
  calcHit=function(a,t,spec,el){
   let args=Array.from(arguments);
@@ -1228,10 +1228,32 @@
     if(t._edStance&&t._edStance.name==='rebound'&&!t._edCounter){t._edCounter={turns:1,power:.55};t._edCounterTarget=a}
    }
    if(a&&a.side==='e'&&a._edAttackLock>0){r.d=Math.max(0,Math.round(r.d*.72));a._edAttackLock--}
+  if(t&&t.isP&&t._edDuelReadTarget===a){r.d=Math.round(r.d*.72);t._edDuelReadTarget=null}
+  if(a&&a.side==='e'&&a._edCritDenied){r.d=Math.round(r.d*.78);a._edCritDenied=0}
   if(!a||!a.isP||!spec)return r;
   if(a._edNextHolyPower&&el==='holy'){r.d=Math.round(r.d*(1+a._edNextHolyPower));a._edNextHolyPower=0}
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
   if(a._edRhythmCharge&&spec&&spec.pow>0){r.d=Math.round(r.d*1.18);a._edRhythmCharge=0;popup(a,'RİTİM +%18','#caa8f4',15)}
+  if(a._edNextElementPierce&&el!=='phys'){r.d=Math.round(r.d*(1+a._edNextElementPierce));a._edNextElementPierce=0}
+  if(a._edNextDarkPower&&(el==='dark'||el==='void'||spec._eldoria&&spec._eldoria.family==='shadow')){r.d=Math.round(r.d*(1+a._edNextDarkPower));a._edNextDarkPower=0}
+  if(a._edNextSpearPierce&&spec._eldoria&&spec._eldoria.cls==='lancer'){r.d=Math.round(r.d*(1+a._edNextSpearPierce));a._edNextSpearPierce=0}
+  if(a._edCounterPierce){r.d=Math.round(r.d*(1+a._edCounterPierce));a._edCounterPierce=0}
+  if(a._edStormScale&&el==='thun'){r.d=Math.round(r.d*(1+Math.min(.28,a._edStormScale*.06)));a._edStormScale=0}
+  if(t&&a&&a.isP&&t._edElementVulnerability&&el!=='phys')r.d=Math.round(r.d*(1+t._edElementVulnerability));
+  if(a._edEarthPower&&spec._eldoria&&spec._eldoria.family==='earth'){r.d=Math.round(r.d*1.18);a._edEarthPower=0}
+  if(a._edFormationBonus&&spec.tgt==='all'){r.d=Math.round(r.d*1.2);a._edFormationBonus=0}
+  if(a._edLaneControl&&spec.tgt==='all'){r.d=Math.round(r.d*1.18);a._edLaneControl=0}
+  if(a._edPainPower>=3){r.d=Math.round(r.d*1.15);a._edPainPower=0}
+  if(a._edChainFocus>=3&&spec.tgt==='one'){r.d=Math.round(r.d*1.18);a._edChainFocus=0}
+  if(a._edExecutionCritTarget===t){r.d=Math.round(r.d*1.25);a._edExecutionCritTarget=null}
+  if(a._edInterruptFocusTarget===t){r.d=Math.round(r.d*1.22);a._edInterruptFocusTarget=null}
+  if(a._edAssassinTarget===t){r.d=Math.round(r.d*(1+.08*(a._edAssassinFocus||1)));a._edAssassinTarget=null;a._edAssassinFocus=0}
+  if(a._edWristCritTarget===t){r.d=Math.round(r.d*1.22);a._edWristCritTarget=null}
+  if(a._edPinCritTarget===t){r.d=Math.round(r.d*1.22);a._edPinCritTarget=null}
+  if(a._edAimPreserve&&spec.cls==='ranger'&&spec.tgt==='one'){r.d=Math.round(r.d*1.2);a._edAimPreserve=0}
+  if(a._edBleedExtend&&t&&t.st&&t.st.bleed){t.st.bleed=Math.min(8,t.st.bleed+1);a._edBleedExtend=0}
+  if(a._edNextPhysicalStun&&el==='phys'){if(Math.random()<a._edNextPhysicalStun)applySt(t,{st:[['stun',1,1]]},a);a._edNextPhysicalStun=0}
+  if(a._edDrumMark&&spec.pow>0&&t){t._edFields=t._edFields||{};t._edFields.static_circuit={key:'static_circuit',family:'storm',turns:2,stacks:1,owner:a};a._edDrumMark=0}
   if(t&&t.isP&&a&&a.side!==t.side&&t._edStoneBody){r.d=Math.round(r.d*(1-t._edStoneBody));t._edStoneBody=0}
   if(t&&t.isP&&a&&a.side!==t.side&&r.d>=t.maxHp*.25)triggerPassiveOnce(a&&a.isP?a:t,'on_ally_critical',{target:t,amount:r.d})
   if(a&&a.isP&&t&&t.st){if(t.st.stun)triggerPassives(a,'on_stun_hit',{target:t,skill:spec});if(t.st.bleed)triggerPassives(a,'on_bleed_hit',{target:t,skill:spec});if(t._edFields&&t._edFields.void_brand)triggerPassives(a,'on_void_hit',{target:t,skill:spec});if(t.st.haste)triggerPassives(a,'on_haste_hit',{target:t,skill:spec});if(t.st.slow&&el==='thun')triggerPassives(a,'on_slow_lightning',{target:t,skill:spec});if(t.st.slow&&spec&&spec._eldoria&&spec._eldoria.family==='storm')triggerPassives(a,'on_slow_storm',{target:t,skill:spec})}
