@@ -696,13 +696,13 @@
   }
   const changes=watchedFoes.map(b=>({b,t:b.t,interrupted:b.charging&&!b.t.charging,removedBuffs:['atkup','defup','regen','haste','shield','evade'].filter(k=>b.st[k]&&!b.t.st[k]),removedDefence:['defup','shield'].filter(k=>b.st[k]&&!b.t.st[k]),removedRegen:!!b.st.regen&&!b.t.st.regen,shattered:!!b.st.freeze&&!b.t.st.freeze,newStun:!b.st.stun&&!!b.t.st.stun,newPoison:!b.st.poison&&!!b.t.st.poison,newDefdn:!b.st.defdn&&!!b.t.st.defdn,dualDebuff:Object.keys(b.t.st||{}).filter(k=>BADST.includes(k)&&b.t.st[k]).length>=2&&Object.keys(b.st||{}).filter(k=>BADST.includes(k)&&b.st[k]).length<2}));
   const interrupted=changes.filter(x=>x.interrupted),buffStripped=changes.filter(x=>x.removedBuffs.length),defenceStripped=changes.filter(x=>x.removedDefence.length),regenStripped=changes.filter(x=>x.removedRegen),shattered=changes.filter(x=>x.shattered),newlyStunned=changes.filter(x=>x.newStun),newlyPoisoned=changes.filter(x=>x.newPoison),multiFractured=changes.filter(x=>x.newDefdn||x.removedDefence.length);
-  const event=(key,ctx={})=>triggerPassives(u,key,Object.assign({target:ctx.target||foes[0]||friends[0]||u,targets,skill:spec,op:x.op},ctx));
+  const event=(key,ctx={})=>triggerPassiveOnce(u,key,Object.assign({target:ctx.target||foes[0]||friends[0]||u,targets,skill:spec,op:x.op},ctx));
   if(interrupted.length){event('on_interrupt',{target:interrupted[0].t});if(['rogue_mechanism_break','rogue_wrist_cut'].includes(x.op))event('on_mechanism_break',{target:interrupted[0].t});if(x.op==='druid_forest_snare')event('on_trap_interrupt',{target:interrupted[0].t})}
   if(buffStripped.length)event('on_buff_strip',{target:buffStripped[0].t,targets:buffStripped.map(x=>x.t)});
   if(defenceStripped.length)event('on_defence_strip',{target:defenceStripped[0].t,targets:defenceStripped.map(x=>x.t)});
   if(regenStripped.length)event('on_regen_strip',{target:regenStripped[0].t});
   if(shattered.length){event('on_shatter',{target:shattered[0].t});event('on_freeze_shatter',{target:shattered[0].t})}
-  if(changes.some(x=>x.dualDebuff))event('on_dual_debuff',{target:changes.find(x=>x.dualDebuff).t});
+  // Dual-debuff transition is emitted once by the outer skill action wrapper.
   if(['warrior_siege','lancer_break_formation'].includes(x.op)){
    if(multiFractured.length>=2)event('on_multi_fracture',{targets:multiFractured.map(x=>x.t),target:multiFractured[0].t});
    if(foes[0])event('on_front_hit',{target:foes[0]});
@@ -839,6 +839,7 @@
   const pass=passiveNodes(u);
   for(const n of pass){const p=n._eldoriaPassive;if(!p||!passiveTriggerMatches(u,p,event,ctx))continue;passiveEffect(u,p.effect,ctx)}
  }
+ function triggerPassiveOnce(u,event,ctx={}){if(!u||!u.isP)return;if(u._edActionEvents){if(u._edActionEvents.has(event))return;u._edActionEvents.add(event)}triggerPassives(u,event,ctx)}
  function applyField(u,t,ed){
   if(!t||!t.alive)return;t._edFields=t._edFields||{};
   const fieldKey=ed.key||ed.mark;let fieldTurns=(ed.extra&&ed.extra.turns)||3;
@@ -1020,12 +1021,12 @@
   if(source&&source.isP){
    const fresh=(applied.st||[]).filter(x=>!before[x[0]]&&t.st&&t.st[x[0]]);
    for(const x of fresh){
-    if(x[0]==='stun'){triggerPassives(source,'on_stun_apply',{target:t,skill:ED_SPEC});if(t.boss)triggerPassives(source,'on_boss_stun',{target:t,skill:ED_SPEC})}
+    if(x[0]==='stun'){triggerPassiveOnce(source,'on_stun_apply',{target:t,skill:ED_SPEC});if(t.boss)triggerPassives(source,'on_boss_stun',{target:t,skill:ED_SPEC})}
     if(x[0]==='slow'&&t.st&&t.st.poison)triggerPassives(source,'on_control_poison',{target:t,skill:ED_SPEC});
     if(x[0]==='freeze'&&source._edFields&&source._edFields.rime_lattice)triggerPassives(source,'on_shatter',{target:t,skill:ED_SPEC});
    }
    const beforeBad=Object.keys(before).filter(k=>BADST.includes(k)&&before[k]).length,afterBad=Object.keys(t.st||{}).filter(k=>BADST.includes(k)&&t.st[k]).length;
-   if(beforeBad<2&&afterBad>=2)triggerPassives(source,'on_dual_status',{target:t,skill:ED_SPEC});
+   if(beforeBad<2&&afterBad>=2)triggerPassiveOnce(source,'on_dual_status',{target:t,skill:ED_SPEC});
    if(t.st&&t.st.slow&&t.st.poison)triggerPassives(source,'on_control_poison',{target:t,skill:ED_SPEC});
   }
   return result;
@@ -1035,7 +1036,7 @@
   const result=oldAddBuff.apply(this,arguments);
   if(t&&t._edFields&&k){
    const owners=new Set(Object.values(t._edFields).filter(f=>f&&f.owner&&f.owner.isP).map(f=>f.owner));
-   for(const owner of owners)triggerPassives(owner,'on_mark_buff',{target:t,buff:k});
+   for(const owner of owners)triggerPassiveOnce(owner,'on_mark_buff',{target:t,buff:k});
   }
   if(ED_ACTOR&&ED_ACTOR.isP&&k==='haste')triggerPassives(ED_ACTOR,'on_haste_apply',{target:t});
   return result;
@@ -1043,7 +1044,7 @@
  const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassives(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassives(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassives(ED_ACTOR,'on_low_health_heal',{target})}return result};
  const oldDoSpec=doSpec;
  doSpec=async function(u,spec,label,picked){
-  const priorActor=ED_ACTOR,priorSpec=ED_SPEC;ED_ACTOR=u;u._edHadAction=1;
+  const priorActor=ED_ACTOR,priorSpec=ED_SPEC,priorEvents=u&&u._edActionEvents;ED_ACTOR=u;if(u)u._edActionEvents=new Set();u._edHadAction=1;
   if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
   const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
   const personalFinisher=ed&&ed.kind==='finisher'&&['martyr_vow','blood_oath','monk_counter','blood_guard'].includes(ed.consume);
@@ -1069,7 +1070,7 @@
    for(const x of targets){const old=before.find(b=>b.t===x);if(!old||!x.alive)continue;if(!old.fields.spear_line&&x._edFields&&x._edFields.spear_line&&!x._edLineEntryHit){x._edLineEntryHit=1;triggerPassives(u,'on_line_entry',{target:x,skill:spec})}if(x._edFields&&x._edFields.sin_brand)triggerPassives(u,'on_cursed_hit',{target:x,skill:spec});if(x._edFields&&x._edFields.monk_pressure&&u._edPressureElement!==spec.el){u._edPressureElement=spec.el;triggerPassives(u,'on_pressure_element',{target:x,skill:spec})}}
    const firstFoe=(G.bt.foes||[]).find(t=>t.alive);if(firstFoe&&targets.includes(firstFoe)&&before.some(x=>x.t===firstFoe&&x.t.hp<x.hp))triggerPassives(u,'on_front_hit',{target:firstFoe,skill:spec});
   }
-  ED_ACTOR=priorActor;ED_SPEC=priorSpec;return res;
+  ED_ACTOR=priorActor;ED_SPEC=priorSpec;if(u)u._edActionEvents=priorEvents;return res;
  };
  // Rebuild player skills and progression.
  classSkills=function(p){return p&&SK[p.cls]?SK[p.cls]:[]};
