@@ -707,6 +707,7 @@
    case'shaman_ash_sprinkle':for(const t of allFriends)addBuff(t,'defup',2);break;
    case'shaman_fire_circle':for(const t of allFriends)for(const k of ['freeze','slow'])delete t.st[k];break;
   }
+  if(x.op==='warrior_execution_window'){for(const t of foes)applyField(u,t,{key:'sentence_mark',family:'steel',extra:{turns:2,stacks:1}})}
   const changes=watchedFoes.map(b=>({b,t:b.t,interrupted:b.charging&&!b.t.charging,removedBuffs:['atkup','defup','regen','haste','shield','evade'].filter(k=>b.st[k]&&!b.t.st[k]),removedDefence:['defup','shield'].filter(k=>b.st[k]&&!b.t.st[k]),removedRegen:!!b.st.regen&&!b.t.st.regen,shattered:!!b.st.freeze&&!b.t.st.freeze,newStun:!b.st.stun&&!!b.t.st.stun,newPoison:!b.st.poison&&!!b.t.st.poison,newDefdn:!b.st.defdn&&!!b.t.st.defdn,dualDebuff:Object.keys(b.t.st||{}).filter(k=>BADST.includes(k)&&b.t.st[k]).length>=2&&Object.keys(b.st||{}).filter(k=>BADST.includes(k)&&b.st[k]).length<2}));
   const interrupted=changes.filter(x=>x.interrupted),buffStripped=changes.filter(x=>x.removedBuffs.length),defenceStripped=changes.filter(x=>x.removedDefence.length),regenStripped=changes.filter(x=>x.removedRegen),shattered=changes.filter(x=>x.shattered),newlyStunned=changes.filter(x=>x.newStun),newlyPoisoned=changes.filter(x=>x.newPoison),multiFractured=changes.filter(x=>x.newDefdn||x.removedDefence.length);
   const event=(key,ctx={})=>triggerPassiveOnce(u,key,Object.assign({target:ctx.target||foes[0]||friends[0]||u,targets,skill:spec,op:x.op},ctx));
