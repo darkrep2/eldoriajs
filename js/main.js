@@ -221,20 +221,31 @@ async function startGame(slot){
  }
 }
 /* ================= Döngü ================= */
-let last=0;
+let last=0,frameErrorShown=false;
 function frame(ts){
- const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;G.t+=dt;
- if(G.transFx)G.transFx.t+=dt;
- if(G.trans){G.trans.t+=dt;if(G.trans.t>=.45&&!G.trans.done){G.trans.done=true;finishTrans()}}
- if(G.p&&G.W){
-  if(G.scene==='play'){if(!$('pMenu').classList.contains('open')){if(!G.trans)updMap(dt);hover()}const Zv=VW/ZOOM,Zh=VH/ZOOM;G.cam.x=lerp(G.cam.x,cl(G.p.x-Zv/2,0,WZ.w-Zv),Math.min(1,dt*8));G.cam.y=lerp(G.cam.y,cl(G.p.y-Zh/2-20,0,WZ.h-Zh),Math.min(1,dt*8));updHUD();G.saveT+=dt;if(G.saveT>20){G.saveT=0;saveGame()}}
-  else if(G.scene==='battle'){updBattle(dt);updBattleUI()}
-  updParts(dt);
-  if($('pInv').classList.contains('open')&&Math.floor(G.t*10)%3===0)drawPreview();
+ let phase='oyun güncellemesi';
+ try{
+  const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;G.t+=dt;
+  if(G.transFx)G.transFx.t+=dt;
+  if(G.trans){G.trans.t+=dt;if(G.trans.t>=.45&&!G.trans.done){G.trans.done=true;finishTrans()}}
+  if(G.p&&G.W){
+   if(G.scene==='play'){phase='harita ve oyuncu güncellemesi';if(!$('pMenu').classList.contains('open')){if(!G.trans)updMap(dt);hover()}const Zv=VW/ZOOM,Zh=VH/ZOOM;G.cam.x=lerp(G.cam.x,cl(G.p.x-Zv/2,0,WZ.w-Zv),Math.min(1,dt*8));G.cam.y=lerp(G.cam.y,cl(G.p.y-Zh/2-20,0,WZ.h-Zh),Math.min(1,dt*8));updHUD();G.saveT+=dt;if(G.saveT>20){G.saveT=0;saveGame()}}
+   else if(G.scene==='battle'){phase='savaş güncellemesi';updBattle(dt);updBattleUI()}
+   updParts(dt);
+   if($('pInv').classList.contains('open')&&Math.floor(G.t*10)%3===0)drawPreview();
+  }
+  phase='dünya çizimi';
+  draw();
+ }catch(err){
+  console.error('[Eldoria] Kare döngüsü hatası ('+phase+'):',err);
+  if(!frameErrorShown){
+   frameErrorShown=true;
+   const detail=err&&err.message?err.message:String(err||'Bilinmeyen hata');
+   try{toast('Oyun görüntüleme hatası ('+phase+'): '+esc(detail),true)}catch(toastError){console.error('[Eldoria] Hata bildirimi gösterilemedi:',toastError)}
+  }
+ }finally{
+  requestAnimationFrame(frame);
  }
-
- draw();
- requestAnimationFrame(frame);
 }
 /* ================= Açılış ================= */
 window.addEventListener('resize',fit);
