@@ -6,7 +6,7 @@
  const LEVELS_ACTIVE=[[1,11,33,67],[3,14,37,71],[5,17,41,75],[7,20,45,79],[9,23,49,83],[11,26,53,87]];
  const LEVELS_PASSIVE=[[2,26,55],[4,30,60],[6,34,65],[8,38,70],[10,42,75],[12,46,80]];
  const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
- const W=4350,H=3100,CX=2100,CY=1850;
+ const W=2000,H=1600,CX=1000,CY=800;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clone=o=>JSON.parse(JSON.stringify(o));
@@ -66,15 +66,20 @@
   for(const n of nodes){NODE_INDEX[n.id]=n}
  }
  // Tree geometry — branches spiral around a clear, gently bending central route.
- function branchAnchor(bi){return{x:360+bi*675,y:CY+Math.sin(bi*.78)*340+Math.cos(bi*1.13)*80}}
+ const BRANCH_LAYOUT=[
+  {x:420,y:600,dx:-.9,dy:-.4},{x:1000,y:510,dx:0,dy:-1},
+  {x:1580,y:600,dx:.9,dy:-.4},{x:1580,y:1000,dx:.9,dy:.4},
+  {x:1000,y:1090,dx:0,dy:1},{x:420,y:1000,dx:-.9,dy:.4}
+ ];
+ const NODE_LAYOUT={
+  act:[{x:-90,y:-40},{x:35,y:-90},{x:60,y:70},{x:130,y:135}],
+  pas:[{x:-150,y:40},{x:150,y:-35},{x:-80,y:150}]
+ };
+ function branchAnchor(bi){return BRANCH_LAYOUT[bi]}
  function nodePoint(n){
-  const a=branchAnchor(n.branch),slot=n.slot,pass=n.kind==='pas';
-  const k=n.kind==='act'?slot:slot+.48;
-  const base=-1.72+n.branch*.88;
-  const angle=base+k*1.05+(n.branch%2?-.08:.08);
-  const radius=90+k*85+(pass?20:0);
-  const sway=Math.sin((k+1)*1.2+n.branch*.8)*28;
-  return{x:Math.round(a.x+Math.cos(angle)*radius+slot*24),y:Math.round(a.y+Math.sin(angle)*radius+sway)};
+  const a=branchAnchor(n.branch),t={x:-a.dy,y:a.dx};
+  const o=NODE_LAYOUT[n.kind==='act'?'act':'pas'][n.slot];
+  return{x:Math.round(a.x+t.x*o.x+a.dx*o.y),y:Math.round(a.y+t.y*o.x+a.dy*o.y)};
  }
  for(const cls of CLASSES)for(const n of T9[cls][0].nodes){const q=nodePoint(n);n.x=q.x;n.y=q.y}
  function edgePath(a,b,curve=0.12){
@@ -187,22 +192,42 @@
  restorePlayer=function(o){const p=oldRestore.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
  if(G&&G.p&&SK[G.p.cls])ensure(G.p);
  function view(){
-  if(!G.edView)G.edView={s:.21,x:0,y:0,ready:false};
+  if(!G.edView)G.edView={s:.68,x:0,y:0,ready:false,userMoved:false};
+  if(!Number.isFinite(G.edView.s)||G.edView.s<.35)G.edView.s=.68;
   return G.edView;
+ }
+ function graphBounds(cls){
+  const nodes=T9[cls][0].nodes,anchors=ELDORIA_SKILL_CATALOG[cls].branches.map((b,i)=>branchAnchor(i));
+  let minX=CX-112,maxX=CX+112,minY=CY-112,maxY=CY+112;
+  for(const n of nodes){minX=Math.min(minX,n.x-54);maxX=Math.max(maxX,n.x+54);minY=Math.min(minY,n.y-54);maxY=Math.max(maxY,n.y+54)}
+  for(const a of anchors){minX=Math.min(minX,a.x-178);maxX=Math.max(maxX,a.x+178);minY=Math.min(minY,a.y-178);maxY=Math.max(maxY,a.y+178)}
+  return{minX,maxX,minY,maxY};
  }
  function placeMap(){
   const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap)return;
-  const V=view();if(!V.ready){V.x=(vp.clientWidth/2-CX*V.s);V.y=(vp.clientHeight/2-CY*V.s);V.ready=true}
+  const V=view();
+  if(!V.ready){
+   const b=graphBounds(G.p.cls),pad=44,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY);
+   V.s=cl(Math.min((vp.clientWidth-pad*2)/w,(vp.clientHeight-pad*2)/h,1.15),.35,1.15);
+   V.x=vp.clientWidth/2-((b.minX+b.maxX)/2)*V.s;
+   V.y=vp.clientHeight/2-((b.minY+b.maxY)/2)*V.s;
+   V.ready=true;V.userMoved=false;
+  }
   wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';
  }
  function mapHTML(p){
   const nodes=T9[p.cls][0].nodes,edges=[];
   const anchors=ELDORIA_SKILL_CATALOG[p.cls].branches.map((b,i)=>branchAnchor(i));
-  let trunk='';for(let i=0;i<anchors.length;i++){if(i===0)trunk+='M '+anchors[i].x+' '+anchors[i].y;else{const a=anchors[i-1],b=anchors[i],midX=(a.x+b.x)/2,midY=(a.y+b.y)/2+(i%2?100:-100);trunk+=' Q '+midX+' '+midY+' '+b.x+' '+b.y}}
-  edges.push('<path class="ed-spine" d="'+trunk+'"/>');edges.push('<path class="ed-spine ed-rootline" d="M '+CX+' 470 Q '+(CX+100)+' 1050 '+CX+' '+CY+'"/>');
-  for(const n of nodes)for(const id of n.parents||[]){const q=NODE_INDEX[id];if(!q)continue;edges.push('<path class="ed-edge'+(n.kind==='pas'?' passive-link':'')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" d="'+edgePath(q,n,.13)+'"/>')}
-  for(let i=0;i<anchors.length;i++){const a=anchors[i],b=ELDORIA_SKILL_CATALOG[p.cls].branches[i];edges.push('<g class="ed-branch-label"><rect x="'+(a.x-75)+'" y="'+(a.y-26)+'" width="150" height="28"/><text x="'+a.x+'" y="'+(a.y-7)+'" text-anchor="middle">'+esc2(b.n)+'</text></g>')}
-  let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><pattern id="edStone" width="48" height="40" patternUnits="userSpaceOnUse"><path d="M0 10h18v8h12v-8h18M8 30h18v-8h14v8h8" fill="none" stroke="rgba(201,185,151,.10)" stroke-width="2"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="url(#edStone)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-82)+'px;top:350px"><span>ELDORIA</span><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</b><small>USTALIK MÜHRÜ</small></div>';
+  for(let i=0;i<anchors.length;i++){
+   const a=anchors[i],b=ELDORIA_SKILL_CATALOG[p.cls].branches[i];
+   edges.push('<circle class="ed-cluster-halo" cx="'+a.x+'" cy="'+a.y+'" r="178" stroke="'+esc2(b.color)+'"/>');
+  }
+  for(const bi of [0,1]){
+   const root=nodes.find(n=>n.branch===bi&&n.kind==='act'&&n.slot===0);
+   if(root)edges.push('<path class="ed-edge ed-core-link" d="'+edgePath({x:CX,y:CY,branch:bi,slot:0},root,.18)+'"/>');
+  }
+  for(const n of nodes)for(const id of n.parents||[]){const q=NODE_INDEX[id];if(!q)continue;edges.push('<path class="ed-edge'+(n.kind==='pas'?' passive-link':'')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" d="'+edgePath(q,n,.16)+'"/>')}
+  let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><radialGradient id="edFog"><stop offset="0" stop-color="#28394b" stop-opacity=".46"/><stop offset="1" stop-color="#08101a" stop-opacity="0"/></radialGradient></defs><rect width="'+W+'" height="'+H+'" fill="#080e17"/><circle cx="'+CX+'" cy="'+CY+'" r="700" fill="url(#edFog)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-88)+'px;top:'+(CY-88)+'px"><span class="ed-core-icon">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><b>ELDORIA</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</small></div>';
   for(const n of nodes){
    const rank=p.tal[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
    const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
@@ -215,7 +240,7 @@
  }
  talHTML=function(){
   const p=G.p;if(!p||!SK[p.cls])return'';ensure(p);
-  let chosen=G.edPinned;if(!chosen||!NODE_INDEX[chosen]||NODE_INDEX[chosen].cls!==p.cls)chosen='edn_ed_'+p.cls+'_'+ELDORIA_SKILL_CATALOG[p.cls].branches[0].id+'_a0';
+  let chosen=G.edPinned;if(!chosen||!NODE_INDEX[chosen]||NODE_INDEX[chosen].cls!==p.cls)chosen=null;
   G.edPinned=chosen;
   const free=talPts(p)-talSpentInternal(p),available=T9[p.cls][0].nodes.filter(n=>canLearn(p,n)==='ok').length,V=view();
   return'<div class="ed-shell"><div class="ed-toolbar"><div class="ed-title"><span class="ed-crest">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><div><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+' · Yetenek Yazgısı</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].desc)+'</small></div></div><div class="ed-resources"><span><b>'+free+'</b> yetenek puanı</span><span><b>'+available+'</b> açılabilir mühür</span><span>Seviye '+p.lvl+'</span></div><div class="ed-controls"><button data-act="ed-zoom:out">−</button><button data-act="ed-zoom:in">+</button><button data-act="ed-zoom:home">Ortala</button><button data-act="ed-reset"'+(talSpentInternal(p)?'':' disabled')+'>Yeniden şekillendir</button></div></div><div class="ed-legend"><span><i class="active"></i> Aktif yetenek</span><span><i class="passive"></i> Pasif ustalık</span><span><i class="ready"></i> Açılabilir</span><span><i class="learned"></i> Öğrenildi</span><span><i class="locked"></i> Kilitli</span><em>Her yol başka bir ustalık döngüsü kurar; dallar kesiştiğinde kombolar açılır.</em></div><div class="ed-viewport" id="edViewport"><div id="edMapWrap" style="width:'+W+'px;height:'+H+'px;transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+')">'+mapHTML(p)+'</div><div class="ed-pinned" id="edPinned" hidden></div><div class="ed-preview" id="edPreview" hidden></div></div></div>';
@@ -223,21 +248,37 @@
  function repositionCard(card,node,vp){
   if(!card||!node||!vp)return;
   const vr=vp.getBoundingClientRect(),nr=node.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;
-  let left=nr.right-vr.left+14,top=nr.top-vr.top;
-  if(left+w>vp.clientWidth-10)left=nr.left-vr.left-w-14;
-  if(left<8)left=Math.min(vp.clientWidth-w-8,nr.right-vr.left+10);
-  top=Math.max(8,Math.min(vp.clientHeight-h-8,top));
-  card.style.left=left+'px';card.style.top=top+'px';
+  const pad=12,gap=15,leftOfNode=nr.left-vr.left-vp.clientLeft,rightOfNode=nr.right-vr.left-vp.clientLeft;
+  const topOfNode=nr.top-vr.top-vp.clientTop,bottomOfNode=nr.bottom-vr.top-vp.clientTop;
+  const midY=(topOfNode+bottomOfNode)/2,midX=(leftOfNode+rightOfNode)/2;
+  const choices=[
+   {side:'right',x:rightOfNode+gap,y:midY-h/2,room:vp.clientWidth-rightOfNode-gap},
+   {side:'left',x:leftOfNode-w-gap,y:midY-h/2,room:leftOfNode-gap},
+   {side:'bottom',x:midX-w/2,y:bottomOfNode+gap,room:vp.clientHeight-bottomOfNode-gap},
+   {side:'top',x:midX-w/2,y:topOfNode-h-gap,room:topOfNode-gap}
+  ];
+  let pick=choices.find(c=>c.x>=pad&&c.y>=pad&&c.x+w<=vp.clientWidth-pad&&c.y+h<=vp.clientHeight-pad);
+  if(!pick)pick=choices.slice().sort((a,b)=>b.room-a.room)[0];
+  const maxX=Math.max(pad,vp.clientWidth-w-pad),maxY=Math.max(pad,vp.clientHeight-h-pad);
+  card.dataset.side=pick.side;
+  card.style.left=Math.max(pad,Math.min(maxX,pick.x))+'px';
+  card.style.top=Math.max(pad,Math.min(maxY,pick.y))+'px';
  }
  function bind(){
   const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap||vp._edBound)return;vp._edBound=true;
-  const preview=$('edPreview'),pinned=$('edPinned'),V=view();if(!V.ready){V.x=vp.clientWidth/2-CX*V.s;V.y=vp.clientHeight/2-CY*V.s;V.ready=true}wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';let drag=null,hoverId=null;
+  const preview=$('edPreview'),pinned=$('edPinned'),V=view();placeMap();let drag=null,hoverId=null;
+  const syncCards=()=>{
+   if(pinned&&!pinned.hidden){const n=NODE_INDEX[G.edPinned],node=n&&vp.querySelector('[data-node="'+G.edPinned+'"]');if(node)repositionCard(pinned,node,vp)}
+   if(preview&&!preview.hidden){const n=NODE_INDEX[hoverId],node=n&&vp.querySelector('[data-node="'+hoverId+'"]');if(node)repositionCard(preview,node,vp)}
+  };
   const showPreview=node=>{
    const id=node&&node.dataset.node,n=NODE_INDEX[id];if(!n||id===G.edPinned||!preview)return;
    hoverId=id;preview.innerHTML=tooltip(n,false);preview.hidden=false;preview.style.visibility='hidden';repositionCard(preview,node,vp);preview.style.visibility='visible';
   };
   const showPinned=()=>{
-   if(!pinned)return;const id=G.edPinned,n=NODE_INDEX[id],node=vp.querySelector('[data-node="'+id+'"]');if(!n||!node)return;
+   if(!pinned)return;
+   const id=G.edPinned,n=NODE_INDEX[id],node=id&&vp.querySelector('[data-node="'+id+'"]');
+   if(!n||!node){pinned.hidden=true;return}
    pinned.innerHTML=tooltip(n,true);pinned.hidden=false;pinned.style.visibility='hidden';repositionCard(pinned,node,vp);pinned.style.visibility='visible';
   };
   vp.addEventListener('pointerover',e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)showPreview(node)});
@@ -248,10 +289,13 @@
    if(!nextNode&&!nextCard){hoverId=null;if(preview)preview.hidden=true}
   });
   vp.addEventListener('focusin',e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)showPreview(node)});
-  vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ed-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
-  vp.addEventListener('pointermove',e=>{if(!drag)return;V.x=drag.ox+e.clientX-drag.x;V.y=drag.oy+e.clientY-drag.y;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')'});
+  vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ed-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};V.userMoved=true;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
+  vp.addEventListener('pointermove',e=>{if(!drag)return;V.x=drag.ox+e.clientX-drag.x;V.y=drag.oy+e.clientY-drag.y;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()});
   const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
-  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,z=cl(V.s*(e.deltaY<0?1.09:.917),.25,.85);V.s=z;V.x=x-wx*z;V.y=y-wy*z;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')'},{passive:false});
+  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,z=cl(V.s*(e.deltaY<0?1.09:.917),.35,1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
+  if(window._edCodexResize)window.removeEventListener('resize',window._edCodexResize);
+  window._edCodexResize=()=>{V.ready=false;placeMap();syncCards()};
+  window.addEventListener('resize',window._edCodexResize);
   showPinned();
  }
  const oldRender=renderSkills;
@@ -263,8 +307,8 @@
   if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
    p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=id;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
   if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
-  if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const z=cl(V.s*(s.endsWith('in')?1.16:.862),.25,.85),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;renderSkills()}return}
-  if(s==='ed-zoom:home'){const V=view();V.ready=false;renderSkills();return}
+  if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const z=cl(V.s*(s.endsWith('in')?1.16:.862),.35,1.25),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;renderSkills()}return}
+  if(s==='ed-zoom:home'){const V=view();V.ready=false;V.userMoved=false;renderSkills();return}
   if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;renderSkills();return}
   return oldAct.apply(this,arguments);
  };
