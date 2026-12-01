@@ -6,7 +6,7 @@
  const LEVELS_ACTIVE=[[1,11,33,67],[3,14,37,71],[5,17,41,75],[7,20,45,79],[9,23,49,83],[11,26,53,87]];
  const LEVELS_PASSIVE=[[2,26,55],[4,30,60],[6,34,65],[8,38,70],[10,42,75],[12,46,80]];
  const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
- const W=2000,H=1600,CX=1000,CY=800;
+ const W=2200,H=1800,CX=1100,CY=900;
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clone=o=>JSON.parse(JSON.stringify(o));
@@ -48,16 +48,14 @@
   });
   // Organic progression: a readable S-shaped spine with short spiral arms and cross-branch links.
   for(let bi=0;bi<branchNodes.length;bi++){
-   const g=branchNodes[bi],prev=branchNodes[bi-1],next=branchNodes[bi+1];
-   const a=g.active,p=g.passive;
-   a[0].parents=bi<2?[]:[branchNodes[0].active[0].id,branchNodes[1].active[0].id,prev?prev.active[1].id:null].filter(Boolean);
+   const g=branchNodes[bi],a=g.active,p=g.passive;
+   a[0].parents=[];
    p[0].parents=[a[0].id];
-   a[1].parents=[a[0].id,p[0].id];
-   p[1].parents=[a[1].id,p[0].id];
-   a[2].parents=[a[1].id,p[1].id,next?next.active[0].id:null].filter(Boolean);
-   p[2].parents=[a[2].id,a[1].id];
-   a[3].parents=[a[2].id,p[2].id,prev?prev.active[2].id:null].filter(Boolean);
-   p.forEach((n,i)=>{n.parents=n.parents||[a[Math.min(i,2)].id]});
+   a[1].parents=[a[0].id];
+   p[1].parents=[a[1].id];
+   a[2].parents=[a[1].id];
+   p[2].parents=[a[2].id];
+   a[3].parents=[a[2].id];
   }
   nodes.sort((a,b)=>a.lv-b.lv||a.pos-b.pos);
   const tree={k:'eldoria_codex',n:def.name+' · Ustalık Haritası',c:def.color,d:def.desc,nodes,tiers:[...new Set(nodes.map(n=>n.lv))],eldoria:1};
@@ -67,14 +65,15 @@
  }
  // Tree geometry — branches spiral around a clear, gently bending central route.
  const BRANCH_LAYOUT=[
-  {x:420,y:600,dx:-.9,dy:-.4},{x:1000,y:510,dx:0,dy:-1},
-  {x:1580,y:600,dx:.9,dy:-.4},{x:1580,y:1000,dx:.9,dy:.4},
-  {x:1000,y:1090,dx:0,dy:1},{x:420,y:1000,dx:-.9,dy:.4}
+  {x:710,y:675,dx:-.866,dy:-.5},{x:1100,y:450,dx:0,dy:-1},
+  {x:1490,y:675,dx:.866,dy:-.5},{x:1490,y:1125,dx:.866,dy:.5},
+  {x:1100,y:1350,dx:0,dy:1},{x:710,y:1125,dx:-.866,dy:.5}
  ];
  const NODE_LAYOUT={
-  act:[{x:-90,y:-40},{x:35,y:-90},{x:60,y:70},{x:130,y:135}],
-  pas:[{x:-150,y:40},{x:150,y:-35},{x:-80,y:150}]
+  act:[[0,-92],[0,18],[0,128],[0,238]],
+  pas:[[-136,-38],[136,72],[-136,182]]
  };
+ function branchLabelPoint(bi){const a=BRANCH_LAYOUT[bi];return{x:Math.round(a.x+a.dx*320),y:Math.round(a.y+a.dy*320)}}
  function branchAnchor(bi){return BRANCH_LAYOUT[bi]}
  function nodePoint(n){
   const a=branchAnchor(n.branch),t={x:-a.dy,y:a.dx};
@@ -82,13 +81,7 @@
   return{x:Math.round(a.x+t.x*o.x+a.dx*o.y),y:Math.round(a.y+t.y*o.x+a.dy*o.y)};
  }
  for(const cls of CLASSES)for(const n of T9[cls][0].nodes){const q=nodePoint(n);n.x=q.x;n.y=q.y}
- function edgePath(a,b,curve=0.12){
-  const dx=b.x-a.x,dy=b.y-a.y,sign=((a.branch+b.branch+(a.slot||0))%2===0)?1:-1;
-  const bend=curve*sign;
-  const c1x=Math.round(a.x+dx*.33-dy*bend),c1y=Math.round(a.y+dy*.33+dx*bend);
-  const c2x=Math.round(a.x+dx*.67-dy*bend),c2y=Math.round(a.y+dy*.67+dx*bend);
-  return'M '+a.x+' '+a.y+' C '+c1x+' '+c1y+' '+c2x+' '+c2y+' '+b.x+' '+b.y;
- }
+ function edgePath(a,b){return'M '+a.x+' '+a.y+' L '+b.x+' '+b.y}
  function iconHTML(n){
   const c=ELDORIA_SKILL_CATALOG[n.cls],branch=c.branches[n.branch];
   const symbol=n.kind==='pas'?'✧':(branch.symbol||c.icon||'✦');
@@ -192,17 +185,17 @@
  restorePlayer=function(o){const p=oldRestore.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
  if(G&&G.p&&SK[G.p.cls])ensure(G.p);
  function view(){
-  if(!G.edView)G.edView={s:.68,x:0,y:0,ready:false,userMoved:false,version:3};
+  if(!G.edView)G.edView={s:.68,x:0,y:0,ready:false,userMoved:false,version:4};
   const V=G.edView;
-  if(V.version!==3){V.s=.68;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=3}
+  if(V.version!==4){V.s=.68;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=4}
   if(!Number.isFinite(V.s)||V.s<.35){V.s=.68;V.ready=false}
   return V;
  }
  function graphBounds(cls){
-  const nodes=T9[cls][0].nodes,anchors=ELDORIA_SKILL_CATALOG[cls].branches.map((b,i)=>branchAnchor(i));
-  let minX=CX-112,maxX=CX+112,minY=CY-112,maxY=CY+112;
-  for(const n of nodes){minX=Math.min(minX,n.x-54);maxX=Math.max(maxX,n.x+54);minY=Math.min(minY,n.y-54);maxY=Math.max(maxY,n.y+54)}
-  for(const a of anchors){minX=Math.min(minX,a.x-178);maxX=Math.max(maxX,a.x+178);minY=Math.min(minY,a.y-178);maxY=Math.max(maxY,a.y+178)}
+  const nodes=T9[cls][0].nodes;
+  let minX=CX-106,maxX=CX+106,minY=CY-106,maxY=CY+106;
+  for(const n of nodes){const r=n.kind==='act'?48:40;minX=Math.min(minX,n.x-r);maxX=Math.max(maxX,n.x+r);minY=Math.min(minY,n.y-r);maxY=Math.max(maxY,n.y+r)}
+  for(let i=0;i<BRANCH_LAYOUT.length;i++){const q=branchLabelPoint(i);minX=Math.min(minX,q.x-112);maxX=Math.max(maxX,q.x+112);minY=Math.min(minY,q.y-24);maxY=Math.max(maxY,q.y+24)}
   return{minX,maxX,minY,maxY};
  }
  function placeMap(){
@@ -221,22 +214,25 @@
   const nodes=T9[p.cls][0].nodes,edges=[];
   const anchors=ELDORIA_SKILL_CATALOG[p.cls].branches.map((b,i)=>branchAnchor(i));
   for(let i=0;i<anchors.length;i++){
-   const a=anchors[i],b=ELDORIA_SKILL_CATALOG[p.cls].branches[i];
-   edges.push('<circle class="ed-cluster-halo" cx="'+a.x+'" cy="'+a.y+'" r="178" stroke="'+esc2(b.color)+'"/>');
+   const b=ELDORIA_SKILL_CATALOG[p.cls].branches[i],q=branchLabelPoint(i);
+   edges.push('<g class="ed-branch-label"><rect x="'+(q.x-108)+'" y="'+(q.y-19)+'" width="216" height="38"/><text x="'+q.x+'" y="'+(q.y+5)+'" text-anchor="middle">'+esc2(b.n)+'</text></g>');
+   const root=nodes.find(n=>n.branch===i&&n.kind==='act'&&n.slot===0);
+   if(root)edges.push('<path class="ed-edge ed-core-link" d="'+edgePath({x:CX,y:CY},root)+'"/>');
   }
-  for(const bi of [0,1]){
-   const root=nodes.find(n=>n.branch===bi&&n.kind==='act'&&n.slot===0);
-   if(root)edges.push('<path class="ed-edge ed-core-link" d="'+edgePath({x:CX,y:CY,branch:bi,slot:0},root,.18)+'"/>');
+  for(const n of nodes)for(const id of n.parents||[]){
+   const q=NODE_INDEX[id];if(!q)continue;
+   edges.push('<path class="ed-edge '+(n.kind==='pas'?'passive-link':'main-link')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" d="'+edgePath(q,n)+'"/>');
   }
-  for(const n of nodes)for(const id of n.parents||[]){const q=NODE_INDEX[id];if(!q)continue;edges.push('<path class="ed-edge'+(n.kind==='pas'?' passive-link':'')+(p.tal[id]&&p.tal[n.id]?' learned':'')+'" d="'+edgePath(q,n,.16)+'"/>')}
-  let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><radialGradient id="edFog"><stop offset="0" stop-color="#28394b" stop-opacity=".46"/><stop offset="1" stop-color="#08101a" stop-opacity="0"/></radialGradient></defs><rect width="'+W+'" height="'+H+'" fill="#080e17"/><circle cx="'+CX+'" cy="'+CY+'" r="700" fill="url(#edFog)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-88)+'px;top:'+(CY-88)+'px"><span class="ed-core-icon">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><b>ELDORIA</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</small></div>';
+  let h='<div class="ed-map" style="width:'+W+'px;height:'+H+'px"><svg class="ed-lines" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><defs><pattern id="edPixelDust" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M2 4h2M15 15h3M7 21h2" stroke="#a6b5cc" stroke-opacity=".12" stroke-width="2" shape-rendering="crispEdges"/></pattern></defs><rect width="'+W+'" height="'+H+'" fill="#0a101a"/><rect width="'+W+'" height="'+H+'" fill="url(#edPixelDust)"/>'+edges.join('')+'</svg><div class="ed-core" style="left:'+(CX-82)+'px;top:'+(CY-74)+'px"><span class="ed-core-icon">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><b>ELDORIA</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+'</small></div>';
   for(const n of nodes){
    const rank=p.tal[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
    const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
    const family=ELDORIA_SKILL_CATALOG[p.cls].branches[n.branch].family;
    const glyphs={steel:['⚒','▣','✧','♜'],blood:['◉','⌁','✹','♥'],ward:['▤','⌑','⬡','⛨'],shadow:['◈','⌁','✦','◉'],spirit:['✧','☼','◌','♧'],fire:['♨','☄','✹','✦'],frost:['❄','◇','✧','❅'],storm:['ϟ','⌁','⚡','✦'],rune:['⌘','◇','✧','⌬'],echo:['◷','◌','⌁','✧'],root:['♧','❧','◆','✿'],venom:['☠','⚗','◉','✹'],wind:['≋','➶','⌁','✧'],water:['◉','≈','✧','♧'],earth:['◆','▣','⬟','✹']};
    const symbol=active?(glyphs[family]||[ELDORIA_SKILL_CATALOG[p.cls].icon])[n.slot]||ELDORIA_SKILL_CATALOG[p.cls].icon:'✧';
-   h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch:'+ELDORIA_SKILL_CATALOG[p.cls].color+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span>'+esc2(symbol)+'</span><i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
+   let art=esc2(symbol);
+   if(active&&typeof skillIcon==='function'&&typeof icoHTML==='function'&&typeof CLS!=='undefined'&&CLS[p.cls]){try{art=icoHTML(skillIcon(SKX[n.act],CLS[p.cls].style),30)}catch(_e){}}
+   h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch:'+ELDORIA_SKILL_CATALOG[p.cls].color+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span class="ed-node-art">'+art+'</span><i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
   }
   return h+'</div>';
  }
