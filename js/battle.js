@@ -150,7 +150,17 @@ async function killUnit(u){
 }
 function applySt(t,spec,src){
  if(!spec.st||!t.alive)return;
- for(const [k,ch,dur] of spec.st){let c=ch*(1+((src&&src.pv&&src.pv.stCh)||0));if(t.boss&&BADST.includes(k))c*=.45;if(Math.random()<c){t.st[k]=Math.max(t.st[k]||0,dur||ST[k].d);popup(t,ST[k].n,ST[k].c,15)}}
+ for(const [k,ch,dur] of spec.st){
+  const info=ST[k]||{n:k,c:'#d8d0c0',d:1},duration=Math.max(1,dur||info.d||1),current=Math.max(0,Number(t.st&&t.st[k])||0);
+  // An already-active effect is refreshed deterministically; it never replaces other effects.
+  if(current>0){
+   t.st[k]=Math.max(current,duration);
+   if(t.st[k]>current)popup(t,(info.n||k)+' süresi yenilendi',info.c||'#d8d0c0',15);
+   continue;
+  }
+  let c=ch*(1+((src&&src.pv&&src.pv.stCh)||0));if(t.boss&&BADST.includes(k))c*=.45;
+  if(Math.random()<c){t.st[k]=duration;popup(t,info.n||k,info.c||'#d8d0c0',15)}
+ }
 }
 const addLimit=v=>{const bt=G.bt;bt.limit=cl(bt.limit+v,0,100)};
 /* ---- Animasyon yardımcıları ---- */
