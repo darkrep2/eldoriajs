@@ -85,7 +85,7 @@
  const NODE_LAYOUT={act:[[0,-92],[0,18],[0,128],[0,238]],pas:[[-136,-38],[136,72],[-136,182]]};
  const WARRIOR_BOARD={
   w:2400,h:1800,panelW:760,panelH:650,
-  panels:[{x:1050,y:780},{x:1170,y:760},{x:1290,y:780},{x:1290,y:900},{x:1170,y:1020},{x:1050,y:900}],
+  panels:[{x:900,y:650},{x:1200,y:550},{x:1500,y:650},{x:1500,y:1150},{x:1200,y:1250},{x:900,y:1150}],
   nodes:[
    {act:[[0,0],[-125,-90],[-255,-205],[-405,-255],[-555,-390]],pas:[[-105,-220],[-340,-90],[-475,-465]]},
    {act:[[0,0],[-20,-150],[95,-300],[-70,-455],[80,-610]],pas:[[-165,-245],[165,-390],[170,-565]]},
@@ -503,7 +503,7 @@
    }
   }
   const pattern='<defs><pattern id="edWarriorGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#aab9ad" stroke-opacity=".045" stroke-width="1"/><circle cx="1" cy="1" r="1" fill="#c3d3c4" fill-opacity=".11"/></pattern></defs>';
-  return '<div class="ed-map ed-warrior-map" style="width:'+dims.w+'px;height:'+dims.h+'px"><svg class="ed-lines ed-warrior-lines" viewBox="0 0 '+dims.w+' '+dims.h+'" width="'+dims.w+'" height="'+dims.h+'">'+pattern+'<rect width="'+dims.w+'" height="'+dims.h+'" fill="#10191b"/><rect width="'+dims.w+'" height="'+dims.h+'" fill="url(#edWarriorGrid)"/>'+edges.join('')+'</svg>'+headers.join('')+buttons.join('')+'</div>';
+  return '<div class="ed-map ed-warrior-map" style="width:'+dims.w+'px;height:'+dims.h+'px"><svg class="ed-lines ed-warrior-lines" viewBox="0 0 '+dims.w+' '+dims.h+'" width="'+dims.w+'" height="'+dims.h+'">'+pattern+'<rect width="'+dims.w+'" height="'+dims.h+'" fill="#10191b"/><rect width="'+dims.w+'" height="'+dims.h+'" fill="url(#edWarriorGrid)"/><circle class="ed-core-halo" cx="'+(dims.w/2)+'" cy="'+(dims.h/2)+'" r="118"/><circle class="ed-core-ring" cx="'+(dims.w/2)+'" cy="'+(dims.h/2)+'" r="66"/>'+edges.join('')+'</svg><div class="ed-warrior-core" style="left:'+(dims.w/2)+'px;top:'+(dims.h/2)+'px"><span>✦</span><b>ELDORIA</b><small>SAVAŞIN ÖZÜ</small></div>'+headers.join('')+buttons.join('')+'</div>';
  }
  function mapHTML(p){return p&&p.cls==='warrior'?warriorMapHTML(p):legacyMapHTML(p)}
  const legacyTalHTML=talHTML;
