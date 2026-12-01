@@ -522,7 +522,7 @@
    case'lancer_chain':{let targets=(G.bt.foes||[]).filter(q=>q.alive).slice(0,3);for(let i=0;i<targets.length;i++){await dealRaw(targets[i],Math.max(1,Math.round(base*(1-i*.18))),'#8bd8e5','Mızrak Zinciri');applySt(targets[i],{st:[['defdn',.2,2]]},u)}break}
    case'druid_storm_harvest':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){await dealRaw(x,Math.max(1,Math.round(base*.9)),'#8bd8e5','Fırtına Hasadı');if(x._edFields)delete x._edFields.druid_tempest}u.mp=Math.min(u.maxMp,u.mp+4);break;
    case'shaman_conduit_chain':for(const x of (G.bt.foes||[]).filter(q=>q.alive)){await dealRaw(x,Math.max(1,Math.round(base*.78)),'#8bd8e5','İletken Hasat');applySt(x,{st:[['stun',.15,1]]},u)}break;
-   case'blood_rune_burst':await doDamage(1.55);if(t.st.bleed){delete t.st.bleed;await doDamage(.6)}u._edBloodPool=(u._edBloodPool||0)+Math.round(base*.12);break;
+   case'blood_rune_burst':{const charge=Math.min(4,u._edRuneCharge||0);await doDamage(1.55+charge*.12);u._edRuneCharge=0;if(t.st.bleed){delete t.st.bleed;await doDamage(.6)}u._edBloodPool=(u._edBloodPool||0)+Math.round(base*.12);break}
    case'phantom_echo':await doDamage(1.0);await dealRaw(t,Math.max(1,Math.round(base*.45)),'#b5a5d3','Hayalet İkizi');u._edPhantomTurns=2;break;
    case'oracle_omen_replay':await doDamage(1.0);t._edOmenDelay=1;applySt(t,{st:[['slow',.5,2]]},u);break;
    case'ancestor_echo':await doDamage(.9);u._edEchoNext=1;for(const x of G.bt.heroes.filter(q=>q.alive))addBuff(x,'regen',1);break;
@@ -560,6 +560,11 @@
    case'sacrifice_purify':{const pool=Math.max(0,u._edBloodPool||0),amount=Math.max(1,Math.round(base*.18+pool*.35));for(const x of G.bt.heroes.filter(q=>q.alive)){await healUnit(x,amount);addBuff(x,'shield',1)}u._edBloodPool=0;break}
    case'earth_blast':await doDamage(1.35);for(const x of (G.bt.foes||[]).filter(q=>q.alive))applySt(x,{st:[['slow',.4,2]]},u);break;
   }
+  if(rx==='phantom_echo')triggerPassives(u,'on_phantom_hit',{target:t,skill:skill,field});
+  if(rx==='oracle_omen_replay')triggerPassives(u,'on_omen_burst',{target:t,skill:skill,field});
+  if(['lancer_chain','shaman_conduit_chain','overload','rune_chain','arc_chain'].includes(rx))triggerPassives(u,'on_lightning_chain',{target:t,skill:skill,field});
+  if(field.key==='druid_moon')triggerPassives(u,'on_moon_echo',{target:t,skill:skill,field});
+  if(rx==='blood_rune_burst'&&u._edRuneCharge){u._edRuneCharge=0}
   if(consumeField&&fieldHolder&&fieldHolder._edFields)delete fieldHolder._edFields[field.key||ed.consume];popup(t,'KOMBİ: '+(fieldText[field.key||ed.consume]||field.key||ed.consume),'#d6f0c8',16);
   triggerPassives(u,'on_combo',{target:t,field:field,skill:skill});
   return true;
@@ -876,13 +881,15 @@
       for(const t of foes)combo=await comboReaction(u,t,spec,Object.assign({},field),u,false)||combo;
       delete u._edFields[ed.consume];if(foes[0])triggerPassives(u,'on_rune_consume',{target:foes[0],skill:spec,field});
      }else if(ed.consume==='martyr_vow'){
-      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),stacks=Math.max(1,field.stacks||1),stored=Math.max(0,u._edBloodPool||0),amount=Math.max(1,Math.round(u.maxHp*(.035+.02*stacks)+stored*(spec.heal||.7)));u._edBloodPool=0;
+      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),before=allies.map(t=>({t,hp:t.hp})),stacks=Math.max(1,field.stacks||1),stored=Math.max(0,u._edBloodPool||0),amount=Math.max(1,Math.round(u.maxHp*(.035+.02*stacks)+stored*(spec.heal||.7)));u._edBloodPool=0;
       for(const ally of allies){for(const k of (BADST||[]))delete ally.st[k];await healUnit(ally,amount);addBuff(ally,'shield',1)}
-      delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});combo=true;
+      delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});triggerPassives(u,'on_redemption',{target:allies[0]||u,skill:spec});
+      for(const b of before)if(b.hp/b.t.maxHp<.36&&b.t.hp/b.t.maxHp>=.36)triggerPassives(u,'on_oath_rescue',{target:b.t,skill:spec});combo=true;
      }else if(ed.consume==='blood_oath'){
-      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),pool=Math.max(1,u._edBloodPool||0),amount=Math.max(1,Math.round(pool*(spec.heal||.45)));
+      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),before=allies.map(t=>({t,hp:t.hp})),pool=Math.max(1,u._edBloodPool||0),amount=Math.max(1,Math.round(pool*(spec.heal||.45)));
       for(const ally of allies)await healUnit(ally,amount);
-      u._edBloodPool=0;delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});combo=true;
+      u._edBloodPool=0;delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});
+      for(const b of before)if(b.hp/b.t.maxHp<.36&&b.t.hp/b.t.maxHp>=.36)triggerPassives(u,'on_oath_rescue',{target:b.t,skill:spec});combo=true;
      }else if(ed.consume==='blood_guard'){
       const target=u._edBloodSource&&u._edBloodSource.alive?u._edBloodSource:null;
       const reflected=Math.max(0,Math.round(u._edBloodAbsorbed||0));
