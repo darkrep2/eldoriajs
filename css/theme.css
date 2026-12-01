@@ -1854,3 +1854,13 @@ body.indg #ui .mmring,body.indg #ui #mm,body.indg #ui .mmbtns,body.indg #ui #tra
 .pzsumgoal{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#29332c;border:2px solid #7a6948}.pzsumgoal small{color:#c9b47a}.pzsumgoal b{font: bold 26px monospace;color:#f4e5b8}
 .pzsumstones{display:grid;grid-template-columns:repeat(5,minmax(38px,1fr));gap:7px}.pzsumstone{height:46px;background:#353d35;border:2px solid #7a704f;color:#f2e7c9;font-weight:900;box-shadow:2px 2px 0 #080b09}.pzsumstone.on{background:#425d43;border-color:#b5d18a;box-shadow:inset 0 0 0 2px #17251a,2px 2px 0 #080b09}
 
+
+
+/* Battle skill tooltip: title + specialization chip, compact effect callouts. */
+#tip .skill-title-line{display:flex;align-items:center;justify-content:space-between;gap:.55em;min-width:0;margin-bottom:.28em;padding-bottom:.28em;border-bottom:1px solid rgba(202,164,104,.35)}
+#tip .skill-title-name{min-width:0;color:#f2dfba;font-family:var(--display);font-size:1em;line-height:1.15;letter-spacing:.035em}
+#tip .skill-title-name small{display:inline-block;margin-left:.3em;color:#d8b77f;font-size:.62em;white-space:nowrap}
+#tip .skill-branch-chip{flex:0 0 auto;max-width:48%;overflow:hidden;padding:.2em .5em;border:1px solid rgba(201,164,105,.62);background:linear-gradient(135deg,#3b2d1d,#1c211e);color:#efd29b;font-size:.56em;font-weight:900;letter-spacing:.07em;text-overflow:ellipsis;white-space:nowrap;box-shadow:inset 0 1px #ffffff12,0 2px 0 #0008}
+#tip .tfx{font-size:.77em;line-height:1.35}
+#tip .tfx>div{margin:.2em 0;padding:.14em .25em;border-left:2px solid rgba(177,145,91,.34)}
+#tip .skill-detail-label{color:#d9b77d;font-size:.92em;font-weight:900;letter-spacing:.045em}
