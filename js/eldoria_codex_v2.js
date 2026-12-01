@@ -114,7 +114,17 @@
    if(skill.st&&skill.st.length)h+='<div class="ed-stat">Durum etkisi <b>'+skill.st.map(x=>statusText(x[0])+' · %'+Math.round(x[1]*100)+' · '+x[2]+' tur').join(' / ')+'</b></div>';
    if(skill.buff&&skill.buff.length)h+='<div class="ed-stat">Destek <b>'+skill.buff.map(x=>statusText(x[0])+' · '+x[1]+' tur').join(' / ')+'</b></div>';
    if(skill._eldoria.kind==='field')h+='<div class="ed-combo"><b>HAZIRLADIĞI ETKİ</b><span>'+esc2(fieldText[skill._eldoria.key]||skill._eldoria.key)+' · '+esc2(branch.d)+'</span></div>';
-   if(skill._eldoria.kind==='finisher')h+='<div class="ed-combo"><b>KOMBOSU</b><span>'+esc2(fieldText[skill._eldoria.consume]||skill._eldoria.consume)+' işaretini tüketir. '+esc2(finisherHint(skill._eldoria.finisher))+'</span></div>';
+   if(skill._eldoria.kind==='finisher'){
+    const consume=skill._eldoria.consume,prep={
+     rage_brand:'Önce Kızıl Nabız kullanarak kendi üzerinde Kızıl öfke izi biriktir',
+     martyr_vow:'Adanmışlık Yemini kullan veya Acıyı Taşı ile kötü etkileri üstlen',
+     monk_counter:'Önce Açık Avuç duruşuna gir ve fiziksel bir darbeyi karşıla',
+     blood_guard:'Önce Damar Kalkanı kur; saldırganın kalkanından hasar emmesini bekle',
+     blood_oath:'Önce Kan Yemini kullanarak can bedelini kan havuzunda biriktir'
+    };
+    h+='<div class="ed-combo"><b>KOMBOSU</b><span>'+esc2(fieldText[consume]||consume)+' yükünü tüketir. '+esc2(finisherHint(skill._eldoria.finisher))+'</span></div>';
+    if(prep[consume])h+='<div class="ed-combo ed-prep"><b>NASIL HAZIRLANIR?</b><span>'+esc2(prep[consume])+'</span></div>';
+   }
    if(skill._eldoria.extra&&skill._eldoria.extra.op)h+='<div class="ed-combo"><b>USTALIK HAREKETİ</b><span>'+esc2(skill.d)+'</span></div>';
    h+='<div class="ed-stat">Kaynak bedeli <b>'+skill.cost+' '+esc2(def.name==='Savaşçı'?'Öfke':def.name==='Keşiş'?'Ki':def.name==='Kan Şövalyesi'?'Kan':def.name==='Şaman'?'Ruh':'Kaynak')+'</b></div>';
   }else{
