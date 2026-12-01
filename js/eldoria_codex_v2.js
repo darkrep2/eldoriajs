@@ -200,14 +200,14 @@
    h+='<div class="ed-combo ed-prep"><b>ORTAK BİTİRİŞ İÇİN GEREKENLER</b><span>'+needs.map(esc2).join(' + ')+' mühürleri birlikte öğrenilmeli.</span></div>';
   }
   if(skill){
-   if(skill&&n.cls==='warrior'){
+   if(skill&&n.cls==='warrior'&&rank){
     const skillRank=Math.max(1,p.sk[skill.id]||1),upgradeState=p.skm&&p.skm[skill.id]||{},pending=upgradeState.pendingRank;
     h+='<div class="ed-skill-rank"><div><b>USTALIK KADEMESİ</b><strong>'+skillRank+' / 10</strong></div><div class="ed-rank-track">'+Array.from({length:10},(_,i)=>'<i class="'+(i<skillRank?'on':'')+'"></i>').join('')+'</div></div>';
     const picked=Object.keys(upgradeState.steps||{}).map(Number).sort((a,b)=>a-b);
     if(picked.length){h+='<div class="ed-rank-picks"><b>SEÇİLEN ALT ÖZELLİKLER</b><div>'+picked.map(r=>{const opt=warriorUpgradeOptions(n.b).find(o=>o.id===upgradeState.steps[r]);return'<span><i>K'+r+'</i> '+esc2(opt?opt.name:upgradeState.steps[r])+'</span>'}).join('')+'</div></div>'}
-    if(pending){const opts=warriorUpgradeOptions(n.b);h+='<div class="ed-upgrade-block"><b>KADEME '+pending+' · BİR ALT ÖZELLİK SEÇ</b><div class="ed-upgrade-options">'+opts.map(o=>'<button class="ed-upgrade-choice" data-act="ed-pick:'+skill.id+':'+pending+':'+o.id+'"><strong>'+esc2(o.name)+'</strong><small>'+esc2(o.desc)+'</small></button>').join('')+'</div></div>'}
-    else if(skillRank<10){const nextLevel=warriorRankLevel(baseSkill,skillRank),cost=warriorRankCost(baseSkill,skillRank);h+='<div class="ed-upgrade-block"><b>SONRAKİ KADEME</b><span>Seviye '+nextLevel+' · '+fmtN(cost)+' altın</span><p>Geliştirme yetenek gücünü artırır. Ardından üç alt özellikten birini seçersin.</p><button class="ed-rank-up" data-act="ed-rank:'+skill.id+'"'+(p.lvl<nextLevel||p.gold<cost?' disabled':'')+'>KADEME '+(skillRank+1)+' YÜKSELT</button>'+(p.lvl<nextLevel?'<small>Karakter seviyesi '+nextLevel+' gerekli</small>':p.gold<cost?'<small>'+fmtN(cost-p.gold)+' altın daha gerekli</small>':'')+'</div>'}
-    else h+='<div class="ed-upgrade-block mastered"><b>USTALAŞILDI</b><span>Bu teknik 10. kademeye ulaştı.</span></div>';
+    if(pinned&&pending){const opts=warriorUpgradeOptions(n.b);h+='<div class="ed-upgrade-block"><b>KADEME '+pending+' · BİR ALT ÖZELLİK SEÇ</b><div class="ed-upgrade-options">'+opts.map(o=>'<button class="ed-upgrade-choice" data-act="ed-pick:'+skill.id+':'+pending+':'+o.id+'"><strong>'+esc2(o.name)+'</strong><small>'+esc2(o.desc)+'</small></button>').join('')+'</div></div>'}
+    else if(pinned&&skillRank<10){const nextLevel=warriorRankLevel(baseSkill,skillRank),cost=warriorRankCost(baseSkill,skillRank);h+='<div class="ed-upgrade-block"><b>SONRAKİ KADEME</b><span>Seviye '+nextLevel+' · '+fmtN(cost)+' altın</span><p>Geliştirme yetenek gücünü artırır. Ardından üç alt özellikten birini seçersin.</p><button class="ed-rank-up" data-act="ed-rank:'+skill.id+'"'+(p.lvl<nextLevel||p.gold<cost?' disabled':'')+'>KADEME '+(skillRank+1)+' YÜKSELT</button>'+(p.lvl<nextLevel?'<small>Karakter seviyesi '+nextLevel+' gerekli</small>':p.gold<cost?'<small>'+fmtN(cost-p.gold)+' altın daha gerekli</small>':'')+'</div>'}
+    else if(pinned)h+='<div class="ed-upgrade-block mastered"><b>USTALAŞILDI</b><span>Bu teknik 10. kademeye ulaştı.</span></div>';
    }
    if(skill.pow)h+='<div class="ed-stat">Vuruş gücü <b>%'+Math.round(skill.pow*100)+(skill.hits>1?' · '+skill.hits+' darbe':'')+'</b></div>';
    if(skill.heal)h+='<div class="ed-stat">İyileştirme <b>%'+Math.round(skill.heal*100)+'</b></div>';
