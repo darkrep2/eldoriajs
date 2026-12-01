@@ -33,7 +33,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Zincirli Meydan','İki tur boyunca düşmanların hedef seçimini kendine çekersin. Meydan okuduğun düşmanların saldırı gücü de azalır.','all','phys',.35,11,'special',{op:'warrior_challenge',st:[['atkdn',.28,2]]}),
    A('Geri Tepme Kalkanı','Siper altındaki müttefike gelen ilk saldırıyı emip saldırgana geri yansıtır.','allies','phys',0,19,'special',{op:'warrior_interpose',buff:[['shield',2]]}),
    A('Demir Geçit','Tüm müttefiklere iki tur kalkan ve savunma artışı vererek ortak bir savunma hattı kurar.','allies','holy',0,29,'special',{op:'warrior_iron_gate',buff:[['defup',3],['shield',2]]})
-   A('Siper Karşılığı','Siperini bozmadan tek hedefe karşılık verir ve savunmasını sarsarsın.','one','phys',1.05,18,'special',{st:[['stun',.22,1],['defdn',.25,2]]})
+   A('Siper Karşılığı','Ön saftaki müttefiklere kalkan kurar; siper hattı saldırıyı karşılayacak şekilde güçlenir.','allies','phys',0,18,'special',{buff:[['shield',2],['defup',1]]})
   ],[
    P('Kalkan Ustası','Siperin bir müttefikin hasarını emdiğinde sonraki iyileştirme ona fazladan can kazandırır.','on_intercept','shielded_heal'),
    P('Duvarın Arkası','Kalkanı kırılan düşman sana vurduğunda sersemletme direncin artar.','on_shield_break','stun_resist'),
