@@ -102,55 +102,6 @@
 @media(max-width:650px){#ui #pSkills .wsk-grid{grid-template-columns:1fr}#ui #pSkills .wsk-slots{grid-template-columns:repeat(2,minmax(0,1fr))}#ui #pSkills .wsk-overview{gap:.6em}#ui #pSkills .wsk-counts{width:100%;justify-content:space-around}#ui #pSkills .ed-viewport{min-height:380px!important}}
 
 
-/* Warrior PoE2-inspired constellation: jewel nodes, branching routes and layered depth */
-#ui .ed-viewport{
- background:
-  radial-gradient(ellipse at 50% 50%,rgba(68,79,99,.15),transparent 48%),
-  radial-gradient(1px 1px at 17% 24%,#d9c28a66 0 1px,transparent 2px),
-  radial-gradient(1px 1px at 79% 31%,#d9c28a55 0 1px,transparent 2px),
-  radial-gradient(1px 1px at 34% 82%,#d9c28a44 0 1px,transparent 2px),
-  #070b12!important;
- border:1px solid #6e624c!important;border-radius:3px!important;
- box-shadow:inset 0 0 100px #02040acc,0 0 0 1px #03060b,0 8px 24px #000b!important;
-}
-#ui .ed-viewport::before{
- background:
-  radial-gradient(ellipse at center,transparent 25%,#02050a88 100%),
-  repeating-linear-gradient(0deg,transparent 0 79px,#8c80601a 80px),
-  repeating-linear-gradient(90deg,transparent 0 79px,#8c80601a 80px)!important;
-}
-#ui .ed-edge{stroke:#8f9a9b;stroke-width:3.1;opacity:.54;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000)}
-#ui .ed-edge.passive-link{stroke:#9a8c6c;stroke-width:2.4;stroke-dasharray:2 5;opacity:.76}
-#ui .ed-edge.ed-core-link{stroke:#c5a66b;stroke-width:5;opacity:.9;filter:drop-shadow(0 0 5px #c5a66b77)}
-#ui .ed-edge.learned{stroke:#f0cf83;stroke-width:4.5;opacity:1;filter:drop-shadow(0 0 6px #e9c77d99)}
-#ui .ed-branch-label rect{fill:#171b21;stroke:#8d7955;stroke-width:2;filter:drop-shadow(0 3px 0 #020408)}
-#ui .ed-branch-label text{fill:#e6d2a7;font-size:18px;letter-spacing:1.5px}
-#ui .ed-core{width:164px;height:164px;border-radius:50%;background:radial-gradient(circle at 34% 27%,#4c5664,#202a37 50%,#080e18 78%);border:2px solid #c0a16a;box-shadow:0 0 0 5px #080d16,0 0 0 7px #8e7448aa,0 0 38px #d0ad6840,inset 0 0 24px #000}
-#ui .ed-core::before{inset:9px;border:1px solid #e3c78a55}
-#ui .ed-node{width:54px;height:54px;transition:filter .14s,transform .14s}
-#ui .ed-node::before{
- background:radial-gradient(circle at 34% 25%,#596779,#273444 55%,#101722 78%)!important;
- border:2px solid #9c8b6a;border-radius:50%;box-shadow:0 3px 0 #05080d,0 0 0 3px #0a101a, inset 0 0 0 2px #d5c18a22,0 0 10px #000!important;
-}
-#ui .ed-node.active::before{border-color:#c09a61;background:radial-gradient(circle at 32% 24%,#77664e,#39332c 58%,#17191c)!important}
-#ui .ed-node.passive{width:34px;height:34px;clip-path:none}
-#ui .ed-node.passive::before{clip-path:none;border-radius:50%;border:2px solid #8d9b8d;background:radial-gradient(circle at 35% 25%,#52675e,#1a2a28 70%)!important}
-#ui .ed-node.keystone{width:76px;height:76px}
-#ui .ed-node.keystone::before{border:3px double #e0bd78;border-radius:18%;background:radial-gradient(circle at 35% 25%,#9b7946,#4a3926 56%,#17130f)!important;box-shadow:0 0 0 4px #14120f,0 0 20px #d2a85b77,inset 0 0 0 3px #f2dba044!important}
-#ui .ed-node>span{font-size:19px}
-#ui .ed-node.passive>span{font-size:15px;color:#c7d4b9}
-#ui .ed-node .ed-state{right:-6px;top:-5px;min-width:15px;height:15px;border-radius:50%;font-size:9px}
-#ui .ed-node.ready::before{border-color:#9bc99b;box-shadow:0 0 0 3px #101a16,0 0 12px #8dd89b88,inset 0 0 0 2px #c6f0bf55!important}
-#ui .ed-node.learned::before{border-color:#f0cd82;box-shadow:0 0 0 3px #18150e,0 0 14px #e9c77d99,inset 0 0 0 2px #f7e3aa66!important}
-#ui .ed-node.locked{opacity:.67;filter:grayscale(.78) brightness(.72)}
-#ui .ed-node small{width:128px;font-size:10px;letter-spacing:.02em;color:#f0e4ca}
-#ui .ed-node:hover{filter:brightness(1.35) drop-shadow(0 0 8px #d5bd82aa);transform:translate(-50%,-50%) scale(1.15)}
-#ui .ed-node.selected{filter:brightness(1.45) drop-shadow(0 0 10px #ffe2a0bb)}
-#ui .ed-node.wp-holding::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:4px solid transparent;border-top-color:#f6df9c;border-right-color:#f6df9c;transform:rotate(-45deg);pointer-events:none}
-#ui .ed-node.wp-unlocked::before{filter:brightness(1.5) drop-shadow(0 0 14px #ffe0a0)!important}
-#ui .ed-toolbar{background:linear-gradient(180deg,#202a38,#101824)!important;border-color:#766548!important;border-radius:3px!important}
-#ui .ed-controls button{border-radius:2px!important;background:linear-gradient(#394252,#1a2431)!important;border-color:#81704f!important}
-
 /* Final warrior atlas pass — centered constellation, restrained dark-metal and antique-gold finish */
 #ui #edMapWrap{transform-origin:0 0!important}
 #ui .ed-viewport{
