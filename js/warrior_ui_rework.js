@@ -107,11 +107,11 @@
  act=function(a){
   const s=String(a||'');
   if(s.startsWith('wskill-tree:')){
-   const id=s.slice(12);if(nodes().some(n=>n.id===id)){G.skTab='tal';G.edPinned=id;G.edDismissHover=null;renderSkills()}return;
+   const id=s.slice(12),node=nodes().find(n=>n.id===id);if(node){G.skTab='tal';G.edPinned=null;G.edBranchFocus=node.branch;G.edDismissHover=null;renderSkills()}return;
   }
   return previousAct.apply(this,arguments);
  };
- let hold=null,skipClick=false,clearSkip=null;
+ let hold=null;
  const skillBody=$('skBody');
  if(skillBody&&!skillBody._wskAccordionBound){skillBody._wskAccordionBound=true;
   skillBody.addEventListener('click',e=>{
@@ -131,30 +131,23 @@
  }
  document.addEventListener('pointerup',e=>{
   if(!hold||e.pointerId!==hold.pointerId)return;
-  const done=hold.done;clearHold();
-  if(done){skipClick=true;if(clearSkip)clearTimeout(clearSkip);clearSkip=setTimeout(()=>{skipClick=false},450)}
+  clearHold();
  },true);
  document.addEventListener('pointercancel',e=>{if(hold&&e.pointerId===hold.pointerId)clearHold()},true);
  document.addEventListener('pointermove',e=>{
   if(!hold||e.pointerId!==hold.pointerId||hold.done)return;
-  if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>12)clearHold();
- },true);
- document.addEventListener('click',e=>{
-  if(!skipClick)return;
-  e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
-  skipClick=false;if(clearSkip)clearTimeout(clearSkip);
+  const r=hold.node.getBoundingClientRect(),pad=12;
+  if(e.clientX<r.left-pad||e.clientX>r.right+pad||e.clientY<r.top-pad||e.clientY>r.bottom+pad)clearHold();
  },true);
  function bindHold(){
   const vp=$('edViewport');if(!vp||vp._wpHoldBound)return;vp._wpHoldBound=true;
-  const hoverHint=e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)requestAnimationFrame(()=>addHoldHint($('edPreview'),node))};
-  vp.addEventListener('pointerover',hoverHint);
-  vp.addEventListener('pointermove',hoverHint);
   vp.addEventListener('pointerdown',e=>{
    if(e.button!==0||hold)return;
    const node=e.target.closest&&e.target.closest('.ed-node.ready');
    if(!node||node.classList.contains('learned'))return;
    const id=node.dataset.node;if(!id)return;
-   const duration=920;hold={node,id,pointerId:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),duration,done:false,raf:0};
+   e.preventDefault();
+   const duration=1000;hold={node,id,pointerId:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),duration,done:false,raf:0};
    node.classList.add('wp-holding');
    const tick=now=>{
     if(!hold||hold.node!==node||hold.done)return;
@@ -162,9 +155,6 @@
     node.style.setProperty('--wp-progress',(ratio*100)+'%');
     if(ratio>=1){
      hold.done=true;node.classList.remove('wp-holding');node.classList.add('wp-unlocked');
-     skipClick=true;
-     if(clearSkip)clearTimeout(clearSkip);
-     clearSkip=setTimeout(()=>{skipClick=false},1600);
      act('ed-buy:'+id);
      return;
     }
@@ -173,17 +163,7 @@
    hold.raf=requestAnimationFrame(tick);
   },true);
  }
- function addHoldHint(box,node){
-  if(!box||!node||!node.classList.contains('ready'))return;
-  const foot=box.querySelector('.ed-tipfoot');if(!foot||foot.querySelector('.wsk-hold-hint'))return;
-  const buy=foot.querySelector('.ed-buy');if(buy)buy.remove();
-  const hint=document.createElement('span');hint.className='wsk-hold-hint';hint.textContent='DÜĞÜMÜN ÜZERİNDE BASILI TUT · 1 YETENEK PUANI HARCAYARAK AÇ';foot.appendChild(hint);
- }
- function decoratePinned(){
-  const box=$('edPinned'),id=G.edPinned,node=id&&document.querySelector('#edViewport [data-node=\"'+id+'\"]');
-  addHoldHint(box,node);
- }
  const renderWithHold=renderSkills;
- renderSkills=function(){renderWithHold.apply(this,arguments);if(G.skTab==='tal'&&G.p&&G.p.cls==='warrior'){bindHold();decoratePinned()}};
+ renderSkills=function(){renderWithHold.apply(this,arguments);if(G.skTab==='tal'&&G.p&&G.p.cls==='warrior')bindHold()};
  const css=document.createElement('link');css.rel='stylesheet';css.href='css/warrior-ui-rework.css';document.head.appendChild(css);
 })();
