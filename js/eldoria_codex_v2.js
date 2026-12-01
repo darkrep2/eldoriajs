@@ -1008,8 +1008,11 @@
   if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
   const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
   const personalFinisher=ed&&ed.kind==='finisher'&&['martyr_vow','blood_oath','monk_counter','blood_guard'].includes(ed.consume);
-  let actionSpec=personalFinisher?Object.assign({},spec,{pow:0,heal:0}):spec;
-  if(ed&&ed.extra&&ed.extra.op==='cleric_take_wounds')actionSpec=Object.assign({},spec,{cure:0,buff:[]});
+  let actionSpec=Object.assign({},spec);
+  if(personalFinisher){actionSpec.pow=0;actionSpec.heal=0}
+  if(ed&&ed.extra&&ed.extra.op==='cleric_take_wounds'){actionSpec.cure=0;actionSpec.buff=[]}
+  if(ed&&ed.family==='shadow'&&u._edShadowDiscount){actionSpec.cost=Math.max(0,(actionSpec.cost||0)-u._edShadowDiscount);u._edShadowDiscount=0}
+  if(ed&&(ed.family==='storm'||spec.el==='thun')&&u._edStormDiscount){actionSpec.cost=Math.max(0,(actionSpec.cost||0)-u._edStormDiscount);u._edStormDiscount=0}
   ED_SPEC=actionSpec;
   const before=targets.map(t=>({t,alive:t.alive,hp:t.hp,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{})}));
   const args=Array.from(arguments);args[1]=actionSpec;
@@ -1019,11 +1022,13 @@
    const killed=before.some(x=>x.alive&&x.t.side==='e'&&!x.t.alive);
    for(const x of before){if(x.t.hp<x.hp)triggerPassives(u,'on_hit',{target:x.t,skill:spec,before:x});if(x.alive&&!x.t.alive){triggerPassives(u,'on_kill',{target:x.t,skill:spec,before:x});if(x.st.burn)triggerPassives(u,'on_burn_kill',{target:x.t,skill:spec,before:x});if(x.st.poison)triggerPassives(u,'on_poison_kill',{target:x.t,skill:spec,before:x});if(x.st.bleed)triggerPassives(u,'on_bleed_kill',{target:x.t,skill:spec,before:x});if(x.fields.prey_mark||x.fields.deadeye_mark)triggerPassives(u,'on_mark_kill',{target:x.t,skill:spec,before:x})}}
    if(killed){triggerPassives(u,'on_kill',{targets:before.map(x=>x.t),skill:spec});if(ed.kind==='finisher'&&['chain','lance_chain','storm_harvest','conduit_chain'].includes(ed.finisher))triggerPassives(u,'on_chain_kill',{targets:before.map(x=>x.t),skill:spec});if(spec.drain)triggerPassives(u,'on_leech_kill',{targets:before.map(x=>x.t),skill:spec});if(u._edTotemTurns>0)triggerPassives(u,'on_totem_kill',{targets:before.map(x=>x.t),skill:spec})}
-   if(spec.st&&spec.st.length){triggerPassives(u,'on_status',{targets,skill:spec});for(const x of targets){if(x._edFields&&x._edFields.templar_aegis)triggerPassives(u,'on_aegis_debuff',{target:x,skill:spec});if(x._edFields&&x._edFields.duel_mark)triggerPassives(u,'on_duel_attacked',{target:x,skill:spec});if(x._edFields&&x._edFields.prey_mark&&spec.buff)triggerPassives(u,'on_mark_buff',{target:x,skill:spec});if(x.st&&x.st.defup&&!spec.st.some(a=>a[0]==='defup'))triggerPassives(u,'on_defence_strip',{target:x,skill:spec});if(x.st&&x.st.regen&&!spec.st.some(a=>a[0]==='regen'))triggerPassives(u,'on_regen_strip',{target:x,skill:spec});if(x._edFields&&x._edFields.templar_aegis&&spec.st)triggerPassives(u,'on_aegis_debuff',{target:x,skill:spec});if(x.st&&x.st.stun&&x.boss)triggerPassives(u,'on_boss_stun',{target:x,skill:spec});if(x.st&&x.st.poison&&spec.st.some(a=>a[0]==='slow'||a[0]==='stun'))triggerPassives(u,'on_control_poison',{target:x,skill:spec})}}
+   if(spec.st&&spec.st.length){triggerPassives(u,'on_status',{targets,skill:spec});for(const x of targets){const old=before.find(b=>b.t===x),oldBad=old?Object.keys(old.st).filter(k=>BADST.includes(k)&&old.st[k]).length:0,newBad=Object.keys(x.st||{}).filter(k=>BADST.includes(k)&&x.st[k]).length;if(newBad>=2&&oldBad<2)triggerPassives(u,'on_dual_debuff',{target:x,skill:spec});if(x._edFields&&x._edFields.templar_aegis)triggerPassives(u,'on_aegis_debuff',{target:x,skill:spec});if(x._edFields&&x._edFields.duel_mark)triggerPassives(u,'on_duel_attacked',{target:x,skill:spec});if(x.st&&x.st.stun&&x.boss)triggerPassives(u,'on_boss_stun',{target:x,skill:spec});if(x.st&&x.st.poison&&spec.st.some(a=>a[0]==='slow'||a[0]==='stun'))triggerPassives(u,'on_control_poison',{target:x,skill:spec})}}
    if(u._edFreeNext&&u._edFreeNext>0){u._edFreeNext=0;u._edNextCostFree=1}
    if(u._edEchoNext&&spec.pow>0&&!spec._edEchoCopy){u._edEchoNext=0;const echo=Object.assign({},spec,{_edEchoCopy:1,_eldoria:null,pow:spec.pow*.35,st:null,buff:null,cost:0});await oldDoSpec.apply(this,[u,echo,spec.n+' · Yankı',picked]);triggerPassives(u,'on_echo',{target:targets[0],skill:spec})}
    if(spec.drain)triggerPassives(u,'on_lifesteal',{target:targets[0],skill:spec});
    if(spec.buff)triggerPassives(u,'on_team_support',{target:targets[0],skill:spec});
+   for(const x of targets){const old=before.find(b=>b.t===x);if(!old||!x.alive)continue;if(!old.fields.spear_line&&x._edFields&&x._edFields.spear_line&&!x._edLineEntryHit){x._edLineEntryHit=1;triggerPassives(u,'on_line_entry',{target:x,skill:spec})}if(x._edFields&&x._edFields.sin_brand)triggerPassives(u,'on_cursed_hit',{target:x,skill:spec});if(x._edFields&&x._edFields.monk_pressure&&u._edPressureElement!==spec.el){u._edPressureElement=spec.el;triggerPassives(u,'on_pressure_element',{target:x,skill:spec})}}
+   const firstFoe=(G.bt.foes||[]).find(t=>t.alive);if(firstFoe&&targets.includes(firstFoe)&&before.some(x=>x.t===firstFoe&&x.t.hp<x.hp))triggerPassives(u,'on_front_hit',{target:firstFoe,skill:spec});
   }
   ED_ACTOR=priorActor;ED_SPEC=priorSpec;return res;
  };
