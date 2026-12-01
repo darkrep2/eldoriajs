@@ -192,9 +192,11 @@
  restorePlayer=function(o){const p=oldRestore.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
  if(G&&G.p&&SK[G.p.cls])ensure(G.p);
  function view(){
-  if(!G.edView)G.edView={s:.68,x:0,y:0,ready:false,userMoved:false};
-  if(!Number.isFinite(G.edView.s)||G.edView.s<.35)G.edView.s=.68;
-  return G.edView;
+  if(!G.edView)G.edView={s:.68,x:0,y:0,ready:false,userMoved:false,version:3};
+  const V=G.edView;
+  if(V.version!==3){V.s=.68;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=3}
+  if(!Number.isFinite(V.s)||V.s<.35){V.s=.68;V.ready=false}
+  return V;
  }
  function graphBounds(cls){
   const nodes=T9[cls][0].nodes,anchors=ELDORIA_SKILL_CATALOG[cls].branches.map((b,i)=>branchAnchor(i));
