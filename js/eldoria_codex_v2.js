@@ -940,7 +940,7 @@
  endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u.isP){triggerPassives(u,'on_turn',{target:u});if(u._edHadAction!==1)triggerPassives(u,'on_wait_turn',{target:u});u._edHadAction=0}if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0)delete u._edFields[k]}}if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0)u._edForm=null}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
  const oldCalc=calcHit;
  calcHit=function(a,t,spec,el){
-  const r=oldCalc.apply(this,arguments);if(!r||r.miss)return r;
+  const r=oldCalc.apply(this,arguments);if(!r)return r;if(r.miss){if(r.evade&&a&&a.isP)triggerPassives(a,'on_dodge',{target:t,skill:spec});return r;}
    if(t&&t.isP&&a&&a.side!==t.side){
     if(t._edBloodShield>0){
      const absorbed=Math.min(Math.max(0,r.d||0),t._edBloodShield);
@@ -952,7 +952,7 @@
     }
     if(t._edStance&&t._edStance.name==='rebound'&&!t._edCounter){t._edCounter={turns:1,power:.55};t._edCounterTarget=a}
    }
-   if(r.miss&&r.evade&&a&&a.isP)triggerPassives(a,'on_dodge',{target:t,skill:spec});if(!a||!a.isP||!spec)return r;
+   if(!a||!a.isP||!spec)return r;
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
   if(r.crit&&t&&t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]))triggerPassives(a,'on_mark_crit',{target:t,skill:spec});
   if(a._edPierceNext){r.d=Math.round(r.d*(1+a._edPierceNext));a._edPierceNext=0}
