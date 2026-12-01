@@ -867,53 +867,53 @@
    case'preserve_burn':if(foe&&foe.st&&foe.st.burn)foe.st.burn=Math.min(8,foe.st.burn+1);else u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
    case'spread_rime':{const n=otherFoe(t);if(n){if(!copyField(t,'rime_lattice',n))addField(n,'rime_lattice','frost',2);applySt(n,{st:[['slow',.3,2]]},u)}break}
    case'element_pierce':u._edNextElementPierce=.22;break;
-   case'mana_on_conduction':addResource(3);break;
+   case'mana_on_conduction':addResource(3);u._edStormScale=Math.min(4,(u._edStormScale||0)+1);break;
    case'chain_focus':u._edChainFocus=Math.min(3,(u._edChainFocus||0)+1);break;
    case'boss_resist_break':if(foe&&foe.boss){foe._edElementVulnerability=Math.min(.35,(foe._edElementVulnerability||0)+.12);foe._edElementVulnerabilityTurns=2;applySt(foe,{st:[['defdn',.12,2]]},u)}break;
-   case'mana_on_echo':addResource(3);break;
+   case'mana_on_echo':addResource(3);queueSkillModifier(u,{type:'shadow',kind:'cooldown',amount:1});break;
    case'preserve_shield':if(u._edFields&&u._edFields.bastion)extendField(u,'bastion',1);addBuff(u,'shield',1);break;
-   case'mana_on_void':addResource(2);break;
+   case'mana_on_void':addResource(2);u._edNextDarkPower=Math.min(.35,(u._edNextDarkPower||0)+.08);break;
    case'void_pierce':u._edNextElementPierce=.18;u._edNextDarkPierce=.18;break;
    case'preserve_aim':u._edAimPreserve=1;addBuff(u,'critup',1);break;
    case'mark_extend':if(foe){extendField(foe,'deadeye_mark',1);extendField(foe,'prey_mark',1)}break;
    case'retarget':{const n=otherFoe(t);if(n)addField(n,'deadeye_mark','shadow',2);break}
    case'focus_on_interrupt':if(foe){u._edInterruptFocusTarget=foe;addBuff(u,'critup',1)}break;
    case'lane_control':u._edLaneControl=1;break;
-   case'pack_resource':addResource(3);break;
+   case'pack_resource':addResource(3);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
    case'alpha_spread':u._edAlphaSpread=1;break;
    case'trail_preserve':if(foe)extendField(foe,'trail_mark',1);break;
    case'slow_extension':u._edSlowExtend=1;break;
    case'preserve_toxin':if(foe&&foe.st&&foe.st.poison)foe.st.poison=Math.min(8,foe.st.poison+2);break;
-   case'antidote_shell':addBuff(u,'shield',1);break;
+   case'antidote_shell':addBuff(u,'shield',1);cleanseOne(u);break;
    case'prey_chain':{const n=otherFoe(t);if(n){addField(n,'prey_mark','shadow',2);applySt(n,{st:[['defdn',.2,2]]},u)}break}
    case'steady_pursuit':addBuff(u,'evade',1);addBuff(u,'critup',1);if(foe)extendField(foe,'prey_mark',1);break;
    case'last_trace':if(foe){extendField(foe,'prey_mark',1);extendField(foe,'deadeye_mark',1)}break;
    case'assassin_focus':if(foe){u._edAssassinTarget=foe;u._edAssassinFocus=Math.min(3,(u._edAssassinFocus||0)+1)}break;
    case'shadow_extend':if(foe)extendField(foe,'umbra_trace',1);addBuff(u,'evade',1);break;
    case'shadow_echo':u._edShadowEchoStacks=(u._edShadowEchoStacks||0)+1;if(u._edShadowEchoStacks>=3){u._edShadowEchoStacks=0;u._edEchoNext=1}break;
-   case'poison_reclaim':addResource(3);break;
+   case'poison_reclaim':addResource(3);u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.025));break;
    case'wrist_crit':if(foe)u._edWristCritTarget=foe;break;
    case'echo_cooldown':queueSkillModifier(u,{type:'shadow',kind:'cooldown',amount:1,from:ctx.skill&&ctx.skill.id});break;
    case'phantom_preserve':u._edEchoNext=1;u._edEchoCharges=Math.min(3,(u._edEchoCharges||0)+1);break;
-   case'faith_mana':addResource(3);break;
+   case'faith_mana':addResource(3);u._edNextHolyPower=Math.min(.35,(u._edNextHolyPower||0)+.12);break;
    case'sin_extend':if(foe)extendField(foe,'sin_brand',1);break;
    case'judgment_cleanse':cleanseOne(weakest());break;
    case'deny_crit':if(foe){foe._edCritDenied=1;applySt(foe,{st:[['atkdn',.2,2]]},u)}break;
-   case'fate_resource':addResource(3);break;
+   case'fate_resource':addResource(3);addBuff(u,'shield',1);break;
    case'overflow_cleanse':cleanseOne(ally);addBuff(ally,'shield',1);break;
    case'linked_regen':if(u._edLifeNetwork>0)for(const x of friends())if(x._edLifeNetwork>0)x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.025));break;
    case'transfer_life_thread':{const n=friends().find(x=>x!==t);if(n){n._edLifeNetwork=Math.max(n._edLifeNetwork||0,2);if(u._edLifeNetwork)u._edLifeNetwork=Math.max(1,u._edLifeNetwork-1)}break}
-   case'cleanse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));break}
+   case'cleanse_heal':{const n=weakest();cleanseOne(n);n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.025));break}
    case'intervene_resource':addResource(Math.max(2,Math.round((ctx.amount||8)*.08)));break;
    case'aegis_refresh':if(ally){const turns=ally.st&&ally.st.shield||0;addBuff(ally,'shield',Math.max(2,turns+1))}break;
    case'ring_heal':if(ctx.target)for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.035));break;
    case'pain_to_heal':u._edPainHealBonus=Math.min(.5,(u._edPainHealBonus||0)+.15);break;
-   case'martyr_self_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.04));break;
+   case'martyr_self_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.04));addResource(2);break;
    case'redemption_guard':for(const x of friends())addBuff(x,'defup',1);break;
    case'dragon_pierce':u._edNextSpearPierce=.25;break;
-   case'ash_shield':addBuff(u,'shield',1);break;
-   case'steadfast_resource':addResource(3);break;
-   case'rear_guard_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.035));break;
+   case'ash_shield':addBuff(u,'shield',1);addBuff(u,'defup',1);break;
+   case'steadfast_resource':addResource(3);addBuff(u,'defup',1);break;
+   case'rear_guard_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.035));addBuff(u,'defup',1);break;
    case'healing_cut':if(foe)foe._edHealBlocked=2;break;
    case'pin_crit':if(foe)u._edPinCritTarget=foe;break;
    case'pin_spread':{const n=otherFoe(t);if(n&&!copyField(t,'impaler_pin',n))addField(n,'impaler_pin','steel',2);break}
@@ -924,33 +924,33 @@
    case'formation_bonus':u._edFormationBonus=1;break;
    case'rear_mark':{const n=enemies().filter(x=>x!==t).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(n)addField(n,'prey_mark','shadow',2);break}
    case'root_extend':if(foe)extendField(foe,'druid_root',1);break;
-   case'earth_regen':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.035));break;
+   case'earth_regen':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.035));addResource(2);break;
    case'deep_root':if(foe&&!foe.boss){foe._edAttackLock=1;applySt(foe,{st:[['slow',.25,1]]},u)}break;
-   case'storm_mana':addResource(3);break;
-   case'bloom_resource':addResource(2);break;
+   case'storm_mana':addResource(3);u._edNextElementPierce=Math.min(.3,(u._edNextElementPierce||0)+.1);break;
+   case'bloom_resource':addResource(2);{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.02))}break;
    case'bloom_cleanse':if(ally&&ally.st)delete ally.st.slow;break;
    case'bloom_transfer':{const n=weakest();if(n&&n!==t)addField(n,'druid_lifebloom','root',3);break}
    case'wild_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.08));break;
-   case'feather_resource':addResource(3);break;
+   case'feather_resource':addResource(3);addBuff(u,'haste',1);break;
    case'thorn_bleed':if(foe)applySt(foe,{st:[['bleed',.25,2]]},u);break;
    case'leaf_heal':for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.02));break;
    case'moon_mana':addResource(3);u._edMoonPhase=(u._edMoonPhase||0)+1;if(u._edMoonPhase>=3){u._edMoonPhase=0;addResource(3);addBuff(u,'critup',1);popup(u,'AY FAZI TAMAMLANDI','#d8d0ff',16)}break;
-   case'eclipse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));break}
+   case'eclipse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));addBuff(n,'shield',1);break}
    case'moon_extend':if(foe)extendField(foe,'druid_moon',1);break;
    case'empty_step':queueSkillModifier(u,{type:'any',kind:'discount',scale:.65});break;
-   case'ki_on_stun':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'ki_on_stun':u._edKi=Math.min(5,(u._edKi||0)+1);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
    case'wind_preserve':if(foe)extendField(foe,'monk_wind',1);break;
    case'whirl_ki':u._edKi=Math.min(5,(u._edKi||0)+Math.max(1,(ctx.targets||[t]).filter(Boolean).length));break;
-   case'breath_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'breath_ki':u._edKi=Math.min(5,(u._edKi||0)+1);addBuff(u,'defup',1);break;
    case'breath_preserve':u._edBreathGuard=1;addBuff(u,'defup',1);break;
-   case'calm_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.04));break;
+   case'calm_heal':u._edNextHealBonus=Math.min(.35,(u._edNextHealBonus||0)+.12);break;
    case'counter_pierce':u._edCounterPierce=.25;break;
-   case'counter_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
-   case'pressure_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'counter_ki':u._edKi=Math.min(5,(u._edKi||0)+1);u._edCounterPierce=.1;break;
+   case'pressure_ki':u._edKi=Math.min(5,(u._edKi||0)+1);if(foe)applySt(foe,{st:[['defdn',.08,1]]},u);break;
    case'blood_pool':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.035)));break;
    case'reaver_power':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.14);break;
    case'keep_blood':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.025)));break;
-   case'blood_armor':addBuff(u,'defup',2);addBuff(u,'shield',1);break;
+   case'blood_armor':addBuff(u,'defup',2);addBuff(u,'shield',1);u._edStoneBody=.12;break;
    case'blood_reserve':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.03)*.15)));break;
    case'blood_cost_reduce':queueSkillModifier(u,{type:'blood',kind:'discount',scale:.6});break;
    case'leech_capacity':u._edBloodCapacity=Math.min(u.maxHp*.5,(u._edBloodCapacity||0)+Math.round(u.maxHp*.08));break;
@@ -960,17 +960,17 @@
    case'grave_damage':u._edNextDarkPower=Math.min(.35,(u._edNextDarkPower||0)+.18);break;
    case'pain_power':u._edPainPower=Math.min(5,(u._edPainPower||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.02)/Math.max(1,u.maxHp)*10)));break;
    case'totem_extend':u._edTotemTurns=Math.min(8,(u._edTotemTurns||0)+1);break;
-   case'totem_shield':addBuff(weakest(),'shield',1);break;
-   case'totem_resource':addResource(3);break;
-   case'ancestor_resource':addResource(3);break;
+   case'totem_shield':for(const x of friends())addBuff(x,'shield',1);break;
+   case'totem_resource':addResource(3);u._edTotemTurns=Math.min(8,(u._edTotemTurns||0)+1);break;
+   case'ancestor_resource':addResource(3);u._edEchoCharges=Math.min(3,(u._edEchoCharges||0)+1);u._edEchoNext=1;break;
    case'drum_mark':u._edDrumMark=1;break;
    case'storm_team_resource':for(const x of friends())x.mp=Math.min(x.maxMp,x.mp+2);break;
-   case'frost_resource':addResource(3);break;
+   case'frost_resource':addResource(3);addBuff(u,'defup',1);break;
    case'snow_shell':for(const x of friends())addBuff(x,'shield',1);break;
    case'earth_power':u._edEarthPower=1;break;
-   case'mountain_resource':addResource(2);break;
+   case'mountain_resource':addResource(2);addBuff(u,'defup',1);break;
    case'cinder_transfer':{const n=otherFoe(t);if(n&&!copyField(t,'shaman_cinder',n))addField(n,'shaman_cinder','fire',2);break}
-   case'ash_guard':addBuff(u,'shield',1);break;
+   case'ash_guard':addBuff(u,'shield',1);addResource(2);break;
    case'steam_heal':for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.04));break;
    case'air_read':u._edPierceNext=Math.min(.35,(u._edPierceNext||0)+.16);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06);break;
    case'free_guard':queueSkillModifier(u,{type:'defensive',kind:'discount',scale:.5});break;
@@ -989,7 +989,7 @@
    case'fuse_refund':{const paid=Math.max(0,ctx.skill&&ctx.skill.cost||0);u.mp=Math.min(u.maxMp,u.mp+Math.max(1,Math.floor(paid*.25)));break}
    case'oath_cooldown':if(!reduceCooldownByOne(u))u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
    case'leech_cooldown':if(!reduceCooldownByOne(u,s=>ctx.skill&&s.id===ctx.skill.id))reduceCooldownByOne(u);break;
-   case'perfect_timing':addBuff(u,'evade',1);break;
+   case'perfect_timing':addBuff(u,'evade',2);addBuff(u,'critup',1);break;
    case'rhythm_stack':u._edRhythmStacks=(u._edRhythmStacks||0)+1;if(u._edRhythmStacks>=2){u._edRhythmStacks=0;u._edRhythmCharge=1}break;
    case'form_extend':if(u._edForm&&u._edFormTurns>0&&ctx.skill&&ctx.skill._eldoria&&ctx.skill._eldoria.branch!==u._edFormBranch)u._edFormTurns=Math.min(5,u._edFormTurns+1);break;
    case'execution_surge':if(!reduceCooldownByOne(u))u._edNextPower=Math.min(.35,(u._edNextPower||0)+.1);break;
@@ -1020,13 +1020,13 @@
    case'shadow_discount':u._edShadowDiscount=4;break;
    case'silent_setup':u._edSilentSetup=1;break;
    case'spirit_rebuke':for(const x of (G.bt.foes||[]).filter(q=>q.alive))applySt(x,{st:[['atkdn',.24,2]]},u);break;
-   case'spirit_ward':addBuff(u,'shield',1);break;
+   case'spirit_ward':addBuff(u,'shield',2);break;
    case'static_armor':addBuff(u,'defup',2);addBuff(u,'shield',1);break;
    case'stone_body':u._edStoneBody=Math.max(u._edStoneBody||0,.25);break;
    case'storm_discount':u._edStormDiscount=Math.min(6,(u._edStormDiscount||0)+2);break;
-   case'third_breath':addBuff(u,'evade',1);break;
+   case'third_breath':addBuff(u,'evade',1);addBuff(u,'haste',1);break;
    case'trap_vulnerability':if(foe)foe._edTrapVulnerable=2;break;
-   case'void_evasion':addBuff(u,'evade',1);break;
+   case'void_evasion':addBuff(u,'evade',1);addBuff(u,'defup',1);break;
    case'volatile_glass':u._edVolatileGlass=1;break;
    case'wind_accelerate':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.12);addBuff(u,'haste',1);break;
   }
@@ -1314,6 +1314,7 @@
   if(target._edHealBlocked>0){value*=.5;target._edHealBlocked--}
   if(target._edShieldHealOwner&&target._edShieldHealBonus){value*=1+target._edShieldHealBonus;target._edShieldHealOwner=null;target._edShieldHealBonus=0}
   if(ED_ACTOR&&ED_ACTOR.isP&&ED_ACTOR._edPainHealBonus){value*=1+ED_ACTOR._edPainHealBonus;ED_ACTOR._edPainHealBonus=0}
+  if(ED_ACTOR&&ED_ACTOR.isP&&ED_ACTOR._edNextHealBonus){value*=1+ED_ACTOR._edNextHealBonus;ED_ACTOR._edNextHealBonus=0}
   if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}
   const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassiveOnce(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassiveOnce(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassiveOnce(ED_ACTOR,'on_low_health_heal',{target});if(target._edForesight)triggerPassiveOnce(ED_ACTOR,'on_foresight_heal',{target})}return result};
  const oldDoSpec=doSpec;
