@@ -81,7 +81,7 @@
     wn('prot_stone','pas','Taş Gibi',20,5,3,'Her kademe azami canı %3 artırır.',{hpP:.03},null,290,430,['prot_guard'],'hp'),
     wn('prot_guard','pas','Kırılmaz İrade',22,5,3,'Her kademe savunmayı %3 artırır.',{defP:.03},null,760,430,['prot_master'],'df'),
     wn('prot_master','pas','Geri Adım Yok',26,9,3,'Her kademe sersemletme ve yavaşlatma uygulama şansını %4 artırır.',{stCh:.04},null,350,555,['prot_veteran'],'st'),
-    wn('prot_veteran','pas','Eski Muhafız',32,9,2,'Her kademe bosslardan alınan hasarı azaltan savunma katkısı sağlar.',{boss:-.025},null,680,555,[],'bo')
+    wn('prot_veteran','pas','Eski Muhafız',32,9,2,'Her kademe azami canı %2,5 artırır.',{hpP:.025},null,680,555,[],'bo')
   ]);
 
   const tactics=branch('tactics',WNAME.tactics,WCOL.tactics,WDESC.tactics,[
@@ -103,6 +103,7 @@
   const keep=(T9.warrior||[]).filter(b=>!['arm','fury','prot'].includes(b.k));
   for(const id of Object.keys(CTALN))if(CTALN[id]&&CTALN[id].cls==='warrior'&&['arm','fury','prot'].includes(CTALN[id].b))delete CTALN[id];
   T9.warrior=[arm,fury,prot,tactics].concat(keep);
+  for(const b of [arm,fury,prot,tactics])for(const n of b.nodes)CTALN[n.id]=n;
   for(const b of keep)for(const n of b.nodes){n.cls='warrior';n.b=b.k;CTALN[n.id]=n}
 
   /* Eski dal puanları otomatik iade edilir; önceden öğrenilmiş temel yetenekler ücretsiz kalır. */
