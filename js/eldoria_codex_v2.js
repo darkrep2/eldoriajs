@@ -567,6 +567,8 @@
  function fieldFamilyFor(field){for(const cls of CLASSES)for(const b of ELDORIA_SKILL_CATALOG[cls].branches)if(b.field===field)return b.family;return'phys'}
  async function runSpecial(u,spec,targets){
   const ed=spec._eldoria,x=ed.extra||{},foes=targets.filter(t=>t&&t.side!==u.side&&t.alive),friends=targets.filter(t=>t&&t.side===u.side&&t.alive),allFriends=(G.bt.heroes||[]).filter(t=>t.alive);
+  const watchedFoes=(G.bt.foes||[]).filter(t=>t.alive).map(t=>({t,charging:!!t.charging,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{}),hp:t.hp}));
+  const watchedAllies=allFriends.map(t=>({t,st:Object.assign({},t.st||{}),hp:t.hp,foresight:!!t._edForesight}));
   const addAll=(buff,dur)=>{for(const t of allFriends)addBuff(t,buff,dur)};
   const hit=async(t,m=1)=>{if(t&&t.alive)await dealRaw(t,Math.max(1,Math.round(u.atk*m)),'#d7c9a6','Ustalık')};
   switch(x.op){
@@ -687,50 +689,36 @@
    case'shaman_ash_sprinkle':for(const t of allFriends)addBuff(t,'defup',2);break;
    case'shaman_fire_circle':for(const t of allFriends)for(const k of ['freeze','slow'])delete t.st[k];break;
   }
-  const opEvents={
-   warrior_siege:['on_multi_fracture','on_front_hit','on_defence_strip'],warrior_last_breath:['on_failed_execute'],
-   warrior_interpose:['on_team_support','on_intervene'],warrior_iron_gate:['on_team_support','on_cover_block'],
-   warrior_feint:['on_duel_attacked'],warrior_duel_claim:['on_duel_attacked'],warrior_charge_order:['on_team_support'],
-   warrior_second_line:['on_team_support'],warrior_break_cast:['on_interrupt'],warrior_execution_window:['on_execute_window'],
-   mage_ash_screen:['on_buff_strip'],mage_rune_shift:['on_rune_burst'],mage_zero_point:['on_shatter','on_freeze_shatter'],
-   mage_thunderwell:['on_lightning_chain'],mage_phoenix_ash:['on_team_support'],mage_rewind:['on_rewind'],
-   mage_broken_clock:['on_interrupt'],mage_rune_gate:['on_rune_burst'],
-   ranger_false_trail:['on_trap_escape','on_trap_interrupt'],ranger_companion_guard:['on_companion_guard','on_team_support'],
-   ranger_pack_tactics:['on_pack_focus'],ranger_cut_route:['on_interrupt'],ranger_antidote_trap:['on_cleanse'],
-   ranger_venom_weave:['on_toxin_spread'],ranger_wounded_scent:['on_low_target_mark'],ranger_migration_mark:['on_mark_buff'],
-   rogue_read_pulse:['on_interrupt'],rogue_single_breath:['on_phantom_hit'],rogue_extinguish_light:['on_buff_strip','on_defence_strip'],
-   rogue_mirror_swap:['on_redirect'],rogue_acid_solution:['on_defence_strip'],rogue_alchemy_trap:['on_dual_debuff'],
-   rogue_wrist_cut:['on_mechanism_break','on_interrupt'],rogue_perfect_reply:['on_counter_success'],
-   cleric_confession:['on_buff_strip'],cleric_fate_knot:['on_team_support'],cleric_overheal_weave:['on_overheal'],
-   cleric_intervene:['on_intervene','on_team_support'],cleric_life_network:['on_team_support'],cleric_take_wounds:['on_cleanse'],
-   cleric_last_appeal:['on_redemption'],cleric_foresight:['on_omen_burst'],cleric_spirit_unbind:['on_cleanse'],
-   cleric_final_exile:['on_interrupt'],cleric_fortress_prayer:['on_team_support'],cleric_vow:['on_team_support'],
-   cleric_last_devotion:['on_redemption'],
-   lancer_grounding_strike:['on_interrupt'],lancer_hold_passage:['on_cover_block','on_team_support'],
-   lancer_arc_return:['on_lightning_chain'],lancer_storm_breach:['on_defence_strip'],lancer_gallop:['on_gallop'],
-   lancer_cavalry_ring:['on_team_support'],lancer_flank_pierce:['on_front_hit'],lancer_break_formation:['on_multi_fracture'],
-   lancer_wound_angle:['on_defence_strip'],lancer_bloodline:['on_line_entry'],
-   druid_underground_vine:['on_root_trigger','on_repeat_root'],druid_wind_shift:['on_field_switch'],
-   druid_nourish_rain:['on_team_support','on_overheal'],druid_grove_life:['on_team_support'],
-   druid_claw_form:['on_form_switch'],druid_feather_form:['on_form_switch','on_air_prepare'],druid_primal_aspect:['on_form_switch'],
-   druid_poison_bloom:['on_poison_bloom','on_toxin_spread'],druid_dark_moon:['on_moon_echo'],druid_eclipse:['on_moon_echo'],
-   druid_leaf_armor:['on_leaf_block'],druid_forest_snare:['on_trap_interrupt'],
-   monk_inner_calm:['on_cleanse'],monk_quake_wave:['on_stagger_combo'],monk_void_step:['on_hold_breath_hit'],
-   monk_hold_breath:['on_hold_breath_hit'],monk_perfect_flow:['on_whirl_hit'],monk_redirect:['on_redirect'],
-   monk_catch_miss:['on_counter_success'],monk_nerve_cut:['on_pressure_strip'],monk_silent_nerve:['on_pressure_strip'],
-   blood_reaver_hook:['on_lifesteal'],blood_last_drop:['on_oath_rescue'],blood_vein_shield:['on_hp_cost'],
-   blood_pain_share:['on_pain_share','on_team_support'],blood_hunger_tongue:['on_lifesteal'],
-   blood_sated_heart:['on_leech_kill'],blood_rune_inscribe:['on_hp_cost','on_rune_burst'],
-   blood_vein_network:['on_rune_burst'],blood_cold_grave:['on_regen_strip'],
-   blood_dead_debt:['on_leech_kill'],blood_oath:['on_hp_cost','on_team_support'],
-   shaman_totem_link:['on_team_support'],shaman_ancient_pillar:['on_team_support'],
-   shaman_spirit_gate:['on_cleanse'],shaman_lineage_chain:['on_team_support'],
-   shaman_storm_drum:['on_storm_combo'],shaman_thunder_ritual:['on_lightning_chain'],
-   shaman_frost_breath:['on_cleanse'],shaman_silent_snow:['on_freeze_shatter'],
-   shaman_earth_cover:['on_cover_block','on_team_support'],shaman_mountain_awake:['on_earth_stun'],
-   shaman_ash_sprinkle:['on_team_support'],shaman_fire_circle:['on_team_support']
-  };
-  for(const ev of opEvents[x.op]||[])triggerPassives(u,ev,{target:foes[0]||friends[0],targets,skill:spec,op:x.op});
+  const changes=watchedFoes.map(b=>({b,t:b.t,interrupted:b.charging&&!b.t.charging,removedBuffs:['atkup','defup','regen','haste','shield','evade'].filter(k=>b.st[k]&&!b.t.st[k]),removedDefence:['defup','shield'].filter(k=>b.st[k]&&!b.t.st[k]),removedRegen:!!b.st.regen&&!b.t.st.regen,shattered:!!b.st.freeze&&!b.t.st.freeze,newStun:!b.st.stun&&!!b.t.st.stun,newPoison:!b.st.poison&&!!b.t.st.poison,newDefdn:!b.st.defdn&&!!b.t.st.defdn,dualDebuff:Object.keys(b.t.st||{}).filter(k=>BADST.includes(k)&&b.t.st[k]).length>=2&&Object.keys(b.st||{}).filter(k=>BADST.includes(k)&&b.st[k]).length<2}));
+  const interrupted=changes.filter(x=>x.interrupted),buffStripped=changes.filter(x=>x.removedBuffs.length),defenceStripped=changes.filter(x=>x.removedDefence.length),regenStripped=changes.filter(x=>x.removedRegen),shattered=changes.filter(x=>x.shattered),newlyStunned=changes.filter(x=>x.newStun),newlyPoisoned=changes.filter(x=>x.newPoison),multiFractured=changes.filter(x=>x.newDefdn||x.removedDefence.length);
+  const event=(key,ctx={})=>triggerPassives(u,key,Object.assign({target:ctx.target||foes[0]||friends[0]||u,targets,skill:spec,op:x.op},ctx));
+  if(interrupted.length){event('on_interrupt',{target:interrupted[0].t});if(['rogue_mechanism_break','rogue_wrist_cut'].includes(x.op))event('on_mechanism_break',{target:interrupted[0].t});if(x.op==='druid_forest_snare')event('on_trap_interrupt',{target:interrupted[0].t})}
+  if(buffStripped.length)event('on_buff_strip',{target:buffStripped[0].t,targets:buffStripped.map(x=>x.t)});
+  if(defenceStripped.length)event('on_defence_strip',{target:defenceStripped[0].t,targets:defenceStripped.map(x=>x.t)});
+  if(regenStripped.length)event('on_regen_strip',{target:regenStripped[0].t});
+  if(shattered.length){event('on_shatter',{target:shattered[0].t});event('on_freeze_shatter',{target:shattered[0].t})}
+  if(newlyStunned.length)event('on_stun_apply',{target:newlyStunned[0].t});
+  if(changes.some(x=>x.dualDebuff))event('on_dual_debuff',{target:changes.find(x=>x.dualDebuff).t});
+  if(['warrior_siege','lancer_break_formation'].includes(x.op)){
+   if(multiFractured.length>=2)event('on_multi_fracture',{targets:multiFractured.map(x=>x.t),target:multiFractured[0].t});
+   if(foes[0])event('on_front_hit',{target:foes[0]});
+  }
+  if(x.op==='lancer_flank_pierce'&&foes[0])event('on_front_hit',{target:foes[0]});
+  if(x.op==='lancer_gallop')event('on_gallop');
+  if(x.op==='druid_underground_vine'&&newlyStunned.length)event('on_root_trigger',{target:newlyStunned[0].t});
+  if(x.op==='druid_forest_snare'&&interrupted.length)event('on_trap_interrupt',{target:interrupted[0].t});
+  if(['ranger_venom_weave','druid_poison_bloom'].includes(x.op)&&newlyPoisoned.length>=2){event('on_toxin_spread',{targets:newlyPoisoned.map(x=>x.t),target:newlyPoisoned[0].t});if(x.op==='druid_poison_bloom')event('on_poison_bloom',{target:newlyPoisoned[0].t})}
+  if(x.op==='ranger_wounded_scent'){const marked=(G.bt.foes||[]).filter(t=>t.alive&&t._edHunted&&t.hp/t.maxHp<.55);if(marked.length)event('on_low_target_mark',{target:marked[0]})}
+  if(['druid_claw_form','druid_feather_form'].includes(x.op))event('on_form_switch');
+  if(['monk_nerve_cut','monk_silent_nerve','monk_stone_palm'].includes(x.op)&&buffStripped.length)event('on_pressure_strip',{target:buffStripped[0].t});
+  if(x.op==='cleric_take_wounds'&&watchedAllies.some(b=>Object.keys(b.st).some(k=>BADST.includes(k)&&b.st[k]&&!b.t.st[k])))event('on_cleanse',{target:friends[0]||u});
+  if(['monk_inner_calm','shaman_spirit_gate','shaman_frost_breath'].includes(x.op)){
+   const cleaned=watchedAllies.filter(b=>Object.keys(b.st).some(k=>BADST.includes(k)&&b.st[k]&&!b.t.st[k]));
+   if(cleaned.length){event('on_cleanse',{target:cleaned[0].t});if(x.op==='shaman_spirit_gate')event('on_spirit_cleanse',{target:cleaned[0].t});if(x.op==='shaman_frost_breath')event('on_frost_cleanse',{target:cleaned[0].t})}
+  }
+  if(x.op==='mage_rewind'&&u.hp>(watchedAllies.find(b=>b.t===u)?.hp||u.hp))event('on_rewind');
+  if(['warrior_iron_gate','warrior_charge_order','warrior_second_line','cleric_fate_knot','cleric_overheal_weave','cleric_intervene','cleric_life_network','cleric_foresight','cleric_fortress_prayer','cleric_vow','lancer_hold_passage','lancer_cavalry_ring','druid_nourish_rain','druid_grove_life','shaman_totem_link','shaman_ancient_pillar','shaman_lineage_chain','shaman_earth_cover','shaman_ash_sprinkle','shaman_fire_circle'].includes(x.op))event('on_team_support',{target:friends[0]||allFriends[0]||u});
+  if(['ranger_companion_guard','blood_pain_share','cleric_intervene','warrior_interpose','lancer_hold_passage'].includes(x.op))event('on_protection_set',{target:friends[0]||allFriends[0]||u});
  }
  function triggerTextPassive(trigger){return trigger.replace(/^on_/,'').replaceAll('_',' ')}
  function passiveNodes(u){
