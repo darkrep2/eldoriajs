@@ -64,7 +64,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   ],[
    P('Cellat Sezgisi','Canı azalan hedefleri ilk işaretlediğinde kritik şansın artar.','on_low_target_mark','execution_crit'),
    P('Hüküm Erteleme','İnfaz eşiğinin altındaki hedef ölmezse işaret bir tur daha kalır.','on_failed_execute','sentence_extend'),
-   P('Temiz Son','İnfazla öldürdüğün hedefin üzerindeki bekleme süresi olan bir yeteneğin süresi kısalır.','on_execute_kill','cooldown_reduction')
+   P('Temiz Son','İnfazla bir düşmanı öldürdüğünde sınıfının en uzun bekleyen yeteneğinin süresi 1 tur kısalır. Beklemede yetenek yoksa sonraki vuruşun güç kazanır.','on_execute_kill','execution_surge')
   ])
  ]},
  mage:{name:'Büyücü',icon:'✧',color:'#9b8be8',desc:'Elementleri, rünleri ve zaman akışını birbirine bağlayan arkan ustası.',branches:[
@@ -84,7 +84,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Kristal Kırımı','Kırağı katmanlarını tek hedefte kırar; donmuş hedef sersemler ve katman sayısı kadar ek darbe alır.','one','ice',1.35,19,'finisher',{consume:'rime_lattice',finisher:'shatter',st:[['stun',.28,1]]}),
    A('Sıfır Noktası','Bütün düşmanların kırağısını tek anda dondurur; kırılan kristaller sonraki şimşek büyüsüne iletken olur.','all','ice',.8,30,'special',{op:'mage_zero_point',st:[['freeze',.18,1]]})
   ],[
-   P('Buz Geometriği','Kırağı katmanı olan hedefe vurduğunda büyü bekleme süren biraz azalır.','on_rime_hit','cooldown_reduction'),
+   P('Buz Geometriği','Kırağı veya yavaşlama altındaki hedefe vurduğunda beklemedeki bir buz yeteneğinin süresi 1 tur kısalır. Bütün buz yeteneklerin hazırsa 3 mana kazanırsın.','on_rime_hit','crystal_geometry'),
    P('Kristal Hafızası','Bir kristal kırıldığında kırılan parçaların biri başka hedefe kırağı taşır.','on_shatter','spread_rime'),
    P('Soğuk Hesap','Buz kalkanın kırılırsa bir sonraki element büyünün direncini kısmen deler.','on_ice_shell_break','element_pierce')
   ]),
