@@ -839,3 +839,6 @@
  #ui #pSkills .ed-branch-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
  #ui #pSkills .ed-warrior-viewport{min-height:220px}
 }
+
+/* Small spacing correction: branch titlebar clears the passive seal row. */
+#ui #pSkills .ed-branch-heading{height:42px!important}
