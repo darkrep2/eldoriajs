@@ -156,18 +156,18 @@
  function applyWarriorChoice(skill,choice){
   const addStatus=(key,chance,duration)=>{skill.st=skill.st||[];const old=skill.st.find(x=>x[0]===key);if(old){old[1]=Math.min(.95,old[1]+chance);old[2]+=duration}else skill.st.push([key,chance,duration])};
   switch(choice){
-   case'force':if(skill.pow)skill.pow=+(skill.pow*1.08).toFixed(3);else if(skill.heal)skill.heal=+(skill.heal*1.08).toFixed(3);else skill.cost=Math.max(1,skill.cost-2);break;
-   case'pierce':skill.pierce=Math.min(.85,(skill.pierce||0)+.05);break;
-   case'control':if(skill.st&&skill.st.length)skill.st.forEach(x=>x[1]=Math.min(.95,x[1]+.055));else if(skill.pow)addStatus('defdn',.22,1);else skill.cost=Math.max(1,skill.cost-2);break;
-   case'bleed':if(skill.st&&skill.st.some(x=>x[0]==='bleed')){const x=skill.st.find(x=>x[0]==='bleed');x[1]=Math.min(.95,x[1]+.06);x[2]+=1}else if(skill.pow)addStatus('bleed',.28,2);else skill.cost=Math.max(1,skill.cost-2);break;
-   case'rage':if(skill._eldoria&&skill._eldoria.extra&&Number.isFinite(skill._eldoria.extra.amount))skill._eldoria.extra.amount+=2;else skill.cost=Math.max(1,skill.cost-2);break;
-   case'duration':if(skill.st)skill.st.forEach(x=>x[2]+=1);if(skill.buff)skill.buff.forEach(x=>x[1]+=1);if(!skill.st?.length&&!skill.buff?.length)skill.cost=Math.max(1,skill.cost-2);break;
-   case'shield':skill.buff=skill.buff||[];{const sh=skill.buff.find(x=>x[0]==='shield');if(sh)sh[1]+=1;else skill.buff.push(['shield',2]);}break;
-   case'efficiency':case'tempo':skill.cost=Math.max(1,skill.cost-2);break;
+   case'force':if(skill.pow)skill.pow=+(skill.pow*1.04).toFixed(3);else if(skill.heal)skill.heal=+(skill.heal*1.04).toFixed(3);else if(skill.buff)skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+1));else skill.cost=Math.max(1,skill.cost-1);break;
+   case'pierce':skill.pierce=Math.min(.78,(skill.pierce||0)+.03);break;
+   case'control':if(skill.st&&skill.st.length)skill.st.forEach(x=>x[1]=Math.min(.95,x[1]+.04));else if(skill.pow)addStatus('defdn',.18,1);else skill.cost=Math.max(1,skill.cost-1);break;
+   case'bleed':if(skill.st&&skill.st.some(x=>x[0]==='bleed')){const x=skill.st.find(x=>x[0]==='bleed');x[1]=Math.min(.95,x[1]+.04);x[2]=Math.min(5,x[2]+1)}else if(skill.pow)addStatus('bleed',.22,2);else skill.cost=Math.max(1,skill.cost-1);break;
+   case'rage':if(skill._eldoria&&skill._eldoria.extra&&Number.isFinite(skill._eldoria.extra.amount))skill._eldoria.extra.amount+=2;else skill.cost=Math.max(1,skill.cost-1);break;
+   case'duration':if(skill.st)skill.st.forEach(x=>x[2]=Math.min(6,x[2]+1));if(skill.buff)skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+1));if(!skill.st?.length&&!skill.buff?.length)skill.cost=Math.max(1,skill.cost-1);break;
+   case'shield':skill.buff=skill.buff||[];{const sh=skill.buff.find(x=>x[0]==='shield');if(sh)sh[1]=Math.min(6,sh[1]+1);else skill.buff.push(['shield',2]);}break;
+   case'efficiency':case'tempo':skill.cost=Math.max(1,skill.cost-1);break;
    case'precision':skill.critB=(skill.critB||0)+5;break;
-   case'command':skill.buff=skill.buff||[];skill.buff.forEach(x=>x[1]+=1);if(!skill.buff.some(x=>x[0]==='shield'))skill.buff.push(['shield',1]);break;
+   case'command':skill.buff=skill.buff||[];skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+1));if(!skill.buff.some(x=>x[0]==='shield'))skill.buff.push(['shield',1]);break;
    case'rally':skill.buff=skill.buff||[];{const at=skill.buff.find(x=>x[0]==='atkup');if(at)at[1]+=1;else skill.buff.push(['atkup',1]);}break;
-   case'execution':skill.exec=Math.min(.65,(skill.exec||.12)+.04);break;
+   case'execution':skill.exec=Math.min(.62,(skill.exec||.12)+.03);break;
   }
   return skill;
  }
@@ -175,12 +175,12 @@
   const skill=Object.assign({},base,{st:clone(base.st||[]),buff:clone(base.buff||[]),_eldoria:clone(base._eldoria||{})});
   const rank=Math.max(1,Math.min(10,Math.floor((p.sk&&p.sk[base.id])||1)));
   skill.rank=rank;
-  const multiplier=1+.055*(rank-1);
+  const multiplier=1+.045*(rank-1);
   if(skill.pow)skill.pow=+(skill.pow*multiplier).toFixed(3);
   if(skill.heal)skill.heal=+(skill.heal*multiplier).toFixed(3);
   if(skill.revive)skill.revive=Math.min(1,skill.revive*multiplier);
-  if(skill.st)skill.st.forEach(x=>{x[1]=Math.min(.95,x[1]+.018*(rank-1));if(rank>=6)x[2]+=1});
-  if(skill.buff)skill.buff.forEach(x=>x[1]+=Math.floor((rank-1)/3));
+  if(skill.st)skill.st.forEach(x=>{x[1]=Math.min(.95,x[1]+.015*(rank-1));if(rank>=6)x[2]=Math.min(6,x[2]+1)});
+  if(skill.buff)skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+Math.floor((rank-1)/3)));
   const state=p.skm&&p.skm[base.id],steps=state&&state.steps||{};
   Object.keys(steps).map(Number).sort((a,b)=>a-b).forEach(r=>applyWarriorChoice(skill,steps[r]));
   return skill;
