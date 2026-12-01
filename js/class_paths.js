@@ -465,9 +465,49 @@
   if(key==='cpRune'||key==='wrRune')return ICON_EL[(obj&&obj.el)||'fire']||'S_Magic01';
   return (STATUS_META[key]||[])[1]||'S_Magic01';
  }
+ function fieldStatusInfo(u,key,field){
+  const labels={
+   fracture:'Zırh çatlağı',rage_brand:'Kızıl öfke izi',bastion:'Siper mührü',duel_mark:'Düello mührü',war_banner:'Savaş sancağı',sentence_mark:'Hüküm damgası',
+   ember_brand:'Köz mührü',rime_lattice:'Kırağı örgüsü',static_circuit:'Statik çentik',arcane_rune:'Arkan rünü',time_echo:'Zaman yankısı',void_brand:'Hiçlik izi',
+   deadeye_mark:'Avcı nişanı',hunter_snare:'Av kapanı',pack_mark:'Sürü işareti',trail_mark:'İz sürüşü',toxin_batch:'Toksin karışımı',prey_mark:'Av damgası',
+   assassin_open:'Suikast açığı',umbra_trace:'Gölge izi',rogue_toxin:'Simya dozu',rogue_rhythm:'Bıçak ritmi',rogue_sabotage:'Gecikmeli fitil',phantom_echo:'Hayalet yankısı',
+   sin_brand:'Günah mührü',oracle_omen:'Kötü alamet',life_thread:'Yaşam ipi',exorcist_seal:'Ruh mührü',templar_aegis:'Aegis halkası',martyr_vow:'Adanmışlık yemini',
+   dragon_brand:'Ejder damgası',spear_line:'Mızrak hattı',impaler_pin:'Kazık izi',lance_static:'Statik uç',cavalry_mark:'Hücum izi',line_fracture:'Saf çatlağı',
+   druid_root:'Kök izi',druid_tempest:'Fırtına tohumu',druid_lifebloom:'Yaşam filizi',druid_form:'Yaban biçimi',druid_thorn:'Diken tacı',druid_moon:'Ay damgası',
+   monk_flow:'Akış yükü',monk_stagger:'Denge kırığı',monk_wind:'Rüzgâr izi',monk_breath:'Nefes döngüsü',monk_counter:'Karşılık yükü',monk_pressure:'Basınç noktası',
+   blood_wound:'Kan yarası',blood_guard:'Kan kalkanı',leech_mark:'Yaşam işareti',blood_rune:'Kan rünü',grave_mark:'Mezar damgası',blood_oath:'Kan yemini',
+   shaman_totem:'Totem izi',ancestor_echo:'Ata yankısı',shaman_static:'Gök çentiği',shaman_rime:'Kırağı izi',shaman_earth:'Taş mührü',shaman_cinder:'Köz çanağı'
+  };
+  const catalog=typeof ELDORIA_SKILL_CATALOG!=='undefined'&&ELDORIA_SKILL_CATALOG[u.cls];
+  const branches=catalog&&catalog.branches||[];
+  const owns=x=>(x.extra&&x.extra.mark===key)||(x.kind==='field'&&branches.some(b=>b.skills.includes(x)&&b.field===key));
+  const sourceBranch=branches.find(b=>b.skills.some(owns)),source=sourceBranch&&sourceBranch.skills.find(owns);
+  const consumers=branches.flatMap(b=>b.skills.filter(x=>x.extra&&x.extra.consume===key).map(x=>x.n));
+  const label=labels[key]||key.replace(/_/g,' ');
+  let desc=field.personal?'Kendi üzerinde biriktirdiğin bir yüktür. ':'Hedef üzerinde duran bir izdir. ';
+  if(source)desc+=source.n+(field.personal?' ile kazanılır. ':' ile uygulanır. ');
+  if(consumers.length)desc+=consumers.join(', ')+' yeteneği bu etkiyi tüketir.';
+  else desc+='Uzmanlık mekaniği bu yükü kullanır.';
+  const icons={blood:'S_Fire02',steel:'E_Metal05',ward:'S_Buff03',shadow:'S_Shadow02',spirit:'S_Magic02',fire:'S_Fire01',frost:'S_Ice01',storm:'S_Thunder01',rune:'S_Magic01',root:'S_Earth02',venom:'S_Poison01',wind:'S_Wind01',water:'S_Water01',earth:'S_Earth01',holy:'S_Holy01',drain:'S_Shadow03',echo:'S_Magic02',sacrifice:'S_Fire02'};
+  return{label,desc,icon:icons[field.family]||MODE_ICON[field.family]||'S_Magic01'};
+ }
  function listStatus(u){
   const list=[];
   for(const k in u.st||[])if(u.st[k]>0&&STATUS_META[k])list.push({key:k,icon:iconFor(k),turns:u.st[k],label:STATUS_META[k][0],desc:STATUS_META[k][2]});
+  for(const [key,field] of Object.entries(u._edFields||{})){
+   if(!field||field.turns<=0)continue;
+   const info=fieldStatusInfo(u,key,field),stacks=(field.stacks||1)>1?' ×'+field.stacks:'';
+   list.push({key:'field:'+key,icon:info.icon,turns:field.turns,label:info.label+stacks,desc:info.desc});
+  }
+  if(u._edStance&&u._edStance.turns>0){
+   const names={rebound:'Karşılık duruşu',bulwark:'Siper duruşu',counter_palm:'Açık Avuç duruşu',hold_breath:'Nefes tutuşu',ice_shell:'Buz kabuğu',deadeye:'Nişan duruşu',dragoon_air:'Hava hücumu'};
+   const descs={rebound:'Sana gelen ilk saldırıya karşılık verir.',bulwark:'Siperin sürerken gelen darbeleri karşılamaya hazırlanırsın.',counter_palm:'Fiziksel bir darbeyi karşıladığında karşı saldırı yükü oluşur.',hold_breath:'Gelen ilk darbe bu duruşu bozar.',ice_shell:'Kabuğun kırıldığında yakındaki düşmanları yavaşlatır.',deadeye:'Nişanlı tek hedef saldırılarını güçlendirir.',dragoon_air:'Havadaki hücum hamleni hazırlar.'};
+   list.push({key:'stance:'+u._edStance.name,icon:'S_Buff02',turns:u._edStance.turns,label:names[u._edStance.name]||'Özel duruş',desc:descs[u._edStance.name]||'Uzmanlık duruşu etkin.'});
+  }
+  if(u._edFeint>0)list.push({key:'feint',icon:'S_Sword15',turns:1,label:'Kılıç aralığı',desc:'Sonraki fiziksel vuruşun %20 daha güçlü olur.'});
+  if(u._edExecuteReady)list.push({key:'execute',icon:'S_Dagger03',turns:1,label:'İnfaz penceresi',desc:'Canı %50’nin altındaki hedefe sonraki vuruşun %20 daha güçlü olur.'});
+  if(u._edCounter&&u._edCounter.turns>0)list.push({key:'counter',icon:'S_Sword15',turns:1,label:'Karşılık hazır',desc:'Sana gelen ilk saldırıdan sonra karşı vuruş gerçekleştirirsin.'});
+  if(u._edProtectedBy&&u._edProtectedBy.turns>0)list.push({key:'protected',icon:'S_Buff03',turns:u._edProtectedBy.turns,label:'Koruma bağı',desc:(u._edProtectedBy.guard&&u._edProtectedBy.guard.name||'Bir müttefik')+' gelen hasarın %'+Math.round((u._edProtectedBy.ratio||0)*100)+' kadarını senin yerine üstlenir.'});
   if(u.wrMarkT>0&&u.wrMark>0)list.push({key:'mark',icon:'S_Bow01',turns:u.wrMarkT,label:'İşaret ×'+u.wrMark,desc:'Yük biriktikçe bitiriş saldırısı güçlenir.'});
   if(u.wrExposeT>0)list.push({key:'expose',icon:'S_Dagger03',turns:u.wrExposeT,label:'Savunma açığı',desc:'Sonraki saldırılar bu açığı kullanır.'});
   if(u.wrRune&&u.wrRuneT>0)list.push({key:'wrRune',icon:iconFor('wrRune',u.wrRune),turns:u.wrRuneT,label:(EL[u.wrRune.el]&&EL[u.wrRune.el].n||'Element')+' rünü',desc:'Rün yükleri biriktirilip patlatılabilir.'});
