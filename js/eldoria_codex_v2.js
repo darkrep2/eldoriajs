@@ -835,7 +835,7 @@
       for(const t of foes)combo=await comboReaction(u,t,spec,Object.assign({},field),u,false)||combo;
       delete u._edFields[ed.consume];if(foes[0])triggerPassives(u,'on_rune_consume',{target:foes[0],skill:spec,field});
      }else if(ed.consume==='martyr_vow'){
-      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),stacks=Math.max(1,field.stacks||1),amount=Math.max(1,Math.round(u.maxHp*(.05+.025*stacks)));
+      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),stacks=Math.max(1,field.stacks||1),stored=Math.max(0,u._edBloodPool||0),amount=Math.max(1,Math.round(u.maxHp*(.035+.02*stacks)+stored*(spec.heal||.7)));u._edBloodPool=0;
       for(const ally of allies){for(const k of (BADST||[]))delete ally.st[k];await healUnit(ally,amount);addBuff(ally,'shield',1)}
       delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});combo=true;
      }else if(ed.consume==='blood_oath'){
@@ -844,7 +844,8 @@
       u._edBloodPool=0;delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});combo=true;
      }else if(ed.consume==='blood_guard'){
       const target=u._edBloodSource&&u._edBloodSource.alive?u._edBloodSource:targets.find(t=>t&&t.alive&&t.side!=='p');
-      const reflected=Math.max(1,Math.round(u._edBloodAbsorbed||u._edBloodShield||u.maxHp*.08));
+      const reflected=Math.max(0,Math.round(u._edBloodAbsorbed||0));
+      if(!reflected){toast('Kan kalkanı henüz hasar emmedi.');return combo}
       if(target)await dealRaw(target,reflected,'#c65b70','Kan Karşılığı');
       u._edBloodAbsorbed=0;u._edBloodSource=null;u._edBloodShield=0;delete u._edFields[ed.consume];
       if(target)triggerPassives(u,'on_rune_consume',{target,skill:spec,field});combo=true;
