@@ -478,7 +478,8 @@
    blood_wound:'Kan yarası',blood_guard:'Kan kalkanı',leech_mark:'Yaşam işareti',blood_rune:'Kan rünü',grave_mark:'Mezar damgası',blood_oath:'Kan yemini',
    shaman_totem:'Totem izi',ancestor_echo:'Ata yankısı',shaman_static:'Gök çentiği',shaman_rime:'Kırağı izi',shaman_earth:'Taş mührü',shaman_cinder:'Köz çanağı'
   };
-  const catalog=typeof ELDORIA_SKILL_CATALOG!=='undefined'&&ELDORIA_SKILL_CATALOG[u.cls];
+  const sourceOwner=field.owner||u;
+  const catalog=typeof ELDORIA_SKILL_CATALOG!=='undefined'&&ELDORIA_SKILL_CATALOG[sourceOwner.cls];
   const branches=catalog&&catalog.branches||[];
   const owns=x=>(x.extra&&x.extra.mark===key)||(x.kind==='field'&&branches.some(b=>b.skills.includes(x)&&b.field===key));
   const sourceBranch=branches.find(b=>b.skills.some(owns)),source=sourceBranch&&sourceBranch.skills.find(owns);
@@ -493,12 +494,13 @@
  }
  function listStatus(u){
   const list=[];
-  for(const k in u.st||[])if(u.st[k]>0&&STATUS_META[k])list.push({key:k,icon:iconFor(k),turns:u.st[k],label:STATUS_META[k][0],desc:STATUS_META[k][2]});
+  // Give visible setup marks priority over ordinary status icons.
   for(const [key,field] of Object.entries(u._edFields||{})){
    if(!field||field.turns<=0)continue;
    const info=fieldStatusInfo(u,key,field),stacks=(field.stacks||1)>1?' ×'+field.stacks:'';
    list.push({key:'field:'+key,icon:info.icon,turns:field.turns,label:info.label+stacks,desc:info.desc});
   }
+  for(const k in u.st||[])if(u.st[k]>0&&STATUS_META[k])list.push({key:k,icon:iconFor(k),turns:u.st[k],label:STATUS_META[k][0],desc:STATUS_META[k][2]});
   if(u._edStance&&u._edStance.turns>0){
    const names={rebound:'Karşılık duruşu',bulwark:'Siper duruşu',counter_palm:'Açık Avuç duruşu',hold_breath:'Nefes tutuşu',ice_shell:'Buz kabuğu',deadeye:'Nişan duruşu',dragoon_air:'Hava hücumu'};
    const descs={rebound:'Sana gelen ilk saldırıya karşılık verir.',bulwark:'Siperin sürerken gelen darbeleri karşılamaya hazırlanırsın.',counter_palm:'Fiziksel bir darbeyi karşıladığında karşı saldırı yükü oluşur.',hold_breath:'Gelen ilk darbe bu duruşu bozar.',ice_shell:'Kabuğun kırıldığında yakındaki düşmanları yavaşlatır.',deadeye:'Nişanlı tek hedef saldırılarını güçlendirir.',dragoon_air:'Havadaki hücum hamleni hazırlar.'};
