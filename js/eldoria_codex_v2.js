@@ -560,7 +560,8 @@
   const addAll=(buff,dur)=>{for(const t of allFriends)addBuff(t,buff,dur)};
   const hit=async(t,m=1)=>{if(t&&t.alive)await dealRaw(t,Math.max(1,Math.round(u.atk*m)),'#d7c9a6','Ustalık')};
   switch(x.op){
-   case'warrior_siege':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){delete t.st.defup;applySt(t,{st:[['defdn',.35,2]]},u)}break;
+   case'warrior_challenge':applySt(u,{st:[['taunt',1,2]]},u);break;
+    case'warrior_siege':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){delete t.st.defup;applySt(t,{st:[['defdn',.35,2]]},u)}break;
    case'warrior_last_breath':if(u.hp<u.maxHp*.3){await healUnit(u,Math.round(u.maxHp*.18));u._edLastStand=1}else{addBuff(u,'defup',2);u._edLastStand=1}break;
    case'warrior_interpose':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.45};break;
    case'warrior_iron_gate':addAll('shield',2);addAll('defup',2);u._edGateTurns=2;break;
@@ -598,7 +599,7 @@
    case'cleric_overheal_weave':if(friends[0])addBuff(friends[0],'shield',2);break;
    case'cleric_intervene':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.5};break;
    case'cleric_life_network':for(const t of allFriends)t._edLifeNetwork=2;break;
-   case'cleric_take_wounds':for(const t of allFriends)for(const k of (BADST||[]))delete t.st[k];addBuff(u,'defup',2);break;
+   case'cleric_take_wounds':{const ally=friends[0];let moved=0;if(ally&&ally.st){for(const k of (BADST||[])){if(ally.st[k]){u.st=u.st||{};u.st[k]=Math.max(u.st[k]||0,ally.st[k]);delete ally.st[k];moved++}}}if(moved){const old=u._edFields&&u._edFields.martyr_vow;personalField(u,'martyr_vow','blood',(old&&old.stacks||0)+moved,3);triggerPassives(u,'on_take_wound',{target:ally,amount:moved})}addBuff(u,'defup',2);break}
    case'cleric_last_appeal':if(friends[0]&&friends[0].alive===false){friends[0].alive=true;friends[0].hp=Math.round(friends[0].maxHp*.35)}break;
    case'lancer_grounding_strike':for(const t of foes){t.charging=null;applySt(t,{st:[['stun',.25,1]]},u)}break;
    case'lancer_hold_passage':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.4};break;
@@ -630,7 +631,7 @@
    case'monk_silent_nerve':for(const t of foes)if(!t.boss)t.charging=null;break;
    case'blood_reaver_hook':if(foes[0])await healUnit(u,Math.round(u.atk*.35));break;
    case'blood_last_drop':if(u.hp<u.maxHp*.18){await healUnit(u,Math.round(u.maxHp*.15));u._edLastStand=1}break;
-   case'blood_vein_shield':u._edBloodPool=(u._edBloodPool||0)+Math.round(u.maxHp*.05);u._edBloodShield=(u._edBloodShield||0)+Math.round(u.maxHp*.08);break;
+   case'blood_vein_shield':u._edBloodShield=(u._edBloodShield||0)+Math.round(u.maxHp*.08);break;
    case'blood_pain_share':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.35};break;
    case'blood_hunger_tongue':if(foes[0])await healUnit(u,Math.round(foes[0].hp*.08));break;
    case'blood_sated_heart':{const t=allFriends.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(t)await healUnit(t,Math.round(t.maxHp*.1));break}
@@ -638,7 +639,7 @@
    case'blood_vein_network':for(const t of foes)applySt(t,{st:[['bleed',.3,2]]},u);break;
    case'blood_cold_grave':for(const t of foes){delete t.st.regen;applySt(t,{st:[['atkdn',.35,2]]},u)}break;
    case'blood_dead_debt':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.04));u.mp=Math.min(u.maxMp,u.mp+2);break;
-   case'blood_oath':u._edBloodPool=(u._edBloodPool||0)+Math.round(u.maxHp*(x.hpCost||.05));break;
+   case'blood_oath':break;
    case'mage_conductive_air':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){t._edConductive=2;applySt(t,{st:[['slow',.35,2]]},u)}break;
    case'mage_silence_drain':for(const t of foes){t.charging=null;t.mp=Math.max(0,(t.mp||0)-Math.round((t.maxMp||0)*.12));applySt(t,{st:[['atkdn',.3,2]]},u)}u.mp=Math.min(u.maxMp,u.mp+4);break;
    case'mage_devouring_horizon':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){applySt(t,{st:[['slow',.5,2],['atkdn',.22,2]]},u);if(t._edFields&&t._edFields.void_brand)await hit(t,.25)}break;
@@ -883,9 +884,9 @@
    if(ed.kind==='finisher'&&ed.family==='steel')triggerPassives(u,'on_stagger_combo',{target:targets[0],skill:spec});
    if(ed.kind==='resource'){u.mp=Math.min(u.maxMp,u.mp+(ed.extra.amount||5));if(ed.extra.mark)personalField(u,ed.extra.mark,ed.family||'blood',1,ed.extra.turns||3)}
    if(ed.extra&&ed.extra.op)await runSpecial(u,spec,targets);
-   if(ed.kind==='special'&&ed.extra.op==='cleric_vow')personalField(u,'martyr_vow','blood',1,3);
-   if(ed.kind==='special'&&ed.extra.op==='blood_vein_shield')personalField(u,'blood_guard','ward',1,3);
-   if(ed.kind==='special'&&ed.extra.op==='blood_oath')personalField(u,'blood_oath','sacrifice',1,3);
+   if(ed.extra&&ed.extra.op==='cleric_vow')personalField(u,'martyr_vow','blood',Math.max(1,u._edFields&&u._edFields.martyr_vow&&u._edFields.martyr_vow.stacks||1),3);
+   if(ed.extra&&ed.extra.op==='blood_vein_shield')personalField(u,'blood_guard','ward',1,3);
+   if(ed.extra&&ed.extra.op==='blood_oath')personalField(u,'blood_oath','sacrifice',1,3);
    if(ed.kind==='stance'&&ed.extra.stance==='counter_palm'){u._edCounterTarget=null;u._edCounterDamage=0}
    const last=u._edLastBranch,lastEl=u._edLastElement;if(spec.el==='fire'&&lastEl==='water'||spec.el==='water'&&lastEl==='fire')triggerPassives(u,'on_fire_water_combo',{target:targets[0],skill:spec});if(last&&last!==ed.branch){u._edFlowBranches=Math.min(5,(u._edFlowBranches||0)+1);triggerPassives(u,'on_cross_branch',{target:targets[0],skill:spec});triggerPassives(u,'on_branch_chain',{target:targets[0],skill:spec});if(lastEl&&lastEl!==spec.el)triggerPassives(u,'on_element_weave',{target:targets[0],skill:spec})}else if(last===ed.branch)u._edFlowBranches=0;
   if(lastEl&&lastEl!==spec.el)triggerPassives(u,'on_field_switch',{target:targets[0],skill:spec});u._edSkillHistory=u._edSkillHistory||[];u._edSkillHistory.push({id:spec.id,branch:ed.branch,target:targets[0]&&targets[0].id});u._edSkillHistory=u._edSkillHistory.slice(-3);if(u._edSkillHistory.length===3&&new Set(u._edSkillHistory.map(x=>x.id)).size===3)triggerPassives(u,'on_three_skills',{target:targets[0],skill:spec});if(u._edSkillHistory.length===3&&u._edSkillHistory.every(x=>x.target&&x.target===u._edSkillHistory[0].target))triggerPassives(u,'on_three_skills_same_target',{target:targets[0],skill:spec});
@@ -899,9 +900,13 @@
  // Wrap battle damage to support interception, damage memory and defensive counters.
  const oldDealRaw=dealRaw;
  dealRaw=async function(t,d,col,label){
+  if(t&&t.isP&&ED_ACTOR&&ED_ACTOR.side!==t.side&&t._edStance&&t._edStance.name==='counter_palm'&&(!ED_SPEC||!ED_SPEC.el||ED_SPEC.el==='phys')&&!(t._edFields&&t._edFields.monk_counter)){
+   personalField(t,'monk_counter','ward',1,3);t._edCounterTarget=ED_ACTOR;t._edCounterDamage=Math.max(1,Math.round(d));t._edStance.turns=0;triggerPassives(t,'on_counter_success',{target:ED_ACTOR,amount:d});
+  }
+  if(t&&t.isP&&ED_ACTOR&&ED_ACTOR.side!==t.side&&t._edStance&&t._edStance.name==='rebound'&&!t._edCounter){t._edCounter={turns:1,power:.55};t._edCounterTarget=ED_ACTOR}
   if(t&&t._edForesight){d=Math.round(d*.55);delete t._edForesight;triggerPassives(t,'on_intercept',{target:t,intercept:1})}
   if(t&&t._edLeafArmor){t._edLeafArmor--;t._edStoredHeal=(t._edStoredHeal||0)+Math.round(d*.08);triggerPassives(t,'on_leaf_block',{target:t})}
-  if(t&&t.isP&&t._edBloodShield>0){const absorbed=Math.min(d,t._edBloodShield);t._edBloodShield-=absorbed;d-=absorbed;if(t._edBloodShield<=0){triggerPassives(t,'on_blood_shield_break',{target:t});t._edBloodShield=0}if(d<=0)return true}
+  if(t&&t.isP&&t._edBloodShield>0){const absorbed=Math.min(d,t._edBloodShield);t._edBloodAbsorbed=(t._edBloodAbsorbed||0)+absorbed;if(ED_ACTOR&&ED_ACTOR.side!==t.side)t._edBloodSource=ED_ACTOR;t._edBloodShield-=absorbed;d-=absorbed;if(t._edBloodShield<=0){triggerPassives(t,'on_blood_shield_break',{target:t});t._edBloodShield=0}if(d<=0)return true}
   if(t&&t.isP&&t._edStance&&t._edStance.name==='ice_shell'){t._edStance.turns=0;triggerPassives(t,'on_ice_shell_break',{target:t});triggerPassives(t,'on_shield_break',{target:t})}
   if(t&&t.isP&&t._edStance&&t._edStance.name==='bulwark')triggerPassives(t,'on_shield_break',{target:t});
   if(t&&t.isP&&t._edPhantomTurns>0){t._edPhantomTurns--;triggerPassives(t,'on_phantom_guard',{target:t})}
@@ -917,7 +922,7 @@
   if(t&&t.isP&&t._edProtectedBy&&t._edProtectedBy.turns<=0)triggerPassives(t,'on_cover_block',{target:t});
   if(t&&t.isP&&t.guard)triggerPassives(t,'on_block',{target:t,block:1});
   if(t&&t.isP&&t.hp/t.maxHp<.36)triggerPassives(t,'on_low_health',{target:t});
-  if(t&&t.isP&&t._edCounter&&t._edCounter.turns>0&&G.bt){t._edCounter.turns--;const target=(G.bt.foes||[]).find(x=>x.alive);if(target)await oldDealRaw.apply(this,[target,Math.max(1,Math.round(t.atk*t._edCounter.power)),'#e7d19a','Karşılık'])}
+  if(t&&t.isP&&t._edCounter&&t._edCounter.turns>0&&G.bt){t._edCounter.turns--;const target=t._edCounterTarget&&t._edCounterTarget.alive?t._edCounterTarget:(G.bt.foes||[]).find(x=>x.alive);if(target)await oldDealRaw.apply(this,[target,Math.max(1,Math.round(t.atk*t._edCounter.power)),'#e7d19a','Karşılık']);t._edCounterTarget=null}
   return result;
  };
  const oldEndTurn=endTurn;
@@ -934,10 +939,10 @@
   if(a._edStance&&a._edStance.name==='claw'&&el==='phys')r.d=Math.round(r.d*1.12);
   return r;
  };
- let ED_ACTOR=null;const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassives(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassives(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassives(ED_ACTOR,'on_low_health_heal',{target})}return result};
+ let ED_ACTOR=null,ED_SPEC=null;const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassives(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassives(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassives(ED_ACTOR,'on_low_health_heal',{target})}return result};
  const oldDoSpec=doSpec;
  doSpec=async function(u,spec,label,picked){
-  const priorActor=ED_ACTOR;ED_ACTOR=u;u._edHadAction=1;if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
+  const priorActor=ED_ACTOR,priorSpec=ED_SPEC;ED_ACTOR=u;ED_SPEC=spec;u._edHadAction=1;if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
   const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
   const before=targets.map(t=>({t,alive:t.alive,hp:t.hp,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{})}));
   const res=await oldDoSpec.apply(this,arguments);
@@ -952,7 +957,7 @@
    if(spec.drain)triggerPassives(u,'on_lifesteal',{target:targets[0],skill:spec});
    if(spec.buff)triggerPassives(u,'on_team_support',{target:targets[0],skill:spec});
   }
-  ED_ACTOR=priorActor;return res;
+  ED_ACTOR=priorActor;ED_SPEC=priorSpec;return res;
  };
  // Rebuild player skills and progression.
  classSkills=function(p){return p&&SK[p.cls]?SK[p.cls]:[]};
