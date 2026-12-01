@@ -906,7 +906,7 @@
    case'cleanse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));break}
    case'intervene_resource':addResource(Math.max(2,Math.round((ctx.amount||8)*.08)));break;
    case'aegis_refresh':if(ally){const turns=ally.st&&ally.st.shield||0;addBuff(ally,'shield',Math.max(2,turns+1))}break;
-   case'ring_heal':if((ctx.targets||[]).length>1)for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.035));break;
+   case'ring_heal':if(ctx.target)for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.035));break;
    case'pain_to_heal':u._edPainHealBonus=Math.min(.5,(u._edPainHealBonus||0)+.15);break;
    case'martyr_self_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.04));break;
    case'redemption_guard':for(const x of friends())addBuff(x,'defup',1);break;
@@ -1332,10 +1332,13 @@
   const before=targets.map(t=>({t,alive:t.alive,hp:t.hp,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{})}));
   const args=Array.from(arguments);args[1]=actionSpec;
   const res=await oldDoSpec.apply(this,args);
-  if(u&&u.isP&&u._edAlphaSpread&&spec&&spec.pow>0&&!spec._edEchoCopy){
-   const origin=targets[0]||{x:0,y:0};
-   const jump=(G.bt.foes||[]).filter(x=>x&&x.alive&&!targets.includes(x)).sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y))[0];
-   if(jump)await oldDealRaw.apply(this,[jump,Math.max(1,Math.round(u.atk*.3)),'#d5b4e8','Alfa Sıçraması']);
+  if(u&&u.isP&&u._edAlphaSpread&&spec&&spec.pow>0&&!spec._edEchoCopy&&spec.tgt!=='all'){
+   const hitTargets=targets.length?targets:(Array.isArray(picked)?picked:[picked]).filter(Boolean);
+   const origin=hitTargets[0];
+   if(origin){
+    const jump=(G.bt.foes||[]).filter(x=>x&&x.alive&&!hitTargets.includes(x)).sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y))[0];
+    if(jump)await oldDealRaw.apply(this,[jump,Math.max(1,Math.round(u.atk*.3)),'#d5b4e8','Alfa Sıçraması']);
+   }
    u._edAlphaSpread=0;
   }
   if(u&&u.isP&&ed){
