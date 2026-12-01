@@ -7,6 +7,18 @@
  const nodes=()=>T9&&T9.warrior&&T9.warrior[0]?T9.warrior[0].nodes:[];
  const branches=ELDORIA_SKILL_CATALOG.warrior.branches;
  const openBranches=new Set();
+ let searchTerm='';
+ const triggerNames={
+  on_fracture_hit:'Zırhı kırılmış hedefe ilk kez vurduğunda',on_block:'Bir saldırıyı blokladığında',on_combo:'Bir yetenek kombosu tamamladığında',
+  on_low_health:'Canın yarının altına düştüğünde',on_rage_spend:'Öfke harcadığında',on_kill:'Bir düşmanı öldürdüğünde',
+  on_intercept:'Bir müttefik yerine hasar üstlendiğinde',on_shield_break:'Kalkanın kırıldığında',on_ally_critical:'Bir müttefik ölümcül darbe aldığında',
+  on_duel_attacked:'Düello işaretli hedef sana saldırdığında',on_three_skills_same_target:'Aynı hedefe üç farklı yetenekle vurduğunda',
+  on_duel_kill:'Düello işaretli hedefi öldürdüğünde',on_cross_branch:'Başka bir uzmanlık dalından yetenek kullandığında',
+  on_team_support:'Takımına destek yeteneği uyguladığında',on_ally_heal:'Bir müttefiki iyileştirdiğinde',
+  on_low_target_mark:'Canı azalmış hedefi ilk kez işaretlediğinde',on_failed_execute:'İnfaz eşiği sağlanamadığında',
+  on_execute_kill:'İnfazla bir düşmanı öldürdüğünde'
+ };
+ const normalizeSearch=s=>String(s||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
  const fieldNames={fracture:'Zırh çatlağı',rage_brand:'Kızıl öfke izi',bastion:'Siper mührü',duel_mark:'Düello işareti',war_banner:'Savaş sancağı',sentence:'Hüküm damgası'};
  const targetNames={one:'Tek hedef',all:'Tüm düşmanlar',self:'Kendin',ally:'Tek müttefik',allies:'Tüm takım',dead:'Düşmüş müttefik'};
  function icon(s){
@@ -31,6 +43,13 @@
   if(e.extra&&e.extra.op)return '<div class="wsk-combo special"><b>ÖZEL MEKANİK</b><span>Bu yetenek kendi savaş kuralını ve tetikleyicisini kullanır.</span></div>';
   return '';
  }
+ function searchMatches(n,branch){
+  if(!searchTerm.trim())return true;
+  const s=n.act?SKX[n.act]:null,e=s&&s._eldoria||{},parts=[n.n,n.d,branch.n,branch.d,fieldNames[e.key],fieldNames[e.consume],e.key,e.consume];
+  if(n.passive)parts.push(triggerNames[n.passive.trigger],n.passive.trigger,n.passive.effect,n.passive.desc);
+  if(s)parts.push(s._eldoria.kind,s._eldoria.finisher,s._eldoria.extra&&JSON.stringify(s._eldoria.extra));
+  return normalizeSearch(parts.filter(Boolean).join(' ')).includes(normalizeSearch(searchTerm.trim()));
+ }
  function card(n,branch,kind,p){
   const rank=(p.tal||{})[n.id]||0,ready=!!rank,s=n.act?SKX[n.act]:null;
   const equipped=!!(s&&p.load.includes(s.id));
@@ -39,7 +58,7 @@
   h+='<div class="wsk-cardhead"><div class="wsk-art">'+(s?icon(s):'<span class="wsk-fallback">✧</span>')+'</div><div class="wsk-cardtitle"><small>'+(kind==='active'?'AKTİF YETENEK':'PASİF USTALIK')+' · '+escW(branch.n)+'</small><h4>'+title+'</h4><span>Gereken seviye '+n.lv+'</span></div><b class="wsk-state">'+(equipped?'KUŞANILDI':ready?'ÖĞRENİLDİ':'KİLİTLİ')+'</b></div>';
   h+='<p class="wsk-desc">'+desc+'</p>';
   if(s)h+='<div class="wsk-stats">'+activeStats(s)+'</div>'+combo(s);
-  else h+='<div class="wsk-combo passive"><b>TETİKLEYİCİ</b><span>'+(n.passive?escW(n.passive.trigger).replace(/_/g,' '):'Pasif etki')+'</span></div><div class="wsk-combo passive"><b>USTALIK ETKİSİ</b><span>'+desc+'</span></div>';
+  else h+='<div class="wsk-combo passive"><b>TETİKLEYİCİ</b><span>'+(n.passive?escW(triggerNames[n.passive.trigger]||'Savaş koşulu gerçekleştiğinde'):'Pasif etki')+'</span></div><div class="wsk-combo passive"><b>USTALIK ETKİSİ</b><span>'+desc+'</span></div>';
   h+='<footer class="wsk-foot">';
   if(ready&&s)h+='<button class="wsk-action '+(equipped?'remove':'equip')+'" data-act="ed-equip:'+s.id+'">'+(equipped?'KUŞANMAYI BIRAK':'KUŞAN')+'</button>';
   else if(!ready)h+='<button class="wsk-action tree" data-act="wskill-tree:'+n.id+'">AĞAÇTA GÖRÜNTÜLE</button>';
@@ -48,18 +67,20 @@
  }
  function warriorBook(p){
   if(typeof t9Ensure==='function')t9Ensure(p);
-  const all=nodes(),active=all.filter(n=>n.kind==='act'),passive=all.filter(n=>n.kind==='pas');
-  let h='<div class="wsk-shell"><header class="wsk-overview"><div class="wsk-banner-mark">⚔</div><div class="wsk-banner-copy"><small>ELDORIA  /  SAVAŞÇI SINIFI</small><h2>Savaş Sanatları</h2><p>Uzmanlığını seç, tekniklerini öğren ve savaş düzenini kendi oyun tarzına göre kur.</p></div></header>';
+  const all=nodes(),filtered=all.filter(n=>searchMatches(n,branches[n.branch]));
+  let h='<div class="wsk-shell"><header class="wsk-overview"><div class="wsk-banner-mark">⚔</div><div class="wsk-banner-copy"><small>ELDORIA  /  SAVAŞÇI SINIFI</small><h2>Savaş Sanatları</h2><p>Uzmanlığını seç, tekniklerini öğren ve savaş düzenini kendi oyun tarzına göre kur.</p></div><label class="wsk-search"><span>⌕</span><input id="wskSkillSearch" type="search" value="'+escW(searchTerm)+'" placeholder="Yetenek, iz veya tetikleyici ara…" autocomplete="off"><button type="button" data-wsk-clear aria-label="Aramayı temizle" title="Aramayı temizle">×</button></label></header>';
   h+='<section class="wsk-loadout"><div class="wsk-loadout-head"><div><small>SAVAŞ DÜZENİ</small><b>Kuşanılan Teknikler</b></div><span>'+p.load.length+' / '+loadSlots(p)+' DOLU</span></div><div class="wsk-slots">';
   for(let i=0;i<loadSlots(p);i++){const id=p.load[i],s=id&&SKX[id];h+='<div class="wsk-slot '+(s?'filled':'empty')+'"><div class="wsk-slot-key">'+(i+1)+'</div><div class="wsk-slot-info">'+(s?'<b>'+escW(s.n)+'</b><span>'+s.cost+' Öfke</span>':'<b>Boş teknik yuvası</b><span>Henüz teknik atanmadı</span>')+'</div><span class="wsk-slot-state">'+(s?'KUŞANILDI':'BOŞ')+'</span></div>'}
   h+='</div></section><div class="wsk-legend"><span><i class="a"></i> Aktif yetenek</span><span><i class="p"></i> Pasif ustalık</span><span><i class="l"></i> Öğrenildi</span><span><i class="k"></i> Henüz açılmadı</span></div>';
   for(let bi=0;bi<branches.length;bi++){
-   const b=branches[bi],bn=all.filter(n=>n.branch===bi),isOpen=openBranches.has(bi),learnedBranch=bn.filter(n=>(p.tal||{})[n.id]>0).length;
+   const b=branches[bi],bn=filtered.filter(n=>n.branch===bi),isOpen=openBranches.has(bi)||!!searchTerm.trim(),learnedBranch=bn.filter(n=>(p.tal||{})[n.id]>0).length;
+   if(searchTerm.trim()&&!bn.length)continue;
    h+='<section class="wsk-branch '+(isOpen?'expanded':'collapsed')+'"><button class="wsk-branch-toggle" type="button" data-wsk-branch="'+bi+'" aria-expanded="'+(isOpen?'true':'false')+'"><span class="wsk-branch-index">'+String(bi+1).padStart(2,'0')+'</span><span class="wsk-branch-copy"><b>'+escW(b.n)+'</b><small>'+escW(b.d)+'</small></span><span class="wsk-branch-meta"><b>'+learnedBranch+'/'+bn.length+'</b><small>öğrenildi</small></span><span class="wsk-branch-chevron">'+(isOpen?'−':'+')+'</span></button>';
    if(isOpen){h+='<div class="wsk-grid">';for(const n of bn)h+=card(n,b,n.kind==='act'?'active':'passive',p);h+='</div>'}
    h+='</section>';
   }
-  h+='<p class="wsk-bottom-note">Kilitli bir yeteneğin üzerine gidip açıklamasını incele; ağaçta ilgili düğümü açarak öğrenebilirsin. Açılan aktif yetenekleri üstteki savaş yuvalarına yerleştir.</p></div>';
+  if(searchTerm.trim()&&!filtered.length)h+='<div class="wsk-no-results">“'+escW(searchTerm)+'” için yetenek bulunamadı. Yetenek adı, açıklama, tetikleyici veya tüketilen izi arayabilirsin.</div>';
+  h+='<p class="wsk-bottom-note">Arama; yetenek adlarını, açıklamaları, uzmanlıkları, tetikleyicileri ve üretilen/tüketilen savaş izlerini tarar. Kilitli yetenekleri ağaçta açabilirsin.</p></div>';
   return h;
  }
  const previousRender=renderSkills;
@@ -81,7 +102,16 @@
  };
  let hold=null,skipClick=false,clearSkip=null;
  const skillBody=$('skBody');
- if(skillBody&&!skillBody._wskAccordionBound){skillBody._wskAccordionBound=true;skillBody.addEventListener('click',e=>{const t=e.target.closest('[data-wsk-branch]');if(!t)return;e.preventDefault();e.stopPropagation();const i=Number(t.dataset.wskBranch);if(openBranches.has(i))openBranches.delete(i);else openBranches.add(i);renderSkills()})}
+ if(skillBody&&!skillBody._wskAccordionBound){skillBody._wskAccordionBound=true;
+  skillBody.addEventListener('click',e=>{
+   const clear=e.target.closest('[data-wsk-clear]');if(clear){e.preventDefault();searchTerm='';renderSkills();const input=$('wskSkillSearch');if(input)input.focus();return}
+   const t=e.target.closest('[data-wsk-branch]');if(!t)return;e.preventDefault();e.stopPropagation();const i=Number(t.dataset.wskBranch);if(openBranches.has(i))openBranches.delete(i);else openBranches.add(i);renderSkills()
+  });
+  skillBody.addEventListener('input',e=>{
+   if(!e.target||e.target.id!=='wskSkillSearch')return;
+   searchTerm=e.target.value;const pos=e.target.selectionStart;renderSkills();const next=$('wskSkillSearch');if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch(_){}}
+  });
+ }
  function clearHold(){
   if(!hold)return;
   if(hold.raf)cancelAnimationFrame(hold.raf);
