@@ -7,7 +7,7 @@
  const LEVELS_PASSIVE=[[2,26,55],[4,30,60],[6,34,65],[8,38,70],[10,42,75],[12,46,80]];
  const NODE_INDEX=Object.create(null),BRANCH_INDEX=Object.create(null),COUNTS={};
  const W=2200,H=1800,CX=1100,CY=900;
- function mapDimensions(cls){return cls==='warrior'?{w:2440,h:960,cx:1220,cy:480}:{w:W,h:H,cx:CX,cy:CY}}
+ function mapDimensions(cls){return cls==='warrior'?{w:800,h:580,cx:400,cy:290}:{w:W,h:H,cx:CX,cy:CY}}
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const clone=o=>JSON.parse(JSON.stringify(o));
@@ -48,16 +48,18 @@
    group.anchor={x:460+bi*655,y:CY+Math.sin(bi*.78)*475+Math.cos(bi*1.13)*95};
    branchNodes.push(group);
   });
-  // Organic progression: a readable S-shaped spine with short spiral arms and cross-branch links.
+  const WARRIOR_GRAPH=[
+   {act:[[],[0],[0],[1,2]],pas:[[0],[1],[3]]},
+   {act:[[],[0],[0],[1,2]],pas:[[1],[2],[3]]},
+   {act:[[],[0],[0],[1,2]],pas:[[2],[0],[3]]},
+   {act:[[],[0],[0],[1,2]],pas:[[0],[2],[3]]},
+   {act:[[],[0],[0],[1,2]],pas:[[0],[1],[3]]},
+   {act:[[],[0],[1],[0,2]],pas:[[0],[2],[3]]}
+  ];
   for(let bi=0;bi<branchNodes.length;bi++){
-   const g=branchNodes[bi],a=g.active,p=g.passive;
-   a[0].parents=[];
-   p[0].parents=[a[0].id];
-   a[1].parents=[a[0].id];
-   p[1].parents=[a[1].id];
-   a[2].parents=[a[1].id];
-   p[2].parents=[a[2].id];
-   a[3].parents=[a[2].id];
+   const g=branchNodes[bi],spec=WARRIOR_GRAPH[bi];
+   g.active.forEach((n,i)=>n.parents=spec.act[i].map(parent=>g.active[parent].id));
+   g.passive.forEach((n,i)=>n.parents=spec.pas[i].map(parent=>g.active[parent].id));
   }
   nodes.sort((a,b)=>a.lv-b.lv||a.pos-b.pos);
   const tree={k:'eldoria_codex',n:def.name+' · Ustalık Haritası',c:def.color,d:def.desc,nodes,tiers:[...new Set(nodes.map(n=>n.lv))],eldoria:1};
@@ -73,18 +75,18 @@
  ];
  const NODE_LAYOUT={act:[[0,-92],[0,18],[0,128],[0,238]],pas:[[-136,-38],[136,72],[-136,182]]};
  const WARRIOR_BOARD={
-  w:2440,h:960,panelW:760,panelH:390,
-  panels:[{x:40,y:28},{x:840,y:28},{x:1640,y:28},{x:40,y:542},{x:840,y:542},{x:1640,y:542}],
+  w:800,h:580,panelW:760,panelH:540,panels:[{x:20,y:20}],
   nodes:[
-   {act:[[680,315],[515,230],[320,300],[125,220]],pas:[[610,145],[430,125],[230,140]]},
-   {act:[[380,315],[560,230],[380,145],[195,85]],pas:[[200,290],[650,150],[260,200]]},
-   {act:[[80,315],[245,230],[440,300],[635,220]],pas:[[150,145],[330,125],[530,140]]},
-   {act:[[680,95],[515,180],[320,110],[125,195]],pas:[[650,310],[430,300],[275,300]]},
-   {act:[[380,95],[560,180],[380,265],[195,190]],pas:[[200,105],[650,300],[260,305]]},
-   {act:[[80,95],[245,180],[440,110],[635,195]],pas:[[110,310],[330,300],[465,300]]}
+   {act:[[145,310],[380,215],[380,395],[615,310]],pas:[[145,125],[380,125],[615,125]]},
+   {act:[[145,310],[380,215],[380,395],[615,310]],pas:[[380,125],[380,485],[615,125]]},
+   {act:[[145,310],[380,215],[380,395],[615,310]],pas:[[380,485],[145,125],[615,125]]},
+   {act:[[145,310],[380,215],[380,395],[615,310]],pas:[[145,125],[380,485],[615,125]]},
+   {act:[[145,310],[380,215],[380,395],[615,310]],pas:[[145,125],[380,125],[615,125]]},
+   {act:[[145,310],[380,215],[380,395],[615,310]],pas:[[145,125],[380,485],[615,125]]}
   ],
   colors:['#c4a477','#c96f5b','#83aaa5','#a48cbb','#c4ad70','#bc7c69']
  };
+
  function warriorPanel(bi){return WARRIOR_BOARD.panels[bi]||WARRIOR_BOARD.panels[0]}
  function warriorNodeLocal(bi,kind,slot){const group=WARRIOR_BOARD.nodes[bi]||WARRIOR_BOARD.nodes[0],list=kind==='act'?group.act:group.pas;return list[slot]||list[0]}
  function warriorAnchor(bi){const panel=warriorPanel(bi),local=warriorNodeLocal(bi,'act',0);return{x:panel.x+local[0],y:panel.y+local[1],dx:0,dy:0}}
@@ -142,6 +144,10 @@
   const def=ELDORIA_SKILL_CATALOG[n.cls],branch=def.branches[n.branch];
   let h='<div class="ed-tip"><div class="ed-tiphead"><span class="ed-type">'+(skill?'AKTİF TEKNİK':'PASİF USTALIK')+'</span><span class="ed-level">GEREKEN SEVİYE '+n.lv+'</span>'+(pinned?'<button class="ed-tip-close" type="button" data-act="ed-close" aria-label="Yetenek kartını kapat" title="Kapat">×</button>':'')+'</div>';
   h+='<div class="ed-branch ed-branch-chip">'+esc2(branch.n)+'</div><h3>'+esc2(n.n)+'</h3><p>'+esc2(n.d)+'</p>';
+  if(n.cls==='warrior'&&n.kind==='act'&&n.parents&&n.parents.length>1){
+   const needs=n.parents.map(id=>NODE_INDEX[id]).filter(Boolean).map(x=>x.n);
+   h+='<div class="ed-combo ed-prep"><b>ORTAK BİTİRİŞ İÇİN GEREKENLER</b><span>'+needs.map(esc2).join(' + ')+' mühürleri birlikte öğrenilmeli.</span></div>';
+  }
   if(skill){
    if(skill.pow)h+='<div class="ed-stat">Vuruş gücü <b>%'+Math.round(skill.pow*100)+(skill.hits>1?' · '+skill.hits+' darbe':'')+'</b></div>';
    if(skill.heal)h+='<div class="ed-stat">İyileştirme <b>%'+Math.round(skill.heal*100)+'</b></div>';
@@ -294,12 +300,12 @@
   };
   return m[k]||'Sınıf ustalığı tetiklendi.';
  }
- function canText(s,n){return({lv:'Seviye '+n.lv+' olduğunda açılır.',req:'Önce bağlı mühürlerden birini uyandır.',pt:'Yetenek puanın yok.',max:'Bu yetenek zaten öğrenildi.'})[s]||'Henüz açılamıyor.'}
+ function canText(s,n){if(s==='req'&&n&&n.cls==='warrior'&&n.parents&&n.parents.length>1)return'Bitirişe ulaşmak için '+n.parents.map(id=>NODE_INDEX[id]&&NODE_INDEX[id].n||'bağlı mühür').join(' ve ')+' mühürlerini öğrenmelisin.';return({lv:'Seviye '+n.lv+' olduğunda açılır.',req:'Önce bağlı mühürlerden birini uyandır.',pt:'Yetenek puanın yok.',max:'Bu yetenek zaten öğrenildi.'})[s]||'Henüz açılamıyor.'}
  function canLearn(p,n){
   if(!p||!n||n.cls!==p.cls)return'sub';
   if((p.tal||{})[n.id]>=n.max)return'max';
   if((p.lvl||1)<n.lv)return'lv';
-  if(n.parents&&n.parents.length&&!n.parents.some(id=>(p.tal||{})[id]>0))return'req';
+  if(n.parents&&n.parents.length){const ready=n.cls==='warrior'?n.parents.every(id=>(p.tal||{})[id]>0):n.parents.some(id=>(p.tal||{})[id]>0);if(!ready)return'req'}
   if(talPts(p)-talSpent(p)<=0)return'pt';
   return'ok';
  }
@@ -345,9 +351,9 @@
  restorePlayer=function(o){const p=oldRestore.apply(this,arguments);if(p&&SK[p.cls]){ensure(p);recalc(p)}return p};
  if(G&&G.p&&SK[G.p.cls])ensure(G.p);
  function view(){
-  if(!G.edView)G.edView={s:.5,x:0,y:0,ready:false,userMoved:false,version:8};
+  if(!G.edView)G.edView={s:.8,x:0,y:0,ready:false,userMoved:false,version:9};
   const V=G.edView;
-  if(V.version!==8){V.s=.5;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=8}
+  if(V.version!==9){V.s=.8;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=9}
   if(!Number.isFinite(V.s)||V.s<.12){V.s=.5;V.ready=false}
   return V;
  }
@@ -404,41 +410,31 @@
  }
  function warriorMapHTML(p){
   const nodes=T9.warrior[0].nodes,branches=ELDORIA_SKILL_CATALOG.warrior.branches,dims=mapDimensions('warrior');
-  const focus=Number.isInteger(G.edBranchFocus)?G.edBranchFocus:null,edges=[],headers=[],buttons=[],palette=WARRIOR_BOARD.colors;
-  const branchColor=i=>palette[i%palette.length];
-  for(let bi=0;bi<branches.length;bi++){
-   const panel=warriorPanel(bi),branch=branches[bi],branchNodes=nodes.filter(n=>n.branch===bi),learned=branchNodes.filter(n=>(p.tal||{})[n.id]>0).length;
-   const faded=focus!==null&&focus!==bi,accent=branchColor(bi);
-   edges.push('<rect class="ed-board-panel" x="'+panel.x+'" y="'+panel.y+'" width="'+WARRIOR_BOARD.panelW+'" height="'+WARRIOR_BOARD.panelH+'" style="--branch-color:'+accent+'"/>');
-   edges.push('<rect class="ed-board-panel-inner" x="'+(panel.x+9)+'" y="'+(panel.y+9)+'" width="'+(WARRIOR_BOARD.panelW-18)+'" height="'+(WARRIOR_BOARD.panelH-18)+'"/>');
-   edges.push('<path class="ed-panel-accent" style="--branch-color:'+accent+'" d="M '+(panel.x+18)+' '+(panel.y+70)+' H '+(panel.x+WARRIOR_BOARD.panelW-18)+'"/>');
-   const root=branchNodes.find(n=>n.kind==='act'&&n.slot===0);
-   if(root){
-    const cx=dims.cx,cy=dims.cy,dir=root.y<cy?-1:1,dx=root.x-cx;
-    const c1x=cx+dx*.18,c1y=cy+dir*18,c2x=root.x-dx*.16,c2y=root.y-dir*70;
-    edges.push('<path class="ed-core-route '+(faded?'is-muted':'')+'" style="--branch-color:'+accent+'" d="M '+cx+' '+cy+' C '+Math.round(c1x)+' '+Math.round(c1y)+' '+Math.round(c2x)+' '+Math.round(c2y)+' '+root.x+' '+root.y+'"/>');
-   }
-   for(const n of branchNodes)for(const id of n.parents||[]){
-    const parent=NODE_INDEX[id];if(!parent)continue;
-    const learnedEdge=(p.tal||{})[id]&&(p.tal||{})[n.id],passive=n.kind==='pas';
-    edges.push('<path class="ed-edge branch-'+bi+' '+(passive?'passive-link':'main-link')+(learnedEdge?' learned':'')+(faded?' is-muted':'')+'" style="--branch-color:'+accent+'" d="'+edgePath(parent,n)+'"/>');
-   }
-   headers.push('<div class="ed-branch-heading '+(faded?'is-muted':'')+(focus===bi?' focused':'')+'" style="left:'+(panel.x+18)+'px;top:'+(panel.y+8)+'px;--branch-color:'+accent+'"><span class="ed-branch-number">'+String(bi+1).padStart(2,'0')+'</span><div class="ed-branch-heading-copy"><small>UZMANLIK DALI</small><b>'+esc2(branch.n)+'</b><span>'+esc2(branch.d)+'</span></div><div class="ed-branch-progress"><b>'+learned+'/7</b><span>ÖĞRENİLDİ</span><i><em style="width:'+(learned/7*100)+'%"></em></i></div></div>');
-   for(const n of branchNodes){
-    const rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
-    const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'')+(faded?' branch-muted':'')+' branch-'+bi;
-    const family=branch.family,glyphs={steel:['⚒','▣','✧','♜'],blood:['◉','⌁','✹','♥'],ward:['▤','⌑','⬡','⛨'],shadow:['◈','⌁','✦','◉'],spirit:['✧','☼','◌','♧'],fire:['♨','☄','✹','✦'],frost:['❄','◇','✧','❅'],storm:['ϟ','⌁','⚡','✦'],rune:['⌘','◇','✧','⌬'],echo:['◷','◌','⌁','✧'],root:['♧','❧','◆','✿'],venom:['☠','⚗','◉','✹'],wind:['≋','➶','⌁','✧'],water:['◉','≈','✧','♧'],earth:['◆','▣','⬟','✹']};
-    const symbol=active?(glyphs[family]||['⚔','✦','✧','♜'])[n.slot]||'⚔':(n.slot===0?'✧':n.slot===1?'◇':'✦');
-    let art=esc2(symbol);
-    if(active&&typeof skillIcon==='function'&&typeof icoHTML==='function'&&typeof CLS!=='undefined'&&CLS.warrior){try{art=icoHTML(skillIcon(SKX[n.act],CLS.warrior.style),30)}catch(_e){}}
-    buttons.push('<button class="'+c+'" data-node="'+n.id+'" data-branch="'+bi+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch-color:'+accent+'" aria-label="'+esc2(n.n)+' · '+esc2(branch.n)+' · Seviye '+n.lv+'"><span class="ed-node-art">'+art+'</span>'+(active?'<b class="ed-order">'+(n.slot+1)+'</b>':'')+'<i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'Ⅱ':state==='req'?'↗':state==='pt'?'·':'')+'</i><small>'+esc2(n.n)+'</small></button>');
-   }
+  const bi=Number.isInteger(G.edBranchFocus)?cl(G.edBranchFocus,0,branches.length-1):0;
+  const panel=warriorPanel(bi),branch=branches[bi],branchNodes=nodes.filter(n=>n.branch===bi);
+  const accent=WARRIOR_BOARD.colors[bi],edges=[],buttons=[];
+  edges.push('<rect class="ed-board-panel" x="'+panel.x+'" y="'+panel.y+'" width="'+WARRIOR_BOARD.panelW+'" height="'+WARRIOR_BOARD.panelH+'" style="--branch-color:'+accent+'"/>');
+  edges.push('<rect class="ed-board-panel-inner" x="'+(panel.x+9)+'" y="'+(panel.y+9)+'" width="'+(WARRIOR_BOARD.panelW-18)+'" height="'+(WARRIOR_BOARD.panelH-18)+'"/>');
+  edges.push('<path class="ed-panel-accent" style="--branch-color:'+accent+'" d="M '+(panel.x+18)+' '+(panel.y+72)+' H '+(panel.x+WARRIOR_BOARD.panelW-18)+'"/>');
+  for(const n of branchNodes)for(const id of n.parents||[]){
+   const parent=NODE_INDEX[id];if(!parent)continue;
+   const learnedEdge=(p.tal||{})[id]&&(p.tal||{})[n.id],passive=n.kind==='pas';
+   edges.push('<path class="ed-edge branch-'+bi+' '+(passive?'passive-link':'main-link')+(learnedEdge?' learned':'')+'" style="--branch-color:'+accent+'" d="'+edgePath(parent,n)+'"/>');
   }
-  const pattern='<defs><pattern id="edWarriorGrid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#b49a6b" stroke-opacity=".065" stroke-width="1" shape-rendering="crispEdges"/><path d="M8 8h2M32 32h2" stroke="#d9c18e" stroke-opacity=".12" stroke-width="2" shape-rendering="crispEdges"/></pattern></defs>';
-  let h='<div class="ed-map ed-warrior-map" style="width:'+dims.w+'px;height:'+dims.h+'px"><svg class="ed-lines ed-warrior-lines" viewBox="0 0 '+dims.w+' '+dims.h+'" width="'+dims.w+'" height="'+dims.h+'">'+pattern+'<rect width="'+dims.w+'" height="'+dims.h+'" fill="#101719"/><rect width="'+dims.w+'" height="'+dims.h+'" fill="url(#edWarriorGrid)"/>'+edges.join('')+'</svg>';
-  h+='<div class="ed-core ed-warrior-core" style="left:'+(dims.cx-90)+'px;top:'+(dims.cy-36)+'px"><span>⚔</span><b>SAVAŞÇI ÇEKİRDEĞİ</b><small>6 UZMANLIK · 42 MÜHÜR</small></div>';
-  h+=headers.join('')+buttons.join('')+'</div>';
-  return h;
+  const learned=branchNodes.filter(n=>(p.tal||{})[n.id]>0).length;
+  const header='<div class="ed-branch-heading" style="left:'+(panel.x+18)+'px;top:'+(panel.y+12)+'px;--branch-color:'+accent+'"><span class="ed-branch-number">'+String(bi+1).padStart(2,'0')+'</span><div class="ed-branch-heading-copy"><small>UZMANLIK DALI</small><b>'+esc2(branch.n)+'</b><span>'+esc2(branch.d)+'</span></div><div class="ed-branch-progress"><b>'+learned+'/7</b><span>ÖĞRENİLDİ</span><i><em style="width:'+(learned/7*100)+'%"></em></i></div></div>';
+  for(const n of branchNodes){
+   const rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
+   const c='ed-node '+(active?'active':'passive')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
+   const family=branch.family,glyphs={steel:['⚒','▣','✧','♜'],blood:['◉','⌁','✹','♥'],ward:['▤','⌑','⬡','⛨'],shadow:['◈','⌁','✦','◉'],spirit:['✧','☼','◌','♧'],fire:['♨','☄','✹','✦'],frost:['❄','◇','✧','❅'],storm:['ϟ','⌁','⚡','✦'],rune:['⌘','◇','✧','⌬'],echo:['◷','◌','⌁','✧'],root:['♧','❧','◆','✿'],venom:['☠','⚗','◉','✹'],wind:['≋','➶','⌁','✧'],water:['◉','≈','✧','♧'],earth:['◆','▣','⬟','✹']};
+   const symbol=active?(glyphs[family]||['⚔','✦','✧','♜'])[n.slot]||'⚔':(n.slot===0?'✧':n.slot===1?'◇':'✦');
+   let art=esc2(symbol);
+   if(active&&typeof skillIcon==='function'&&typeof icoHTML==='function'&&typeof CLS!=='undefined'&&CLS.warrior){try{art=icoHTML(skillIcon(SKX[n.act],CLS.warrior.style),30)}catch(_e){}}
+   const meta=(active?'AKTİF':'PASİF')+' · SEV. '+n.lv;
+   buttons.push('<button class="'+c+'" data-node="'+n.id+'" data-branch="'+bi+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch-color:'+accent+'" aria-label="'+esc2(n.n)+' · '+esc2(branch.n)+' · Seviye '+n.lv+'"><span class="ed-node-art">'+art+'</span><span class="ed-node-copy"><b class="ed-node-name">'+esc2(n.n)+'</b><small class="ed-node-meta">'+meta+'</small></span>'+(active?'<b class="ed-order">'+(n.slot+1)+'</b>':'')+'<i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'Ⅱ':state==='req'?'↗':state==='pt'?'·':'')+'</i></button>');
+  }
+  const pattern='<defs><pattern id="edWarriorGrid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#b49a6b" stroke-opacity=".07" stroke-width="1" shape-rendering="crispEdges"/></pattern></defs>';
+  return '<div class="ed-map ed-warrior-map" style="width:'+dims.w+'px;height:'+dims.h+'px"><svg class="ed-lines ed-warrior-lines" viewBox="0 0 '+dims.w+' '+dims.h+'" width="'+dims.w+'" height="'+dims.h+'">'+pattern+'<rect width="'+dims.w+'" height="'+dims.h+'" fill="#101719"/><rect width="'+dims.w+'" height="'+dims.h+'" fill="url(#edWarriorGrid)"/>'+edges.join('')+'</svg>'+header+buttons.join('')+'</div>';
  }
  function mapHTML(p){return p&&p.cls==='warrior'?warriorMapHTML(p):legacyMapHTML(p)}
  const legacyTalHTML=talHTML;
@@ -446,17 +442,19 @@
   const p=G.p;if(!p||!SK[p.cls])return'';
   if(p.cls!=='warrior')return legacyTalHTML.apply(this,arguments);
   ensure(p);
+  const branches=ELDORIA_SKILL_CATALOG.warrior.branches;
+  if(!Number.isInteger(G.edBranchFocus)||G.edBranchFocus<0||G.edBranchFocus>=branches.length)G.edBranchFocus=0;
   let chosen=G.edPinned;if(!chosen||!NODE_INDEX[chosen]||NODE_INDEX[chosen].cls!==p.cls)chosen=null;G.edPinned=chosen;
-  const nodes=T9.warrior[0].nodes,branches=ELDORIA_SKILL_CATALOG.warrior.branches;
-  const free=talPts(p)-talSpentInternal(p),learned=nodes.filter(n=>(p.tal||{})[n.id]>0).length,available=nodes.filter(n=>canLearn(p,n)==='ok').length;
+  const nodes=T9.warrior[0].nodes,bi=G.edBranchFocus;
+  const free=talPts(p)-talSpentInternal(p),learned=nodes.filter(n=>(p.tal||{})[n.id]>0).length;
   const dims=mapDimensions(p.cls),V=view(),resetCost=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;
-  let h='<div class="ed-shell ed-warrior-shell"><header class="ed-warrior-header"><div class="ed-warrior-title"><span class="ed-warrior-crest">⚔</span><div><small>ELDORIA / USTALIK ARŞİVİ</small><h2>SAVAŞÇI <i>·</i> SAVAŞ SANATLARI</h2><p>Altı uzmanlık, tek bir savaş disiplini. Dallarını aç, pasiflerini ör ve kendi savaş yolunu kur.</p></div></div><div class="ed-warrior-stats"><div><small>KULLANILABİLİR PUAN</small><b>'+free+'</b></div><div><small>ÖĞRENİLEN MÜHÜR</small><b>'+learned+' <i>/ 42</i></b></div><div><small>KARAKTER SEVİYESİ</small><b>'+p.lvl+'</b></div></div></header>';
-  h+='<nav class="ed-branch-jumps"><button class="ed-branch-jump all '+(G.edBranchFocus===undefined||G.edBranchFocus===null?'selected':'')+'" data-act="ed-focus:all"><span class="ed-jump-mark">✦</span><b>TÜM DALLAR</b><small>Genel görünüm</small></button>';
+  let h='<div class="ed-shell ed-warrior-shell"><header class="ed-warrior-header"><div class="ed-warrior-title"><span class="ed-warrior-crest">⚔</span><div><small>ELDORIA / USTALIK ARŞİVİ</small><h2>SAVAŞÇI <i>·</i> SAVAŞ SANATLARI</h2><p>Hazırlık kollarını kur, kombonu tamamla ve pasiflerini savaş tarzına bağla.</p></div></div><div class="ed-warrior-stats"><div><small>KULLANILABİLİR PUAN</small><b>'+free+'</b></div><div><small>ÖĞRENİLEN MÜHÜR</small><b>'+learned+' <i>/ 42</i></b></div><div><small>KARAKTER SEVİYESİ</small><b>'+p.lvl+'</b></div></div><button class="ed-modal-close" data-act="close:pSkills" aria-label="Yetenek ağacını kapat" title="Kapat">×</button></header>';
+  h+='<nav class="ed-branch-jumps" aria-label="Savaşçı uzmanlık dalları">';
   for(let i=0;i<branches.length;i++){
    const b=branches[i],branchNodes=nodes.filter(n=>n.branch===i),done=branchNodes.filter(n=>(p.tal||{})[n.id]>0).length,accent=WARRIOR_BOARD.colors[i];
-   h+='<button class="ed-branch-jump '+(G.edBranchFocus===i?'selected':'')+'" data-act="ed-focus:'+i+'" style="--branch-color:'+accent+'"><span class="ed-jump-mark">'+String(i+1).padStart(2,'0')+'</span><b>'+esc2(b.n)+'</b><small>'+done+' / 7 mühür</small></button>';
+   h+='<button class="ed-branch-jump '+(bi===i?'selected':'')+'" data-act="ed-focus:'+i+'" style="--branch-color:'+accent+'"><span class="ed-jump-mark">'+String(i+1).padStart(2,'0')+'</span><b>'+esc2(b.n)+'</b><small>'+done+' / 7 mühür</small></button>';
   }
-  h+='</nav><div class="ed-warrior-tools"><div class="ed-warrior-legend"><span><i class="active"></i> Aktif</span><span><i class="passive"></i> Pasif</span><span><i class="ready"></i> Açılabilir</span><span><i class="learned"></i> Öğrenildi</span><span><i class="locked"></i> Kilitli</span></div><div class="ed-warrior-controls"><button data-act="ed-zoom:out" title="Uzaklaştır">−</button><button data-act="ed-zoom:in" title="Yakınlaştır">+</button><button data-act="ed-zoom:home" title="Tüm ağacı ortala">TÜMÜNÜ ORTALA</button><button data-act="ed-reset" title="Yetenek puanlarını iade et"'+(talSpentInternal(p)?'':' disabled')+'>YENİDEN ŞEKİLLENDİR · '+resetCost+' ALTIN</button></div></div>';
+  h+='</nav><div class="ed-warrior-tools"><div class="ed-warrior-legend"><span><i class="active"></i> Aktif</span><span><i class="passive"></i> Pasif</span><span><i class="ready"></i> Açılabilir</span><span><i class="learned"></i> Öğrenildi</span></div><div class="ed-warrior-controls"><button data-act="ed-zoom:out" title="Uzaklaştır">−</button><button data-act="ed-zoom:in" title="Yakınlaştır">+</button><button data-act="ed-zoom:home" title="Bu dalı ekrana sığdır">DALI SIĞDIR</button><button data-act="ed-reset" title="Yetenek puanlarını iade et"'+(talSpentInternal(p)?'':' disabled')+'>YENİDEN ŞEKİLLENDİR · '+resetCost+' ALTIN</button></div></div>';
   h+='<div class="ed-viewport ed-warrior-viewport" id="edViewport"><div id="edMapWrap" style="width:'+dims.w+'px;height:'+dims.h+'px;transform-origin:0 0;transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+')">'+mapHTML(p)+'</div><div class="ed-pinned" id="edPinned" hidden></div><div class="ed-preview" id="edPreview" hidden></div><div class="ed-viewport-hint"><span>FARE TEKERLEĞİ · YAKINLAŞTIR</span><i></i><span>BOŞ ALANI SÜRÜKLE · HARİTAYI TAŞI</span></div></div></div>';
   return h;
  };
@@ -519,17 +517,13 @@
  const oldAct=act;
  act=function(a){
   const s=String(a||'');
-  if(s==='ed-focus:all'){G.edBranchFocus=null;const V=view();V.ready=false;V.userMoved=false;renderSkills();return}
+  if(s==='ed-focus:all'){G.edBranchFocus=0;const V=view();V.ready=false;V.userMoved=false;renderSkills();return}
   if(s.startsWith('ed-focus:')){
-   const index=Number(s.slice(9)),p=G.p,vp=$('edViewport');
-   if(p&&p.cls==='warrior'&&Number.isInteger(index)&&index>=0&&index<WARRIOR_BOARD.panels.length&&vp){
-    G.edBranchFocus=index;
-    const panel=warriorPanel(index),V=view(),z=cl(Math.min((vp.clientWidth-36)/WARRIOR_BOARD.panelW,(vp.clientHeight-36)/WARRIOR_BOARD.panelH),.55,1.08);
-    V.s=z;V.x=vp.clientWidth/2-(panel.x+WARRIOR_BOARD.panelW/2)*z;V.y=vp.clientHeight/2-(panel.y+WARRIOR_BOARD.panelH/2)*z;V.ready=true;V.userMoved=true;renderSkills();
-   }
+   const index=Number(s.slice(9)),V=view();
+   if(Number.isInteger(index)&&index>=0&&index<ELDORIA_SKILL_CATALOG.warrior.branches.length){G.edBranchFocus=index;V.ready=false;V.userMoved=false;G.edPinned=null;renderSkills()}
    return;
   }
-  if(s==='ed-zoom:home'){G.edBranchFocus=null;const V=view();V.ready=false;V.userMoved=false;renderSkills();return}
+  if(s==='ed-zoom:home'){const V=view();V.ready=false;V.userMoved=false;renderSkills();return}
   if(s==='ed-close'){G.edDismissHover=G.edPinned;G.edPinned=null;renderSkills();return}
   if(s.startsWith('ed-node:')){const id=s.slice(8);if(NODE_INDEX[id]&&G.p&&NODE_INDEX[id].cls===G.p.cls){G.edDismissHover=null;G.edPinned=id;renderSkills()}return}
   if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
