@@ -482,6 +482,7 @@
   for(let bi=0;bi<branches.length;bi++){
    const panel=warriorPanel(bi),branch=branches[bi],branchNodes=nodes.filter(n=>n.branch===bi);
    const accent=palette[bi],muted=focus!==null&&focus!==bi;
+   const root=branchNodes.find(n=>n.kind==='act'&&n.slot===0);if(root)edges.push('<path class="ed-core-route '+(muted?'branch-muted':'')+'" style="--branch-color:'+accent+'" d="'+edgePath({x:dims.w/2,y:dims.h/2},root)+'"/>');
    
    for(const n of branchNodes)for(const id of n.parents||[]){
     const parent=NODE_INDEX[id];if(!parent)continue;
