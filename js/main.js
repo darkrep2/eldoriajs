@@ -181,15 +181,44 @@ function toTitle(){
  G.scene='title';G.bt=null;G.p=null;closeAll();setBattleUI(false);MAPUI.forEach(id=>$(id).hidden=true);$('pStart').classList.add('open');$('titleMain').hidden=false;$('creator').hidden=true;renderSlots();music('main_menu');
 }
 async function startGame(slot){
- let p;
- if(slot!=null){const o=loadSave(slot);if(!o){toast('Kayıt bulunamadı');return}p=restorePlayer(o);G.slot=slot}
- else{p=newPlayer(CC.cls,(($('pName')&&$('pName').value)||CC.name||'').trim().slice(0,16)||'Kahraman',ccLookObj());recalc(p);G.slot=CC.slot}
- G.p=p;G.won=p.qdone.includes('q'+(ZONES.length-1)+'_m6');G.wonShown=G.won;G.scene='loading';G.selItem=null;G.bt=null;G.trans=null;G.mouse.hold=false;
- closeAll();$('pStart').classList.remove('open');$('pVic').classList.remove('open');$('pDead').classList.remove('open');setBattleUI(false);MAPUI.forEach(id=>$(id).hidden=false);
- buildBar();
- await enterZone(cl(p.zone,0,ZONES.length-1),slot!=null?p.x:null,slot!=null?p.y:null);
- G.scene='play';
- if(slot==null){setTimeout(()=>{if(G.scene==='play')toast(ZONES[0].name+"'ye hoş geldin, "+esc(G.p.name)+'.')},800);setTimeout(()=>{if(G.scene==='play')toast(ZONES[0].npcs[0].n+' seni bekliyor.')},3800)}
+ if(G.starting)return;
+ G.starting=true;
+ let phase='Karakter hazırlanıyor';
+ try{
+  let p;
+  if(slot!=null){const o=loadSave(slot);if(!o){toast('Kayıt bulunamadı');return}p=restorePlayer(o);G.slot=slot}
+  else{p=newPlayer(CC.cls,(($('pName')&&$('pName').value)||CC.name||'').trim().slice(0,16)||'Kahraman',ccLookObj());recalc(p);G.slot=CC.slot}
+  G.p=p;G.won=p.qdone.includes('q'+(ZONES.length-1)+'_m6');G.wonShown=G.won;G.scene='loading';G.selItem=null;G.bt=null;G.trans=null;G.mouse.hold=false;
+  closeAll();$('pStart').classList.remove('open');$('pVic').classList.remove('open');$('pDead').classList.remove('open');setBattleUI(false);MAPUI.forEach(id=>$(id).hidden=false);
+  buildBar();
+
+  phase='İlk bölge hazırlanıyor';
+  $('loadTxt').textContent='İlk bölge hazırlanıyor...';
+  $('loadBar').style.width='8%';
+  $('loading').hidden=false;
+  // Önce yükleme katmanının ekrana çizilmesine fırsat ver.
+  await new Promise(resolve=>requestAnimationFrame(resolve));
+
+  phase='Harita, karakter ve çevre yükleniyor';
+  await enterZone(cl(p.zone,0,ZONES.length-1),slot!=null?p.x:null,slot!=null?p.y:null);
+  $('loadBar').style.width='100%';
+  G.scene='play';
+  $('loading').hidden=true;
+  if(slot==null){setTimeout(()=>{if(G.scene==='play')toast(ZONES[0].name+"'ye hoş geldin, "+esc(G.p.name)+'.')},800);setTimeout(()=>{if(G.scene==='play')toast(ZONES[0].npcs[0].n+' seni bekliyor.')},3800)}
+ }catch(err){
+  console.error('[Eldoria] Oyun başlatılamadı. Aşama:',phase,err);
+  $('loading').hidden=true;
+  G.scene='title';G.p=null;G.bt=null;G.trans=null;
+  try{
+   closeAll();setBattleUI(false);MAPUI.forEach(id=>$(id).hidden=true);
+   $('pStart').classList.add('open');$('titleMain').hidden=true;$('creator').hidden=false;
+   renderSlots();music('main_menu');
+  }catch(recoveryError){console.error('[Eldoria] Başlangıç ekranına dönüş hatası:',recoveryError)}
+  const detail=err&&err.message?err.message:String(err||'Bilinmeyen hata');
+  toast('Oyun başlatılamadı ('+phase+'): '+esc(detail),true);
+ }finally{
+  G.starting=false;
+ }
 }
 /* ================= Döngü ================= */
 let last=0;
