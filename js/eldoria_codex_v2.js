@@ -984,8 +984,9 @@
  calcHit=function(a,t,spec,el){
   let args=Array.from(arguments);
   if(a&&a.side!=='p'&&a._edRedirectOwner&&a._edRedirectOwner.alive&&t!==a._edRedirectOwner){t=a._edRedirectOwner;args[1]=t;triggerPassives(a._edRedirectOwner,'on_redirect',{target:a,skill:spec})}
-  const r=oldCalc.apply(this,args);if(!r)return r;if(r.miss){if(r.evade&&a&&a.isP){triggerPassives(a,'on_dodge',{target:t,skill:spec});triggerPassives(a,'on_pre_attack_dodge',{target:t,skill:spec})}return r;}
+  const r=oldCalc.apply(this,args);if(!r)return r;if(r.miss){if(r.evade&&t&&t.isP){triggerPassiveOnce(t,'on_dodge',{target:a,skill:spec});triggerPassiveOnce(t,'on_pre_attack_dodge',{target:a,skill:spec})}return r;}
    if(t&&t.isP&&a&&a.side!==t.side){
+    if(t._edStance&&t._edStance.name==='hold_breath'){t._edStance.turns=0;triggerPassiveOnce(t,'on_hold_breath_hit',{target:a,amount:r.d||0})}
     if(t._edBloodShield>0){
      const absorbed=Math.min(Math.max(0,r.d||0),t._edBloodShield);
      if(absorbed>0){t._edBloodAbsorbed=(t._edBloodAbsorbed||0)+absorbed;t._edBloodSource=a;t._edBloodShield-=absorbed;r.d=Math.max(0,r.d-absorbed);
@@ -1001,8 +1002,10 @@
   if(a._edNextHolyPower&&el==='holy'){r.d=Math.round(r.d*(1+a._edNextHolyPower));a._edNextHolyPower=0}
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
   if(t&&t.isP&&a&&a.side!==t.side&&t._edStoneBody){r.d=Math.round(r.d*(1-t._edStoneBody));t._edStoneBody=0}
+  if(t&&t.isP&&a&&a.side!==t.side&&r.d>=t.maxHp*.25)triggerPassiveOnce(a&&a.isP?a:t,'on_ally_critical',{target:t,amount:r.d})
   if(a&&a.isP&&t&&t.st){if(t.st.stun)triggerPassives(a,'on_stun_hit',{target:t,skill:spec});if(t.st.bleed)triggerPassives(a,'on_bleed_hit',{target:t,skill:spec});if(t._edFields&&t._edFields.void_brand)triggerPassives(a,'on_void_hit',{target:t,skill:spec});if(t.st.haste)triggerPassives(a,'on_haste_hit',{target:t,skill:spec});if(t.st.slow&&el==='thun')triggerPassives(a,'on_slow_lightning',{target:t,skill:spec});if(t.st.slow&&spec&&spec._eldoria&&spec._eldoria.family==='storm')triggerPassives(a,'on_slow_storm',{target:t,skill:spec})}
   if(r.crit&&t&&t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]))triggerPassives(a,'on_mark_crit',{target:t,skill:spec});
+  if(a&&a.isP&&t&&t._edFields&&t._edFields.sin_brand)triggerPassiveOnce(a,'on_cursed_hit',{target:t,skill:spec});
   if(a._edPierceNext){r.d=Math.round(r.d*(1+a._edPierceNext));a._edPierceNext=0}
   if(a._edMomentum){r.d=Math.round(r.d*1.1);a._edMomentum--}
   if(a._edExecuteReady&&t.hp/t.maxHp<.5){r.d=Math.round(r.d*1.2);a._edExecuteReady=0}
