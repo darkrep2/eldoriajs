@@ -787,10 +787,76 @@
   if(left>0)u.cdl[id]=left;else delete u.cdl[id];
   return true;
  }
+ function queueSkillModifier(u,modifier){
+  if(!u)return;
+  u._edSkillMods=u._edSkillMods||[];
+  u._edSkillMods.push(Object.assign({ttl:5},modifier));
+  if(u._edSkillMods.length>8)u._edSkillMods.shift();
+ }
+ function skillModMatches(u,s,target,m){
+  const ed=s&&s._eldoria,targets=Array.isArray(target)?target:[target].filter(Boolean);
+  switch(m.type){
+   case'any':return !!(s&&s.id&&s.id!==m.from);
+   case'defensive':return !!(s.buff&&(s.buff.some(x=>['shield','defup','evade'].includes(x[0])))||ed&&['warrior_iron_gate','warrior_charge_order','lancer_hold_passage','blood_vein_shield'].includes(ed.extra&&ed.extra.op));
+   case'support':return !!(s.tgt==='ally'||s.tgt==='allies'||s.buff&&s.tgt==='allies');
+   case'marked':return targets.some(t=>t&&t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]));
+   case'element':return !!(s.el&&s.el!=='phys');
+   case'area':return s.tgt==='all';
+   case'venom':return !!(ed&&(ed.family==='venom'||ed.branch==='venom')||s.el==='poison'||s.st&&s.st.some(x=>x[0]==='poison'));
+   case'nature':return !!(s.cls==='druid'||ed&&['root','wind','water'].includes(ed.family));
+   case'lancer':return !!(s.cls==='lancer');
+   case'poison':return !!(s.st&&s.st.some(x=>x[0]==='poison')||ed&&ed.extra&&/venom|toxin|poison/.test(ed.extra.op||''));
+   case'wind':return !!(s.cls==='monk'&&ed&&/wind|flow/.test(ed.branch||''));
+   case'shot':return !!(s.cls==='ranger'&&s.tgt==='one');
+   case'rune':return !!(ed&&(ed.family==='rune'||ed.branch==='runes'));
+   default:return false;
+  }
+ }
+ const oldCdUse=cdUse;
+ cdUse=function(u,s,target){
+  if(!u||!s)return oldCdUse.apply(this,arguments);
+  const mods=u._edSkillMods||[];
+  let costScale=1,costFree=false,cdReduction=0,consumed=[];
+  for(const m of mods){
+   if(!skillModMatches(u,s,target,m))continue;
+   if(m.kind==='free')costFree=true;
+   else if(m.kind==='discount')costScale=Math.min(costScale,m.scale||.7);
+   else if(m.kind==='cooldown')cdReduction=Math.max(cdReduction,m.amount||1);
+   consumed.push(m);
+  }
+  for(const m of mods)if(!consumed.includes(m))m.ttl--;
+  u._edSkillMods=mods.filter(m=>!consumed.includes(m)&&m.ttl>0);
+  if(consumed.length){
+   const originalCost=s.cost,originalCd=s.cd;
+   s.cost=costFree?0:costScale<1?Math.max(0,Math.floor((originalCost||0)*costScale)):originalCost;
+   s.cd=cdReduction>0&&originalCd?Math.max(0,originalCd-cdReduction):originalCd;
+   s._edCostRestore={cost:originalCost,cd:originalCd};
+  }
+  return oldCdUse.apply(this,[u,s]);
+ };
  function passiveEffect(u,e,ctx){
   const t=ctx.target,ally=t&&t.side==='p'?t:u,foe=t&&t.side!=='p'?t:null;
   switch(e){
    case'air_read':u._edPierceNext=Math.min(.35,(u._edPierceNext||0)+.16);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06);break;
+   case'free_guard':queueSkillModifier(u,{type:'defensive',kind:'discount',scale:.5});break;
+   case'command_discount':queueSkillModifier(u,{type:'support',kind:'discount',scale:.6});break;
+   case'window_discount':queueSkillModifier(u,{type:'marked',kind:'discount',scale:.55});break;
+   case'element_discount':queueSkillModifier(u,{type:'element',kind:'free'});break;
+   case'aoe_discount':queueSkillModifier(u,{type:'area',kind:'discount',scale:.55});break;
+   case'mixture_efficiency':queueSkillModifier(u,{type:'venom',kind:'discount',scale:.6});break;
+   case'pollen_discount':queueSkillModifier(u,{type:'nature',kind:'discount',scale:.6});break;
+   case'line_discount':queueSkillModifier(u,{type:'lancer',kind:'discount',scale:.6});break;
+   case'spell_weave':queueSkillModifier(u,{type:'any',kind:'cooldown',amount:1,from:ctx.skill&&ctx.skill.id});break;
+   case'toxin_discount':queueSkillModifier(u,{type:'poison',kind:'discount',scale:.5});break;
+   case'wind_discount':queueSkillModifier(u,{type:'wind',kind:'discount',scale:.55});break;
+   case'cheap_first_shot':queueSkillModifier(u,{type:'shot',kind:'discount',scale:.6});break;
+   case'free_rune':queueSkillModifier(u,{type:'rune',kind:'free'});break;
+   case'fuse_refund':{const paid=Math.max(0,ctx.skill&&ctx.skill.cost||0);u.mp=Math.min(u.maxMp,u.mp+Math.max(1,Math.floor(paid*.25)));break}
+   case'oath_cooldown':if(!reduceCooldownByOne(u))u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
+   case'leech_cooldown':if(!reduceCooldownByOne(u,s=>ctx.skill&&s.id===ctx.skill.id))reduceCooldownByOne(u);break;
+   case'perfect_timing':addBuff(u,'evade',1);break;
+   case'rhythm_stack':u._edRhythmStacks=(u._edRhythmStacks||0)+1;if(u._edRhythmStacks>=2){u._edRhythmStacks=0;u._edRhythmCharge=1}break;
+   case'form_extend':if(u._edForm&&u._edFormTurns>0&&ctx.skill&&ctx.skill._eldoria&&ctx.skill._eldoria.branch!==u._edFormBranch)u._edFormTurns=Math.min(5,u._edFormTurns+1);break;
    case'execution_surge':if(!reduceCooldownByOne(u))u._edNextPower=Math.min(.35,(u._edNextPower||0)+.1);break;
    case'crystal_geometry':if(!reduceCooldownByOne(u,s=>s.el==='ice'))u.mp=Math.min(u.maxMp,u.mp+3);break;
    case'ancestral_weave':u._edEchoNext=1;u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
@@ -829,7 +895,7 @@
    case'volatile_glass':u._edVolatileGlass=1;break;
    case'wind_accelerate':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.12);addBuff(u,'haste',1);break;
   }
-  if(['free_guard','command_discount','window_discount','fuse_refund','oath_cooldown','leech_cooldown','element_discount','aoe_discount','mixture_efficiency','pollen_discount','line_discount','spell_weave','toxin_discount','wind_discount','cheap_first_shot','perfect_timing','free_rune'].includes(e))u._edFreeNext=1;
+
   if(['rage_stagger','counter_pierce','counter_ki','perfect_reply','read_opponent','steady_pursuit'].includes(e))u._edCounter={turns:1,power:.4};
   if(['shielded_heal','guardian_shell','antidote_shell','ash_shield','snow_shell','totem_shield','team_aegis','aegis_refresh','overflow_cleanse','ring_heal','blood_armor','leaf_heal','intervene_resource'].includes(e))addBuff(ally,'shield',1);
   if(['rage_to_shield','shield_on_heal','shielded_heal','lowest_ally_shield','team_aegis','aegis_refresh'].includes(e)){
@@ -960,6 +1026,7 @@
    if(ed.kind==='finisher'&&ed.family==='steel')triggerPassives(u,'on_stagger_combo',{target:targets[0],skill:spec});
    if(ed.kind==='resource'){u.mp=Math.min(u.maxMp,u.mp+(ed.extra.amount||5));if(ed.extra.mark)personalField(u,ed.extra.mark,ed.family||'blood',1,ed.extra.turns||3)}
    if(ed.extra&&ed.extra.op)await runSpecial(u,spec,targets);
+   if(ed.extra&&['druid_claw_form','druid_feather_form'].includes(ed.extra.op))u._edFormBranch=ed.branch;
    if(ed.extra&&ed.extra.op==='cleric_vow')personalField(u,'martyr_vow','blood',Math.max(1,u._edFields&&u._edFields.martyr_vow&&u._edFields.martyr_vow.stacks||1),3);
    if(ed.extra&&ed.extra.op==='blood_vein_shield')personalField(u,'blood_guard','ward',1,3);
    if(ed.extra&&ed.extra.op==='blood_oath')personalField(u,'blood_oath','sacrifice',1,3);
@@ -1074,6 +1141,7 @@
  const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassiveOnce(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassiveOnce(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassiveOnce(ED_ACTOR,'on_low_health_heal',{target});if(target._edForesight)triggerPassiveOnce(ED_ACTOR,'on_foresight_heal',{target})}return result};
  const oldDoSpec=doSpec;
  doSpec=async function(u,spec,label,picked){
+  if(spec&&spec._edCostRestore){spec.cost=spec._edCostRestore.cost;spec.cd=spec._edCostRestore.cd;delete spec._edCostRestore}
   const priorActor=ED_ACTOR,priorSpec=ED_SPEC,priorEvents=u&&u._edActionEvents;ED_ACTOR=u;if(u)u._edActionEvents=new Set();u._edHadAction=1;
   if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
   const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
