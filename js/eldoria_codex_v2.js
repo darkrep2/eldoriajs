@@ -836,11 +836,11 @@
       delete u._edFields[ed.consume];if(foes[0])triggerPassives(u,'on_rune_consume',{target:foes[0],skill:spec,field});
      }else if(ed.consume==='martyr_vow'){
       const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),stacks=Math.max(1,field.stacks||1),amount=Math.max(1,Math.round(u.maxHp*(.05+.025*stacks)));
-      for(const ally of allies){for(const k of (BADST||[]))delete ally.st[k];await healUnit(ally,amount);addBuff(ally,'shield',1);addBuff(ally,'regen',2)}
+      for(const ally of allies){for(const k of (BADST||[]))delete ally.st[k];await healUnit(ally,amount);addBuff(ally,'shield',1)}
       delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});combo=true;
      }else if(ed.consume==='blood_oath'){
       const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),pool=Math.max(1,u._edBloodPool||0),amount=Math.max(1,Math.round(pool*(spec.heal||.45)));
-      for(const ally of allies){await healUnit(ally,amount);addBuff(ally,'shield',spec.buff&&spec.buff[0]?spec.buff[0][1]:1)}
+      for(const ally of allies)await healUnit(ally,amount);
       u._edBloodPool=0;delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});combo=true;
      }else if(ed.consume==='blood_guard'){
       const target=u._edBloodSource&&u._edBloodSource.alive?u._edBloodSource:targets.find(t=>t&&t.alive&&t.side!=='p');
@@ -942,10 +942,15 @@
  let ED_ACTOR=null,ED_SPEC=null;const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassives(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassives(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassives(ED_ACTOR,'on_low_health_heal',{target})}return result};
  const oldDoSpec=doSpec;
  doSpec=async function(u,spec,label,picked){
-  const priorActor=ED_ACTOR,priorSpec=ED_SPEC;ED_ACTOR=u;ED_SPEC=spec;u._edHadAction=1;if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
+  const priorActor=ED_ACTOR;ED_ACTOR=u;u._edHadAction=1;
+  if(u&&u.isP&&u.cls==='warrior'&&spec&&spec.cost>0)triggerPassives(u,'on_rage_spend',{skill:spec,target:picked});
   const ed=spec&&spec._eldoria,targets=u&&u.isP&&ed?targetsOf(u,spec,picked).filter(Boolean):[];
+  const personalFinisher=ed&&ed.kind==='finisher'&&['martyr_vow','blood_oath','monk_counter','blood_guard'].includes(ed.consume);
+  const actionSpec=personalFinisher?Object.assign({},spec,{pow:0,heal:0}):spec;
+  ED_SPEC=actionSpec;
   const before=targets.map(t=>({t,alive:t.alive,hp:t.hp,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{})}));
-  const res=await oldDoSpec.apply(this,arguments);
+  const args=Array.from(arguments);args[1]=actionSpec;
+  const res=await oldDoSpec.apply(this,args);
   if(u&&u.isP&&ed){
    const combo=await applyMechanic(u,spec,targets);
    const killed=before.some(x=>x.alive&&x.t.side==='e'&&!x.t.alive);
