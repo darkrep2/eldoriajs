@@ -6,10 +6,10 @@ function tween(o,k,to,ms,ease){if(G.testFast||!G.bt){o[k]=to;return Promise.reso
 const HEROPOS=[[470,490],[355,415],[360,560],[245,470]];
 const FOEPOS={1:[[930,480]],2:[[880,420],[910,540]],3:[[870,475],[1010,400],[1020,535]],4:[[860,415],[880,545],[1030,395],[1050,520]],5:[[850,470],[960,390],[975,535],[1095,450],[1120,560]],6:[[840,420],[850,555],[970,480],[1080,390],[1100,525],[1185,455]]};
 const FOESLOTS=[[1000,400],[860,430],[1010,535],[860,545],[1120,470],[780,490]];
-function heroSkills(p){return (p.load||[]).filter(id=>SKX[id]&&p.sk[id]&&SKX[id].lv<=p.lvl).map(id=>{const b=SKX[id],r=p.sk[id],m=skRankMul(r),o=Object.assign({},b,{rank:r});if(b.pow)o.pow=+(b.pow*m).toFixed(2);if(b.heal)o.heal=+(b.heal*m).toFixed(2);if(b.revive)o.revive=Math.min(1,b.revive*m);return o})}
+function heroSkills(){return []}
 function mkHeroUnit(p){
  return{side:'p',isP:true,id:'p',name:p.name,lvl:p.lvl,maxHp:p.maxHp,hp:p.hp,maxMp:p.maxMp,mp:p.mp,atk:p.atk,def:p.def,spd:p.spd,crit:p.crit,critd:p.critd,attEl:p.attEl,life:p.life,eva:p.eva,regenF:p.regen,
-  weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),pv:p.pv||{},tal:p.tal||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
+  weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),pv:p.pv||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
 }
 function mkAllyUnit(id,a,lvl){
  const A=ALLY[id],s=allyStats(id,lvl);
@@ -46,7 +46,7 @@ async function startBattle(e,adv){if($('pPuz'))$('pPuz').classList.remove('open'
  heroes.forEach((u,i)=>placeUnit(u,HEROPOS[i][0],HEROPOS[i][1]));
  if(foes.length>=5&&!foes[0].boss)foes.forEach(f=>f.big=(f.big||1)*.78);
  const pos=foes[0].boss?[[1000,505],[840,410],[850,560],[1150,420]]:FOEPOS[Math.min(6,foes.length)].map(q=>[q[0]+rnd(-10,10),q[1]+rnd(-6,6)]);foes.forEach((u,i)=>{placeUnit(u,pos[i][0],pos[i][1]);const k=p.bes[u.type]||(p.bes[u.type]={k:0,sc:0});k.seen=1});
- G.bt={heroes,foes,all:heroes.concat(foes),round:0,adv,tw:[],fx:[],limit:p.limit||0,summonUsed:false,pending:null,targeting:null,msg:'',msgT:0,order:[],active:null,abort:false,
+ G.bt={heroes,foes,all:heroes.concat(foes),round:0,adv,tw:[],fx:[],summonUsed:false,pending:null,targeting:null,msg:'',msgT:0,order:[],active:null,abort:false,
   boss:foes.some(f=>f.boss),hover:null,flee:false,kills:[],intro:1,banner:null,summon:null,bg:e.bg||G.Z.theme,mapE:e};
  p.dest=null;p.target=null;p.pend=null;G.recall=null;G.mouse.hold=false;closeAll(true);
  // geçiş efekti
@@ -162,7 +162,6 @@ function applySt(t,spec,src){
   if(Math.random()<c){t.st[k]=duration;popup(t,info.n||k,info.c||'#d8d0c0',15)}
  }
 }
-const addLimit=v=>{const bt=G.bt;bt.limit=cl(bt.limit+v,0,100)};
 /* ---- Animasyon yardımcıları ---- */
 function setAnim(u,name,dur,loop){u.anim={name,t0:G.t,dur:dur/(G.speed||1),loop}}
 function fxAt(u,kind,s,dy){const fam=EFX[kind]||kind;if(!FXS[fam])return;G.bt&&G.bt.fx.push({k:'seq',fam,x:unitX(u),y:unitY(u)-(dy!=null?dy:unitH(u)*.45),t:0,dur:.55/(G.speed||1),s:(s||1)*(u.side==='e'?Math.max(1.4,u.sc*.8):1.6),add:kind!=='dark'&&kind!=='black'})}
@@ -197,7 +196,6 @@ async function perform(u,act){
  let spec,label;
  if(act.kind==='attack'){spec={pow:1,el:u.attEl||'phys',tgt:'one',basic:1,hits:u.pv&&Math.random()<(u.pv.dbl||0)?2:1};label=null}
  else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec,act.target||act.targets);u.mp-=Math.round((spec.cost||0)*(u.isP&&u.cls!=='warrior'&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
- else if(act.kind==='limit'){spec=Object.assign({},heroLimit(G.p),{limit:1});label=spec.n;bt.limit=0;G.p.limit=0}
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
  else if(act.kind==='enemy'){spec=act.spec;label=spec.n;if(spec&&spec.fx===undefined&&typeof skRule==='function'){const R=skRule(spec);spec.fx=R?R.fx:0}}
  await doSpec(u,spec,label,act.target||act.targets);
@@ -269,8 +267,8 @@ async function doSpec(u,spec,label,picked){
     if(u.side==='p'&&u.rar>=3&&melee)burst(unitX(t),unitY(t)-unitH(t)*.5,RAR[u.rar].c,14,220,.5,3);
     hitSound(u,t,el,spec,r);
     if(r.weak||r.crit)shake(r.weak?8:5);
-    if(t.side==='p'){setAnim(t,'hurt',.25,false);setTimeout(()=>{if(t.alive&&t.anim&&t.anim.name==='hurt')t.anim=null},260/(G.speed||1));addLimit(r.d/t.maxHp*22)}
-    else{addLimit(.7);t.kb=dir*16;tween(t,'kb',0,220)}
+    if(t.side==='p'){setAnim(t,'hurt',.25,false);setTimeout(()=>{if(t.alive&&t.anim&&t.anim.name==='hurt')t.anim=null},260/(G.speed||1));}
+    else{;t.kb=dir*16;tween(t,'kb',0,220)}
     if(u.life&&u.side==='p')u.hp=Math.min(u.maxHp,u.hp+Math.round(r.d*u.life/100));
     if(spec.drain){const dv=Math.round(r.d*.4);u.hp=Math.min(u.maxHp,u.hp+dv);popup(u,'+'+dv,'#7be07b',15)}
     if(spec.steal&&t.side==='p'){const g=Math.min(G.p.gold,Math.round(5+u.lvl*2));if(g>0){G.p.gold-=g;popup(t,'-'+g+' altın','#f1cf62',15)}}
@@ -333,7 +331,6 @@ function autoChoose(u){
  const rev=avail.find(s=>s.revive);if(rev&&dead)return{kind:'skill',skill:rev,target:dead};
  const heal=avail.find(s=>s.heal&&(s.tgt==='ally'||s.tgt==='allies'));
  if(heal&&hurt&&hurt.hp/hurt.maxHp<.5)return{kind:'skill',skill:heal,target:hurt};
- if(u.isP&&bt.limit>=100)return{kind:'limit'};
  if(u.isP&&dead&&p.pot.rev>0)return{kind:'item',item:'rev',target:dead};
  if(u.isP&&hurt&&hurt.hp/hurt.maxHp<.3&&p.pot.hp>0)return{kind:'item',item:'hp',target:hurt};
  if(bt.foes.some(f=>f.alive&&f.charging)&&Math.random()<.5&&!avail.some(s=>s.buff&&s.buff.some(b=>b[0]==='shield')))return{kind:'guard'};
@@ -367,7 +364,7 @@ function pickTarget(u){const t=G.bt.targeting;if(!validTarget(u))return;const cb
 async function finish(r){
  const bt=G.bt;await wait(300);
  for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));ref.mp=h.mp;if(h.isP&&h.cls==='warrior')ref.rageDecayT=0;}
- const p=G.p;p.limit=Math.floor(bt.limit);G.lastRound=bt.round;
+ const p=G.p;G.lastRound=bt.round;
  await endBattle(r);
 }
 async function endBattle(r){

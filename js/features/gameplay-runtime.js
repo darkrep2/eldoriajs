@@ -454,11 +454,6 @@ function craftQ(run){if(MGSKIP){run();return}const before=new Set(G.p.bag.map(i=
    if(MGSKIP){return _a.apply(this,arguments)}mgOpen('brew',{skip:'Hızlı demle'},res=>{G._mgRun=1;try{_a.call(this,a)}finally{G._mgRun=0}if(res&&res.ok&&res.q>=.8){r[6](p);notify('buff','Kusursuz Demleme','Kazan iki kat verdi: '+r[7]);refreshUI()}});return}}}
  return _a.apply(this,arguments)}}
 
-/* ---------------- 13) YETENEK AĞACI: kırık/kristal yok, puanlar seviyeyle gelir ---------------- */
-talPts=p=>Math.max(0,p.lvl-4)+Math.floor(Math.max(0,p.lvl-30)/5);
-exploreSpawn=(function(_e){return function(){_e.apply(this,arguments);G.shards=[]}})(exploreSpawn);
-drawShard=function(){};
-
 /* ---------------- 14) KAMPA DÖNÜŞ: büyü halkası, ışık sütunu, yumuşak ses ---------------- */
 {let rcS=false;const _a=act;act=function(a){const r=_a.apply(this,arguments);if(a==='recall'){if(G.recall&&!rcS){rcS=true;sfx('c/single/teleport_1',.45)}else if(!G.recall)rcS=false}return r}
  setInterval(()=>{if(!G.recall)rcS=false},200)}
@@ -716,14 +711,10 @@ renderTracker=function(){try{syncCol()}catch(e){}if(!G.p)return;const p=G.p,allQ
   h+='<div class="trq'+(ok?' done':'')+'" data-act="quest"><i class="qk">'+(ok?'✓':QKIND[q.kind]||'◆')+'</i><div class="qb"><b>'+q.t+'</b><span>'+(ok?'Görevi veren kişiye dön':qShort(id))+'</span><div class="qbar"><i style="width:'+(k*100)+'%"></i><em>'+Math.min(s.n,q.n)+' / '+q.n+'</em></div></div></div>'}
  $('tracker').innerHTML=h};
 // alt menü: gruplanmış, ikonlu, kısayol rozetli
-const HUDM3=[['inv','Karakter','C','c_plate_iron'],['skills','Yetenekler','K','tome2'],['team','Takım','T','s_crusader'],'|',['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],'|',['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
+const HUDM3=[['inv','Karakter','C','c_plate_iron'],['team','Takım','T','s_crusader'],'|',['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],'|',['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
 function barSetup(){const b=$('bar');if(!b||b._v63)return;b._v63=1;b._v2=1;b.className='mnubar3';
  b.innerHTML=HUDM3.map(m=>m==='|'?'<span class="msep"></span>':'<button class="mb3'+(m[0]==='recall'?' rc':'')+'" data-act="'+m[0]+'" data-tx="'+m[1]+' ('+m[2]+')"><span class="mi">'+icoFill(m[3])+'</span><b>'+m[1]+'</b><em>'+m[2]+'</em></button>').join('')}
-setInterval(()=>{try{barSetup();const map={inv:'pInv',skills:'pSkills',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mb3').forEach(x=>{const id=map[x.dataset.act];x.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
-
-/* ---------------- 23) YETENEK ÖĞRENME: yumuşak ses + kart parıltısı ---------------- */
-for(const fn of ['learnSkill','learnPs']){const _f=window[fn];if(typeof _f!=='function')continue;window[fn]=function(id){const p=G.p,before=JSON.stringify([p.sk,p.ps]);G._muteSfx=1;let r;try{r=_f.apply(this,arguments)}finally{G._muteSfx=0}
- if(JSON.stringify([p.sk,p.ps])!==before){sfx('n/virix/Item2A',.5);setTimeout(()=>{document.querySelectorAll('.scard.sel,.sdet,.trdet').forEach(e=>{e.classList.remove('learned');void e.offsetWidth;e.classList.add('learned')})},40)}return r}}
+setInterval(()=>{try{barSetup();const map={inv:'pInv',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mb3').forEach(x=>{const id=map[x.dataset.act];x.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
 
 /* ---------------- 24) BÖLGE HARİTASI: pusula gülü ve lejant ---------------- */
 {const _dz=drawZoneMap;drawZoneMap=function(){const r=_dz.apply(this,arguments);try{const cv=$('zmap'),c=cv.getContext('2d'),W2=cv.width,H2=cv.height;
@@ -934,227 +925,6 @@ function eqSlotHTML(p,s){const it=p.eq[s];let h='<div class="eq2'+(it?' has r'+i
  }catch(e){}return r}}
 
 setInterval(()=>{if(AMB2.name==='birds'||AMB2.name==='crickets'){AMB2.cyc=((AMB2.cyc||0)+1)%60;AMB2.gate=AMB2.cyc<22?1:AMB2.cyc<26?(26-AMB2.cyc)/4:AMB2.cyc>56?(AMB2.cyc-56)/4:0}else AMB2.gate=null},1000);
-
-/* =======================================================================
-   MODULE: js/features/skills/talent-tree-generator.js
-   ======================================================================= */
-/* ==== Eldoria 7.0: Büyük Yetenek Ağacı (eğitmen yok, her şey ağaçtan) ==== */
-
-/* ---------- 1) YENİ YETENEKLER (Sv 68 ve 84 dal zirveleri) ---------- */
-const NEWSK={
- warrior:{arm:[['Kılıç Ustasının Yemini',68,'one',{pow:3.2,critB:25,st:[['bleed',.9,3]]},'Kusursuz bir kesişle derin yara açar.'],['Bin Kesik Sanatı',84,'one',{pow:1.1,hits:5,st:[['defdn',.6,3]]},'Göz kırpmadan beş kesik.']],
-  fury:[['Kan Fırtınası',68,'all',{pow:2.2,el:'fire',st:[['burn',.7,3]]},'Öfkesi alev olup yayılır.'],['Savaş Tanrısının Hiddeti',84,'self',{buff:[['atkup',5],['haste',5],['critup',5]]},'Durdurulamaz bir öfkeye bürünür.']],
-  prot:[['Demir Kale',68,'allies',{buff:[['shield',4],['defup',4],['regen',3]]},'Takımı çelik bir kaleye alır.'],['Ölümsüz Muhafız',84,'self',{buff:[['taunt',4],['shield',5],['defup',5],['regen',5]]},'Hiçbir darbe onu yıkamaz.']]},
- mage:{fire:[['Anka Alevi',68,'all',{pow:2.3,el:'fire',st:[['burn',.9,3]]},'Küllerinden doğan alevli kuş düşmanları yakar.'],['Cehennem Kapısı',84,'all',{pow:3,el:'fire',bonus:['burn',1.4]},'Yanan düşmanlara ×1.4 cehennem ateşi.']],
-  frost:[['Buzul Mezarı',68,'one',{pow:3.4,el:'ice',st:[['freeze',.6,1]]},'Hedefi buzdan bir mezara gömer.'],['Sonsuz Kış',84,'all',{pow:2.4,el:'ice',st:[['slow',1,3],['freeze',.3,1]]},'Dünyayı bitmeyen bir kışa boğar.']],
-  arc:[['Zaman Durdurma',68,'allies',{buff:[['haste',4],['focus',4]],mpgain:.2},'Zamanı büker, takım hızlanır.'],['Yıldız Yağmuru',84,'all',{pow:2.8,el:'holy',st:[['defdn',.7,3]]},'Yıldızlar gökten kopar.']]},
- ranger:{mark:[['Kalp Avcısı',68,'one',{pow:4.2,critB:30},'Kalbe nişanlanmış tek ok.'],['Gök Delen Ok',84,'one',{pow:2,hits:3,el:'thun'},'Şimşek gibi üç ok.']],
-  beast:[['Sürü Uluması',68,'all',{pow:1.8,el:'earth',st:[['poison',.9,4]]},'Sürüyü çağırır, zehirli dişler saldırır.'],['Yırtıcı Kasırga',84,'all',{pow:2.7,el:'wind',bonus:['poison',1.35]},'Zehirlilere ×1.35 rüzgâr yırtığı.']],
-  surv:[['Sis Perdesi',68,'allies',{buff:[['evade',4],['haste',3]]},'Takımı sise gizler.'],['Usta Tuzakçı',84,'all',{pow:1.8,st:[['stun',.45,1],['slow',1,3]]},'Gizli tuzaklar art arda patlar.']]},
- rogue:{assn:[['Kara Mühür',68,'one',{pow:3.6,st:[['poison',1,5]]},'Ölümcül zehri kana mühürler.'],['Sessiz Hüküm',84,'one',{pow:5,bonus:['poison',1.4]},'Zehirli hedefe ×1.4 son hüküm.']],
-  shad:[['Gölge Perdesi',68,'self',{buff:[['evade',5],['critup',4]]},'Karanlığa karışır, görünmez olur.'],['Gecenin Sonu',84,'all',{pow:2.8,el:'dark',st:[['blind',.8,3]]},'Gece her yeri yutar.']],
-  outl:[['Haydut Baskını',68,'all',{pow:1.2,hits:2,st:[['bleed',.8,3]]},'Arka arkaya iki bıçak yağmuru.'],['Kanlı Çark',84,'all',{pow:2.9,bonus:['bleed',1.4]},'Kanayanlara ×1.4 dönen bıçaklar.']]},
- cleric:{holy:[['Güneş Mührü',68,'one',{pow:3.8,el:'holy',st:[['blind',.6,2]]},'Güneşin gücüyle damgalar.'],['Göksel Kıyamet',84,'all',{pow:2.9,el:'holy',st:[['burn',.6,3]]},'Gökler yanar ve düşer.']],
-  heal:[['Şifa Çemberi',68,'allies',{heal:1.4,buff:[['regen',5]]},'Işıktan bir çember takımı sarar.'],['Diriliş Şafağı',84,'dead',{revive:.8},'Düşen dostu şafak ışığıyla kaldırır.']],
-  disc:[['Kutsal Ant',68,'allies',{buff:[['shield',4],['defup',4]]},'Takımı kutsal yeminle korur.'],['Değişmez Kale',84,'allies',{buff:[['shield',5],['defup',5],['regen',4]],cure:1},'Hiçbir kötülük içeri sızamaz.']]},
- lancer:{drag:[['Ejder Kanadı',68,'all',{pow:2.3,el:'fire',st:[['burn',.8,3]]},'Alevli kanatlarla süpürür.'],['Gökten İnen Ejder',84,'one',{pow:5,el:'fire',bonus:['burn',1.3]},'Yanan hedefe ×1.3 ejder dalışı.']],
-  pierce:[['Şimşek Kazığı',68,'one',{pow:2,hits:2,el:'thun',st:[['defdn',.7,3]]},'Zırhı delen iki şimşek hamlesi.'],['Bin Uçlu Fırtına',84,'all',{pow:1.1,hits:3,st:[['bleed',.6,3]]},'Mızrak ucu her yerdedir.']],
-  guard:[['Sarsılmaz Saf',68,'allies',{buff:[['defup',4],['shield',3]]},'Takım tek bir duvar olur.'],['Son Kale Yemini',84,'self',{buff:[['taunt',4],['defup',5],['critup',4],['regen',4]]},'Tüm saldırılara göğüs gerer.']]},
- druid:{nat:[['Kadim Kökler',68,'all',{pow:2,el:'earth',st:[['slow',1,3],['poison',.7,3]]},'Kadim kökler topraktan fışkırır.'],['Dünyanın Öfkesi',84,'all',{pow:3,el:'earth',st:[['stun',.35,1]]},'Toprak ana öfkelenir.']],
-  storm:[['Gök Gürleyişi',68,'all',{pow:2.3,el:'thun',st:[['stun',.25,1]]},'Gök gürler, şimşek düşer.'],['Tayfun',84,'all',{pow:2.9,el:'wind',bonus:['slow',1.35]},'Yavaşlamış düşmanlara ×1.35 tayfun.']],
-  grow:[['Filizlenen Umut',68,'allies',{heal:1.3,buff:[['regen',5]]},'Takımın etrafında çiçekler açar.'],['Yaşamın Kalbi',84,'allies',{heal:2,cure:1,buff:[['defup',4]]},'Ormanın kalbi takımı arındırır.']]},
- monk:{wind:[['Fırtına Dansı',68,'all',{pow:1.2,el:'wind',hits:2,st:[['slow',.6,2]]},'Rüzgâr gibi dönerek tekmeler.'],['Göklerin Nefesi',84,'self',{buff:[['haste',5],['evade',5],['critup',4]]},'Rüzgârla bir olur.']],
-  iron:[['Dağ Deviren',68,'one',{pow:3.8,st:[['stun',.5,1]]},'Dağları deviren tek yumruk.'],['Yüz Ejder Yumruğu',84,'one',{pow:.8,hits:6,el:'fire'},'Altı alevli yumruk.']],
-  peace:[['İç Işık',68,'allies',{heal:1.1,buff:[['focus',4]]},'İç huzuru takıma yayar.'],['Nirvana Hali',84,'self',{buff:[['regen',5],['focus',5],['defup',5]],cure:1},'Acı ve korku yok olur.']]}};
-for(const k in NEWC){const N=NEWC[k],O=NEWSK[N.base];if(!O)continue;NEWSK[k]={};for(const b in O)NEWSK[k][b]=O[b].map(x=>[clRenName(k,x[0]),x[1],x[2],clRenOpt(k,x[3]),clRenName(k,x[4])])}
-for(const cls in NEWSK)for(const b in NEWSK[cls]){const L=NEWSK[cls][b].map((x,i)=>['n9_'+cls+'_'+b+'_'+i,x[0],x[1],i?.36:.3,x[2],x[3],x[4]]);defSk(cls,L,'base');
- for(const x of L){const s=SKX[x[0]];s._b9=b;SK[cls].push(s);const R=typeof skRule==='function'?skRule(s):null;if(R){if(R.fx&&s.fx===undefined)s.fx=R.fx;if(R.ic)s._pic=R.ic}}}
-for(const c in SK)SK[c].sort((a,b)=>a.lv-b.lv);
-
-/* ---------- 2) DALLARA DAĞITIM ---------- */
-// dal profilleri: element, tür, durum ağırlıkları + isim anahtar kelimeleri
-const T9P={
- warrior:{arm:{e:{phys:2,ice:1,thun:1},k:{dmg1:3,dmgA:.5},t:{bleed:2,defdn:2},w:/Kesik|İnfaz|Yar|Kafa|Hükm|Kıran|Son Darbe|Güçlü|Kesiği/},
-  fury:{e:{fire:3,wind:2,earth:1.5},k:{dmgA:3,buffS:1.5},t:{atkup:2,haste:2,critup:2,burn:2},w:/Öfke|Fırtına|Kasırga|Girdab|Alev|Çark|Hasad|Savaş Tanrısı|Odak|Nefes/},
-  prot:{e:{},k:{buffS:2,buffA:3,heal:3},t:{shield:3,defup:3,taunt:3,regen:2,stun:1.5},w:/Kalkan|Duruş|Kale|İrade|Narası|Kışkırt|Omuz/}},
- mage:{fire:{e:{fire:4},k:{},t:{burn:3},w:/Ateş|Alev|Meteor|Tutuş|Kıvılcım|Süpernova|Yanar/},
-  frost:{e:{ice:4,earth:2,wind:1.5},k:{},t:{freeze:3,slow:3},w:/Buz|Sıfır|Kış|Toprak|Prizma|Kasırga|Yağmur|Yavaş/},
-  arc:{e:{thun:3,holy:3,dark:3,phys:1},k:{buffS:2,buffA:2},t:{shield:2,focus:2,defdn:1},w:/Arkan|Mana|Zaman|Yıldız|Yıldırım|Şimşek|Statik|Aşırı|Büyü|Element|Analiz|Bariyer/}},
- ranger:{mark:{e:{phys:2,thun:2},k:{dmg1:3},t:{critup:2,focus:2},w:/Delici|Nişan|Ölümcül|Kartal|Göz|Delip|Gök|Kanlı|Şimşek|Av Avcısı|Damga/},
-  beast:{e:{earth:3,wind:2},k:{dmgA:2},t:{poison:3,bleed:1.5},w:/Zehir|Engerek|Rüzgar|Rüzgâr|Yağmur|Sürü|Yırtıcı|Islak/},
-  surv:{e:{ice:2,fire:2},k:{buffS:2.5,buffA:2.5},t:{slow:2.5,stun:2,blind:2,evade:3,haste:2},w:/Tuzak|Kör|Gölge|Geri|Buz|Ateş|Avcı|Hızlı/}},
- rogue:{assn:{e:{phys:1.5},k:{dmg1:3},t:{poison:3,bleed:2},w:/Zehir|Atardamar|Böbrek|Boğaz|Suikast|Ölüm|Kör Nokta|Sırt|Arkadan|Hassasiyet/},
-  shad:{e:{dark:4,ice:1},k:{buffS:3},t:{evade:3,blind:2,focus:1},w:/Gölge|Karanlık|Duman|Hazırlık|Saklan|Klon|Kanlı Ay|Toz|Bekle|Zayıf/},
-  outl:{e:{fire:2,wind:2},k:{dmgA:3},t:{bleed:3,stun:1},w:/Bıçak|Kesik|Yağma|Çifte|Kombo|Kıvılcım|Fırtına|Yelpaze|Dans|Plan/}},
- cleric:{holy:{e:{holy:3,thun:3,fire:2},k:{dmg1:2,dmgA:2},t:{blind:2,burn:2},w:/Kutsal Işık|Ateş|Çekiç|Mızra|Yargı|Hüküm|Patlama|Cennet Kapı|Işın|Çivi|Kefaret|Gök|Sel|Zincir/},
-  heal:{e:{},k:{heal:4},t:{regen:2},w:/Şifa|Arın|Diriliş|Mucize|Lütuf|Yenilen/},
-  disc:{e:{},k:{buffA:3,buffS:3},t:{shield:3,defup:3},w:/Kalkan|Melek|Kutsama|Zırh|Dua|Görü|Odağı|Hakikat|Yayılım/}},
- lancer:{drag:{e:{fire:4,wind:1},k:{},t:{burn:3},w:/Ejder|Alev|Sıçra|Dalış|Kükrem/},
-  pierce:{e:{phys:2,thun:3,ice:1.5},k:{dmg1:2.5,dmgA:1},t:{bleed:2,defdn:2},w:/Delici|Dürt|Kanat|Kazık|Delip|Şimşek|Fırtına|Hücum|Uç|Bin Mızrak|Yıldırım|Saplama/},
-  guard:{e:{},k:{buffS:3,buffA:3},t:{shield:3,defup:3,taunt:3,stun:1.5},w:/Kalkan|Duvar|Sancak|Saf|Muhafız|Tutuş|Savuruş|Süpürme|Kırık/}},
- druid:{nat:{e:{earth:4,phys:2},k:{},t:{poison:3,slow:2},w:/Diken Fır|Sarmaşık|Kök|Zehir|Deprem|Ent|Böcek|Sürü|Toprak Kale|Gazab/},
-  storm:{e:{thun:4,wind:3,holy:2,ice:2},k:{},t:{stun:1},w:/Yıldırım|Şimşek|Fırtına|Rüzgâr|Ay Ateşi|Ay Işını|Ay Tutul|Kasırga|Yağmur Duası/},
-  grow:{e:{},k:{heal:4,buffA:3,buffS:2},t:{regen:3,shield:2},w:/Yenilen|Şifa|Kabuk|Form|Ağac|Filiz|Kutsama|Yağmur Çağ|Bütünleş|İçgüdü|Ay Işığı|Diken Zırh|Özü/}},
- monk:{wind:{e:{wind:4,ice:2},k:{dmgA:2.5},t:{haste:3,evade:3},w:/Rüzgâr|Tekme|Kasırga|Dans|Göksel|Sarsıcı|Su|Turna|Hızlı/},
-  iron:{e:{phys:2,fire:3,thun:2},k:{dmg1:3},t:{stun:3,defdn:2},w:/Yumruk|Avuç|Darbe|Basınç|Kaplan|Ejder|Kemik|Ölüm|Kıyamet|Yüz|Bin|Delici/},
-  peace:{e:{holy:3},k:{buffS:3,buffA:3,heal:3},t:{regen:3,focus:2,shield:2},w:/Meditasyon|Huzur|Ki |Ki$|Beden|Aydınlan|Nirvana|Göz|Öğreti|Toplama|Kalkan/}}};
-for(const k in NEWC)T9P[k]=T9P[NEWC[k].base];
-const sKind=s=>s.revive||s.tgt==='dead'||(s.heal&&!s.pow)?'heal':s.pow?(s.tgt==='all'?'dmgA':'dmg1'):(s.tgt==='self'?'buffS':'buffA');
-function t9Score(s,P){let v=(P.k[sKind(s)]||0);if(s.pow)v+=(P.e[s.el||'phys']||0);for(const x of (s.st||[]).concat(s.buff||[]))v+=(P.t[x[0]]||0)*.8;if(s.bonus)v+=(P.t[s.bonus[0]]||0)*.6;if(P.w.test(s.n))v+=4;return v}
-// kademe seviye eşikleri ve dalda gereken puan (o dalın kaçıncı basamağı olduğuna göre)
-const LVB=[1,4,8,12,16,20,25,30,36,42,48,55,62,70,80,90];
-const BRQ=[0,1,2,4,6,8,11,14,17,21,25,29,34,40,46,52,58,64];
-const tierOf=lv=>{let t=0;for(let i=0;i<LVB.length;i++)if(lv>=LVB[i])t=i;return t};
-const T9={};            // T9[cls]=[dallar]
-for(const k in CTALN)delete CTALN[k];
-const T9GEN={k:'gen',n:'Kadim Yol',c:'#d8c48a',ic:'✧',d:'Tüm sınıfların ortak yolu: dayanıklılık, iksir, hız ve av içgüdüsü.'};
-const BRDESC={arm:'Tek hedefe yıkıcı, kanatan silah darbeleri.',fury:'Alan hasarı, alev ve kendini güçlendiren öfke.',prot:'Kalkan, savunma ve takımı koruma.',
- fire:'Yakan, patlayan alan büyüleri.',frost:'Dondurma, yavaşlatma ve toprak büyüleri.',arc:'Şimşek, ışık, karanlık ve zaman büyüleri.',
- mark:'Kritik ve delici tek atışlar.',beast:'Zehir, rüzgâr ve doğanın öfkesi.',surv:'Tuzak, kaçınma ve hayatta kalma.',
- assn:'Zehir ve infaz: tek hedefe ölüm.',shad:'Karanlık, kaçınma ve körlük.',outl:'Kanatan bıçak yağmurları.',
- holy:'Kutsal ve şimşek hasarı.',heal:'İyileştirme ve diriltme.',disc:'Kalkanlar ve savunma duaları.',
- drag:'Ejder ateşi ve gökten dalışlar.',pierce:'Zırh delen şimşek hamleleri.',guard:'Mızrak duvarı ve karşı duruş.',
- nat:'Toprak, sarmaşık ve zehir.',storm:'Şimşek, rüzgâr ve ay ateşi.',grow:'Şifa, yenilenme ve dönüşümler.',
- wind:'Hızlı tekmeler ve kaçınma.',iron:'Sersemleten, kıran yumruklar.',peace:'Chi, şifa ve iç huzur.'};
-const RUNE={a:'⚔',cr:'✶',cd:'✹',fi:'➶',pi:'⟡',ex:'☠',li:'♥',bo:'♛',hp:'✚',df:'⛨',ev:'≋',th:'✷',ct:'↺',rg:'❀',po:'⚗',lo:'⚡',mp:'◈',mt:'◌',he:'✙',st:'✺',dt:'☣',sp:'➹',ki:'✦',fire:'🜂',ice:'❄',thun:'ϟ',earth:'⛰',wind:'≈',holy:'☼',dark:'☾',phys:'⚒'};
-function t9Pas(cls,bk,i,[tpl,nm],lv,max,mul){const T=TPL[tpl],fx={};for(const k in T[0])fx[k]=T[0][k]*mul;
- const d=T[1].replace(/([+%]?)(\d+(?:\.\d+)?)/,(m,a,b)=>a+(+(b*mul).toFixed(1)));return {id:'t9_'+cls+'_'+bk+'_'+i,kind:'pas',n:nm,fx,d,max,lv,rune:RUNE[tpl]||'◆'}}
-function t9Build(cls){
- const old=CTAL[cls],brs=old.map(B=>({k:B.k,n:B.n,c:B.c,d:BRDESC[B.k]||'',nodes:[],src:B}));
- const P=T9P[cls];
- // aktifleri dağıt
- const pool=SK[cls].filter(s=>s.group==='base');const cap=Math.ceil(pool.length/3)+3,cnt={};
- const ord=pool.slice().sort((a,b)=>{const sa=brs.map(B=>t9Score(a,P[B.k])),sb=brs.map(B=>t9Score(b,P[B.k]));return (Math.max(...sb)-Math.min(...sb))-(Math.max(...sa)-Math.min(...sa))});
- for(const s of ord){let bk=s._b9;if(!bk){const sc=brs.map(B=>[B.k,t9Score(s,P[B.k])+(cnt[B.k]>=cap?-99:0)-((cnt[B.k]||0)*.04)]).sort((x,y)=>y[1]-x[1]);bk=sc[0][0]}
-  cnt[bk]=(cnt[bk]||0)+1;s._b9=bk;brs.find(B=>B.k===bk).nodes.push({id:'n_'+s.id,kind:'act',act:s.id,n:s.n,lv:s.lv,max:1})}
- for(const B of brs){const S=B.src;
-  // eski ağaç aktifleri (Sv 18 ve 55)
-  for(const sid of ['T_'+cls+'_'+B.k+'_1','T_'+cls+'_'+B.k+'_2'])if(SKX[sid]){SKX[sid]._b9=B.k;B.nodes.push({id:'n_'+sid,kind:'act',act:sid,n:SKX[sid].n,lv:SKX[sid].lv,max:1,big:1})}
-  // pasifler
-  const PT=[4,8,12,16,25,30,42,48,62,70];S.p.forEach((x,i)=>B.nodes.push(t9Pas(cls,B.k,i,x,PT[i],3,1.5)));
-  // dal ustalıkları
-  [20,48,80].forEach((lv,i)=>B.nodes.push({id:'t9m_'+cls+'_'+B.k+'_'+i,kind:'mas',n:['Çırak','Kalfa','Usta'][i]+' · '+B.n,lv,max:3,fx:{},d:'Bu daldaki tüm aktif yetenekler +%4 güçlü (kademe başına)',rune:'★'}));
- }
- // sınıf pasifleri (eski eğitmen pasifleri) en uygun dala anahtar düğüm olarak
- for(const ps of Object.values(PSX).filter(x=>x.cls===cls&&!x.id.startsWith(cls+'_'))){const keys=Object.keys(ps.fx).concat(ps.fx.el?Object.keys(ps.fx.el).map(e=>'el_'+e):[]);
-  let best=brs[0],bv=-1;for(const B of brs){let v=0;for(const n of B.nodes)if(n.kind==='pas')for(const k in n.fx)if(keys.includes(k))v++;if(v>bv){bv=v;best=B}}
-  best.nodes.push({id:'n_ps_'+ps.id,kind:'key',ps:ps.id,n:ps.n,lv:Math.max(4,ps.lv),max:1,d:ps.d,rune:'✪'})}
- // Kadim Yol (ortak)
- const G0={k:'gen',n:T9GEN.n,c:T9GEN.c,d:T9GEN.d,nodes:[]};
- [['hp','Gezgin Bedeni'],['po','İksir Bilgisi'],['rg','Kamp Ateşi'],['sp','Yol Adımı'],['mp','Derin Nefes'],['ki','Avcı Sezgisi'],['ev','Çevik Sezgi'],['df','Yol Zırhı'],['mt','Sakin Zihin'],['li','Kan Bağı']]
-  .forEach((x,i)=>G0.nodes.push(t9Pas(cls,'gen',i,x,[2,6,10,14,22,28,36,46,58,72][i],3,1.3)));
- for(const ps of Object.values(PSX).filter(x=>x.cls===cls&&x.id.startsWith(cls+'_')))G0.nodes.push({id:'n_ps_'+ps.id,kind:'key',ps:ps.id,n:ps.n,lv:Math.max(4,ps.lv),max:1,d:ps.d,rune:'✪'});
- brs.push(G0);
- // Uzmanlık dalları (alt sınıf + uyanış)
- for(const sk of SUBOF(cls)){const S=SUB[sk],B={k:'sub_'+sk,sub:sk,n:S.n,c:S.col,d:S.d,nodes:[]};
-  for(const s of SK[cls].filter(s=>s.group===sk||s.group===sk+'_awk')){s._b9=B.k;B.nodes.push({id:'n_'+s.id,kind:'act',act:s.id,n:s.n,lv:s.lv,max:1,awk:s.group!==sk,big:s.group!==sk})}
-  const el=(SK[cls].filter(s=>s.group===sk&&s.pow).map(s=>s.el||'phys').sort((a,b,L)=>0)[0])||'phys';
-  [[el,S.n+' Ruhu'],['a',S.n+' Gücü'],['cr',S.n+' Sezgisi'],['hp',S.n+' Bedeni'],['cd',S.n+' Hükmü']].forEach((x,i)=>B.nodes.push(t9Pas(cls,B.k,i,x,[32,36,42,50,66][i],3,1.6)));
-  B.nodes.push({id:'t9m_'+cls+'_'+B.k+'_0',kind:'mas',n:S.n+' Ustalığı',lv:56,max:3,fx:{},d:'Uzmanlık yetenekleri +%4 güçlü (kademe başına)',rune:'★'});
-  brs.push(B)}
- // basamaklar
- for(const B of brs){B.nodes.forEach(n=>{n.b=B.k;n.cls=cls;n.tier=tierOf(n.lv);if(!n.d&&n.act)n.d=SKX[n.act].d});
-  const tiers=[...new Set(B.nodes.map(n=>n.tier))].sort((a,b)=>a-b);
-  B.nodes.forEach(n=>{n.pos=tiers.indexOf(n.tier);n.req=BRQ[Math.min(BRQ.length-1,n.pos)];CTALN[n.id]=n});
-  B.nodes.sort((a,b)=>a.tier-b.tier||(a.kind==='act'?0:1)-(b.kind==='act'?0:1)||a.lv-b.lv);B.tiers=tiers}
- return brs}
-for(const cls in CTAL)T9[cls]=t9Build(cls);
-
-/* ---------- 3) PUAN, KADEME VE KAYIT MANTIĞI ---------- */
-talPts=p=>Math.max(0,p.lvl-1)+(p.talB||0);
-const t9Free=(p,id)=>p.talFree&&p.talFree[id];
-talSpent=(p,b)=>{let s=0;for(const id in p.tal||{}){const N=CTALN[id];if(!N||N.cls!==p.cls||(b&&N.b!==b))continue;const freeRank=t9Free(p,id)?1:0;s+=Math.max(0,(p.tal[id]||0)-freeRank)}return s};
-const t9BrOpen=(p,B)=>!B.sub||p.sub===B.sub;
-function t9NodeOpen(p,N){if(N.awk&&!p.awk)return false;const B=T9[p.cls].find(x=>x.k===N.b);return t9BrOpen(p,B)}
-const t9AutoRank=(p,s)=>Math.max(1,Math.min(SKRANK,1+Math.floor(Math.max(0,p.lvl-s.lv)/8)));
-function t9Grant(p,N){if(N.act){p.sk[N.act]=Math.max(p.sk[N.act]||0,t9AutoRank(p,SKX[N.act]));if(p.load.length<loadSlots(p)&&!p.load.includes(N.act))p.load.push(N.act)}
- if(N.ps){p.ps[N.ps]=1;if(p.psl&&p.psl.length<psSlots(p)&&!p.psl.includes(N.ps))p.psl.push(N.ps)}}
-function t9Ensure(p){if(!p||!p.cls||!T9[p.cls])return;p.tal=p.tal||{};p.talFree=p.talFree||{};
- if(!p._t9){p._t9=1;
-  // eski ağaç puanları iade, eğitmenden öğrenilenler ücretsiz düğüm olur
-  for(const id in p.tal)if(!CTALN[id]||CTALN[id].cls!==p.cls||!CTALN[id].act)delete p.tal[id];
-  for(const B of T9[p.cls])for(const N of B.nodes){if((N.act&&p.sk[N.act])||(N.ps&&p.ps[N.ps])){p.tal[N.id]=1;p.talFree[N.id]=1}}}
- // dışarıdan verilen yetenekler (uzmanlık seçimi, uyanış) ücretsiz düğüm sayılır
- for(const B of T9[p.cls])for(const N of B.nodes)if(N.act&&p.sk[N.act]&&!p.tal[N.id]){p.tal[N.id]=1;p.talFree[N.id]=1}
- // başlangıç yetenekleri ücretsiz
- for(const B of T9[p.cls])for(const N of B.nodes)if(N.act&&SKX[N.act].lv<=1&&SKX[N.act].group==='base'&&!p.tal[N.id]){p.tal[N.id]=1;p.talFree[N.id]=1;t9Grant(p,N)}
- // yetenek kademeleri seviyeyle gelir
- for(const id in p.sk){const s=SKX[id];if(s)p.sk[id]=Math.max(p.sk[id],t9AutoRank(p,s))}
-  // Eski sürümde ücretsiz başlangıç düğümlerinin yükseltmeleri puan harcamıyordu.
-  // Fazla yükseltmeleri mevcut puan bütçesine sığdır; ücretsiz ilk kademe korunur.
-  if(!p._t9FreeRankFix){
-   let over=Math.max(0,talSpent(p)-talPts(p));
-   if(over>0)for(const id in p.tal){
-    if(!t9Free(p,id))continue;
-    const extra=Math.max(0,(p.tal[id]||0)-1),cut=Math.min(extra,over);
-    if(cut){p.tal[id]-=cut;over-=cut}
-    if(!over)break;
-   }
-   p._t9FreeRankFix=1;
-  }
- }
-{const _rc=recalc;recalc=function(p){try{t9Ensure(p)}catch(e){console.warn(e)}return _rc.apply(this,arguments)}}
-function talMigrate(p){t9Ensure(p)}
-// sınıf listesi: ağaçtaki tüm yetenekler (uzmanlık sadece seçilene)
-classSkills=function(p){const B=T9[p.cls];if(!B)return SK[p.cls];const L=[];for(const b of B){if(!t9BrOpen(p,b))continue;for(const n of b.nodes)if(n.act&&(!n.awk||p.awk))L.push(SKX[n.act])}return L.sort((a,b)=>a.lv-b.lv)};
-// dal ustalığı çarpanı
-{const _hs=heroSkills;heroSkills=function(p){const L=_hs(p),M={};for(const id in p.tal||{}){const N=CTALN[id];if(N&&N.kind==='mas'&&N.cls===p.cls)M[N.b]=(M[N.b]||0)+p.tal[id]}
- for(const o of L){const b=SKX[o.id];const r=b&&M[b._b9];if(r){const k=1+.04*r;if(o.pow)o.pow=+(o.pow*k).toFixed(2);if(o.heal)o.heal=+(o.heal*k).toFixed(2)}}return L}}
-// eğitmen artık yok
-learnSkill=function(id){const N=CTALN['n_'+id];toast(N?'Bu yetenek Yetenek Ağacı\'ndan açılır':'Yetenek Ağacı\'na bak');};
-function t9Can(p,N){const r=(p.tal||{})[N.id]||0,free=talPts(p)-talSpent(p);
- if(r>=N.max)return 'max';if(!t9NodeOpen(p,N))return N.awk?'awk':'sub';if(p.lvl<N.lv)return 'lv';if(talSpent(p,N.b)<N.req)return 'req';if(free<=0)return 'pt';return 'ok'}
-
-/* ---------- 4) AĞAÇ EKRANI ---------- */
-const T9KIND={act:'Aktif Yetenek',pas:'Pasif',key:'Anahtar Pasif',mas:'Dal Ustalığı'};
-function t9Ico(N,sz){if(N.act)return icoHTML(skillIcon(SKX[N.act],CLS[G.p.cls].style),sz);return '<span class="t9r">'+(N.rune||'◆')+'</span>'}
-function t9Detail(p,N,B){const r=(p.tal||{})[N.id]||0,st=t9Can(p,N),s=N.act&&SKX[N.act];
- let h='<div class="t9d" style="--tc:'+B.c+'"><div class="t9dh"><div class="t9di '+N.kind+'">'+t9Ico(N,56)+'</div><div><small>'+T9KIND[N.kind]+(N.awk?' · Uyanış':'')+'</small><h4>'+N.n+'</h4><span class="mt">'+B.n+' · Sv '+N.lv+'</span></div></div>';
- if(s){h+='<p>'+skDesc(s,Math.max(1,p.sk[s.id]||t9AutoRank(p,s)))+'</p><div class="t9st"><span>'+skType(s)+'</span>'+(s.pow&&EL[s.el]?'<span style="color:'+EL[s.el].c+'">'+EL[s.el].n+'</span>':'')+'<span>'+s.cost+' '+CLS[p.cls].res+'</span>'+(skBaseCd(s)?'<span>⌛ '+skBaseCd(s)+' tur</span>':'')+'</div>'+
-  '<p class="mt">Kademesi seviyenle yükselir: her 8 seviyede +1 (en fazla '+SKRANK+'). Şu an kademe '+(p.sk[s.id]||t9AutoRank(p,s))+'.</p>'}
- else h+='<p>'+N.d+(N.max>1?' <span class="mt">(kademe başına)</span>':'')+'</p>';
- h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
- const why={max:t9Free(p,N.id)&&N.max===1?'✓ Açık':'✓ Tamamlandı',lv:'Seviye '+N.lv+' gerekli',req:'Bu basamak için '+B.n+' dalında '+N.req+' puan gerekli (şu an '+talSpent(p,B.k)+')',pt:'Boş puanın yok',sub:'Önce bu uzmanlığı seçmelisin',awk:'Uyanış sınavını geçince açılır'};
- h+='<div class="t9act">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+N.id+'">'+(r?'Geliştir':'Aç')+' · 1 puan</button>':'<span class="'+(st==='max'?'ok':'mt')+'">'+why[st]+'</span>')+
-  (s&&p.sk[s.id]?'<button class="btn sm ghost" data-act="ldo:'+s.id+'">'+(p.load.includes(s.id)?'Yuvadan çıkar':'Yuvaya koy')+'</button>':'')+'</div>';
- return h+'</div>'}
-talHTML=function(){const p=G.p;t9Ensure(p);const brs=T9[p.cls],T=p.tal,free=talPts(p)-talSpent(p);
- let bk=G.t9b;if(!brs.find(b=>b.k===bk)){bk=brs[0].k}const B=brs.find(b=>b.k===bk);G.t9b=bk;
- let h='<div class="t9"><div class="t9top"><div class="t9pt"><b>'+free+'</b><span>boş puan</span></div><div class="t9tx mt">Her seviye <b>1 puan</b>. Bir dalda puan harcadıkça daha derin basamaklar açılır. Yetenekler sadece buradan açılır; kademeleri seviyenle kendiliğinden yükselir.</div>'+
-  '<button class="btn sm ghost" data-act="talreset"'+(talSpent(p)?'':' disabled')+'>Sıfırla · '+fmtN(talResetCost())+' altın</button></div>';
- h+='<div class="t9tabs">';
- for(const b of brs){const sp=talSpent(p,b.k),tot=b.nodes.reduce((a,n)=>a+n.max,0),op=t9BrOpen(p,b),av=op&&free>0&&b.nodes.some(n=>t9Can(p,n)==='ok');
-  if(b.sub&&p.sub&&p.sub!==b.sub)continue;
-  h+='<button class="t9tab'+(b.k===bk?' on':'')+(op?'':' lk')+'" style="--tc:'+b.c+'" data-act="t9b:'+b.k+'"><b>'+b.n+'</b><small>'+(b.sub&&!p.sub?'Uzmanlık · Sv 30':sp+' puan')+'</small><i style="width:'+Math.round(sp/tot*100)+'%"></i>'+(av?'<em></em>':'')+'</button>'}
- h+='</div><div class="t9main"><div class="t9tree" style="--tc:'+B.c+'"><p class="t9bd">'+B.d+'</p>';
- if(B.sub&&!p.sub)h+='<div class="t9cq">'+classQuestHTML()+'</div>';
- const sp=talSpent(p,B.k);let sel=CTALN[G.t9n];if(!sel||sel.b!==B.k)sel=B.nodes.find(n=>t9Can(p,n)==='ok')||B.nodes[0];G.t9n=sel.id;
- for(let i=0;i<B.tiers.length;i++){const t=B.tiers[i],ns=B.nodes.filter(n=>n.tier===t),req=BRQ[Math.min(BRQ.length-1,i)],reached=sp>=req&&p.lvl>=LVB[t];
-  h+='<div class="t9row'+(reached?' rc':'')+'"><div class="t9lv"><b>Sv '+LVB[t]+'</b><small>'+req+' puan</small></div><div class="t9ns">';
-  for(const n of ns){const r=T[n.id]||0,st=t9Can(p,n);
-   h+='<button class="t9n '+n.kind+(n.big?' big':'')+(r?' on':'')+(st==='ok'?' can':'')+(st!=='ok'&&!r?' lk':'')+(n.id===sel.id?' sel':'')+'" data-act="t9n:'+n.id+'"'+(n.act?' data-skt="'+n.act+'"':' data-tx="'+txa(n.n+' — '+n.d)+'"')+'><span class="t9g">'+t9Ico(n,n.big?44:36)+'</span>'+(n.max>1?'<i>'+r+'/'+n.max+'</i>':'')+'<small>'+n.n+'</small></button>'}
-  h+='</div></div>'}
- h+='</div><div class="t9side">'+t9Detail(p,sel,B)+'<div class="t9sum"><h5>Seçimlerin</h5>'+brs.filter(b=>talSpent(p,b.k)).map(b=>'<div><span style="color:'+b.c+'">'+b.n+'</span><b>'+talSpent(p,b.k)+'</b></div>').join('')+'<p class="mt">Toplam '+talPts(p)+' puan · '+(talPts(p)-free)+' harcandı</p></div></div></div></div>';
- return h};
-talAct=function(k,v){const p=G.p;t9Ensure(p);
- if(k==='tal'){const N=CTALN[v];if(!N||N.cls!==p.cls)return;if(t9Can(p,N)!=='ok'){toast('Bu düğüm henüz açılamaz');return}
-  p.tal[v]=(p.tal[v]||0)+1;t9Grant(p,N);G.t9n=v;
-  if(N.act){banner('Yeni Yetenek!',SKX[N.act].n);sfx('n/virix/Item2A',.5)}else{sfx('n/virix/Item2A',.35)}
-  setTimeout(()=>{const el=document.querySelector('.t9n[data-act="t9n:'+v+'"]');if(el){el.classList.add('pop')}},30)}
- else if(k==='talreset'){const c=talResetCost();if(p.gold<c){toast('Yeterli altının yok');return}p.gold-=c;
-  for(const id in p.tal){if(t9Free(p,id))continue;const N=CTALN[id];if(N&&N.act){delete p.sk[N.act];p.load=p.load.filter(x=>x!==N.act)}if(N&&N.ps){delete p.ps[N.ps];p.psl=(p.psl||[]).filter(x=>x!==N.ps)}delete p.tal[id]}
-  if(!p.load.length){const f=Object.keys(p.sk)[0];if(f)p.load.push(f)}toast('Yetenek ağacı sıfırlandı, puanlar geri verildi')}
- recalc(p);refreshUI();saveGame()};
-{const _a=act;act=function(a){const [k,v]=String(a).split(':');
- if(k==='t9b'){G.t9b=v;G.t9n=null;blip(560);renderSkills();const t=document.querySelector('.t9tree');if(t)t.scrollTop=0;return}
- if(k==='t9n'){G.t9n=a.slice(4);blip(640);const tr=document.querySelector('.t9tree'),y=tr?tr.scrollTop:0;renderSkills();const t2=document.querySelector('.t9tree');if(t2)t2.scrollTop=y;return}
- if(k==='ldo'&&G.skTab==='tal'){const tr=document.querySelector('.t9tree'),y=tr?tr.scrollTop:0;const r=_a.apply(this,arguments);const t2=document.querySelector('.t9tree');if(t2)t2.scrollTop=y;return r}
- if(k==='tal'){const tr=document.querySelector('.t9tree'),y=tr?tr.scrollTop:0;const r=_a.apply(this,arguments);const t2=document.querySelector('.t9tree');if(t2)t2.scrollTop=y;return r}
- return _a.apply(this,arguments)}}
-
-/* ---------- 5) YETENEK KİTABI METİNLERİ ---------- */
-{const _sb=skBookHTML;skBookHTML=function(){return _sb().replace(/Sv (\d+) · [\d.,]+ altın/g,'Ağaçtan · Sv $1').replace('Henüz pasif öğrenmedin. Kamptaki Yetenek Ustası öğretir.','Henüz pasif yok. Yetenek Ağacı\'ndaki ✪ anahtar düğümlerden açılır.').replace(/>Öğrenilmemiş</,'>Ağaçta Kilitli<')}}
-{const _sd=skDetailHTML;skDetailHTML=function(s){return _sd(s).replace(/Yetenek Ustası'ndan [\d.,]+ altına öğren \(Sv (\d+)\)/,'Yetenek Ağacı\'ndan açılır (Sv $1) <button class="btn sm" data-act="sktab:tal">Ağaca git</button>')}}
 
 /* ---------- 6) GÖREV YENİLEMESİ ---------- */
 // tecrübe düşük, görev sayısı yüksek: hızlı geçiş yerine bölgeyi yaşamak
@@ -1519,7 +1289,6 @@ enhMul=function(it){const e=Math.min(15,it.enh||0);let m=1;for(let i=1;i<=e;i++)
 // toplama: aynı düğüme tekrar tıklamak baştan başlatmaz
 {const _ns=nodeStart;nodeStart=function(n){if(G.gather&&G.gather.n===n)return;return _ns.apply(this,arguments)}}
 // limit (ulti): biraz daha zayıf
-{const _hl=heroLimit;heroLimit=function(p){const L=_hl.apply(this,arguments);if(L.pow)L.pow=+(L.pow*.8).toFixed(2);if(L.heal)L.heal=+(L.heal*.85).toFixed(2);return L}}
 
 /* ---------- 12) SANDIKLAR: keşfedilir, kilit açma becerisi, deneme hakkı, ödüle göre zorluk ---------- */
 PROFN.lock='Kilit Açma';
@@ -1935,9 +1704,3 @@ rideToggle=function(){const p=G.p;if(!p||!p.mount||G.rideAnim)return;const up=!!
 // tükenen toplama düğümü yok olur, süre dolunca başka bir yerde çıkar
 setInterval(()=>{try{const W=G.W,p=G.p;if(!W||!G.nodes||!p)return;for(const n of G.nodes){if(n.cd>0&&!n.hid){if(G.gather&&G.gather.n===n)continue;n.hid=1;n.x0=n.x;n.y0=n.y;n.x=-9000;n.y=-9000}
  else if(n.hid&&n.cd<=0){for(let t=0;t<200;t++){const x=rnd(300,WZ.w-300),y=rnd(260,WZ.h-260);if(blockedAt(x,y,22)||Math.hypot(x-p.x,y-p.y)<500||Math.hypot(x-W.camp.x,y-W.camp.y)<W.camp.r+250||(W.towns||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+150)||G.nodes.some(m=>m!==n&&Math.hypot(m.x-x,m.y-y)<220))continue;n.x=x;n.y=y;n.hid=0;n.rich=Math.random()<.06;break}}}}catch(e){}},700);
-// ağaç puanı negatife düşerse en derin düğümlerden geri alıp onar
-function talRepair(p){if(!p||!p.tal||!T9[p.cls])return;let over=talSpent(p)-talPts(p);if(over<=0)return;
- const L=Object.keys(p.tal).filter(id=>CTALN[id]&&CTALN[id].cls===p.cls&&!(p.talFree&&p.talFree[id])).sort((a,b)=>CTALN[b].pos-CTALN[a].pos||(CTALN[a].act?1:0)-(CTALN[b].act?1:0));
- for(const id of L){while(over>0&&p.tal[id]>0){p.tal[id]--;over--}if(!p.tal[id]){const N=CTALN[id];delete p.tal[id];if(N.act&&!(p.talFree||{})[id]){delete p.sk[N.act];p.load=p.load.filter(x=>x!==N.act)}if(N.ps){delete p.ps[N.ps];p.psl=(p.psl||[]).filter(x=>x!==N.ps)}}if(over<=0)break}
- if(!p.load.length){const f=Object.keys(p.sk)[0];if(f)p.load.push(f)}console.warn('talRepair: puan düzeltildi')}
-{const _rc=recalc;recalc=function(p){try{talRepair(p)}catch(e){}return _rc.apply(this,arguments)}}

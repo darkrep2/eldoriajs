@@ -372,12 +372,12 @@ setInterval(()=>{try{const p=G.p;if(!p||!G.Z)return;const d=Math.floor(Date.now(
  const a=pick(ms),c=pick(ms);L.push(mk('kill',{en:[a],n:ri(30,40),tok:5,t:'Büyük Av: '+EN[a].n}));L.push(mk('kill',{en:ms.slice(),n:ri(45,60),tok:7,t:'Bölge Temizliği: her türden yaratık'}));
  const cm=ms.filter(x=>EN[x].mat);if(cm.length){const d=pick(cm);L.push(mk('col',{mat:EN[d].mat[0],en:[d],n:ri(10,14),tok:5,t:'Büyük Sipariş: '+EN[d].mat[0]}))}
  L.push(mk('elite',{n:ri(5,7),tok:9,t:'Elit Avcısı: güçlü yaratıkları avla'}));if(!L.some(b=>b.kind==='rare'))L.push(mk('rare',{n:1,tok:10,t:'Efsane Avı: bölgenin nadir yaratığı'}))}catch(e){}}}
-BOUNTYSHOP.push(['gem','Rastgele Mücevher',8],['pick3','Usta Maymuncuk ×3',4],['xpscroll','Bilgelik Parşömeni',10],['set','Setli Destansı Eşya',45],['talent','Kadim Bilgi (+1 yetenek puanı)',60]);
-Object.assign(BSDESC,{gem:'Bölge seviyesinde rastgele bir mücevher',pick3:'Kilit açarken +1 maymuncuk hakkı verir',xpscroll:'30 dk +%25 tecrübe (iksir yuvası)',set:'Sınıfına uygun, bölge seviyesinde destansı eşya',talent:'Kalıcı +1 yetenek puanı (en fazla 5 kez)',look:'Rastgele bir görünüm kilidi'});
-{const _a=act;act=function(a){const s=String(a);if(s.startsWith('btok:')){const v=s.slice(5),p=G.p,it=BOUNTYSHOP.find(x=>x[0]===v);if(it&&['gem','pick3','xpscroll','set','talent'].includes(v)){const tok=p.mats['Şeref Nişanı']||0;if(tok<it[2]){toast('Yeterli nişanın yok');return}
-  if(v==='talent'&&(p.talBuy||0)>=5){toast('Kadim Bilgi en fazla 5 kez alınabilir');return}p.mats['Şeref Nişanı']-=it[2];
+BOUNTYSHOP.push(['gem','Rastgele Mücevher',8],['pick3','Usta Maymuncuk ×3',4],['xpscroll','Bilgelik Parşömeni',10],['set','Setli Destansı Eşya',45]);
+Object.assign(BSDESC,{gem:'Bölge seviyesinde rastgele bir mücevher',pick3:'Kilit açarken +1 maymuncuk hakkı verir',xpscroll:'30 dk +%25 tecrübe (iksir yuvası)',set:'Sınıfına uygun, bölge seviyesinde destansı eşya',look:'Rastgele bir görünüm kilidi'});
+{const _a=act;act=function(a){const s=String(a);if(s.startsWith('btok:')){const v=s.slice(5),p=G.p,it=BOUNTYSHOP.find(x=>x[0]===v);if(it&&['gem','pick3','xpscroll','set'].includes(v)){const tok=p.mats['Şeref Nişanı']||0;if(tok<it[2]){toast('Yeterli nişanın yok');return}
+  p.mats['Şeref Nişanı']-=it[2];
   if(v==='gem')toast('Takas: '+dropGem(G.Z.lv[1]),true);else if(v==='pick3')addMat('Usta Maymuncuk',3);else if(v==='xpscroll')mapBuff('xp',.25,1800,'Bilgelik Parşömeni');
-  else if(v==='set'){const x=genItem(G.Z.lv[1]+1,3,undefined,p.cls);giveItem(x);toast('Takas: <span style="color:'+RAR[x.rar].c+'">'+esc(x.name)+'</span>',true)}else{p.talBuy=(p.talBuy||0)+1;p.talB=(p.talB||0)+1;toast('Kadim Bilgi: +1 yetenek puanı',true)}
+  else if(v==='set'){const x=genItem(G.Z.lv[1]+1,3,undefined,p.cls);giveItem(x);toast('Takas: <span style="color:'+RAR[x.rar].c+'">'+esc(x.name)+'</span>',true)}
   sfx('gold');refreshUI();saveGame();return}}return _a.apply(this,arguments)}}
 
 /* ---------- 7) YEMEK + İÇECEK: iki ayrı yuva, birlikte çalışır; savaşta yenmez ---------- */
@@ -407,7 +407,7 @@ doCook=function(R,q){const p=G.p;for(const m in R[2])p.mats[m]-=R[2][m];if(R[3])
 {const _bb=buildBar;buildBar=function(){const r=_bb.apply(this,arguments);try{document.querySelectorAll('#skdock .fdrow .food').forEach(b=>{const k=(b.dataset.act||'').slice(4),R=foodR(k);if(R&&R[7]==='drink'){const i=b.querySelector('.fdi');if(i)i.textContent='🍺'}})}catch(e){}return r}}
 {const _ml=mapBuffList;mapBuffList=function(){const L=_ml.apply(this,arguments),p=G.p;if(!p)return L;
  for(const [s,ic,src] of [['fbuf','🍲','Yemek yuvası'],['dbuf','🍺','İçecek yuvası']]){const b=p[s];if(b)L.splice(1,0,{ic,c:s==='fbuf'?'#ffb36a':'#8fd0ff',n:b.n,v:(b.k==='crit'||b.k==='spd'?'+'+b.v:'+%'+Math.round(b.v*100))+' '+BUFN14[b.k],t:b.t,src})}return L}}
-if(!SAVEF.includes('fbuf'))SAVEF.push('fbuf','dbuf','lockForce','talBuy','shopDay','bossK','fbK','carDone');
+if(!SAVEF.includes('fbuf'))SAVEF.push('fbuf','dbuf','lockForce','shopDay','bossK','fbK','carDone');
 
 /* ---------- 8) MARANGOZLUK: yeni tarifler ---------- */
 {const WM=NODEK.wood.mats,OM=NODEK.ore.mats;
@@ -491,32 +491,6 @@ caravanHTML=function(){const C=G.car;let h='<div class="qcard"><h6>🐎 Kervan Y
  h+=C?'<p class="ok">Şu an yolda bir kervan var: '+C.from+' → '+C.to+' · mal %'+Math.round(C.hp)+(C.mv?'':' · <span class="dn">pusuda</span>')+'</p>':'<p class="mt">Yolda kervan yok. Yeni kervan '+Math.max(1,Math.ceil((G.carT||60)/60))+' dk içinde çıkar.</p>';return h+'</div>'};
 ZONES.forEach((Zn,zi)=>{const q=QS['q'+zi+'_car'];if(q)q.tx='Yolda pusuya düşen bir kervanı koru ve hedefine ulaşmasını sağla.'});
 QEV.caravan='Bir kervanı koruyup hedefine ulaştır';
-
-/* ---------- 12) YETENEK AĞACI: daha çok düğüm, piksel simgeler, dal bazlı sıfırlama ---------- */
-{const OFF=['a','cr','cd','pi','ex','fi','bo','lo'],DEF=['hp','df','th','ct','rg','ev','po','li'],SUP=['mp','mt','he','st','dt','sp','ki','rg'];
- const NM={a:'Keskin Ustalık',cr:'Ölümcül Göz',cd:'Yıkıcı Vuruş',pi:'Zırh Delen',ex:'Son Darbe',fi:'Yıldırım Açılış',bo:'Dev Avcısı',lo:'Son Nefes',hp:'Demir Beden',df:'Sarsılmaz',th:'Dikenli Kabuk',ct:'Misilleme',rg:'Yenilenen Beden',ev:'Rüzgâr Adımı',po:'Simyacı Eli',li:'Kan Bağı',mp:'Taşan Kaynak',mt:'Sakin Akış',he:'Şifacı Dokunuş',st:'Lanet Eli',dt:'Çürüten Yara',sp:'Hız Tutkusu',ki:'Av Hırsı'};
- const LVX=[10,26,38,52,64,76,88];
- for(const cls in T9){const brs=T9[cls];brs.forEach((B,bi)=>{const base=B.k==='gen'?SUP:B.sub?OFF:[OFF,OFF,DEF][bi%3]||OFF;const sh=(bi*3+cls.length)%base.length;
-  const L=B.sub?[44,60,74]:LVX;L.forEach((lv,i)=>{const tp=base[(sh+i)%base.length];const n=t9Pas(cls,B.k,30+i,[tp,NM[tp]||'Gizli Bilgi'],lv,i%3===2?2:3,B.sub?1.4:1.2);n.b=B.k;n.cls=cls;n.tier=tierOf(n.lv);B.nodes.push(n)});
-  if(!B.sub)B.nodes.push({id:'t9k_'+cls+'_'+B.k,kind:'mas',n:'Büyük Usta · '+B.n,lv:90,max:2,fx:{},d:'Dalın zirvesi: bu daldaki aktif yetenekler +%4 güçlü (kademe başına).',rune:'★',b:B.k,cls,tier:tierOf(90)});
-  const tiers=[...new Set(B.nodes.map(n=>n.tier))].sort((a,b)=>a-b);B.nodes.forEach(n=>{n.pos=tiers.indexOf(n.tier);n.req=BRQ[Math.min(BRQ.length-1,n.pos)];CTALN[n.id]=n});
-  B.nodes.sort((a,b)=>a.tier-b.tier||(a.kind==='act'?0:1)-(b.kind==='act'?0:1)||a.lv-b.lv);B.tiers=tiers})}}
-// pikselli simgeler (runik harfler yerine)
-const RUNE2T={};for(const k in RUNE)RUNE2T[RUNE[k]]=k;
-const T9IC={a:'w_longsword',cr:'b_recurve_red',cd:'w_waraxe',fi:'quiver_red',pi:'w_dagger',ex:'w_scythe',li:'orb_red',bo:'h_crown_gold',hp:'pot_hp',df:'s_kitegray',ev:'f_boots_forest',th:'mat_horn',ct:'s_roundsilver',rg:'mat_leaf',po:'pot_vial',lo:'m_s_red',mp:'pot_mp',mt:'orb_blue',he:'n_cross_gold_red',st:'totem_black',dt:'mat_mush',sp:'f_boots_brown',ki:'mat_bone'};
-t9Ico=function(N,sz){if(N.act)return icoHTML(skillIcon(SKX[N.act],CLS[G.p.cls].style),sz);if(N.kind==='mas')return icoHTML(N.id.startsWith('t9k_')?'h_crown_gold':'n_star_gold_purple',sz);if(N.kind==='key')return icoHTML('ring_gold',sz);
- const t=RUNE2T[N.rune];if(t&&PIXI[t]!=null)return '<span class="t9px" style="font-size:'+Math.round(sz*.8)+'px">'+pxi(t)+'</span>';const k=T9IC[t];return k?icoHTML(k,sz):'<span class="t9r">'+(N.rune||'◆')+'</span>'};
-// dal bazlı sıfırlama: yalnız seçili dal, maliyet o dala harcanan puanla orantılı
-const brSpent=(p,b)=>{let s=0;for(const id in p.tal||{}){const N=CTALN[id];if(N&&N.cls===p.cls&&N.b===b&&!t9Free(p,id))s+=p.tal[id]}return s};
-const brResetCost=(p,b)=>{const s=brSpent(p,b);return s?Math.max(50,Math.round(talResetCost()*s/Math.max(10,talPts(p)))):0};
-{const _th=talHTML;talHTML=function(){let h=_th.apply(this,arguments);try{const p=G.p,bk=G.t9b,B=(T9[p.cls]||[]).find(b=>b.k===bk),c=brResetCost(p,bk);
- h=h.replace(/<button class="btn sm ghost" data-act="talreset"[^>]*>[^<]*<\/button>/,'<button class="btn sm ghost" data-act="talrb:'+bk+'"'+(c?'':' disabled')+' data-tx="Yalnızca '+(B?B.n:'')+' dalındaki puanları geri verir">'+(B?B.n:'Dal')+' dalını sıfırla · '+fmtN(c)+' altın</button>')}catch(e){}return h}}
-{const _a=act;act=function(a){const s=String(a);if(s.startsWith('talrb:')){const p=G.p,bk=s.slice(6),c=brResetCost(p,bk);if(!c)return;if(p.gold<c){toast('Yeterli altının yok');return}
-  askConfirm('<b>'+((T9[p.cls].find(b=>b.k===bk)||{}).n||'')+'</b> dalı sıfırlanacak · '+fmtN(c)+' altın',()=>{p.gold-=c;for(const id in p.tal){if(t9Free(p,id))continue;const N=CTALN[id];if(!N||N.b!==bk||N.cls!==p.cls)continue;if(N.act){delete p.sk[N.act];p.load=p.load.filter(x=>x!==N.act)}if(N.ps){delete p.ps[N.ps];p.psl=(p.psl||[]).filter(x=>x!==N.ps)}delete p.tal[id]}
-   if(!p.load.length){const f=Object.keys(p.sk)[0];if(f)p.load.push(f)}toast('Dal sıfırlandı, puanlar geri verildi');recalc(p);refreshUI();saveGame()});return}return _a.apply(this,arguments)}}
-// ağaç içinde kaydırma: sayfa değil ağaç kayar
-document.addEventListener('wheel',e=>{const t=e.target.closest&&e.target.closest('.t9tree,.t9side');if(!t)return;const max=t.scrollHeight-t.clientHeight;if(max<=0)return;e.preventDefault();e.stopPropagation();t.scrollTop=Math.max(0,Math.min(max,t.scrollTop+e.deltaY))},{passive:false,capture:true});
-Object.assign(ARMT,{bloodknight:'heavy',shaman:'cloth'});
 
 /* =======================================================================
    MODULE: js/features/world/field-bosses-and-gatherables.js
@@ -839,11 +813,6 @@ function skill7(s){
  return (IC7N[b]&&IC7N[b][0])||null;
 }
 {const _si=skillIcon;skillIcon=function(s,style){try{const n=skill7(s);if(n)return '7:'+n}catch(e){}return _si.apply(this,arguments)}}
-
-/* ---------- yetenek ağacı pasifleri ---------- */
-const T97={a:'S_Sword',cr:'S_Bow',cd:'S_Physic',fi:'S_Fire',pi:'S_Dagger',ex:'S_Shadow',li:'S_Poison',bo:'S_Buff',hp:'P_Red',df:'E_Metal',ev:'S_Wind',th:'E_Bones',ct:'S_Axe',rg:'S_Earth',po:'P_Pink',lo:'S_Fire',mp:'P_Blue',mt:'S_Water',he:'S_Holy',st:'S_Poison',dt:'S_Poison',sp:'A_Shoes',ki:'S_Shadow',fire:'S_Fire',ice:'S_Ice',thun:'S_Thunder',earth:'S_Earth',wind:'S_Wind',holy:'S_Holy',dark:'S_Shadow',phys:'S_Physic'};
-t9Ico=function(N,sz){if(N.act){const s=SKX[N.act];return icoHTML(skillIcon(s,CLS[G.p.cls].style),sz)}if(N.kind==='mas')return icoHTML('7:'+(N.id.startsWith('t9k_')?'Ac_Medal04':'Ac_Medal01'),sz);if(N.kind==='key')return icoHTML('7:Ac_Ring02',sz);
- const t=RUNE2T[N.rune],b=T97[t]||'S_Magic';return icoHTML('7:'+ic7(b,N.id),sz)};
 
 /* ---------- iksirler ve malzemeler ---------- */
 Object.assign(POTICON,{hp:'7:P_Red01',mp:'7:P_Blue01',cure:'7:P_Green01',rev:'7:P_Yellow01',elixir:'7:P_White01'});

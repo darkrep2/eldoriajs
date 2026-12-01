@@ -29,7 +29,6 @@ function drawMapScene(c){
  L.push({y:cf.y,t:3,o:cf});
  for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch))L.push({y:ch.y,t:6,o:ch});
  for(const ev of G.events)L.push({y:ev.y,t:7,o:ev});
- for(const s of (G.shards||[]))if(s.x>x0&&s.x<x1&&s.y>y0&&s.y<y1)L.push({y:s.y,t:10,o:s});
  for(const v of (G.vistas||[]))if(v.x>x0&&v.x<x1&&v.y>y0&&v.y<y1)L.push({y:v.y,t:11,o:v});
  for(const s of (G.fspots||[]))if(s.px>x0&&s.px<x1&&s.py>y0&&s.py<y1)L.push({y:s.py-200,t:12,o:s});
  for(const n of (G.nodes||[]))if(n.x>x0&&n.x<x1&&n.y>y0&&n.y<y1)L.push({y:n.y,t:9,o:n});
@@ -48,7 +47,7 @@ function drawMapScene(c){
   else if(it.t===7)drawEvent(c,o,ov&&ov.o===o);
   else if(it.t===8)drawPuz(c,o,ov&&ov.o===o);
   else if(it.t===9)drawNode(c,o,ov&&ov.o===o);
-  else if(it.t===10)drawShard(c,o);else if(it.t===11)drawVista(c,o);else if(it.t===12)drawFishSpot(c,o);
+  else if(it.t===11)drawVista(c,o);else if(it.t===12)drawFishSpot(c,o);
   else if(it.t===4)drawEnemyMap(c,o,ov&&ov.o===o||p.target===o);
   else drawPlayerMap(c,o);
  }

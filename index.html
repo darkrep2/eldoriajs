@@ -34,7 +34,6 @@
    </div>
    <div id="menu" class="hit">
     <button class="mb" data-act="inv" title="Karakter (C)"><canvas class="ico" width="64" height="64" data-ico="c_plate_iron"></canvas><span>Karakter</span><em>C</em></button>
-    <button class="mb" data-act="skills" title="Yetenekler (K)"><canvas class="ico" width="64" height="64" data-ico="tome2"></canvas><span>Yetenek</span><em>K</em></button>
     <button class="mb" data-act="team" title="Takım (T)"><canvas class="ico" width="64" height="64" data-ico="s_crusader"></canvas><span>Takım</span><em>T</em></button>
     <button class="mb" data-act="quest" title="Görevler (L)"><canvas class="ico" width="64" height="64" data-ico="mat_scroll"></canvas><span>Görev</span><em>L</em></button>
     <button class="mb" data-act="map" title="Harita (M)"><canvas class="ico" width="64" height="64" data-ico="mat_map"></canvas><span>Harita</span><em>M</em></button>
@@ -73,7 +72,6 @@
   <div id="pPuz" class="panel"><button class="xbtn" data-act="close:pPuz">✕</button><h3 id="puzTitle">Kadim Mühür</h3><div id="puzBody"></div></div>
   <div id="pFish" class="panel"><button class="xbtn" data-act="close:pFish">✕</button><h3>🎣 Balıkçılık</h3><div id="fishBody"></div></div>
   <div id="pMap" class="panel"><button class="xbtn" data-act="close:pMap">✕</button><div class="tabs mtabs"><button class="tab on" data-act="maptab:zone" id="mtZone">Bölge Haritası</button><button class="tab" data-act="maptab:world" id="mtWorld">Eldoria</button></div><div id="mapBody"><canvas id="zmap" width="1000" height="625"></canvas><div id="mapSide"></div></div><div id="worldList" hidden></div></div>
-  <div id="pSkills" class="panel"><button class="xbtn" data-act="close:pSkills">✕</button><h3>Yetenekler</h3><div id="skBody"></div></div>
   <div id="pAch" class="panel"><button class="xbtn" data-act="close:pAch">✕</button><h3>Başarımlar</h3><div id="achBody"></div></div>
   <div id="pQuest" class="panel"><button class="xbtn" data-act="close:pQuest">✕</button><h3>Görev Günlüğü</h3><div id="questBody"></div></div>
   <div id="pTeam" class="panel"><button class="xbtn" data-act="close:pTeam">✕</button><h3>Yoldaşlar</h3><div id="teamBody"></div></div>
@@ -85,11 +83,9 @@
    <h3>Menü</h3>
    <ul class="help">
     <li><b>Sol tık</b> yere: yürü (basılı tutarsan fareyi izler). Düşmana tıkla: savaş başlar, ilk hamle senin.</li>
-    <li><b>Savaşta</b>: menüden eylem seç, sonra hedefe tıkla. Sağ tık geri alır. Yeteneklerin yanında tahmini hasar ve ▲ zayıflık / ▼ direnç işaretleri görünür.</li>
-    <li><b>Yetenek Ustası</b> her kampta: yetenekleri altınla öğren, kademesini yükselt, savaşa götüreceklerini seç (K).</li>
+    <li><b>Savaşta</b>: temel saldırı, savunma ve eşyalarını kullan. Sağ tık geri alır.</li>
     <li><b>Işınlanma Taşı</b> (kamptaki parlayan taş): sadece oradan bölgeler arası ışınlanabilirsin. Bölgeler arasında geçitlerden yürüyerek de gidebilirsin.</li>
     <li>Eşyalar savaşta <b>aşınır</b>; kırılan eşya hiçbir şey vermez. Demirci tamir eder ve +15'e kadar basar.</li>
-    <li>Bütün uzmanlık dalları Yetenek Ağacı'ndan açılır; sınıf seçimi, alt sınıf veya uyanış görevi gerekmez.</li>
    </ul>
    <div class="vols"><span>Müzik</span><input type="range" min="0" max="1" step="0.05" id="volM" oninput="act('vol:'+this.value)"><button class="btn sm ghost sndBtn" data-act="snd">Ses: Açık</button><button class="btn sm ghost wfxBtn" data-act="wfx">Hava efekti: Açık</button></div>
    <div class="col" style="margin-top:1em"><button class="btn" data-act="close:pMenu">Oyuna Dön</button><button class="btn" data-act="title">Ana Menü</button></div>
@@ -149,7 +145,5 @@
 <script src="js/features/gameplay-runtime.js"></script>
 <script src="js/features/world-runtime.js"></script>
 <script src="js/features/progression-runtime.js"></script>
-<script src="js/features/class-combat-runtime.js"></script>
-<script src="js/features/skill-tree-runtime.js"></script>
 </body>
 </html>

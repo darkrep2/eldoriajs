@@ -22,10 +22,10 @@ renderSlots=function(){
  if(CC.slot==null||CC.slot>=HSLOTS)CC.slot=0;
  let h='';
  for(let s=0;s<HSLOTS;s++){const o=slotMeta(s),sel=CC.slot===s;
-  if(o){const C=CLS[o.cls],SB=o.sub&&SUB[o.sub];
+  if(o){const C=CLS[o.cls];
    h+='<div class="hcard'+(sel?' sel':'')+'" data-act="ccslot:'+s+'" style="--cc:'+C.col+'">'+
     '<div class="hstage"><canvas class="hprev" data-slot="'+s+'" width="96" height="112"></canvas></div>'+
-    '<div class="hinfo"><b class="hn">'+esc(o.name)+'</b><span class="hcl" style="color:'+C.col+'">'+C.name+(SB?' · '+SB.n:'')+'</span>'+
+    '<div class="hinfo"><b class="hn">'+esc(o.name)+'</b><span class="hcl" style="color:'+C.col+'">'+C.name+'</span>'+
     '<span class="hl">Seviye <b>'+o.lvl+'</b></span><small>'+esc((ZONES[o.zone]||ZONES[0]).name)+'</small><small class="mt">'+playTxt(o.play)+' · '+agoTxt(o.ts)+'</small></div>'+
     '<button class="hdel" data-act="del:'+s+'" data-tx="Kahramanı sil">✕</button></div>'}
   else h+='<div class="hcard empty'+(sel?' sel':'')+'" data-act="ccslot:'+s+'"><div class="hstage"><span class="hplus"></span></div><div class="hinfo"><b class="hn">Boş Yuva</b><small class="mt">Yeni bir kahraman yarat</small></div></div>'}

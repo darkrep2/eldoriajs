@@ -27,6 +27,8 @@ for (const path of scripts) {
   if (!existsSync(resolve(root, path))) failures.push(`index.html script yolu bulunamadı: ${path}`);
 }
 if (/js\/systems\d*\.js/.test(html)) failures.push("index.html içinde numaralı systems script yolu kaldı.");
+if (/id=["']pSkills["']|data-act=["']skills["']/.test(html)) failures.push("Oyuncu sınıf yetenek sayfası HTML içinde hâlâ bulunuyor.");
+if (/js\/features\/(class-combat-runtime|skill-tree-runtime)\.js/.test(html)) failures.push("Eski sınıf yetenek/ağaç paketi hâlâ yükleniyor.");
 if (scripts.some((path) => path.startsWith("js/experiments/"))) {
   failures.push("Deneysel JavaScript dosyası çalışma zamanında yükleniyor.");
 }
@@ -37,8 +39,6 @@ const allowedFeatureBundles = new Set([
   "js/features/gameplay-runtime.js",
   "js/features/world-runtime.js",
   "js/features/progression-runtime.js",
-  "js/features/class-combat-runtime.js",
-  "js/features/skill-tree-runtime.js",
 ]);
 for (const path of scripts.filter((p) => p.startsWith("js/features/"))) {
   if (!allowedFeatureBundles.has(path)) failures.push(`Dağınık feature script'i bulundu; ilgili çalışma zamanı paketine taşı: ${path}`);
@@ -53,6 +53,25 @@ for (const file of jsFiles) {
   if (result.status !== 0) {
     failures.push(`JavaScript sözdizimi hatası: ${rel(file)}\n${result.stderr || result.stdout || result.error || "node --check başarısız"}`);
   }
+}
+
+const retiredSkillFiles = [
+  "js/features/class-combat-runtime.js",
+  "js/features/skill-tree-runtime.js",
+  "js/experiments/legacy-skill-constellation.js",
+  "js/experiments/warrior-poe2-layout.js",
+  "css/eldoria_codex.css",
+  "css/warrior-ui-rework.css",
+  "css/experiments/constellation.css",
+  "css/experiments/warrior-poe2-layout.css",
+];
+for (const path of retiredSkillFiles) {
+  if (existsSync(resolve(root, path))) failures.push(`Kaldırılmış sınıf yetenek/ağaç dosyası geri dönmüş: ${path}`);
+}
+const classData = readFileSync(join(root, "js/data_classes.js"), "utf8");
+if (!/const SKX=\{\},SK=\{\},PSX=\{\};/.test(classData)) failures.push("Oyuncu sınıf yetenek katalogları temiz başlangıç durumunda değil.");
+if (/function defSk\s*\(|function defPs\s*\(|const (SUBSK|NEWSK|T9|CTAL|TALN)\b/.test(classData)) {
+  failures.push("Eski oyuncu sınıf yetenek/uzmanlık/ağaç tanımı data_classes.js içinde kaldı.");
 }
 
 const cssRefs = new Set();

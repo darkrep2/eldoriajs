@@ -14,15 +14,15 @@ Kontrol; HTML script yollarını, JavaScript sözdizimini, çalışma zamanı pa
 
 Motorun ana parçaları ayrı ve adları işlevini anlatacak şekilde tutulur: `core.js`, `player.js`, `world.js`, `battle.js`, `render.js`, `ui.js`, veri ve varlık dosyaları.
 
-Sonradan eklenen özellikler tek tek yama dosyaları olarak yüklenmez. Birbirini takip eden klasik script bölümleri, orijinal sıraları korunarak yedi çalışma zamanı paketinde toplanır:
+Sonradan eklenen özellikler tek tek yama dosyaları olarak yüklenmez. Birbirini takip eden klasik script bölümleri, orijinal sıraları korunarak beş çalışma zamanı paketinde toplanır:
 
-- `core-gameplay-runtime.js`: hava, toplama, mücevher, yetenek temeli ve temel oyun uzantıları.
+- `core-gameplay-runtime.js`: hava, toplama, mücevher ve temel oyun uzantıları.
 - `character-runtime.js`: karakter oluşturma, kayıt yuvaları, ayarlar ve gardırop.
 - `gameplay-runtime.js`: balıkçılık, savaş sunumu, envanter, bulmacalar ve bölge durumları.
 - `world-runtime.js`: karşılaşma dengesi, yerleşimler, saha bossları, zindanlar ve ikonlar.
-- `progression-runtime.js`: savaşçı yetenek kuralları, kayıt/ilerleme, meslekler ve görev ödülü düzenlemeleri.
-- `class-combat-runtime.js`: sınıf yolları, uzmanlıklar ve sınıfa özel savaş mekanikleri.
-- `skill-tree-runtime.js`: el yazımı yetenek kataloğu, Codex ağacı, kayıt/savaş bağlantıları ve savaşçı basılı-tut arayüzü.
+- `progression-runtime.js`: kayıt/ilerleme, meslekler ve görev ödülü düzenlemeleri.
+
+Yüklenebilir oyuncu sınıf yetenekleri, pasif katalogları, alt sınıf/uyanış sistemi, yetenek ustası ve tüm sınıf yetenek ağaçları kaldırıldı. Yoldaş/düşman savaş becerileri ortak savaş motorunda bırakıldı. Yeni oyuncu yeteneği veya ağaç eklenmedi; ilk yeniden tasarım bu temiz başlangıç üzerinde yalnızca Savaşçı için yapılacak.
 
 Paketlerin içindeki `MODULE:` başlıkları kaynak bölümünü gösterir. Bölümlerin sırası çalışma zamanı bağımlılığıdır. Bunları alfabetik sıralama, paketleri ES module'a çevirme veya non-strict paketlere üst düzey `'use strict'` ekleme. Yeni küçük yama dosyaları açmak yerine ilgili paketin doğru bölümünü güncelle.
 
@@ -30,9 +30,6 @@ Paketlerin içindeki `MODULE:` başlıkları kaynak bölümünü gösterir. Böl
 
 - `css/game.css`: temel yerleşim ve bileşen stilleri.
 - `css/theme.css`: aktif görsel tema; kaynak dosyası repoda bulunmadığı için şu anda doğrudan düzenlenen gerçek çalışma zamanı dosyasıdır.
-- `css/eldoria_codex.css`: Codex yetenek ağacı.
-- `css/warrior-ui-rework.css`: savaşçıya özel yetenek arayüzü.
-- `css/experiments/`: çalışma zamanında yüklenmeyen eski tasarım denemeleri.
 
 ## Üretilmiş varlıklar
 

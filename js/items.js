@@ -4,7 +4,7 @@ const SLOTS=['weapon','offhand','helm','chest','legs','boots','gloves','ring','a
 const SLOTN={weapon:'Silah',offhand:'Yan El',helm:'Başlık',chest:'Göğüs',legs:'Bacak',boots:'Çizme',gloves:'Eldiven',ring:'Yüzük',amulet:'Kolye'};
 const STN={atk:'Saldırı',def:'Savunma',hp:'Can',mp:'Kaynak',str:'Güç',agi:'Çeviklik',int:'Zeka',vit:'Dayanıklılık',crit:'Kritik Şansı',critd:'Kritik Hasarı',spd:'Hız',life:'Can Çalma',eva:'Kaçınma',regen:'Tur Başı Yenilenme',xp:'Tecrübe Bonusu',gold:'Altın Bonusu'};
 const PCT={crit:1,critd:1,life:1,eva:1,xp:1,gold:1};
-const ARMT={warrior:'heavy',lancer:'heavy',cleric:'heavy',ranger:'light',rogue:'light',monk:'light',mage:'cloth',druid:'cloth'};
+const ARMT={warrior:'heavy',lancer:'heavy',cleric:'heavy',ranger:'light',rogue:'light',monk:'light',mage:'cloth',druid:'cloth',bloodknight:'heavy',shaman:'cloth'};
 const ARMN={heavy:'Ağır Zırh',light:'Hafif Zırh',cloth:'Kumaş'};
 const CLSK=Object.keys(CLS);
 /* ---- Silahlar: [ad, görsel] kademe 0-6 ---- */
@@ -176,9 +176,9 @@ function heroLook(p){
  if(!p.eq.legs)L.vis.push('l_pants_brown');if(!p.eq.boots)L.vis.push('f_shoes_brown');
  let cape=null;const ch=p.eq.chest;if(ch&&ch.rar>=3)cape=CAPEC[ch.rar];
  for(const k in SETS)if(setCount(p,k)>=4)cape=SETS[k].look;
- const SB=p.sub&&SUB[p.sub];if(SB){for(const v of SB.look)if(v.startsWith('cape_'))cape=cape||v;else L.vis.push(v)}
+
  if(cape)L.vis.unshift(cape);
- if(p.awk&&SB)L.vis.unshift(SB.wings);
+
  L.hideHair=!!(p.eq.helm&&visFor(p.eq.helm,p.look.sex).some(v=>/h_(mail|kettle|barbuta|armet|greathelm|horned)/.test(v)));
  return L;
 }

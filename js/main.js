@@ -38,20 +38,6 @@ function enhance(id){
 }
 function addStat(k,n){const p=G.p;n=Math.min(n||1,p.pts);if(n<=0)return;p.pts-=n;p.base[k]+=n;recalc(p);blip(700);refreshUI();saveGame()}
 function warp(zi){const p=G.p;if(!nearWay()){toast('Sadece Işınlanma Kapısı\'nın yanından ışınlanabilirsin');return}if(!p.visited.includes(zi))return;closeAll(true);startTrans(zi,null);sfx('magic-faeriefire')}
-function learnSkill(id){const p=G.p,s=SKX[id];if(!s)return;const r=p.sk[id]||0;if(r>=SKRANK)return;if(p.lvl<s.lv+r*4){toast('Seviye '+(s.lv+r*4)+' gerekli');return}const pr=skPrice(s,r);if(p.gold<pr){toast('Yeterli altının yok');return}
- p.gold-=pr;p.sk[id]=r+1;if(!r&&p.load.length<loadSlots(p))p.load.push(id);sfx('magic-holy-1',.6);toast(r?s.n+' kademe '+(r+1)+'!':'Yeni yetenek: '+s.n);refreshUI();saveGame()}
-function learnPs(id){const p=G.p,s=PSX[id];if(!s||p.ps[id])return;if(p.lvl<s.lv){toast('Seviye '+s.lv+' gerekli');return}const pr=psPrice(s);if(p.gold<pr){toast('Yeterli altının yok');return}p.gold-=pr;p.ps[id]=1;if(p.psl.length<psSlots(p))p.psl.push(id);recalc(p);sfx('magic-holy-1',.6);toast('Yeni pasif: '+s.n);refreshUI();saveGame()}
-function togglePs(id){const p=G.p,i=p.psl.indexOf(id);if(i>=0)p.psl.splice(i,1);else{if(!p.ps[id])return;if(p.psl.length>=psSlots(p)){toast('Pasif yuvaların dolu');return}p.psl.push(id)}recalc(p);blip(600);refreshUI();saveGame()}
-function toggleLoad(id){const p=G.p;const i=p.load.indexOf(id);if(i>=0)p.load.splice(i,1);else{if(!p.sk[id])return;if(p.load.length>=loadSlots(p)){toast('Tüm yetenek yuvaları dolu, önce birini çıkar');return}p.load.push(id)}blip(600);refreshUI();saveGame()}
-function classQuest(v,v2){const p=G.p;
- if(v==='start'){p.cq={st:'kill',n:0};toast('Sınıf Ustalığı görevi başladı');}
- else if(v==='duel'){closeAll(true);const k='champ_'+p.cls;mkChampion(p);const e=makeMapEnemy(k,p.x+60,p.y,32,false);e.duel=1;G.enemies.push(e);startBattle(e,'player');return}
- else if(v==='pick'){if(!SUB[v2]||SUB[v2].cls!==p.cls)return;p.sub=v2;p.cq=null;for(const s of SK[p.cls].filter(s=>s.group===v2&&s.lv<=p.lvl).slice(0,1)){p.sk[s.id]=1;if(p.load.length<loadSlots(p))p.load.push(s.id)}recalc(p);refreshPlayerSprite();banner(SUB[v2].n,'Yeni yolun başladı!');sfx('fanfare-short');}
- else if(v==='awk'){closeAll(true);mkShadowTwin(p);const e=makeMapEnemy('shadowtwin',p.x+60,p.y,p.lvl+2,false);e.duel=1;G.enemies.push(e);startBattle(e,'player');return}
- refreshUI();saveGame()}
-function mkChampion(p){const C=CLS[p.cls],L={warrior:['c_plate_steel','l_plate_steel','h_greathelm_steel','w_longsword','s_crusader','cape_red'],mage:['c_robe_purple','h_wizard_purple','m_diamond_gold','cape_purple'],ranger:['c_legion_silver','h_feather_black','b_great_steel','cape_forest'],rogue:['c_leather_black','h_hood_black','w_dagger','cape_black'],cleric:['c_chain','c_tabard_white','h_mail_steel','m_s_gold','s_roundsilver'],lancer:['c_plate_iron','h_armet_steel','sp_halberd','s_kitegray'],druid:['c_robe_forestgreen','m_crystal_green','cape_forest'],monk:['c_tabard_yellow','l_pants_maroon','br_gold'],bloodknight:['c_plate_iron','l_plate_iron','h_horned_steel','w_waraxe','cape_black'],shaman:['c_robe_forestgreen','h_hood_forest','m_gnarled_dark','cape_teal']}[p.cls];
- EN['champ_'+p.cls]={n:C.name+' Şampiyonu Valerian',L:{sex:p.cls==='mage'||p.cls==='druid'?'f':'m',skin:'light',hair:'long',hc:'platinum',eyes:'blue',vis:L},style:C.style==='shoot'?'shoot':C.style==='cast'?'cast':C.style==='thrust'?'thrust':'slash',sc:1.15,hp:4,atk:1.25,def:1.3,spd:13,xp:6,g:5,weak:[],res:[],a:[B1,ab('Usta Darbesi',1.6),ab('Usta Bariyeri',0,{tgt:'self',buff:[['defup',3]],w:1}),A.big('Son Ders','phys',['stun',.5,1])],duel:1}}
-function mkShadowTwin(p){const L=JSON.parse(JSON.stringify(heroLook(p)));EN.shadowtwin={n:'Gölge İkizin',L,cf:'brightness(.35) saturate(.3) contrast(1.4)',style:CLS[p.cls].style==='shoot'?'shoot':CLS[p.cls].style==='cast'?'cast':CLS[p.cls].style==='thrust'?'thrust':'slash',sc:1.1,boss:1,hp:7,atk:1.45,def:1.4,spd:p.spd+3,xp:10,g:8,weak:['holy'],res:['dark'],acts:2,a:[B1,ab('Gölge Kopyası',1.8,{el:'dark'}),A.storm('Karanlık Yansıma','dark',['atkdn',.5,3]),A.big('Kendinle Yüzleş','dark',['stun',.5,1])],phase:{at:.5,msg:'Gölgen senin en karanlık anılarını kullanıyor!',atk:1.35,spd:3},duel:1}}
 function usePotMap(k){
  const p=G.p;if(p.pot[k]<=0){toast('İksirin kalmadı');return}
  const pm=1+((p.pv&&p.pv.pot)||0);if(k==='hp'){if(p.hp>=p.maxHp){toast('Canın zaten dolu');return}p.pot.hp--;p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.45*pm))}
@@ -65,15 +51,10 @@ function act(a){
  if(TITLE_ACTS[k]){TITLE_ACTS[k](v);return}
  if(!p)return;
  switch(k){
-  case 'inv':togglePanel('pInv');break;case 'skills':togglePanel('pSkills');break;case 'ach':togglePanel('pAch');break;
+  case 'inv':togglePanel('pInv');break;case 'ach':togglePanel('pAch');break;
   case 'map':togglePanel('pMap');break;
   case 'crtab':case 'craft':case 'forge':craftAct(k,v,v2);break;
   case 'rcsel':case 'rcbuy':case 'rcraft':rcpAct(k,a.slice(k.length+1));break;
-  case 'tal':case 'talreset':talAct(k,v);break;
-  case 'sktab':G.skTab=v;renderSkills();break;
-  case 'sksel':G.skSel=v;renderSkills();break;
-  case 'skf':G.skF=v;renderSkills();break;
-  case 'skm':{const r=p.sk[v]||0;p.skm=p.skm||{};const m=p.skm[v]=p.skm[v]||{};const sl=v2,opt=a.split(':')[3];if((sl==='a'&&r>=3)||(sl==='b'&&r>=5)){m[sl]=m[sl]===opt?null:opt;blip(600);saveGame()}renderSkills();break}
   case 'fishpull':fishPull();break;
   case 'mount':case 'mountbuy':mountAct(k,v);break;
   case 'ssel':case 'sselq':case 'sselgo':case 'msel':case 'mselq':case 'mselgo':sellSelAct(k,a.slice(k.length+1));break;
@@ -93,10 +74,7 @@ function act(a){
   case 'sellmat':{const n=p.mats[v]||0;if(n){p.gold+=matPrice(v)*n;p.mats[v]=0;sfx('gold');refreshUI();saveGame()}break}
   case 'buymat':{const pr=+v2;if(p.gold>=pr){p.gold-=pr;addMat(v,1);sfx('gold',.5);refreshUI();saveGame()}break}
   case 'repair':{const it=findItem(v);if(it){const c=repairCost(it);if(p.gold>=c){p.gold-=c;it.dur=it.mdur;sfx('mace',.5);recalc(p);refreshUI();saveGame()}}break}
-  case 'repairall':{let t=0;for(const s of SLOTS){const it=p.eq[s];if(it&&it.dur<it.mdur)t+=repairCost(it)}if(p.gold>=t){p.gold-=t;for(const s of SLOTS){const it=p.eq[s];if(it)it.dur=it.mdur}sfx('mace');toast('Tüm eşyalar tamir edildi');recalc(p);refreshUI();saveGame()}break}
-  case 'trtab':G.trTab=v;renderNpc();break;case 'trsel':G.trSel=v;renderNpc();break;case 'trf':G.trF=v;renderNpc();break;case 'trps':G.trPs=v;renderNpc();break;
-  case 'learn':learnSkill(v);break;case 'learnps':learnPs(v);break;case 'psl':togglePs(v);break;case 'ldo':toggleLoad(v);break;case 'unload':toggleLoad(v);break;
-  case 'cq':classQuest(v,v2);break;case 'quest':togglePanel('pQuest');break;case 'world':togglePanel('pWorld');break;case 'bes':togglePanel('pBes');break;case 'menu':togglePanel('pMenu');break;
+  case 'repairall':{let t=0;for(const s of SLOTS){const it=p.eq[s];if(it&&it.dur<it.mdur)t+=repairCost(it)}if(p.gold>=t){p.gold-=t;for(const s of SLOTS){const it=p.eq[s];if(it)it.dur=it.mdur}sfx('mace');toast('Tüm eşyalar tamir edildi');recalc(p);refreshUI();saveGame()}break}case 'quest':togglePanel('pQuest');break;case 'world':togglePanel('pWorld');break;case 'bes':togglePanel('pBes');break;case 'menu':togglePanel('pMenu');break;
   case 'close':$(v).classList.remove('open');hideTip();if(v==='pNpc')G.openNpc=null;break;
   case 'pot':usePotMap(v);break;
   case 'recall':if(G.scene!=='play')break;if(G.recall){G.recall=null;toast('Işınlanma iptal edildi')}else if(inSafe(p))toast('Zaten kamptasın');else{G.recall={t:3};toast('Kampa dönülüyor... hareket etme.')}break;
@@ -167,7 +145,7 @@ const p0=()=>G.p;
 window.addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName==='INPUT')return;if(G.scene!=='play'||!G.p)return;const k=e.key.toLowerCase();
  if(k==='escape'){if(anyPanel())closeAll(true);else openPanel('pMenu');return}
- const map={z:()=>usePotMap('hp'),x:()=>usePotMap('mp'),v:()=>usePotMap('cure'),k:()=>togglePanel('pSkills'),j:()=>togglePanel('pAch'),i:()=>togglePanel('pInv'),c:()=>togglePanel('pInv'),l:()=>togglePanel('pQuest'),m:()=>togglePanel('pMap'),b:()=>togglePanel('pBes'),t:()=>togglePanel('pTeam'),h:()=>act('recall'),' ':()=>{if(G.fish){e.preventDefault();if(document.activeElement)document.activeElement.blur();fishPull()}},r:()=>{if(p0().mount)rideToggle()}};
+ const map={z:()=>usePotMap('hp'),x:()=>usePotMap('mp'),v:()=>usePotMap('cure'),j:()=>togglePanel('pAch'),i:()=>togglePanel('pInv'),c:()=>togglePanel('pInv'),l:()=>togglePanel('pQuest'),m:()=>togglePanel('pMap'),b:()=>togglePanel('pBes'),t:()=>togglePanel('pTeam'),h:()=>act('recall'),' ':()=>{if(G.fish){e.preventDefault();if(document.activeElement)document.activeElement.blur();fishPull()}},r:()=>{if(p0().mount)rideToggle()}};
  if(map[k])map[k]();
 });
 /* ================= Başlık ekranı / karakter yaratma ================= */
