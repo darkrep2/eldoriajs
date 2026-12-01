@@ -48,7 +48,7 @@ function skDetailHTML(s){const p=G.p,r=p.sk[s.id]||0,cls=CLS[p.cls],c=EL[s.el]&&
  h+='<p class="sdd">'+skDesc(skmApply(Object.assign({},s),m),r||1)+'</p><div class="snum">'+
   (o.pow?'<div><small>Güç</small><b>×'+o.pow+(o.hits>1?' ×'+o.hits+' vuruş':'')+'</b></div>':'')+(ap?'<div><small>Tahmini hasar</small><b style="color:'+c+'">~'+fmtN(ap)+'</b></div>':'')+
   '<div><small>Maliyet</small><b>'+o.cost+' '+cls.res+'</b></div><div><small>Bekleme</small><b>'+(cd?cd+' tur':'yok')+'</b></div><div><small>Kademe</small><b>'+(r?r+' / '+SKRANK:'öğrenilmedi')+'</b></div></div>';
- if(r){const O=skmOpts(s);h+='<div class="sspec"><h5>Uzmanlaşma</h5>';
+ if(r&&p.cls!=='warrior'){const O=skmOpts(s);h+='<div class="sspec"><h5>Uzmanlaşma</h5>';
   h+='<div class="spr'+(r<3?' lk':'')+'"><span>Kademe 3</span>'+O.A.map(k=>'<button class="sopt'+(m.a===k?' on':'')+'" data-act="skm:'+s.id+':a:'+k+'"'+(r<3?' disabled':'')+'><b>'+SKM_A[k][0]+'</b><small>'+SKM_A[k][1]+'</small></button>').join('')+'</div>';
   h+='<div class="spr'+(r<5?' lk':'')+'"><span>Kademe 5</span>'+O.B.map(k=>'<button class="sopt'+(m.b===k?' on':'')+'" data-act="skm:'+s.id+':b:'+k+'"'+(r<5?' disabled':'')+'><b>'+SKM_B[k][0]+'</b><small>'+(k==='elem'?'Uygular: '+ST[ELST[s.el||'phys'][0]].n:SKM_B[k][1])+'</small></button>').join('')+'</div>';
   h+='</div>'}
