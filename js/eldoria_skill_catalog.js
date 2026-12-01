@@ -11,66 +11,96 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Kalkanın Sesi','Kalkanını yere vurup kendine siper kurarsın. Siper sürerken sana saldıran ilk düşman sende bir karşılık işareti bırakır.','self','phys',0,12,'stance',{stance:'rebound',buff:[['defup',3],['shield',2]]}),
    A('Çatlak Üzerine Çatlak','Zırhı kırılmış hedefe ağır bir çekiç indirir. Çatlak işareti tüketilir; hedefin savunması yenilenene kadar baskı sürer.','one','phys',1.35,17,'finisher',{consume:'fracture',finisher:'impact',st:[['stun',.25,1]]}),
    A('Sur Yaran','Ön saftaki bütün düşmanların savunma düzenini bozar. Kalkan taşıyan hedeflerde darbe siperin arkasına da ulaşır.','all','phys',.82,24,'special',{op:'warrior_siege',pierce:.35,st:[['defdn',.35,3]]}),
-   A('Kıran Dalga','Çatlayan zırhın sarsıntısını yakındaki düşmanlara yayar; savunmaları kısa süreli açar.','all','phys',.78,22,'special',{pierce:.12,st:[['defdn',.28,2]]})
+   A('Kıran Dalga','Çatlayan zırhın sarsıntısını yakındaki düşmanlara yayar; savunmaları kısa süreli açar.','all','phys',.78,22,'special',{pierce:.12,st:[['defdn',.28,2]]}),
+   A('Perde Yaran','Kırık zırhın açtığı boşluğu kullanarak hedefin savunmasını delen temiz bir darbe indirirsin.','one','phys',1.18,18,'special',{pierce:.28}),
+   A('Çelik Yağmuru','Çekiç darbelerini art arda indirerek ön saftaki düşmanların dengesini bozarsın.','all','phys',.72,25,'special',{hits:2,st:[['defdn',.22,2]]}),
+   A('Son Perçin','Zırhı parçalanmış hedefe ağır bir darbe indirir; savunma açığı yoksa bile kısa süreli baskı kurarsın.','one','phys',1.62,32,'special',{pierce:.42,st:[['stun',.18,1]]})
   ],[
    P('Perçin Hafızası','Kırık zırhlı hedefe ilk kez vurduğunda bir sonraki savunma hamlenin bedeli azalır.','on_fracture_hit','free_guard'),
    P('Siper Refleksi','Siperin bir darbeyi karşıladığında öfke kazanır ve sıradaki fiziksel yeteneğin sersemletme şansını yükseltir.','on_block','rage_stagger'),
-   P('Çelik Yankı','Zırh kırma kombosu tamamlandığında takımın en düşük canlı üyesine küçük bir kalkan geçer.','on_combo','lowest_ally_shield')
+   P('Çelik Yankı','Zırh kırma kombosu tamamlandığında takımın en düşük canlı üyesine küçük bir kalkan geçer.','on_combo','lowest_ally_shield'),
+   P('Çelik Nabız','Savunma kırma kombosunu tamamladığında sonraki fiziksel vuruşun güçlenir.','on_combo','rage_stagger',1.15),
+   P('Kırık Zırh Avcısı','Savunması düşmüş hedeflere karşı darbelerin daha istikrarlı hâle gelir.','on_fracture_hit','free_guard',1.2)
   ]),
   B('fury','Kızıl Ocak','Öfkeyi biriktir, sağlığını riske at ve biriken gücü kontrolsüz bir patlamaya dönüştür.','rage_brand','blood',[
    A('Kızıl Nabız','Öfke kaynağını yeniler ve üzerinde üç tur kalacak Kızıl öfke izi biriktirir. Kızıl Girdap bu izi tüketir.','self','phys',0,5,'resource',{resource:'rage',amount:14,mark:'rage_brand'}),
    A('Acıdan Kudret','Canının bir bölümünü harcayarak iki turluk yıkıcı bir duruşa girersin. Bu duruş iyileştirmeyi değil, doğrudan hasarı ödüllendirir.','self','dark',0,8,'sacrifice',{hpCost:.07,buff:[['atkup',2]]}),
    A('Kızıl Girdap','Üzerinde biriktirdiğin Kızıl öfke izini tüketerek tüm düşmanlara ek bir girdap darbesi indirir. Vuruşlar kanama bırakabilir.','all','phys',1.0,20,'finisher',{consume:'rage_brand',finisher:'whirl',extra:.28,st:[['bleed',.38,2]]}),
    A('Son Nefes Sözleşmesi','Kendine iki tur savunma artışı ve yenilenme kazandırır. Canın %30’un altındaysa ayrıca %18 can yeniler.','self','dark',0,28,'special',{op:'warrior_last_breath',buff:[['defup',2],['regen',2]]}),
-   A('Kızıl Kasırga','Öfkeni iki hızlı dönüşe bölerek bütün düşmanlara kanayan darbeler indirirsin.','all','phys',.64,24,'special',{hits:2,st:[['bleed',.28,2]]})
+   A('Kızıl Kasırga','Öfkeni iki hızlı dönüşe bölerek bütün düşmanlara kanayan darbeler indirirsin.','all','phys',.64,24,'special',{hits:2,st:[['bleed',.28,2]]}),
+   A('Kanlı Sıçrayış','Öfkeni ileri atılarak tek hedefe indirir, yarayı kanatıp baskıyı sürdürürsün.','one','phys',1.22,18,'special',{st:[['bleed',.42,3]]}),
+   A('Öfke Taşkını','Biriken öfkeyi tüketip savaş ritmini yükseltir, sonraki saldırılarına güç kazandırırsın.','self','phys',0,23,'resource',{resource:'rage',amount:22,buff:[['atkup',2]]}),
+   A('Kızıl Kasırga: Son Tur','Bütün düşmanlara art arda iki kanlı darbe indirirsin.','all','phys',.82,34,'special',{hits:2,st:[['bleed',.32,3]]})
   ],[
    P('Acı Eşiği','Canın yarının altındayken öfke kazandıran her olay bir miktar kalkan da üretir.','on_low_health','rage_to_shield'),
    P('Kızıl Artçı','Öfke harcayan bir bitirişten sonra sıradaki ilk saldırın hedefin kanamasını uzatır.','on_rage_spend','extend_bleed'),
-   P('Doymayan Ocak','Bir düşmanı öldürdüğünde öfke kaynağının bir kısmı korunur; boss savaşlarında bu kazanım azalır.','on_kill','rage_on_kill')
+   P('Doymayan Ocak','Bir düşmanı öldürdüğünde öfke kaynağının bir kısmı korunur; boss savaşlarında bu kazanım azalır.','on_kill','rage_on_kill'),
+   P('Kanın Çağrısı','Kanama taşıyan hedefe vurduğunda öfke kazanımın artar.','on_bleed_hit','rage_on_kill',1.15),
+   P('Yıkım İştahı','Öfke harcayan bitirişlerden sonra saldırı gücün kısa süre yükselir.','on_rage_spend','extend_bleed',1.2)
   ]),
   B('bulwark','Kırılmaz Siper','Düşman hamlesini üstlen, müttefiki koru ve gelen darbeyi karşı saldırıya dönüştür.','bastion','ward',[
    A('Siper Duvarı','Kendine kalın bir koruma katmanı örersin. Koruma kırıldığında saldıran hedefin gücü düşer.','self','phys',0,13,'stance',{stance:'bulwark',buff:[['shield',3],['defup',3]]}),
    A('Zincirli Meydan','İki tur boyunca düşmanların hedef seçimini kendine çekersin. Meydan okuduğun düşmanların saldırı gücü de azalır.','all','phys',.35,11,'special',{op:'warrior_challenge',st:[['atkdn',.28,2]]}),
    A('Geri Tepme Kalkanı','Siper altındaki müttefike gelen ilk saldırıyı emip saldırgana geri yansıtır.','allies','phys',0,19,'special',{op:'warrior_interpose',buff:[['shield',2]]}),
    A('Demir Geçit','Tüm müttefiklere iki tur kalkan ve savunma artışı vererek ortak bir savunma hattı kurar.','allies','holy',0,29,'special',{op:'warrior_iron_gate',buff:[['defup',3],['shield',2]]}),
-   A('Siper Karşılığı','Ön saftaki müttefiklere kalkan kurar; siper hattı saldırıyı karşılayacak şekilde güçlenir.','allies','phys',0,18,'special',{buff:[['shield',2],['defup',1]]})
+   A('Siper Karşılığı','Ön saftaki müttefiklere kalkan kurar; siper hattı saldırıyı karşılayacak şekilde güçlenir.','allies','phys',0,18,'special',{buff:[['shield',2],['defup',1]]}),
+   A('Kalkan Sürüşü','Kalkanınla ileri atılıp hedefi sarsar, kendine kısa süreli koruma sağlarsın.','one','phys',.95,18,'special',{st:[['stun',.24,1]],buff:[['shield',1]]}),
+   A('Sarsılmaz Hat','Tüm müttefiklerin çevresinde sağlam bir savunma katmanı oluşturursun.','allies','holy',0,25,'special',{buff:[['shield',2],['defup',2]]}),
+   A('Demir Cevap','Sana yönelen darbeyi karşılayıp saldırgana güçlü bir karşılık verirsin.','one','phys',1.55,34,'special',{pierce:.2,st:[['atkdn',.25,2]]})
   ],[
    P('Kalkan Ustası','Siperin bir müttefikin hasarını emdiğinde sonraki iyileştirme ona fazladan can kazandırır.','on_intercept','shielded_heal'),
    P('Duvarın Arkası','Kalkanı kırılan düşman sana vurduğunda sersemletme direncin artar.','on_shield_break','stun_resist'),
-   P('Son Nöbet','Takım arkadaşlarından biri düşmek üzereyken bir kez küçük bir koruma kalkanı kazanırsın.','on_ally_critical','guardian_shell')
+   P('Son Nöbet','Takım arkadaşlarından biri düşmek üzereyken bir kez küçük bir koruma kalkanı kazanırsın.','on_ally_critical','guardian_shell'),
+   P('Kalkan Yankısı','Kalkanın bir saldırıyı durdurduğunda sonraki karşılığın güçlenir.','on_block','rage_stagger',1.2),
+   P('Siperin Kalbi','Bir müttefikin kritik hasar aldığında koruma refleksin güçlenir.','on_ally_critical','guardian_shell',1.2)
   ]),
   B('duelist','Meydan Okuyan','Tek bir rakibi seç, hareketlerini oku ve açtığı boşluğu düellonun lehine kullan.','duel_mark','shadow',[
    A('Meydan Mührü','Tek hedefi düelloya çağırır. Mühürlü rakip başka hedeflere yönelse bile senin saldırıların ona odaklanır.','one','phys',.7,8,'field',{mark:'duel_mark'}),
    A('Kılıç Aralığı','İki tur kaçınma ve bir tur hız kazanırsın. Hazırladığın açı, sonraki fiziksel vuruşunu %20 güçlendirir.','self','wind',0,10,'special',{op:'warrior_feint',buff:[['evade',2],['haste',1]]}),
    A('Tek Söz','Düello mührü taşıyan hedefin kalkanını yok sayıp onu sersemletmeye çalışır. Mühür tüketilir.','one','phys',1.7,19,'finisher',{consume:'duel_mark',finisher:'precision',pierce:.55,st:[['stun',.22,1]]}),
    A('Kazananın Hakkı','Bu vuruş düello hedefini öldürürse 8 Öfke kazanır ve en uzun beklemedeki yeteneğinin süresi bir tur kısalır.','one','phys',1.9,26,'special',{op:'warrior_duel_claim',exec:.24}),
-   A('Açık Avı','Düello hedefinin hareketini okuyup savunmasındaki açığa hassas bir darbe indirirsin.','one','phys',1.22,20,'special',{pierce:.22,critB:8})
+   A('Açık Avı','Düello hedefinin hareketini okuyup savunmasındaki açığa hassas bir darbe indirirsin.','one','phys',1.22,20,'special',{pierce:.22,critB:8}),
+   A('Keskin Cevap','Rakibinin açığını yakalayıp kritik vuruş ihtimali yüksek bir karşı saldırı yaparsın.','one','phys',1.3,18,'special',{critB:14,pierce:.12}),
+   A('Gölge Kesit','Rakibin çevresinde hızla yer değiştirir, kaçınma kazanıp sonraki hamleye hazırlanırsın.','self','wind',0,24,'special',{buff:[['evade',2],['haste',1]]}),
+   A('Son Dans','Düello hedefini iki hızlı kesikle baskı altına alırsın.','one','phys',.82,34,'special',{hits:2,critB:10,st:[['bleed',.2,2]]})
   ],[
    P('Rakip Okuma','Mühürlü hedefin ilk saldırısını gördükten sonra ona karşı kaçınman artar.','on_duel_attacked','read_opponent'),
    P('Düello Yemini','Aynı hedefe arka arkaya farklı yeteneklerle vurduğunda üçüncü vuruş savunmayı deler.','on_three_skills_same_target','duel_third_strike'),
-   P('Zafer Payı','Düello mührü taşıyan hedef ölürse bir sonraki rakibe mühürden kalan güç aktarılır.','on_duel_kill','transfer_duel_mark')
+   P('Zafer Payı','Düello mührü taşıyan hedef ölürse bir sonraki rakibe mühürden kalan güç aktarılır.','on_duel_kill','transfer_duel_mark'),
+   P('Açık Kollayan','Düello hedefinin saldırısını atlattığında sonraki vuruşun güçlenir.','on_duel_attacked','read_opponent',1.2),
+   P('Keskin Sezgi','Aynı hedefe farklı tekniklerle baskı kurduğunda kritik şansın yükselir.','on_three_skills_same_target','duel_third_strike',1.2)
   ]),
   B('warlord','Savaş Sancağı','Takımın ritmini yönet, savunma düzeni kur ve komutları zincirleme hücuma dönüştür.','war_banner','spirit',[
    A('Sancağı Dik','Savaş alanına üç tur kalan bir sancak kurar. Sancak altındaki müttefikler ilk saldırılarını daha güçlü yapar.','allies','holy',0,15,'field',{mark:'war_banner',buff:[['atkup',2]]}),
    A('Hücum Buyruğu','Tüm müttefiklere iki tur hız ve saldırı artışı vererek takımın hücum temposunu yükseltir.','allies','wind',0,17,'special',{op:'warrior_charge_order',buff:[['haste',2]]}),
    A('Sancağın Patlaması','Sancağın gücünü tüketerek takımın savunma ve saldırı desteğini tek bir hücum dalgasında birleştirir.','allies','holy',.35,22,'finisher',{consume:'war_banner',finisher:'blast',buff:[['atkup',2],['shield',1]]}),
    A('İkinci Saf','Takımın kaybettiği canı savaş disiplinine çevirir; düşük canlı müttefiklere koruma verir.','allies','holy',0,30,'special',{op:'warrior_second_line',buff:[['defup',3]]}),
-   A('Cephe Buyruğu','Tüm müttefiklere kısa süreli saldırı ve savunma disiplini kazandırırsın.','allies','holy',0,23,'special',{buff:[['atkup',2],['defup',2]]})
+   A('Cephe Buyruğu','Tüm müttefiklere kısa süreli saldırı ve savunma disiplini kazandırırsın.','allies','holy',0,23,'special',{buff:[['atkup',2],['defup',2]]}),
+   A('Sancak Darbesi','Sancağın gücünü silahına aktararak tek hedefe ağır bir darbe indirirsin.','one','phys',1.32,18,'special',{st:[['defdn',.24,2]]}),
+   A('Cepheyi Yar','Ön saflardaki düşmanların arasından geçerek hepsine fiziksel hasar verirsin.','all','phys',.88,25,'special',{pierce:.18}),
+   A('Birlik Hücumu','Tüm müttefiklerin saldırı ritmini yükseltir ve kısa süreli hücum gücü kazandırırsın.','allies','holy',0,34,'special',{buff:[['atkup',3],['haste',1]]})
   ],[
    P('Sancak Hafızası','Sancak kurduktan sonra başka bir daldan yetenek kullanırsan sancak bir tur daha kalır.','on_cross_branch','banner_extend'),
    P('Komuta Zinciri','Takım desteği verdikten sonra bir saldırı yeteneği kullanırsan kaynak bedeli azalır.','on_team_support','command_discount'),
-   P('İkinci Saf Disiplini','Bir müttefik iyileştirildiğinde onun üzerindeki savunma zayıflığı temizlenir.','on_ally_heal','cleanse_weakness')
+   P('İkinci Saf Disiplini','Bir müttefik iyileştirildiğinde onun üzerindeki savunma zayıflığı temizlenir.','on_ally_heal','cleanse_weakness'),
+   P('Sancak Muhafızı','Takımına destek verdiğinde sonraki saldırın daha az kaynak tüketir.','on_team_support','command_discount',1.2),
+   P('Birlik Ruhu','Farklı dallardan art arda teknik kullandığında takımın savaş ritmi güçlenir.','on_cross_branch','banner_extend',1.2)
   ]),
   B('executioner','Cellat Hükmü','Hedefin yaşam eşiğini izle, infaz penceresi aç ve karar anında tek vuruşla bitir.','sentence','steel',[
    A('Hüküm Damgası','Hedefi işaretler; canı azaldıkça işaret daha tehlikeli hâle gelir.','one','dark',.55,9,'field',{mark:'sentence_mark',st:[['defdn',.3,3]]}),
    A('Diz Çöktüren Kesit','Savunması açık düşmana vurur ve hücum hazırlığını keser. İşaretli hedefin hazırlığı tamamen bozulur.','one','phys',1.2,13,'special',{op:'warrior_break_cast',st:[['stun',.3,1]]}),
    A('Cellat Adımı','Hedef infaz eşiğine yaklaştıysa ona ek hasar verir; değilse bir sonraki infazın eşiğini hazırlar.','one','phys',1.3,19,'special',{op:'warrior_execution_window',exec:.2}),
    A('Son Hüküm','Hüküm damgasını tüketir. Hedef düşük canlıysa infaz; değilse savunma kıran ağır bir darbe uygular.','one','phys',2.1,31,'finisher',{consume:'sentence_mark',finisher:'execution',exec:.32,pierce:.4}),
-   A('İşaretli Kesik','Hüküm damgası taşıyan hedefin can eşiğini zorlayıp infaz için yarasını derinleştirirsin.','one','phys',1.28,22,'special',{exec:.22,pierce:.22,st:[['bleed',.25,2]]})
+   A('İşaretli Kesik','Hüküm damgası taşıyan hedefin can eşiğini zorlayıp infaz için yarasını derinleştirirsin.','one','phys',1.28,22,'special',{exec:.22,pierce:.22,st:[['bleed',.25,2]]}),
+   A('Yara Derinliği','Hüküm damgası taşıyan hedefin yarasını derinleştirip kanamasını artırırsın.','one','phys',1.18,18,'special',{st:[['bleed',.38,3]],pierce:.16}),
+   A('Hüküm Kesiti','Savunma açığı bulunan hedefe zırh delen kesin bir darbe indirirsin.','one','phys',1.48,25,'special',{pierce:.38,exec:.12}),
+   A('Cellat Fırtınası','Düşman grubuna hızlı kesikler savurur; yaralı hedefler daha ağır darbe alır.','all','phys',.92,34,'special',{hits:2,exec:.1})
   ],[
    P('Cellat Sezgisi','Canı azalan hedefleri ilk işaretlediğinde kritik şansın artar.','on_low_target_mark','execution_crit'),
    P('Hüküm Erteleme','İnfaz eşiğinin altındaki hedef ölmezse işaret bir tur daha kalır.','on_failed_execute','sentence_extend'),
-   P('Temiz Son','İnfazla bir düşmanı öldürdüğünde sınıfının en uzun bekleyen yeteneğinin süresi 1 tur kısalır. Beklemede yetenek yoksa sonraki vuruşun güç kazanır.','on_execute_kill','execution_surge')
+   P('Temiz Son','İnfazla bir düşmanı öldürdüğünde sınıfının en uzun bekleyen yeteneğinin süresi 1 tur kısalır. Beklemede yetenek yoksa sonraki vuruşun güç kazanır.','on_execute_kill','execution_surge'),
+   P('Kanlı Hüküm','Kanayan hedefe karşı infaz darbelerin daha etkili hâle gelir.','on_bleed_hit','execution_crit',1.2),
+   P('Son Karar','İnfazla hedef düşürdüğünde sonraki tek hedef saldırın güçlenir.','on_execute_kill','execution_surge',1.2)
   ])
  ]},
  mage:{name:'Büyücü',icon:'✧',color:'#9b8be8',desc:'Elementleri, rünleri ve zaman akışını birbirine bağlayan arkan ustası.',branches:[
