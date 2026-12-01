@@ -216,7 +216,7 @@
 }
 #ui .wsk-search:focus-within{border-color:#d7b878;box-shadow:0 0 0 2px #c7a46b22,0 3px 12px #0007}
 #ui .wsk-search>span{font-size:24px;line-height:1;color:#c6a66f}
-#ui .wsk-search input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:#f0e4ca;font:500 12px inherit}
+#ui .wsk-search input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:#f0e4ca;font:500 12px/1.2 sans-serif}
 #ui .wsk-search input::placeholder{color:#9b9a91}
 #ui .wsk-search input::-webkit-search-cancel-button{display:none}
 #ui .wsk-search button{width:25px;height:25px;border:1px solid #776344;background:#202a32;color:#e7d4ad;cursor:pointer;font-size:18px;line-height:1}
