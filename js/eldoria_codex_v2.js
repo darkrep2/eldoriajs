@@ -1258,7 +1258,11 @@
   if(source&&source.isP){
    const fresh=(applied.st||[]).filter(x=>!before[x[0]]&&t.st&&t.st[x[0]]);
    for(const x of fresh){
-    if(x[0]==='stun'){triggerPassiveOnce(source,'on_stun_apply',{target:t,skill:ED_SPEC});if(t.boss)triggerPassives(source,'on_boss_stun',{target:t,skill:ED_SPEC})}
+    if(x[0]==='stun'){
+     triggerPassiveOnce(source,'on_stun_apply',{target:t,skill:ED_SPEC});
+     if(t.boss)triggerPassives(source,'on_boss_stun',{target:t,skill:ED_SPEC});
+     if(ED_SPEC&&(ED_SPEC.el==='earth'||ED_SPEC._eldoria&&ED_SPEC._eldoria.family==='earth'))triggerPassiveOnce(source,'on_earth_stun',{target:t,skill:ED_SPEC});
+    }
     if(x[0]==='slow'&&t.st&&t.st.poison)triggerPassives(source,'on_control_poison',{target:t,skill:ED_SPEC});
     if(x[0]==='freeze'&&source._edFields&&source._edFields.rime_lattice)triggerPassives(source,'on_shatter',{target:t,skill:ED_SPEC});
    }
