@@ -291,7 +291,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Son Sürgün','Bir düşmanı karanlık etkilerinden koparır; boss olmayan hedefte bir tur eylem yapmasını engeller.','one','holy',1.2,31,'special',{op:'cleric_final_exile',st:[['stun',.35,1]]})
   ],[
    P('Arınma Yankısı','Bir kötü etki sildiğinde takımın en düşük canlı üyesi iyileşir.','on_cleanse','cleanse_heal'),
-   P('Ruh Kalkanı','Lanetli hedeften hasar aldığında bir sonraki koruma yeteneğin güçlenir.','on_cursed_hit','spirit_ward'),
+   P('Ruh Kalkanı','Lanetli hedeften hasar aldığında kendine güçlendirilmiş bir ruh kalkanı alırsın.','on_cursed_hit','spirit_ward'),
    P('Karanlığa Karşı','Karanlık etkiler temizlendiğinde kutsal hasarın kısa süre artar.','on_dark_cleanse','holy_retribution')
   ]),
   B('templar','Kutsal Muhafız','Ön hatta kutsal bir siper kur, saldırıyı em ve takımına güvenli alan aç.','templar_aegis','ward',[
