@@ -935,3 +935,21 @@
  #ui #pSkills .ed-warrior-shell .ed-upgrade-options{grid-template-columns:1fr}
  #ui #pSkills .ed-warrior-shell .ed-upgrade-choice{min-height:0}
 }
+
+#ui #pSkills .ed-warrior-shell .ed-rank-picks{
+ display:flex;flex-direction:column;gap:5px;margin:7px 0 3px;
+}
+#ui #pSkills .ed-warrior-shell .ed-rank-picks>b{
+ color:#a9b7aa;font-size:8px;letter-spacing:1px;
+}
+#ui #pSkills .ed-warrior-shell .ed-rank-picks>div{
+ display:flex;flex-wrap:wrap;gap:5px;
+}
+#ui #pSkills .ed-warrior-shell .ed-rank-picks span{
+ display:inline-flex;align-items:center;gap:5px;padding:4px 7px;
+ background:color-mix(in srgb,var(--branch-color) 13%,#1a2523);
+ border-radius:3px;color:#cbd5c8;font-size:9px;
+}
+#ui #pSkills .ed-warrior-shell .ed-rank-picks i{
+ color:var(--branch-color);font:800 8px/1 var(--display);font-style:normal;
+}
