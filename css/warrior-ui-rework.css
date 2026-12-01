@@ -72,13 +72,13 @@
 #ui #pSkills .wsk-cardtitle span{color:#a99c84;font-size:.59em}
 #ui #pSkills .wsk-state{align-self:flex-start;color:#b8a98b;font-size:.51em;letter-spacing:.06em;white-space:nowrap}
 #ui #pSkills .wsk-card.learned .wsk-state{color:#e6c77f}
-#ui #pSkills .wsk-desc{margin:0;color:#d1c5ad;font-size:.66em;line-height:1.36;min-height:2.7em}
+#ui #pSkills .wsk-desc{margin:0;color:#d1c5ad;font-size:.74em;line-height:1.4;min-height:2.7em}
 #ui #pSkills .wsk-stats{display:grid;gap:.14em;padding:.35em .45em;background:#10191b;border:1px solid #3f4e48}
-#ui #pSkills .wsk-stat{display:flex;justify-content:space-between;gap:.5em;color:#a99f8b;font-size:.58em;line-height:1.3}
+#ui #pSkills .wsk-stat{display:flex;justify-content:space-between;gap:.5em;color:#a99f8b;font-size:.66em;line-height:1.35}
 #ui #pSkills .wsk-stat b{color:#e7d4b0;text-align:right}
 #ui #pSkills .wsk-combo{display:flex;flex-direction:column;gap:.12em;padding:.35em .45em;background:#142225;border-left:2px solid #76aa9b}
-#ui #pSkills .wsk-combo b{color:#9bc8b7;font-size:.53em;letter-spacing:.1em}
-#ui #pSkills .wsk-combo span{color:#d0c6ad;font-size:.61em;line-height:1.32}
+#ui #pSkills .wsk-combo b{color:#9bc8b7;font-size:.62em;letter-spacing:.09em}
+#ui #pSkills .wsk-combo span{color:#d0c6ad;font-size:.72em;line-height:1.38}
 #ui #pSkills .wsk-combo.finish{border-left-color:#d69a63;background:#271b17}
 #ui #pSkills .wsk-combo.finish b{color:#e2ad7b}
 #ui #pSkills .wsk-combo.special{border-left-color:#c9b071}
@@ -223,3 +223,15 @@
 #ui .wsk-search button:hover{background:#35404a;color:#fff0c7}
 #ui .wsk-no-results{padding:22px 16px;margin:12px 0;text-align:center;color:#d5c5a6;background:#101923;border:1px dashed #786646}
 @media(max-width:760px){#ui .wsk-overview{align-items:stretch;flex-wrap:wrap}#ui .wsk-search{flex:1 1 100%;max-width:none}}
+
+
+/* Readable effect and combo callouts in the Warrior skill book. */
+#ui #pSkills .wsk-combo.prep{border-left:3px solid #8fc1a7;background:linear-gradient(100deg,#192a27,#121d1d)}
+#ui #pSkills .wsk-combo.finish{border-left-width:3px;background:linear-gradient(100deg,#2b2119,#1b1916)}
+#ui #pSkills .wsk-combo.special{border-left-width:3px}
+#ui #pSkills .wsk-combo strong{color:#f0d8a7;font-weight:800}
+#ui #pSkills .wsk-triggered{display:flex;flex-direction:column;gap:.28em;margin-top:.35em;padding-top:.32em;border-top:1px solid #8b795044}
+#ui #pSkills .wsk-triggered>b{color:#e4bf7d;font-size:.62em;letter-spacing:.08em}
+#ui #pSkills .wsk-triggered-list{display:flex;flex-wrap:wrap;gap:.28em}
+#ui #pSkills .wsk-triggered-list span{padding:.18em .48em;background:#2b352f;border:1px solid #8b7950;color:#f0dfbf;font-size:.69em;line-height:1.3}
+#ui #pSkills .wsk-combo.finish .wsk-triggered-list span{background:#38281f;border-color:#b68a60}
