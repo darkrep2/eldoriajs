@@ -600,7 +600,7 @@
    case'warrior_charge_order':for(const t of allFriends)addBuff(t,'atkup',2);u._edOrder=1;break;
    case'warrior_second_line':for(const t of allFriends)if(t.hp<t.maxHp*.55)addBuff(t,'shield',2);break;
    case'warrior_break_cast':for(const t of foes)if(t.charging)t.charging=null;break;
-   case'warrior_execution_window':if(foes[0]&&foes[0].hp/foes[0].maxHp<.5)u._edExecuteReady=1;break;
+   case'warrior_execution_window':if(foes[0]&&foes[0].hp/foes[0].maxHp<.5){u._edExecuteReady=1;triggerPassives(u,'on_execute_window',{target:foes[0],skill:spec})}break;
    case'mage_ash_screen':for(const t of (G.bt.foes||[]).filter(t=>t.alive))applySt(t,{st:[['blind',.25,2]]},u);break;
    case'mage_rune_shift':if(foes[0]&&foes[0]._edFields){const keys=Object.keys(foes[0]._edFields).filter(k=>foes[0]._edFields[k]);if(keys.length){const f=foes[0]._edFields[keys[keys.length-1]];f.family=({fire:'frost',frost:'storm',storm:'fire'}[f.family]||'spirit')}}break;
    case'mage_zero_point':for(const t of foes){if(t.st.freeze){delete t.st.freeze;await hit(t,.35);applySt(t,{st:[['stun',.25,1]]},u)}}break;
