@@ -1,40 +1,43 @@
 # Eldoria Efsanesi
 
-Tarayıcı tabanlı, klasik JavaScript dosyalarıyla çalışan oyun.
+Tarayıcı tabanlı, klasik JavaScript global script'leriyle çalışan oyun.
 
 ## Çalıştırma
 
 - Windows: `Eldoria.bat` dosyasını çalıştır.
-- Kaynak kontrolleri: Node.js 20+ kurulu kök dizinde `npm run check` veya `npm test`.
+- Kaynak kontrolü: Node.js 20+ kurulu proje kökünde `npm run check`.
+- Aynı kontrol: `npm test`.
 
-Kontrol komutu bağımlılık kurmaz. HTML'in yüklediği tüm script yollarını, dinamik CSS bağlantılarını, CSS içindeki yerel görsel yollarını ve JavaScript sözdizimini denetler. Oyunu tarayıcıda başlatıp oynanışın görsel/işlevsel testini yapmaz.
+Kontrol; HTML script yollarını, JavaScript sözdizimini, çalışma zamanı paket düzenini, CSS bağlantılarını ve CSS içindeki yerel görsel yollarını doğrular. Tarayıcıda gerçek oynanış testi yapmaz.
 
 ## Kaynak düzeni
 
-`index.html` çalışma zamanı giriş noktasıdır. `js/` kökündeki dosyalar motorun temel parçalarıdır (çekirdek durum, sınıflar, oyuncu, dünya, savaş, çizim, arayüz ve oyun eylemleri).
+Motorun ana parçaları ayrı ve adları işlevini anlatacak şekilde tutulur: `core.js`, `player.js`, `world.js`, `battle.js`, `render.js`, `ui.js`, veri ve varlık dosyaları.
 
-Sonradan eklenen özellikler `js/features/` altında konuya göre tutulur:
+Sonradan eklenen özellikler tek tek yama dosyaları olarak yüklenmez. Birbirini takip eden klasik script bölümleri, orijinal sıraları korunarak yedi çalışma zamanı paketinde toplanır:
 
-- `combat/`: savaş sunumu, denge ve ganimet etkileri.
-- `character/`: karakter oluşturma, kayıt yuvaları, ayarlar ve gardırop.
-- `items/`: envanter, ekonomi ve yemek.
-- `player/`: kayıt ve ilerleme uyumluluğu.
-- `professions/`: zanaat ve meslekler.
-- `quests/`: görev ödülü düzenlemeleri.
-- `skills/`: yetenek ağacı, sınıf uzmanlıkları ve savaşçı arayüzü.
-- `ui/`: ikon sunumu.
-- `world/`: hava, yerleşimler, keşif, bulmacalar, zindanlar ve toplama animasyonları.
+- `core-gameplay-runtime.js`: hava, toplama, mücevher, yetenek temeli ve temel oyun uzantıları.
+- `character-runtime.js`: karakter oluşturma, kayıt yuvaları, ayarlar ve gardırop.
+- `gameplay-runtime.js`: balıkçılık, savaş sunumu, envanter, bulmacalar ve bölge durumları.
+- `world-runtime.js`: karşılaşma dengesi, yerleşimler, saha bossları, zindanlar ve ikonlar.
+- `progression-runtime.js`: savaşçı yetenek kuralları, kayıt/ilerleme, meslekler ve görev ödülü düzenlemeleri.
+- `class-combat-runtime.js`: sınıf yolları, uzmanlıklar ve sınıfa özel savaş mekanikleri.
+- `skill-tree-runtime.js`: el yazımı yetenek kataloğu, Codex ağacı, kayıt/savaş bağlantıları ve savaşçı basılı-tut arayüzü.
 
-Numaralı `systems.js` dosyaları konu adlarıyla yeniden adlandırıldı. Dosya içerikleri taşınırken değiştirilmedi; böylece global değişkenler ve fonksiyonlar arasındaki mevcut bağımlılıklar korunur.
+Paketlerin içindeki `MODULE:` başlıkları kaynak bölümünü gösterir. Bölümlerin sırası çalışma zamanı bağımlılığıdır. Bunları alfabetik sıralama, paketleri ES module'a çevirme veya non-strict paketlere üst düzey `'use strict'` ekleme. Yeni küçük yama dosyaları açmak yerine ilgili paketin doğru bölümünü güncelle.
 
-## Yükleme sırası önemli
+## Stil dosyaları
 
-Bu proje ES module kullanmaz. Script'ler global kapsamda ve senkron yüklenir. `index.html` içindeki sıra bir bağımlılık sözleşmesidir: `async`, `defer` veya `type="module"` ekleme; özellik script'lerini alfabetik sıralama.
+- `css/game.css`: temel yerleşim ve bileşen stilleri.
+- `css/theme.css`: aktif görsel tema; kaynak dosyası repoda bulunmadığı için şu anda doğrudan düzenlenen gerçek çalışma zamanı dosyasıdır.
+- `css/eldoria_codex.css`: Codex yetenek ağacı.
+- `css/warrior-ui-rework.css`: savaşçıya özel yetenek arayüzü.
+- `css/experiments/`: çalışma zamanında yüklenmeyen eski tasarım denemeleri.
 
-Yetenek sistemi yine birden fazla sorumluluk dosyasına ayrılır; ancak artık iki ayrı sınıf ağacı aynı anda üretilmez. Aktif akış: temel yetenek verisi ve kayıt uyumluluğu → sınıf yolları/savaş bağlayıcıları → küçük kaynak-iadesi uyumluluk kancası → el yazımı katalog → Codex v2 ağacı ve savaş bağlayıcıları → savaşçıya özel basılı-tut arayüzü. Eski 200 aktif + 200 pasif düğümlü constellation üreticisi `js/experiments/legacy-skill-constellation.js` içine alındı ve çalışma zamanından çıkarıldı; ondan gerekli kalan kaynak-iadesi davranışı `resource-return-compatibility.js` içinde tutulur.
+## Üretilmiş varlıklar
 
-`js/experiments/` altındaki eski constellation ve PoE2 yerleşim denemeleri çalışma zamanında yüklenmez.
+`manifest.js`, `lpcdl.js`, `lpcx.js`, ikon ve atlas tabloları çalışma zamanı verisidir. Bazılarının üretim betikleri/ara kaynakları bu depoda bulunmuyor; bu dosyaları el ile düzenlemek yerine üretim kaynağı geri eklendiğinde yeniden üretmek gerekir.
 
-## Değişiklik kuralı
+## Güvenli değişiklik kuralı
 
-Davranış değişikliği yaparken önce ilgili çekirdek modülün ve onu saran özelliklerin yükleme sırasını incele. Dosya taşıma/yeniden adlandırma yapıldığında `npm run check` çalıştır. Yetenek, savaş, kayıt veya dünya üretimi gibi sistemlerde görsel kontrolün yanında yeni karakter ve mevcut kayıtla ayrı smoke test yap.
+`index.html` içindeki script sırası bir bağımlılık sözleşmesidir. Kod düzenlemesinden sonra `npm run check` çalıştır; yetenek, kayıt, savaş veya dünya üretimi değiştiğinde hem yeni karakterle hem mevcut kayıtla oyunu ayrıca test et. `main` korunan daldır; geliştirme `class-rework` üzerinde yapılır.

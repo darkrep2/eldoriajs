@@ -325,7 +325,7 @@ doSpec=async function(u,spec,label,picked){
  }
  return result;
 };
-const link=document.createElement('link');link.rel='stylesheet';link.href='css/constellation.css';document.head.appendChild(link);
+const link=document.createElement('link');link.rel='stylesheet';link.href='css/experiments/constellation.css';document.head.appendChild(link);
 if(typeof classQuestHTML==='function')classQuestHTML=function(){return''};
 if(typeof trainerHTML==='function')trainerHTML=function(){return '<div class="qcard"><h6>Yetenek Ustalığı</h6><p class="mt">Tüm aktif yetenekler ve pasif ustalıklar tek sınıf haritasından açılır. Yetenek ekranındaki Yetenek Ağacı sekmesini kullan.</p></div>'};if(G.p&&C[G.p.cls])ensure(G.p);
 console.info('[Constellation] 10 class trees loaded',counts);

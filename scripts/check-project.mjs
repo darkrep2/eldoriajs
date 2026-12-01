@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, existsSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import { dirname, join, relative, resolve, sep } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const root = process.cwd();
 const failures = [];
@@ -27,6 +27,25 @@ for (const path of scripts) {
   if (!existsSync(resolve(root, path))) failures.push(`index.html script yolu bulunamadı: ${path}`);
 }
 if (/js\/systems\d*\.js/.test(html)) failures.push("index.html içinde numaralı systems script yolu kaldı.");
+if (scripts.some((path) => path.startsWith("js/experiments/"))) {
+  failures.push("Deneysel JavaScript dosyası çalışma zamanında yükleniyor.");
+}
+
+const allowedFeatureBundles = new Set([
+  "js/features/core-gameplay-runtime.js",
+  "js/features/character-runtime.js",
+  "js/features/gameplay-runtime.js",
+  "js/features/world-runtime.js",
+  "js/features/progression-runtime.js",
+  "js/features/class-combat-runtime.js",
+  "js/features/skill-tree-runtime.js",
+]);
+for (const path of scripts.filter((p) => p.startsWith("js/features/"))) {
+  if (!allowedFeatureBundles.has(path)) failures.push(`Dağınık feature script'i bulundu; ilgili çalışma zamanı paketine taşı: ${path}`);
+}
+for (const path of allowedFeatureBundles) {
+  if (!scripts.includes(path)) failures.push(`Zorunlu çalışma zamanı paketi yüklenmiyor: ${path}`);
+}
 
 const jsFiles = walk(join(root, "js")).filter((file) => file.endsWith(".js"));
 for (const file of jsFiles) {
@@ -36,7 +55,6 @@ for (const file of jsFiles) {
   }
 }
 
-const cssFiles = walk(join(root, "css")).filter((file) => file.endsWith(".css"));
 const cssRefs = new Set();
 for (const match of html.matchAll(/<link\b[^>]*href=["']([^"']+\.css)["']/gi)) cssRefs.add(match[1]);
 for (const file of jsFiles) {
@@ -47,6 +65,7 @@ for (const path of cssRefs) {
   if (!existsSync(resolve(root, path))) failures.push(`CSS yolu bulunamadı: ${path}`);
 }
 
+const cssFiles = walk(join(root, "css")).filter((file) => file.endsWith(".css"));
 for (const file of cssFiles) {
   const source = readFileSync(file, "utf8");
   for (const match of source.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi)) {

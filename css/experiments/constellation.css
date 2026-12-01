@@ -63,7 +63,7 @@
 #ui .ct-hovercard .ct-detailfoot{margin-top:.2em;font-size:.68em}
 
 /* Eldoria's in-world pixel talent codex. */
-#ui .ct-toolbar,#ui .ct-viewport{border:calc(var(--px)*5) solid transparent;border-image:url("../assets/ui/px_panel.png") 9 fill / calc(var(--px)*5) stretch;border-radius:0;image-rendering:pixelated}
+#ui .ct-toolbar,#ui .ct-viewport{border:calc(var(--px)*5) solid transparent;border-image:url("../../assets/ui/px_panel.png") 9 fill / calc(var(--px)*5) stretch;border-radius:0;image-rendering:pixelated}
 #ui .ct-toolbar{padding:.55em .75em;background:linear-gradient(110deg,rgba(17,27,33,.98),rgba(38,27,23,.98));box-shadow:inset 0 0 0 1px #e6c27e22,0 5px 16px #0009}
 #ui .ct-brand b{font-size:1.04em;color:#f0d59c;letter-spacing:.07em}
 #ui .ct-brand small{font-size:.74em;line-height:1.35;color:#c1b196}
@@ -93,7 +93,7 @@
 #ui .ct-node.selected{z-index:7;filter:brightness(1.2);box-shadow:0 0 0 4px #fff1bf,0 0 0 7px #f0c77b77,0 0 22px #f0c77b}
 #ui .ct-hovercard{width:min(390px,calc(100% - 16px));pointer-events:auto;z-index:20}
 #ui .ct-hovercard[hidden]{display:none}
-#ui .ct-hovercard .ct-detail{border:8px solid transparent;border-image:url("../assets/ui/px_tip.png") 9 fill / 8px stretch;background:rgba(12,19,24,.98);padding:.75em .9em;backdrop-filter:blur(8px)}
+#ui .ct-hovercard .ct-detail{border:8px solid transparent;border-image:url("../../assets/ui/px_tip.png") 9 fill / 8px stretch;background:rgba(12,19,24,.98);padding:.75em .9em;backdrop-filter:blur(8px)}
 #ui .ct-hovercard .ct-detail h3{font-size:1.12em;line-height:1.25;color:#f4dba6}
 #ui .ct-hovercard .ct-detail p{font-size:.88em;line-height:1.46;color:#e1d6c3}
 #ui .ct-hovercard .ct-stat{font-size:.82em;line-height:1.45;color:#c7b89b}

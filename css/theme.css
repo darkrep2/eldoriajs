@@ -1,6 +1,6 @@
 /* ==== Eldoria 4.5 — "Altın Yaprak" arayüzü ====
    Koyu ceviz zemin, ince altın kakma çizgiler, SVG köşe süsleri; dünyanın yeşil/sıcak paletine uyumlu.
-   Bu dosya build/build_theme.py ile üretilir (kaynak: build/theme_src.css). */
+   Çalışma zamanında yüklenen tema kaynağıdır. Üretim betiği/ara kaynağı depoda bulunmuyor. */
 :root{
  --w0:#0b0907;--w1:#15100b;--w2:#1e1710;--w3:#2a2016;--ln:#3a2c1a;--ln2:#5c4625;
  --au:#e3bf6a;--au2:#f7e2a6;--au3:#9c7632;--au4:#6b5024;
