@@ -186,7 +186,7 @@ function riftAct(v,v2){if(v==='dg'){if(G.p.lvl<dgLv()||(G.p.dgCD&&G.p.dgCD[G.zi]
 /* =======================================================================
    MODULE: js/features/world/time-weather-invasions-and-gathering.js
    ======================================================================= */
-/* ==== Eldoria 4.3: gece/gündüz, hava, istilalar, toplama & zanaat, yetenek ağacı, element tepkileri, günlük görevler ==== */
+/* ==== Eldoria 4.3: gece/gündüz, hava, istilalar, toplama & zanaat, element tepkileri, günlük görevler ==== */
 
 /* ---------- 1) ZAMAN & HAVA ---------- */
 const DAYLEN=1200; // gerçek saniye = 1 oyun günü (20 dk)
@@ -736,14 +736,10 @@ function ordPortrait(cv,u){const c=cv.getContext('2d'),W=cv.width;c.clearRect(0,
 /* ---------- 8) DENGE: 1-100 yayılım ---------- */
 // zorluk rengi (WoW mantığı): kırmızı çok güçlü, turuncu güçlü, sarı denk, yeşil kolay, gri önemsiz
 function lvlCol(L){const p=G.p;if(!p)return'#f6ecd0';const d=L-p.lvl;return d>=5?'#ff4a3a':d>=3?'#ff9a2a':d>=-2?'#ffe14a':d>=-7?'#6fdc6f':'#9a9a9a'}
-// pasif yetenekler 1-100 arasına yayılır
-for(const id in PSX){const s=PSX[id];if(s.lv>1&&!s._sc){s._sc=1;s.lv=Math.min(95,Math.round(s.lv*1.75))}}
 // düşmanlar daha dayanıklı ve sert
 {const _fs=foeStats;foeStats=function(d,L,elite){const o=_fs.apply(this,arguments),k=Math.min(1,(L+2)/12);o.maxHp=Math.round(o.maxHp*(1+.2*k));o.atk=Math.round(o.atk*(1+(d.boss?.06:.2)*k));if(d.boss)o.maxHp=Math.round(o.maxHp*.92);return o}}
 // tecrübe kazancı azaltıldı
 {const _xf=xpFor;xpFor=function(){return Math.max(1,Math.round(_xf.apply(this,arguments)*.72))}}
-// yetenek maliyetleri: kaynak yönetimi önemli olsun (iksirlerin anlamı olsun)
-for(const id in SKX){const s=SKX[id];if(s.cost&&!s._cs){s._cs=1;s.cost=Math.round(s.cost*1.35)}}
 
 /* ---------- 9) KADİM SETLER (6 parça, sınıfsız, seviye bandlı) ---------- */
 const CSETS={

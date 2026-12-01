@@ -53,7 +53,7 @@ function addXp(n){
  while(p.lvl<MAXLV&&p.xp>=need(p.lvl)){p.xp-=need(p.lvl);p.lvl++;ups++;for(const k in p.base)p.base[k]++;p.base[CLS[p.cls].primary]++;p.pts+=3;recalc(p);p.hp=p.maxHp;p.mp=p.cls==='warrior'?0:p.maxMp;
   for(const id in p.allies){const s=allyStats(id,p.lvl);Object.assign(p.allies[id],{hp:s.maxHp,mp:s.maxMp})}if(p.lvl%10===0&&typeof gGrant==='function')gGrant(1,'Seviye '+p.lvl)}
  if(p.lvl>=MAXLV)p.xp=0;
- if(ups&&G.scene==='play'){banner('SEVİYE '+p.lvl,'3 nitelik + 3 yetenek puanı kazandın');sfx('fanfare-short');levelFx()}
+ if(ups&&G.scene==='play'){banner('SEVİYE '+p.lvl,'3 nitelik puanı kazandın');sfx('fanfare-short');levelFx()}
  return ups;
 }
 function giveItem(it){const p=G.p;if(p.bag.length<bagMax(p)){p.bag.push(it);return true}p.gold+=sellPrice(it);toast('Çanta dolu: '+it.name+' satıldı (+'+sellPrice(it)+')');return false}

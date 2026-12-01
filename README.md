@@ -22,7 +22,7 @@ Sonradan eklenen özellikler tek tek yama dosyaları olarak yüklenmez. Birbirin
 - `world-runtime.js`: karşılaşma dengesi, yerleşimler, saha bossları, zindanlar ve ikonlar.
 - `progression-runtime.js`: kayıt/ilerleme, meslekler ve görev ödülü düzenlemeleri.
 
-Yüklenebilir oyuncu sınıf yetenekleri, pasif katalogları, alt sınıf/uyanış sistemi, yetenek ustası ve tüm sınıf yetenek ağaçları kaldırıldı. Yoldaş/düşman savaş becerileri ortak savaş motorunda bırakıldı. Yeni oyuncu yeteneği veya ağaç eklenmedi; ilk yeniden tasarım bu temiz başlangıç üzerinde yalnızca Savaşçı için yapılacak.
+Yüklenebilir oyuncu sınıf yetenekleri, pasif katalogları, alt sınıf/uyanış sistemi, yetenek ustası ve tüm sınıf yetenek ağaçları kaldırıldı. Yoldaş/düşman savaş becerileri ortak savaş motorunda bırakıldı. Seviye atlamak şu an yalnızca 3 nitelik puanı verir; oyuncu yetenek puanı sistemi henüz yoktur. Yeni oyuncu yeteneği veya ağaç eklenmedi; ilk yeniden tasarım bu temiz başlangıç üzerinde yalnızca Savaşçı için yapılacak.
 
 Paketlerin içindeki `MODULE:` başlıkları kaynak bölümünü gösterir. Bölümlerin sırası çalışma zamanı bağımlılığıdır. Bunları alfabetik sıralama, paketleri ES module'a çevirme veya non-strict paketlere üst düzey `'use strict'` ekleme. Yeni küçük yama dosyaları açmak yerine ilgili paketin doğru bölümünü güncelle.
 

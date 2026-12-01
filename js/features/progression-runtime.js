@@ -361,8 +361,6 @@ if(QS.q0_m0)QS.q0_m0.xpf=0.7;
  // Yeni kaynaklar yalnızca daha ileri bölgelerde görünür; eski bölgeler bakır/başlangıç otu/odun üretir.
  const oldNodeDraw=drawNode;
  drawNode=function(c,n,hv){oldNodeDraw.apply(this,arguments);if(n&&n.cd<=0&&n.tier>=3){c.save();c.globalAlpha=.8;c.fillStyle=['','#c98b45','#b8c1d1','#f2c85d','#72d7ee','#8e77e8','#d5e6ff','#fff0a5'][n.tier];c.beginPath();c.arc(n.x+18,n.y-42,3+n.tier*.25,0,TAU);c.fill();c.restore()}};
- // İkinci sınıf becerisi ilk seviyede kullanılabilir: başlangıç döngüsü daha dolu hissedilir.
- for(const id of ['w2','r2','g2','l2','k2','d2'])if(SKX[id])SKX[id].lv=1;
  // Eski tarifleri yeni kaynak kademelerine bağla.
  const setNeed=(id,m)=>{const r=RCP.find(x=>x[0]===id);if(r)r[4]=m};
  setNeed('a6',{'Ay Çiçeği':2,'Kara Çam':1});
