@@ -483,7 +483,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('countermaster','Karşılık Ustası','Rakibin saldırısını bekle, hareketini oku ve vuruşu ona geri gönder.','monk_counter','ward',[
    A('Açık Avuç','Karşılık duruşuna girersin. Sana gelen ilk fiziksel darbe karşılık yükü oluşturur.','self','phys',0,8,'stance',{stance:'counter_palm',buff:[['defup',2]]}),
    A('Bilek Yönlendirme','Hedefin saldırı gücünü kendi üzerine çevirir; saldırı hazırlığı varsa onu bozar.','one','phys',.6,12,'special',{op:'monk_redirect',st:[['atkdn',.4,2]]}),
-   A('Ustanın Cevabı','Karşılık yükünü tüketip son fiziksel darbeyi yapan saldırgana emdiğin gücü geri gönderir.','one','phys',0,20,'finisher',{consume:'monk_counter',finisher:'riposte'}),
+   A('Ustanın Cevabı','Karşılık yükünü tüketip son fiziksel darbeyi yapan saldırgana emdiğin gücü geri gönderir.','self','phys',0,20,'finisher',{consume:'monk_counter',finisher:'riposte'}),
    A('Boşlukta Yakala','Düşmanın kaçırdığı saldırıyı yakalar; bir sonraki yeteneğin kaynak bedelini sıfırlar.','self','wind',0,31,'special',{op:'monk_catch_miss'})
   ],[
    P('Darbe Hafızası','Karşılık sonrası sonraki saldırın hedefin savunmasını deler.','on_riposte','counter_pierce'),
@@ -515,7 +515,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('bloodguard','Kan Muhafızı','Canını kalkan gibi kullan; alınan darbeyi kanla mühürleyip geri öde.','blood_guard','ward',[
    A('Damar Kalkanı','Canından bir parça koparıp kan kalkanı oluşturur. Kalkan kırıldığında saldırgana kan izi geçer.','self','dark',0,9,'sacrifice',{op:'blood_vein_shield',hpCost:.04,buff:[['shield',3]]}),
    A('Yara Nöbeti','Bir müttefikin aldığı ilk darbeyi üstlenir; hasarın bir bölümü kan havuzuna eklenir.','ally','dark',0,13,'special',{op:'blood_wound_guard'}),
-   A('Kızıl Karşılık','Kan kalkanında biriken emilmiş hasarı tüketir ve son saldırganına geri yansıtır.','one','dark',0,20,'finisher',{consume:'blood_guard',finisher:'blood_counter'}),
+   A('Kızıl Karşılık','Kan kalkanında biriken emilmiş hasarı tüketir ve son saldırganına geri yansıtır.','self','dark',0,20,'finisher',{consume:'blood_guard',finisher:'blood_counter'}),
    A('Yaşam Bedeli','Canını düşük seviyede tutarak daha güçlü savunma ve can çalma kazanırsın.','self','dark',0,31,'stance',{stance:'bloodguard',buff:[['defup',3],['regen',2]]})
   ],[
    P('Kan Zırhı','Kan kalkanı kırıldığında bir tur boyunca alınan hasar azalır.','on_blood_shield_break','blood_armor'),
