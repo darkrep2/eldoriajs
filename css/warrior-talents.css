@@ -1,0 +1,78 @@
+/* Eldoria — savaşçı yetenek ağacı: gerçek piksel-art yüzeyler ve sabit panel yerleşimi */
+#ui #pSkills:has(.warrior-tree).open{
+  width:min(96%,110em)!important;max-width:none!important;max-height:94%!important;
+  display:flex!important;flex-direction:column;overflow:hidden!important;
+  padding:0 1.5em 1.1em!important;
+}
+#ui #pSkills:has(.warrior-tree).open>h3{flex:none;margin:0 -1em .55em!important}
+#ui #pSkills:has(.warrior-tree).open>#skBody{flex:1 1 auto;min-height:0;overflow:hidden!important;display:flex;flex-direction:column}
+#ui #pSkills .t9.warrior-tree{--wp:#d8bf91;display:flex;flex:1 1 auto;min-height:0;flex-direction:column;gap:.65em;color:#ead9b8}
+#ui #pSkills .warrior-tree .t9top{flex:none;display:flex;align-items:center;gap:1em;padding:.55em .7em;background:#130d08;border:2px solid #4a3522;box-shadow:inset 0 0 0 2px #080604}
+#ui #pSkills .warrior-tree .t9pt{min-width:4em;padding:.2em .45em;border:2px solid #8a6938;background:#24180d;box-shadow:inset 0 0 0 2px #090604}
+#ui #pSkills .warrior-tree .t9pt b{font-family:var(--display);font-size:1.8em;color:#f4d17c;text-shadow:2px 2px #38220d}
+#ui #pSkills .warrior-tree .t9pt span{font-size:.62em;color:#bba27b}
+#ui #pSkills .warrior-tree .t9tx{font-size:.78em;line-height:1.35;color:#c4b18e}
+#ui #pSkills .warrior-tree .btn{image-rendering:pixelated}
+#ui #pSkills .warrior-tabs{display:flex;flex:none;gap:.45em;flex-wrap:wrap}
+#ui #pSkills .warrior-tabs .t9tab{
+  all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1 1 9em;min-width:8em;
+  padding:.55em .75em .7em;background:#21160d;border:2px solid #594127;
+  box-shadow:inset 0 0 0 2px #0a0704,0 3px 0 #080503;image-rendering:pixelated
+}
+#ui #pSkills .warrior-tabs .t9tab b{display:block;font:700 .82em var(--display);color:var(--tc);letter-spacing:.04em}
+#ui #pSkills .warrior-tabs .t9tab small{font-size:.68em;color:#b7a181}
+#ui #pSkills .warrior-tabs .t9tab i{height:3px;background:var(--tc);box-shadow:none}
+#ui #pSkills .warrior-tabs .t9tab.on{background:#352315;border-color:var(--tc);box-shadow:inset 0 0 0 2px #0b0704,0 3px 0 #080503}
+#ui #pSkills .warrior-tabs .t9tab.lk{opacity:.58}
+#ui #pSkills .warrior-tabs .t9tab em{width:6px;height:6px;right:.5em;top:.45em;border-radius:0;background:#f1cf78;box-shadow:2px 0 #f1cf78,-2px 0 #f1cf78,0 2px #f1cf78,0 -2px #f1cf78;animation:none}
+#ui #pSkills .warrior-main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(18em,.9fr);gap:.8em;flex:1 1 auto;min-height:0}
+#ui #pSkills .warrior-board{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border:2px solid #513b25;background:#100b07;box-shadow:inset 0 0 0 2px #050403}
+#ui #pSkills .warrior-boardhead{display:flex;align-items:baseline;gap:.8em;flex:none;padding:.45em .7em;background:#21160d;border-bottom:2px solid #513b25}
+#ui #pSkills .warrior-boardhead b{font:700 .88em var(--display);letter-spacing:.08em;color:#f0d28c}
+#ui #pSkills .warrior-boardhead span{font-size:.7em;color:#b9a486}
+#ui #pSkills .warrior-map{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;background-color:#100b07;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:12px 12px}
+#ui #pSkills .warrior-graph{position:relative;width:100%;min-width:620px;height:clamp(40em,75cqh,52em);background:radial-gradient(ellipse at 50% 48%,#49351a18,transparent 68%);isolation:isolate}
+#ui #pSkills .warrior-links{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible}
+#ui #pSkills .warrior-links .wedge{fill:none;stroke:#58432c;stroke-width:5;stroke-linecap:square;stroke-linejoin:miter;shape-rendering:crispEdges}
+#ui #pSkills .warrior-links .wedge.lit{stroke:#c39a52;stroke-width:6}
+#ui #pSkills .wnode{
+  all:unset;box-sizing:border-box;position:absolute;z-index:2;transform:translate(-50%,-50%);
+  width:4.15em;height:4.15em;display:grid;place-items:center;cursor:pointer;
+  color:#d8c49e;background:#261a10;border:3px solid #735632;
+  box-shadow:inset 0 0 0 3px #0b0805,0 4px 0 #070503;
+  image-rendering:pixelated;transition:filter .12s,transform .12s
+}
+#ui #pSkills .wnode.act{clip-path:polygon(50% 0,86% 12%,100% 50%,86% 88%,50% 100%,14% 88%,0 50%,14% 12%);background:#38251a;border-color:#9a7541}
+#ui #pSkills .wnode.pas{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#211b13}
+#ui #pSkills .wnode.key,#ui #pSkills .wnode.mas{clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%);background:#2a2114}
+#ui #pSkills .wnode .wicon{display:grid;place-items:center;width:70%;height:70%;overflow:hidden}
+#ui #pSkills .wnode .wicon canvas,#ui #pSkills .wnode .wicon img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+#ui #pSkills .wnode .t9r{font-size:1.5em;color:#d8c49e;text-shadow:2px 2px #080503}
+#ui #pSkills .wnode i{position:absolute;right:-.35em;bottom:-.25em;min-width:1.5em;padding:.08em .2em;background:#0b0805;border:1px solid #a17b43;color:#f3d68f;font:700 .62em var(--body);font-style:normal;text-align:center;clip-path:none}
+#ui #pSkills .wnode:hover{filter:brightness(1.35);transform:translate(-50%,-50%) scale(1.08)}
+#ui #pSkills .wnode.lk{filter:grayscale(.85) brightness(.55);opacity:.78}
+#ui #pSkills .wnode.on{border-color:#e8c16d;background:#59401e;box-shadow:inset 0 0 0 3px #120b05,0 4px 0 #070503}
+#ui #pSkills .wnode.can:not(.on){border-color:#8fbd83;background:#253020}
+#ui #pSkills .wnode.sel{outline:3px solid #80e5f0;outline-offset:4px;filter:brightness(1.2);z-index:4}
+#ui #pSkills .wnode.sel::after{content:"";position:absolute;inset:-7px;border:2px dashed #80e5f0;pointer-events:none}
+#ui #pSkills .warrior-detail{min-width:0;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;padding-right:.2em}
+#ui #pSkills .warrior-detail .t9d{border:2px solid #735632;border-radius:0;background:#1a120b;box-shadow:inset 0 0 0 3px #090604;padding:.8em}
+#ui #pSkills .warrior-detail .t9dh{gap:.7em}
+#ui #pSkills .warrior-detail .t9di{border:2px solid var(--tc);border-radius:0;background:#25190e;box-shadow:inset 0 0 0 2px #080503}
+#ui #pSkills .warrior-detail .t9dh h4{font-size:1em;color:#f2d28a}
+#ui #pSkills .warrior-detail .t9dh small{color:var(--tc)}
+#ui #pSkills .warrior-detail .t9d p{font-size:.78em;line-height:1.45;color:#e1d0ae}
+#ui #pSkills .warrior-detail .t9st span{border:1px solid #59452d;border-radius:0;background:#100b07;color:#d8c49e}
+#ui #pSkills .warrior-detail .t9rk i{border-radius:0}
+#ui #pSkills .warrior-detail .t9sum{margin-top:.7em;border:2px solid #4c3823;border-radius:0;background:#120c07;box-shadow:inset 0 0 0 2px #080503}
+#ui #pSkills .warrior-detail .t9sum h5{color:#e8c982}
+#ui #pSkills .warrior-detail .t9sum div{border-bottom:1px solid #38291b}
+#ui #pSkills .warrior-detail .t9act{margin-top:.7em}
+#ui #pSkills .warrior-detail .t9act .btn{min-height:2.4em}
+#ui #pSkills .warrior-tree .t9cq{margin:.7em}
+@media(max-width:900px){
+  #ui #pSkills:has(.warrior-tree).open{width:96%!important}
+  #ui #pSkills .warrior-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(22em,1fr) minmax(12em,.7fr);overflow:auto}
+  #ui #pSkills .warrior-detail{max-height:18em}
+  #ui #pSkills .warrior-graph{height:42em}
+}
