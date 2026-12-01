@@ -2294,10 +2294,6 @@ const ELDORIA_SKILL_CATALOG = (() => {
   }
   ED_ACTOR=priorActor;ED_SPEC=priorSpec;if(u)u._edActionEvents=priorEvents;return res;
  };
- // Rebuild player skills and progression.
- classSkills=function(p){return p&&SK[p.cls]?SK[p.cls]:[]};
- heroSkills=function(p){if(!p||!SK[p.cls])return[];const out=[];for(const id of p.load||[]){const s=SKX[id];if(s&&p.sk[id]&&s.cls===p.cls&&s.lv<=p.lvl)out.push(Object.assign({},s,{rank:Math.max(1,Math.min(5,p.sk[id]||1))}))}return out};
- talPv=function(p,pv){if(!p||!SK[p.cls])return;pv._eldoriaCodex={class:p.cls,passives:T9[p.cls][0].nodes.filter(n=>n.kind==='pas'&&p.tal[n.id]).map(n=>n._eldoriaPassive)}};
  function verifyCatalog(){
   const names=new Set(),descs=new Set(),profiles=new Set(),passives=new Set();let active=0,passive=0,duplicates=[];
   for(const cls of CLASSES)for(const b of ELDORIA_SKILL_CATALOG[cls].branches){
