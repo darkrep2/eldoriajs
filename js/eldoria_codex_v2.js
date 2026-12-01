@@ -432,7 +432,8 @@
   if(!V.ready){
    const b=graphBounds(G.p.cls),pad=36,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY);
    const fitW=Math.max(140,vp.clientWidth-pad*2),fitH=Math.max(140,vp.clientHeight-pad*2);
-   V.s=cl(Math.min(fitW/w,fitH/h,.98),.36,.98);
+   const warrior=G.p&&G.p.cls==='warrior';
+   V.s=cl(Math.min(fitW/w,fitH/h,warrior ? .98 : 1.05),warrior ? .36 : .12,warrior ? .98 : 1.05);
    V.x=vp.clientWidth/2-((b.minX+b.maxX)/2)*V.s;
    V.y=vp.clientHeight/2-((b.minY+b.maxY)/2)*V.s;
    V.ready=true;V.userMoved=false;
@@ -568,7 +569,7 @@
   vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ed-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};V.userMoved=true;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
   vp.addEventListener('pointermove',e=>{if(!drag)return;V.x=drag.ox+e.clientX-drag.x;V.y=drag.oy+e.clientY-drag.y;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()});
   const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
-  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,z=cl(V.s*(e.deltaY<0?1.09:.917),.36,1.45);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
+  vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,warrior=G.p&&G.p.cls==='warrior',z=cl(V.s*(e.deltaY<0?1.09:.917),warrior ? .36 : .12,warrior ? 1.45 : 1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
   if(window._edCodexResize)window.removeEventListener('resize',window._edCodexResize);
   window._edCodexResize=()=>{requestAnimationFrame(()=>{V.ready=false;placeMap();syncCards()})};
   window.addEventListener('resize',window._edCodexResize);
@@ -622,7 +623,7 @@
    toast(skill.n+' · '+options.find(o=>o.id===choice).name);recalc(p);refreshUI();saveGame();renderSkills();return;
   }
   if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
-  if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const z=cl(V.s*(s.endsWith('in')?1.16:.862),.36,1.45),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;renderSkills()}return}
+  if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const warrior=G.p&&G.p.cls==='warrior',z=cl(V.s*(s.endsWith('in')?1.16:.862),warrior ? .36 : .12,warrior ? 1.45 : 1.25),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;renderSkills()}return}
   if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];if(p.cls==='warrior')delete p.skm[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;G.edBranchFocus=null;view().ready=false;renderSkills();return}
   return oldAct.apply(this,arguments);
  };
