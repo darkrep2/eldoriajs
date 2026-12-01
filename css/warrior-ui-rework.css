@@ -150,3 +150,76 @@
 #ui .ed-node.wp-unlocked::before{filter:brightness(1.5) drop-shadow(0 0 14px #ffe0a0)!important}
 #ui .ed-toolbar{background:linear-gradient(180deg,#202a38,#101824)!important;border-color:#766548!important;border-radius:3px!important}
 #ui .ed-controls button{border-radius:2px!important;background:linear-gradient(#394252,#1a2431)!important;border-color:#81704f!important}
+
+/* Final warrior atlas pass — centered constellation, restrained dark-metal and antique-gold finish */
+#ui #edMapWrap{transform-origin:0 0!important}
+#ui .ed-viewport{
+ background:
+  radial-gradient(ellipse at 50% 50%,rgba(74,91,111,.19),transparent 48%),
+  radial-gradient(ellipse at 50% 50%,transparent 43%,rgba(0,0,0,.58) 100%),
+  repeating-linear-gradient(0deg,transparent 0 47px,rgba(169,153,119,.035) 48px),
+  repeating-linear-gradient(90deg,transparent 0 47px,rgba(169,153,119,.035) 48px),
+  #080d14!important;
+ border:1px solid rgba(174,148,101,.42)!important;border-radius:4px!important;
+ box-shadow:inset 0 0 100px #02050bd9,0 8px 26px #000a!important;
+}
+#ui .ed-viewport::before{
+ background:radial-gradient(ellipse at center,transparent 28%,rgba(1,4,9,.62) 100%)!important;
+}
+#ui .ed-edge{stroke:#8e9ba4;stroke-width:2.5;opacity:.58;stroke-linecap:round;filter:drop-shadow(0 1px 2px #000)}
+#ui .ed-edge.passive-link{stroke:#9d936f;stroke-width:2;stroke-dasharray:3 5;opacity:.75}
+#ui .ed-edge.ed-core-link{stroke:#c5a46b;stroke-width:3.5;opacity:.86;filter:drop-shadow(0 0 4px #c5a46b55)}
+#ui .ed-edge.learned{stroke:#f3d18a;stroke-width:4;opacity:1;filter:drop-shadow(0 0 5px #e9c77d99)}
+#ui .ed-branch-label rect{fill:#171d25;stroke:#9d865d;stroke-width:1.8;filter:drop-shadow(0 3px 0 #03060b)}
+#ui .ed-branch-label text{fill:#ead7b0;font-size:16px;font-weight:800;letter-spacing:1.2px}
+#ui .ed-core{
+ width:176px;height:176px;left:1012px!important;top:812px!important;
+ border-radius:50%;background:radial-gradient(circle at 34% 27%,#536276,#263344 50%,#0a111b 80%)!important;
+ border:2px solid #c3a36d;box-shadow:0 0 0 5px #070c14,0 0 0 7px #94794e99,0 0 32px #c5a46b44,inset 0 0 25px #000!important;
+}
+#ui .ed-core::before{inset:10px;border:1px solid #e4c99155}
+#ui .ed-core span.ed-core-icon{width:39px;height:39px;border:1px solid #d6b879;background:radial-gradient(circle at 35% 25%,#6c7c91,#26374a 70%,#101a28)}
+#ui .ed-core b{font-size:14px;letter-spacing:.22em;color:#f2d9a8}
+#ui .ed-core small{font-size:10px;letter-spacing:.1em}
+#ui .ed-node{width:58px;height:58px;transition:filter .14s ease,transform .14s ease}
+#ui .ed-node::before{
+ border:2px solid #a69a7c;border-radius:50%;
+ background:radial-gradient(circle at 33% 25%,#647386,#2a394b 58%,#101823 83%)!important;
+ box-shadow:0 3px 0 #03070c,0 0 0 3px #0b121d,inset 0 0 0 2px #d7c18a24,0 0 8px #000!important;
+}
+#ui .ed-node.active::before{border-color:#c5a16a;background:radial-gradient(circle at 33% 25%,#806c50,#3a342d 58%,#15191f 84%)!important}
+#ui .ed-node.passive{width:38px;height:38px;clip-path:none}
+#ui .ed-node.passive::before{clip-path:none;border-radius:50%;border:2px solid #9aa995;background:radial-gradient(circle at 33% 25%,#607b70,#263d37 68%,#101a19)!important}
+#ui .ed-node.keystone{width:76px;height:76px}
+#ui .ed-node.keystone::before{border:3px double #e2c17d;border-radius:16%;background:radial-gradient(circle at 34% 25%,#a48753,#51402a 58%,#17130e)!important;box-shadow:0 0 0 4px #14120f,0 0 20px #d2a85b66,inset 0 0 0 3px #f2dba044!important}
+#ui .ed-node>span,#ui .ed-node .ed-node-art{font-size:20px;line-height:1}
+#ui .ed-node.passive>span{font-size:16px;color:#d1dfc8}
+#ui .ed-node .ed-state{right:-5px;top:-5px;min-width:16px;height:16px;border-radius:50%;font-size:9px}
+#ui .ed-node .ed-order{position:absolute;left:-3px;bottom:-5px;min-width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:#171d25;border:1px solid #a88c5c;color:#e7d4ad;font:800 9px/1 monospace}
+#ui .ed-node.ready::before{border-color:#a9d5a9;box-shadow:0 0 0 3px #101a16,0 0 12px #8dd89b88,inset 0 0 0 2px #c6f0bf55!important}
+#ui .ed-node.learned::before{border-color:#f0cd82;box-shadow:0 0 0 3px #18150e,0 0 14px #e9c77d99,inset 0 0 0 2px #f7e3aa66!important}
+#ui .ed-node.locked{opacity:.62;filter:grayscale(.8) brightness(.76)}
+#ui .ed-node small{width:132px;font-size:10px;line-height:1.25;color:#f0e4ca;text-shadow:0 2px 3px #000,1px 0 #000}
+#ui .ed-node:hover{filter:brightness(1.32) drop-shadow(0 0 7px #d5bd82aa);transform:translate(-50%,-50%) scale(1.12)}
+#ui .ed-node.selected{filter:brightness(1.42) drop-shadow(0 0 9px #ffe2a0bb)}
+#ui .ed-node.wp-holding::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:4px solid transparent;border-top-color:#f6df9c;border-right-color:#f6df9c;transform:rotate(-45deg);pointer-events:none}
+#ui .ed-node.wp-unlocked::before{filter:brightness(1.5) drop-shadow(0 0 13px #ffe0a0)!important}
+#ui .ed-toolbar{background:linear-gradient(180deg,#202a38,#101824)!important;border-color:#766548!important;border-radius:4px!important}
+#ui .ed-controls button{border-radius:3px!important;background:linear-gradient(#394657,#1a2431)!important;border-color:#897653!important}
+#ui .wsk-overview{position:relative;gap:22px}
+#ui .wsk-search{
+ flex:0 1 350px;min-width:230px;max-width:390px;height:43px;
+ display:flex;align-items:center;gap:9px;padding:0 11px;
+ background:linear-gradient(180deg,#111b25,#0b121a);
+ border:1px solid rgba(183,151,97,.56);box-shadow:inset 0 1px 0 #ffffff0a,0 3px 10px #0005;
+ color:#d8bd88
+}
+#ui .wsk-search:focus-within{border-color:#d7b878;box-shadow:0 0 0 2px #c7a46b22,0 3px 12px #0007}
+#ui .wsk-search>span{font-size:24px;line-height:1;color:#c6a66f}
+#ui .wsk-search input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:#f0e4ca;font:500 12px inherit}
+#ui .wsk-search input::placeholder{color:#9b9a91}
+#ui .wsk-search input::-webkit-search-cancel-button{display:none}
+#ui .wsk-search button{width:25px;height:25px;border:1px solid #776344;background:#202a32;color:#e7d4ad;cursor:pointer;font-size:18px;line-height:1}
+#ui .wsk-search button:hover{background:#35404a;color:#fff0c7}
+#ui .wsk-no-results{padding:22px 16px;margin:12px 0;text-align:center;color:#d5c5a6;background:#101923;border:1px dashed #786646}
+@media(max-width:760px){#ui .wsk-overview{align-items:stretch;flex-wrap:wrap}#ui .wsk-search{flex:1 1 100%;max-width:none}}
