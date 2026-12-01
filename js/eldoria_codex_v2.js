@@ -75,9 +75,9 @@
  };
  function warriorAnchor(bi){
   const angle=(-150+bi*60)*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle);
-  return{x:Math.round(CX+dx*430),y:Math.round(CY+dy*430),dx,dy};
+  return{x:Math.round(CX+dx*350),y:Math.round(CY+dy*350),dx,dy};
  }
- function branchLabelPoint(bi,cls){const a=cls==='warrior'?warriorAnchor(bi):BRANCH_LAYOUT[bi],dist=cls==='warrior'?500:320;return{x:Math.round(a.x+a.dx*dist),y:Math.round(a.y+a.dy*dist)}}
+ function branchLabelPoint(bi,cls){const a=cls==='warrior'?warriorAnchor(bi):BRANCH_LAYOUT[bi],dist=cls==='warrior'?360:320;return{x:Math.round(a.x+a.dx*dist),y:Math.round(a.y+a.dy*dist)}}
  function branchAnchor(bi,cls){return cls==='warrior'?warriorAnchor(bi):BRANCH_LAYOUT[bi]}
  function nodePoint(n){
   const a=branchAnchor(n.branch,n.cls),t={x:-a.dy,y:a.dx};
@@ -317,7 +317,7 @@
   const nodes=T9[cls][0].nodes;
   let minX=CX-106,maxX=CX+106,minY=CY-106,maxY=CY+106;
   for(const n of nodes){const r=n.kind==='act'?48:40;minX=Math.min(minX,n.x-r);maxX=Math.max(maxX,n.x+r);minY=Math.min(minY,n.y-r);maxY=Math.max(maxY,n.y+r)}
-  for(let i=0;i<BRANCH_LAYOUT.length;i++){const q=branchLabelPoint(i);minX=Math.min(minX,q.x-112);maxX=Math.max(maxX,q.x+112);minY=Math.min(minY,q.y-24);maxY=Math.max(maxY,q.y+24)}
+  for(let i=0;i<BRANCH_LAYOUT.length;i++){const q=branchLabelPoint(i,cls);minX=Math.min(minX,q.x-112);maxX=Math.max(maxX,q.x+112);minY=Math.min(minY,q.y-24);maxY=Math.max(maxY,q.y+24)}
   return{minX,maxX,minY,maxY};
  }
  function placeMap(){
