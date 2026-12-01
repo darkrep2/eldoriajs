@@ -688,7 +688,7 @@
    case'cleric_last_devotion':{const fallen=targets.find(t=>t&&t.side===u.side&&!t.alive);if(fallen){fallen.alive=true;fallen.hp=Math.max(1,Math.round(fallen.maxHp*.38));fallen.st={};fxAt(fallen,'beam',1.1)}break}
    case'lancer_wound_angle':for(const t of foes){applySt(t,{st:[['defdn',.4,2],['bleed',.25,2]]},u);if(t.st.defup)delete t.st.defup}break;
    case'lancer_bloodline':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){if(t.st.bleed)applySt(t,{st:[['bleed',.35,2]]},u)}break;
-   case'druid_forest_snare':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){applySt(t,{st:[['slow',.65,3]]},u);t._edFields=t._edFields||{};t._edFields.druid_root={key:'druid_root',family:'root',turns:2,stacks:1,owner:u}}break;
+   case'druid_forest_snare':for(const t of foes){applySt(t,{st:[['slow',.25,2]]},u);if(t.charging)t.charging=null;}break;
    case'druid_season_storm':for(const t of foes){const el=spec.el||'wind';const st=el==='fire'?['burn',.45,2]:el==='ice'?['slow',.6,2]:el==='thun'?['stun',.18,1]:['defdn',.3,2];applySt(t,{st:[st]},u)}break;
    case'druid_leaf_armor':for(const t of allFriends){t._edLeafArmor=2;addBuff(t,'defup',2)}break;
    case'monk_inner_calm':for(const k of (BADST||[]))delete u.st[k];u._edKi=Math.min(5,(u._edKi||0)+2);await healUnit(u,Math.round(u.maxHp*.04));break;
