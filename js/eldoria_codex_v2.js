@@ -425,7 +425,7 @@
   const header='<div class="ed-branch-heading" style="left:'+(panel.x+18)+'px;top:'+(panel.y+12)+'px;--branch-color:'+accent+'"><span class="ed-branch-number">'+String(bi+1).padStart(2,'0')+'</span><div class="ed-branch-heading-copy"><small>UZMANLIK DALI</small><b>'+esc2(branch.n)+'</b><span>'+esc2(branch.d)+'</span></div><div class="ed-branch-progress"><b>'+learned+'/7</b><span>ÖĞRENİLDİ</span><i><em style="width:'+(learned/7*100)+'%"></em></i></div></div>';
   for(const n of branchNodes){
    const rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
-   const c='ed-node '+(active?'active':'passive')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
+   const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'');
    const family=branch.family,glyphs={steel:['⚒','▣','✧','♜'],blood:['◉','⌁','✹','♥'],ward:['▤','⌑','⬡','⛨'],shadow:['◈','⌁','✦','◉'],spirit:['✧','☼','◌','♧'],fire:['♨','☄','✹','✦'],frost:['❄','◇','✧','❅'],storm:['ϟ','⌁','⚡','✦'],rune:['⌘','◇','✧','⌬'],echo:['◷','◌','⌁','✧'],root:['♧','❧','◆','✿'],venom:['☠','⚗','◉','✹'],wind:['≋','➶','⌁','✧'],water:['◉','≈','✧','♧'],earth:['◆','▣','⬟','✹']};
    const symbol=active?(glyphs[family]||['⚔','✦','✧','♜'])[n.slot]||'⚔':(n.slot===0?'✧':n.slot===1?'◇':'✦');
    let art=esc2(symbol);
@@ -444,7 +444,7 @@
   ensure(p);
   const branches=ELDORIA_SKILL_CATALOG.warrior.branches;
   if(!Number.isInteger(G.edBranchFocus)||G.edBranchFocus<0||G.edBranchFocus>=branches.length)G.edBranchFocus=0;
-  let chosen=G.edPinned;if(!chosen||!NODE_INDEX[chosen]||NODE_INDEX[chosen].cls!==p.cls)chosen=null;G.edPinned=chosen;
+  let chosen=G.edPinned;if(!chosen||!NODE_INDEX[chosen]||NODE_INDEX[chosen].cls!==p.cls||NODE_INDEX[chosen].branch!==G.edBranchFocus)chosen=null;G.edPinned=chosen;
   const nodes=T9.warrior[0].nodes,bi=G.edBranchFocus;
   const free=talPts(p)-talSpentInternal(p),learned=nodes.filter(n=>(p.tal||{})[n.id]>0).length;
   const dims=mapDimensions(p.cls),V=view(),resetCost=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;
