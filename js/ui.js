@@ -213,7 +213,7 @@ function classQuestHTML(){
   if(c.st==='kill')return '<div class="qcard"><h6>Sınıf Ustalığı</h6><div class="qbar"><i style="width:'+Math.min(100,c.n/25*100)+'%"></i><span>'+c.n+' / 25</span></div><p class="mt">Seviye 28 ve üstü yaratıklar sayılır.</p></div>';
   if(c.st==='duel')return '<div class="qcard new"><h6>Şampiyon Düellosu</h6><p>Hazırsan şampiyonumla karşılaş. Yenilirsen tekrar deneyebilirsin.</p><button class="btn sm" data-act="cq:duel">Düelloya Başla</button></div>';
   if(c.st==='choose'){h='<div class="qcard new"><h6>Yolunu Seç</h6><p>Bu seçim kalıcıdır. Görünüşün, pasif niteliklerin ve sınıf özel gücün değişecek.</p><div class="subs">';
-   for(const k of SUBOF(p.cls)){const S=SUB[k];h+='<div class="subc" style="border-color:'+S.col+'"><b style="color:'+S.col+'">'+S.n+'</b><p>'+S.d+'</p><small class="mt">Pasif: '+bonusTxt(S.pas)+'</small><small class="mt">Yetenekler: '+(SUBSK[k]||[]).map(x=>x[1]).join(', ')+'</small><button class="btn sm" data-act="cq:pick:'+k+'">'+S.n+' Ol</button></div>'}
+   for(const k of SUBOF(p.cls)){const S=SUB[k];h+='<div class="subc" style="border-color:'+S.col+'"><b style="color:'+S.col+'">'+S.n+'</b><p>'+S.d+'</p><small class="mt">Pasif: '+bonusTxt(S.pas)+'</small><small class="mt">Yol özelliği: Pasif nitelikler ve sınıf özel gücü.</small><button class="btn sm" data-act="cq:pick:'+k+'">'+S.n+' Ol</button></div>'}
    return h+'</div></div>'}
  }
  if(p.sub&&!p.awk){
