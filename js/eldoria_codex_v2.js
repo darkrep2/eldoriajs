@@ -796,7 +796,7 @@
  function skillModMatches(u,s,target,m){
   const ed=s&&s._eldoria,targets=Array.isArray(target)?target:[target].filter(Boolean);
   switch(m.type){
-   case'any':return !!(s&&s.id&&s.id!==m.from);
+   case'any':return !!(s&&s.id&&s.id!==m.from&&(m.kind!=='cooldown'||s.cd>0));
    case'defensive':return !!(s.buff&&(s.buff.some(x=>['shield','defup','evade'].includes(x[0])))||ed&&['warrior_iron_gate','warrior_charge_order','lancer_hold_passage','blood_vein_shield'].includes(ed.extra&&ed.extra.op));
    case'support':return !!(s.tgt==='ally'||s.tgt==='allies'||s.buff&&s.tgt==='allies');
    case'marked':return targets.some(t=>t&&t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]));
@@ -1073,7 +1073,7 @@
   return result;
  };
  const oldEndTurn=endTurn;
- endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u.isP){triggerPassives(u,'on_turn',{target:u});if(u._edHadAction!==1)triggerPassives(u,'on_wait_turn',{target:u});u._edHadAction=0}if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0){if(f.owner&&f.owner.isP&&['hunter_snare','rogue_sabotage'].includes(k))triggerPassives(f.owner,'on_trap_escape',{target:u,field:f});delete u._edFields[k]}}}if(u&&u._edAttackLock>0)u._edAttackLock--;if(u&&u._edCompanionSenses>0)u._edCompanionSenses--;if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0)u._edForm=null}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
+ endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u.isP){triggerPassives(u,'on_turn',{target:u});if(u._edHadAction!==1)triggerPassives(u,'on_wait_turn',{target:u});u._edHadAction=0}if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0){if(f.owner&&f.owner.isP&&['hunter_snare','rogue_sabotage'].includes(k))triggerPassives(f.owner,'on_trap_escape',{target:u,field:f});delete u._edFields[k]}}}if(u&&u._edAttackLock>0)u._edAttackLock--;if(u&&u._edCompanionSenses>0)u._edCompanionSenses--;if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0){u._edForm=null;u._edFormBranch=null}}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
  const oldCalc=calcHit;
  calcHit=function(a,t,spec,el){
   let args=Array.from(arguments);
@@ -1095,6 +1095,7 @@
   if(!a||!a.isP||!spec)return r;
   if(a._edNextHolyPower&&el==='holy'){r.d=Math.round(r.d*(1+a._edNextHolyPower));a._edNextHolyPower=0}
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
+  if(a._edRhythmCharge&&spec&&spec.pow>0){r.d=Math.round(r.d*1.18);a._edRhythmCharge=0;popup(a,'RİTİM +%18','#caa8f4',15)}
   if(t&&t.isP&&a&&a.side!==t.side&&t._edStoneBody){r.d=Math.round(r.d*(1-t._edStoneBody));t._edStoneBody=0}
   if(t&&t.isP&&a&&a.side!==t.side&&r.d>=t.maxHp*.25)triggerPassiveOnce(a&&a.isP?a:t,'on_ally_critical',{target:t,amount:r.d})
   if(a&&a.isP&&t&&t.st){if(t.st.stun)triggerPassives(a,'on_stun_hit',{target:t,skill:spec});if(t.st.bleed)triggerPassives(a,'on_bleed_hit',{target:t,skill:spec});if(t._edFields&&t._edFields.void_brand)triggerPassives(a,'on_void_hit',{target:t,skill:spec});if(t.st.haste)triggerPassives(a,'on_haste_hit',{target:t,skill:spec});if(t.st.slow&&el==='thun')triggerPassives(a,'on_slow_lightning',{target:t,skill:spec});if(t.st.slow&&spec&&spec._eldoria&&spec._eldoria.family==='storm')triggerPassives(a,'on_slow_storm',{target:t,skill:spec})}
