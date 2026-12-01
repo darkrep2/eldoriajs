@@ -950,6 +950,7 @@
  // Wrap battle damage to support interception, damage memory and defensive counters.
  const oldDealRaw=dealRaw;
  dealRaw=async function(t,d,col,label){
+  if(t&&t.isP&&t._edStoneBody){d=Math.max(0,Math.round(d*(1-t._edStoneBody)));t._edStoneBody=0}
   if(t&&t.isP&&ED_ACTOR&&ED_ACTOR.side!==t.side&&t._edStance&&t._edStance.name==='counter_palm'&&(!ED_SPEC||!ED_SPEC.el||ED_SPEC.el==='phys')&&!(t._edFields&&t._edFields.monk_counter)){
    personalField(t,'monk_counter','ward',1,3);t._edCounterTarget=ED_ACTOR;t._edCounterDamage=Math.max(1,Math.round(d));t._edStance.turns=0;triggerPassives(t,'on_counter_success',{target:ED_ACTOR,amount:d});
   }
@@ -963,23 +964,27 @@
   if(t&&t.isP&&t._edLifeNetwork&&t._edLifeNetwork>0&&t.hp<=d)triggerPassives(t,'on_linked_death',{target:t});
   if(t&&t._edLeafArmor)triggerPassives(t,'on_leaf_block',{target:t});
   if(t&&t._edProtectedBy&&t._edProtectedBy.turns>0&&t._edProtectedBy.guard&&t._edProtectedBy.guard.alive){
-   const g=t._edProtectedBy.guard,portion=Math.min(d,Math.round(d*t._edProtectedBy.ratio));if(portion>0){t._edProtectedBy.turns--;triggerPassives(g,'on_intercept',{target:t,intercept:1});triggerPassives(g,'on_damage_share',{target:t,intercept:1});await oldDealRaw.apply(this,[g,portion,'#c4a6b8','Koruma']);d-=portion}
+   const link=t._edProtectedBy,g=link.guard,portion=Math.min(d,Math.round(d*link.ratio));if(portion>0){link.turns--;triggerPassives(g,'on_intercept',{target:t,intercept:1});triggerPassives(g,'on_damage_share',{target:t,intercept:1});triggerPassives(g,'on_cover_block',{target:t,intercept:1});if(link.kind==='companion')triggerPassives(g,'on_companion_guard',{target:t,intercept:1});if(link.kind==='pain')triggerPassives(g,'on_pain_share',{target:t,intercept:1});if(link.kind==='intervene')triggerPassives(g,'on_intervene',{target:t,intercept:1});await oldDealRaw.apply(this,[g,portion,'#c4a6b8','Koruma']);d-=portion}
   }
   if(t&&t.isP)t._edDamageTaken=(t._edDamageTaken||0)+d;
   const result=await oldDealRaw.apply(this,[t,d,col,label]);
   if(t&&t.isP&&t._edStoredHeal){const amount=t._edStoredHeal;t._edStoredHeal=0;await oldHealUnit.apply(this,[t,amount])}
   if(t&&t.isP&&t.hp<=0)triggerPassives(t,'on_ally_death',{target:t});
-  if(t&&t.isP&&t._edProtectedBy&&t._edProtectedBy.turns<=0)triggerPassives(t,'on_cover_block',{target:t});
+  /* on_cover_block is emitted when a real protected hit is shared */
   if(t&&t.isP&&t.guard)triggerPassives(t,'on_block',{target:t,block:1});
   if(t&&t.isP&&t.hp/t.maxHp<.36)triggerPassives(t,'on_low_health',{target:t});
+  if(t&&t.isP&&d>=t.maxHp*.25)triggerPassives(ED_ACTOR&&ED_ACTOR.isP?ED_ACTOR:t,'on_ally_critical',{target:t,amount:d});
+  if(t&&t.isP&&t._edStance&&t._edStance.name==='hold_breath'&&ED_ACTOR&&ED_ACTOR.side!==t.side){t._edStance.turns=0;triggerPassives(t,'on_hold_breath_hit',{target:ED_ACTOR,amount:d})}
   if(t&&t.isP&&t._edCounter&&t._edCounter.turns>0&&G.bt){t._edCounter.turns--;const target=t._edCounterTarget&&t._edCounterTarget.alive?t._edCounterTarget:(G.bt.foes||[]).find(x=>x.alive);if(target)await oldDealRaw.apply(this,[target,Math.max(1,Math.round(t.atk*t._edCounter.power)),'#e7d19a','Karşılık']);t._edCounterTarget=null}
   return result;
  };
  const oldEndTurn=endTurn;
- endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u.isP){triggerPassives(u,'on_turn',{target:u});if(u._edHadAction!==1)triggerPassives(u,'on_wait_turn',{target:u});u._edHadAction=0}if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0)delete u._edFields[k]}}if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0)u._edForm=null}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
+ endTurn=function(u){oldEndTurn.apply(this,arguments);if(u&&u.isP){triggerPassives(u,'on_turn',{target:u});if(u._edHadAction!==1)triggerPassives(u,'on_wait_turn',{target:u});u._edHadAction=0}if(u&&u._edFields)for(const k of Object.keys(u._edFields)){const f=u._edFields[k];if(f){f.turns--;if(f.turns<=0){if(f.owner&&f.owner.isP&&['hunter_snare','rogue_sabotage'].includes(k))triggerPassives(f.owner,'on_trap_escape',{target:u,field:f});delete u._edFields[k]}}}if(u&&u._edAttackLock>0)u._edAttackLock--;if(u&&u._edCompanionSenses>0)u._edCompanionSenses--;if(u&&u._edProtectedBy){u._edProtectedBy.turns--;if(u._edProtectedBy.turns<=0)delete u._edProtectedBy}if(u&&u._edStance){u._edStance.turns--;if(u._edStance.turns<=0)delete u._edStance}if(u&&u._edFormTurns){u._edFormTurns--;if(u._edFormTurns<=0)u._edForm=null}if(u&&u._edTotemTurns){u._edTotemTurns--;if(u._edTotemTurns<=0)u._edTotemTurns=0}};
  const oldCalc=calcHit;
  calcHit=function(a,t,spec,el){
-  const r=oldCalc.apply(this,arguments);if(!r)return r;if(r.miss){if(r.evade&&a&&a.isP)triggerPassives(a,'on_dodge',{target:t,skill:spec});return r;}
+  let args=Array.from(arguments);
+  if(a&&a.side!=='p'&&a._edRedirectOwner&&a._edRedirectOwner.alive&&t!==a._edRedirectOwner){t=a._edRedirectOwner;args[1]=t;triggerPassives(a._edRedirectOwner,'on_redirect',{target:a,skill:spec})}
+  const r=oldCalc.apply(this,args);if(!r)return r;if(r.miss){if(r.evade&&a&&a.isP){triggerPassives(a,'on_dodge',{target:t,skill:spec});triggerPassives(a,'on_pre_attack_dodge',{target:t,skill:spec})}return r;}
    if(t&&t.isP&&a&&a.side!==t.side){
     if(t._edBloodShield>0){
      const absorbed=Math.min(Math.max(0,r.d||0),t._edBloodShield);
@@ -991,7 +996,9 @@
     }
     if(t._edStance&&t._edStance.name==='rebound'&&!t._edCounter){t._edCounter={turns:1,power:.55};t._edCounterTarget=a}
    }
-   if(!a||!a.isP||!spec)return r;
+   if(a&&a.side==='e'&&a._edAttackLock>0){r.d=Math.max(0,Math.round(r.d*.72));a._edAttackLock--}
+  if(!a||!a.isP||!spec)return r;
+  if(a._edNextHolyPower&&el==='holy'){r.d=Math.round(r.d*(1+a._edNextHolyPower));a._edNextHolyPower=0}
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
   if(r.crit&&t&&t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]))triggerPassives(a,'on_mark_crit',{target:t,skill:spec});
   if(a._edPierceNext){r.d=Math.round(r.d*(1+a._edPierceNext));a._edPierceNext=0}
