@@ -103,6 +103,9 @@
  },true);
  function bindHold(){
   const vp=$('edViewport');if(!vp||vp._wpHoldBound)return;vp._wpHoldBound=true;
+  const hoverHint=e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)requestAnimationFrame(()=>addHoldHint($('edPreview'),node))};
+  vp.addEventListener('pointerover',hoverHint);
+  vp.addEventListener('pointermove',hoverHint);
   vp.addEventListener('pointerdown',e=>{
    if(e.button!==0||hold)return;
    const node=e.target.closest&&e.target.closest('.ed-node.ready');
@@ -127,13 +130,15 @@
    hold.raf=requestAnimationFrame(tick);
   },true);
  }
+ function addHoldHint(box,node){
+  if(!box||!node||!node.classList.contains('ready'))return;
+  const foot=box.querySelector('.ed-tipfoot');if(!foot||foot.querySelector('.wsk-hold-hint'))return;
+  const buy=foot.querySelector('.ed-buy');if(buy)buy.remove();
+  const hint=document.createElement('span');hint.className='wsk-hold-hint';hint.textContent='DÜĞÜMÜN ÜZERİNDE BASILI TUT · 1 YETENEK PUANI HARCAYARAK AÇ';foot.appendChild(hint);
+ }
  function decoratePinned(){
-  const box=$('edPinned');if(!box)return;
-  const buy=box.querySelector('.ed-buy');
-  if(buy){
-   const hint=document.createElement('span');hint.className='wsk-hold-hint';hint.textContent='DÜĞÜMÜN ÜZERİNDE BASILI TUT · 1 YETENEK PUANI HARCAYARAK AÇ';
-   buy.replaceWith(hint);
-  }
+  const box=$('edPinned'),id=G.edPinned,node=id&&document.querySelector('#edViewport [data-node=\"'+id+'\"]');
+  addHoldHint(box,node);
  }
  const renderWithHold=renderSkills;
  renderSkills=function(){renderWithHold.apply(this,arguments);if(G.skTab==='tal'&&G.p&&G.p.cls==='warrior'){bindHold();decoratePinned()}};
