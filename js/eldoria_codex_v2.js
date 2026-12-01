@@ -837,6 +837,11 @@
  }
  function applyField(u,t,ed){
   if(!t||!t.alive)return;t._edFields=t._edFields||{};
+  const fieldKey=ed.key||ed.mark;let fieldTurns=(ed.extra&&ed.extra.turns)||3;
+  if(fieldKey==='assassin_open'&&u._edSilentSetup){fieldTurns++;u._edSilentSetup=0}
+  if(fieldKey==='hunter_snare'&&t._edTrapVulnerable){applySt(t,{st:[['stun',1,1],['defdn',.25,2]]},u);t._edTrapVulnerable=0}
+  if(fieldKey==='rogue_toxin'&&u._edVolatileGlass){applySt(t,{st:[['poison',.45,4]]},u);u._edVolatileGlass=0}
+  if(fieldKey==='monk_pressure'&&u._edPressureChance){applySt(t,{st:[['stun',1,1]]},u);u._edPressureChance=0}
   const oldTrap=Object.keys(t._edFields).some(k=>t._edFields[k]&&['hunter_snare','rogue_sabotage'].includes(k));
   if(oldTrap&&(ed.key==='hunter_snare'||ed.key==='rogue_sabotage'))triggerPassives(u,'on_double_trap',{target:t,field:ed});
   if(t.st&&t.st.stun)triggerPassives(u,'on_stun_mark',{target:t,field:ed});
@@ -846,8 +851,8 @@
   if(ed.key==='duel_mark')triggerPassives(u,'on_duel_attacked',{target:t,field:ed});
   if(ed.key==='druid_root'&&t._edFields.druid_root)triggerPassives(u,'on_repeat_root',{target:t,field:ed});
   if(ed.key==='druid_thorn')triggerPassives(u,'on_thorn_react',{target:t,field:ed});
-  if(ed.key==='druid_moon')triggerPassives(u,'on_moon_echo',{target:t,field:ed});
-  t._edFields[ed.key]={key:ed.key,family:ed.family||fieldFamilyFor(ed.key),turns:ed.extra.turns||3,stacks:ed.extra.stacks||1,owner:u};
+  t._edFields[ed.key]={key:ed.key,family:ed.family||fieldFamilyFor(ed.key),turns:fieldTurns,stacks:ed.extra.stacks||1,owner:u};
+  if(u._edRuneChance){if(Math.random()<.45)t._edFields[ed.key].stacks++;u._edRuneChance=0}
   if(ed.extra.mark&&ed.extra.mark!==ed.key)t._edFields[ed.extra.mark]={key:ed.extra.mark,family:ed.family,turns:3,stacks:1,owner:u};
   triggerPassives(u,'on_field',{target:t,field:t._edFields[ed.key]});
  }
@@ -901,7 +906,7 @@
      if(field){const f=Object.assign({},field);combo=await comboReaction(u,t,spec,f,t,true)||combo;triggerPassives(u,'on_rune_consume',{target:t,skill:spec,field:f});if(t.boss)triggerPassives(u,'on_boss_rune_burst',{target:t,skill:spec,field:f})}
     }
    }
-   if(ed.kind==='stance'){u._edStance={name:ed.extra.stance||ed.branch,turns:ed.extra.turns||2,branch:ed.branch};if(ed.branch==='deadeye')triggerPassives(u,'on_deadeye_stance',{skill:spec})}
+   if(ed.kind==='stance'){u._edStance={name:ed.extra.stance||ed.branch,turns:(ed.extra.turns||2)+(u._edDefendDurationBonus||0),branch:ed.branch};u._edDefendDurationBonus=0;if(ed.branch==='deadeye')triggerPassives(u,'on_deadeye_stance',{skill:spec});if(ed.extra.stance==='dragoon_air')triggerPassives(u,'on_air_prepare',{target:targets.find(t=>t&&t.side==='e'&&t.charging)||targets[0],skill:spec})}
    if(ed.kind==='finisher'&&ed.consume==='rogue_sabotage')triggerPassives(u,'on_early_detonation',{target:targets[0],skill:spec});
    if(ed.kind==='sacrifice'&&ed.extra.hpCost){const pay=Math.min(Math.max(0,u.hp-1),Math.round(u.maxHp*ed.extra.hpCost));u.hp-=pay;u._edBloodPool=(u._edBloodPool||0)+pay;popup(u,'-'+pay,'#c65b70',15);triggerPassives(u,'on_hp_cost',{target:targets[0],skill:spec,amount:pay})}
    if(spec.cure)triggerPassives(u,'on_cleanse',{target:targets[0],skill:spec});
