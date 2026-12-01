@@ -809,6 +809,8 @@
    case'wind':return !!(s.cls==='monk'&&ed&&/wind|flow/.test(ed.branch||''));
    case'shot':return !!(s.cls==='ranger'&&s.tgt==='one');
    case'rune':return !!(ed&&(ed.family==='rune'||ed.branch==='runes'));
+   case'shadow':return !!(ed&&ed.family==='shadow');
+   case'blood':return !!(ed&&(ed.family==='blood'||ed.branch==='bloodguard'||ed.branch==='reaver'||ed.branch==='leech'));
    default:return false;
   }
  }
@@ -836,7 +838,140 @@
  };
  function passiveEffect(u,e,ctx){
   const t=ctx.target,ally=t&&t.side==='p'?t:u,foe=t&&t.side!=='p'?t:null;
+  const enemies=()=>((G.bt&&G.bt.foes)||[]).filter(x=>x&&x.alive);
+  const friends=()=>((G.bt&&G.bt.heroes)||[]).filter(x=>x&&x.alive);
+  const weakest=()=>friends().sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]||u;
+  const otherFoe=exclude=>enemies().find(x=>x!==exclude);
+  const addField=(target,key,family,turns=2)=>{if(target){target._edFields=target._edFields||{};target._edFields[key]={key,family,turns,stacks:1,owner:u}}};
+  const copyField=(source,key,target)=>{if(!source||!target||!source._edFields||!source._edFields[key])return false;target._edFields=target._edFields||{};target._edFields[key]=Object.assign({},source._edFields[key],{owner:u});return true};
+  const extendField=(target,key,amount=1)=>{if(target&&target._edFields&&target._edFields[key])target._edFields[key].turns=Math.min(8,(target._edFields[key].turns||1)+amount)};
+  const addResource=(amount)=>{if(u.cls==='warrior'&&typeof gainWarriorRage==='function')gainWarriorRage(u,amount,'ustalık');else if(u.cls==='monk')u._edKi=Math.min(5,(u._edKi||0)+Math.max(1,Math.round(amount/3)));else u.mp=Math.min(u.maxMp,u.mp+amount)};
+  const cleanseOne=target=>{if(!target||!target.st)return false;const key=(BADST||[]).find(k=>target.st[k]);if(!key)return false;delete target.st[key];return true};
   switch(e){
+
+   case'rage_stagger':if(u.cls==='warrior')addResource(8);u._edNextPhysicalStun=.28;break;
+   case'lowest_ally_shield':addBuff(weakest(),'shield',1);break;
+   case'rage_to_shield':if(u.hp/u.maxHp<.5&&!u._edRageShieldLock){addBuff(u,'shield',1);u._edRageShieldLock=2}break;
+   case'extend_bleed':u._edBleedExtend=1;break;
+   case'rage_on_kill':{const count=(ctx.targets||[t]).filter(x=>x&&x.side!=='p').length;addResource(Math.max(2,Math.min(12,count*6)));break}
+   case'shielded_heal':u._edShieldHealTarget=t;u._edShieldHealBonus=.2;break;
+   case'stun_resist':u._edStunResistTurns=2;addBuff(u,'defup',1);break;
+   case'guardian_shell':if(!u._edGuardianShellUsed){addBuff(u,'shield',2);u._edGuardianShellUsed=1}break;
+   case'read_opponent':if(foe){u._edDuelReadTarget=foe;addBuff(u,'evade',1)}break;
+   case'transfer_duel_mark':{const n=otherFoe(t);if(copyField(t,'duel_mark',n))delete t._edFields.duel_mark;break}
+   case'banner_extend':for(const x of enemies())if(x._edFields&&x._edFields.war_banner&&x._edFields.war_banner.owner===u)extendField(x,'war_banner',1);break;
+   case'cleanse_weakness':if(ally&&ally.st&&ally.st.defdn){delete ally.st.defdn;addBuff(ally,'defup',1)}break;
+   case'execution_crit':if(foe&&foe.hp/foe.maxHp<.4)u._edExecutionCritTarget=foe;break;
+   case'sentence_extend':if(foe){extendField(foe,'sentence_mark',1);extendField(foe,'execution_mark',1)}break;
+   case'carry_ember':{const n=otherFoe(t);if(copyField(t,'ember_brand',n))applySt(n,{st:[['burn',.25,2]]},u);break}
+   case'preserve_burn':if(foe&&foe.st&&foe.st.burn)foe.st.burn=Math.min(8,foe.st.burn+1);else u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
+   case'spread_rime':{const n=otherFoe(t);if(n){if(!copyField(t,'rime_lattice',n))addField(n,'rime_lattice','frost',2);applySt(n,{st:[['slow',.3,2]]},u)}break}
+   case'element_pierce':u._edNextElementPierce=.22;break;
+   case'mana_on_conduction':addResource(3);break;
+   case'chain_focus':u._edChainFocus=Math.min(3,(u._edChainFocus||0)+1);break;
+   case'boss_resist_break':if(foe&&foe.boss){foe._edElementVulnerability=Math.min(.35,(foe._edElementVulnerability||0)+.12);applySt(foe,{st:[['defdn',.12,2]]},u)}break;
+   case'mana_on_echo':addResource(3);break;
+   case'preserve_shield':if(u._edFields&&u._edFields.bastion)extendField(u,'bastion',1);addBuff(u,'shield',1);break;
+   case'mana_on_void':addResource(2);break;
+   case'void_pierce':u._edNextElementPierce=.28;u._edNextDarkPierce=1;break;
+   case'preserve_aim':u._edAimPreserve=1;addBuff(u,'critup',1);break;
+   case'mark_extend':if(foe){extendField(foe,'deadeye_mark',1);extendField(foe,'prey_mark',1)}break;
+   case'retarget':{const n=otherFoe(t);if(n)addField(n,'deadeye_mark','shadow',2);break}
+   case'focus_on_interrupt':if(foe){u._edInterruptFocusTarget=foe;addBuff(u,'critup',1)}break;
+   case'lane_control':u._edLaneControl=1;break;
+   case'pack_resource':addResource(3);break;
+   case'alpha_spread':u._edAlphaSpread=1;u._edAlphaSource=t&&t.id;break;
+   case'trail_preserve':if(foe)extendField(foe,'trail_mark',1);break;
+   case'slow_extension':u._edSlowExtend=1;break;
+   case'preserve_toxin':if(foe&&foe.st&&foe.st.poison)foe.st.poison=Math.min(8,foe.st.poison+1);u._edToxinPreserve=1;break;
+   case'antidote_shell':addBuff(u,'shield',1);u._edAntidoteGuard=1;break;
+   case'prey_chain':{const n=otherFoe(t);if(n){addField(n,'prey_mark','shadow',2);applySt(n,{st:[['defdn',.2,2]]},u)}break}
+   case'steady_pursuit':addBuff(u,'evade',1);addBuff(u,'critup',1);if(foe)extendField(foe,'prey_mark',1);break;
+   case'last_trace':if(foe){extendField(foe,'prey_mark',1);extendField(foe,'deadeye_mark',1)}break;
+   case'assassin_focus':if(foe){u._edAssassinTarget=foe;u._edAssassinFocus=Math.min(3,(u._edAssassinFocus||0)+1)}break;
+   case'shadow_extend':if(foe)extendField(foe,'umbra_trace',1);u._edShadowTurns=Math.min(5,(u._edShadowTurns||0)+1);break;
+   case'shadow_echo':u._edShadowEchoStacks=(u._edShadowEchoStacks||0)+1;if(u._edShadowEchoStacks>=3){u._edShadowEchoStacks=0;u._edEchoNext=1}break;
+   case'poison_reclaim':addResource(3);break;
+   case'wrist_crit':if(foe)u._edWristCritTarget=foe;break;
+   case'echo_cooldown':queueSkillModifier(u,{type:'shadow',kind:'cooldown',amount:1,from:ctx.skill&&ctx.skill.id});break;
+   case'phantom_preserve':u._edEchoNext=1;u._edEchoCharges=Math.min(3,(u._edEchoCharges||0)+1);break;
+   case'faith_mana':addResource(3);break;
+   case'sin_extend':if(foe)extendField(foe,'sin_brand',1);break;
+   case'judgment_cleanse':cleanseOne(weakest());break;
+   case'deny_crit':if(foe){foe._edCritDenied=1;applySt(foe,{st:[['atkdn',.2,2]]},u)}break;
+   case'fate_resource':addResource(3);break;
+   case'overflow_cleanse':cleanseOne(ally);addBuff(ally,'shield',1);break;
+   case'linked_regen':if(u._edLifeNetwork>0)for(const x of friends())if(x._edLifeNetwork>0)x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.025));break;
+   case'transfer_life_thread':{const n=friends().find(x=>x!==t);if(n){n._edLifeNetwork=Math.max(n._edLifeNetwork||0,2);if(u._edLifeNetwork)u._edLifeNetwork=Math.max(1,u._edLifeNetwork-1)}break}
+   case'cleanse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));break}
+   case'intervene_resource':addResource(Math.max(2,Math.round((ctx.amount||8)*.08)));break;
+   case'aegis_refresh':if(ally){addBuff(ally,'shield',1);ally._edAegisRefresh=1}break;
+   case'ring_heal':if((ctx.targets||[]).length>1)for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.035));break;
+   case'pain_to_heal':u._edPainHealBonus=Math.min(.5,(u._edPainHealBonus||0)+.15);break;
+   case'martyr_self_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.04));break;
+   case'redemption_guard':for(const x of friends())addBuff(x,'defup',1);break;
+   case'dragon_pierce':u._edNextSpearPierce=.25;break;
+   case'ash_shield':addBuff(u,'shield',1);break;
+   case'steadfast_resource':addResource(3);u._edSteadfast=1;break;
+   case'rear_guard_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.035));break;
+   case'healing_cut':if(foe)foe._edHealBlocked=2;break;
+   case'pin_crit':if(foe)u._edPinCritTarget=foe;break;
+   case'pin_spread':{const n=otherFoe(t);if(n&&!copyField(t,'impaler_pin',n))addField(n,'impaler_pin','steel',2);break}
+   case'storm_scale':u._edStormScale=Math.min(4,(u._edStormScale||0)+1);break;
+   case'gallop_resource':addResource(3);u._edMomentum=Math.min(3,(u._edMomentum||0)+1);break;
+   case'charge_transfer':{const n=otherFoe(t);if(n)addField(n,'line_fracture','steel',2);break}
+   case'mounted_control':if(foe)applySt(foe,{st:[['slow',.35,2]]},u);break;
+   case'formation_bonus':u._edFormationBonus=1;break;
+   case'rear_mark':{const n=enemies().filter(x=>x!==t).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(n)addField(n,'prey_mark','shadow',2);break}
+   case'root_extend':if(foe)extendField(foe,'druid_root',1);break;
+   case'earth_regen':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.035));break;
+   case'deep_root':if(foe&&!foe.boss){foe._edAttackLock=1;applySt(foe,{st:[['slow',.25,1]]},u)}break;
+   case'storm_mana':addResource(3);break;
+   case'bloom_resource':addResource(2);break;
+   case'bloom_cleanse':if(ally&&ally.st)delete ally.st.slow;break;
+   case'bloom_transfer':{const n=weakest();if(n&&n!==t)addField(n,'druid_lifebloom','root',3);break}
+   case'wild_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.08));break;
+   case'feather_resource':addResource(3);break;
+   case'thorn_bleed':if(foe)applySt(foe,{st:[['bleed',.25,2]]},u);break;
+   case'leaf_heal':for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.02));break;
+   case'moon_mana':addResource(3);u._edMoonPhase=(u._edMoonPhase||0)+1;break;
+   case'eclipse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));break}
+   case'moon_extend':if(foe)extendField(foe,'druid_moon',1);break;
+   case'empty_step':queueSkillModifier(u,{type:'any',kind:'discount',scale:.65});break;
+   case'ki_on_stun':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'wind_preserve':if(foe)extendField(foe,'monk_wind',1);u._edWindPreserve=1;break;
+   case'whirl_ki':u._edKi=Math.min(5,(u._edKi||0)+Math.max(1,(ctx.targets||[t]).filter(Boolean).length));break;
+   case'breath_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'breath_preserve':u._edBreathGuard=1;addBuff(u,'defup',1);break;
+   case'calm_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.04));break;
+   case'counter_pierce':u._edCounterPierce=.25;break;
+   case'counter_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'pressure_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'blood_pool':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.035));break;
+   case'reaver_power':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.14);break;
+   case'keep_blood':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.025));break;
+   case'blood_armor':addBuff(u,'defup',2);addBuff(u,'shield',1);break;
+   case'blood_reserve':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.03)*.15));break;
+   case'blood_cost_reduce':queueSkillModifier(u,{type:'blood',kind:'discount',scale:.6});break;
+   case'leech_capacity':u._edBloodCapacity=Math.min(u.maxHp*.5,(u._edBloodCapacity||0)+Math.round(u.maxHp*.08));break;
+   case'leech_overflow':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(ctx.excess||u.maxHp*.02));break;
+   case'preserve_bleed':if(foe&&foe.st&&foe.st.bleed)foe.st.bleed=Math.min(8,foe.st.bleed+1);break;
+   case'grave_reserve':if((u._edBloodPool||0)<=0)u._edBloodPool=Math.max(1,Math.round(u.maxHp*.04));break;
+   case'grave_damage':u._edNextDarkPower=Math.min(.35,(u._edNextDarkPower||0)+.18);break;
+   case'pain_power':u._edPainPower=Math.min(5,(u._edPainPower||0)+Math.max(1,Math.round((ctx.amount||u.maxHp*.02)/Math.max(1,u.maxHp)*10)));break;
+   case'totem_extend':u._edTotemTurns=Math.min(8,(u._edTotemTurns||0)+1);break;
+   case'totem_shield':addBuff(weakest(),'shield',1);break;
+   case'totem_resource':addResource(3);break;
+   case'ancestor_resource':addResource(3);break;
+   case'drum_mark':u._edDrumMark=1;break;
+   case'storm_team_resource':for(const x of friends())x.mp=Math.min(x.maxMp,x.mp+2);break;
+   case'frost_resource':addResource(3);break;
+   case'snow_shell':for(const x of friends())addBuff(x,'shield',1);break;
+   case'earth_power':u._edEarthPower=1;break;
+   case'mountain_resource':addResource(2);break;
+   case'cinder_transfer':{const n=otherFoe(t);if(n&&!copyField(t,'shaman_cinder',n))addField(n,'shaman_cinder','fire',2);break}
+   case'ash_guard':addBuff(u,'shield',1);break;
+   case'steam_heal':for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.04));break;
    case'air_read':u._edPierceNext=Math.min(.35,(u._edPierceNext||0)+.16);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06);break;
    case'free_guard':queueSkillModifier(u,{type:'defensive',kind:'discount',scale:.5});break;
    case'command_discount':queueSkillModifier(u,{type:'support',kind:'discount',scale:.6});break;
@@ -895,6 +1030,7 @@
    case'volatile_glass':u._edVolatileGlass=1;break;
    case'wind_accelerate':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.12);addBuff(u,'haste',1);break;
   }
+  return;
 
   if(['rage_stagger','counter_pierce','counter_ki','perfect_reply','read_opponent','steady_pursuit'].includes(e))u._edCounter={turns:1,power:.4};
   if(['shielded_heal','guardian_shell','antidote_shell','ash_shield','snow_shell','totem_shield','team_aegis','aegis_refresh','overflow_cleanse','ring_heal','blood_armor','leaf_heal','intervene_resource'].includes(e))addBuff(ally,'shield',1);
