@@ -761,6 +761,44 @@
  }
  function passiveEffect(u,e,ctx){
   const t=ctx.target,ally=t&&t.side==='p'?t:u,foe=t&&t.side!=='p'?t:null;
+  switch(e){
+   case'air_read':u._edPierceNext=Math.min(.35,(u._edPierceNext||0)+.16);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06);break;
+   case'ancestral_weave':u._edEchoNext=1;u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
+   case'attack_lock':if(foe){foe._edAttackLock=2;applySt(foe,{st:[['atkdn',.28,2]]},u)}break;
+   case'companion_senses':u._edCompanionSenses=2;for(const k of ['blind','slow'])if(u.st&&u.st[k])delete u.st[k];addBuff(u,'evade',1);break;
+   case'duel_third_strike':u._edPierceNext=Math.min(.4,(u._edPierceNext||0)+.28);if(foe)applySt(foe,{st:[['defdn',.25,2]]},u);break;
+   case'fault_line':if(foe)applySt(foe,{st:[['defdn',.35,2]]},u);break;
+   case'flow_stack':u._edFlowStacks=(u._edFlowStacks||0)+1;if(u._edFlowStacks>=3){u._edFlowStacks=0;u._edNextPower=Math.min(.35,(u._edNextPower||0)+.12);addBuff(u,'evade',1)}break;
+   case'frost_storm':if(foe&&foe.st&&foe.st.slow&&Math.random()<.35)applySt(foe,{st:[['stun',1,1]]},u);break;
+   case'gear_delay':if(foe){foe._edAttackLock=2;applySt(foe,{st:[['slow',.4,2],['atkdn',.2,2]]},u)}break;
+   case'grave_suppress':if(foe)applySt(foe,{st:[['atkdn',.3,2]]},u);break;
+   case'holy_retribution':u._edNextHolyPower=Math.min(.35,(u._edNextHolyPower||0)+.18);break;
+   case'keep_charge':u._edThunderCharges=Math.min(3,(u._edThunderCharges||0)+1);break;
+   case'long_reach':u._edPierceNext=Math.min(.4,(u._edPierceNext||0)+.18);break;
+   case'misdirect':if(foe)applySt(foe,{st:[['atkdn',.3,2]]},u);u._edMisdirect=1;break;
+   case'mountain_calm':u._edDefendDurationBonus=1;addBuff(u,'defup',1);break;
+   case'oath_harvest':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.03));u._edOathHarvest=1;break;
+   case'omen_shield':addBuff(ally,'shield',1);if(ally._edForesight)ally._edForesight=2;break;
+   case'pressure_chance':u._edPressureChance=1;break;
+   case'pressure_stack':u._edPressureStacks=(u._edPressureStacks||0)+1;if(u._edPressureStacks>=3){u._edPressureStacks=0;u._edKi=Math.min(5,(u._edKi||0)+1);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06)}break;
+   case'rune_chance':u._edRuneChance=1;break;
+   case'rune_charge':u._edRuneCharge=Math.min(4,(u._edRuneCharge||0)+1);break;
+   case'rune_refund':u.mp=Math.min(u.maxMp,u.mp+3);break;
+   case'sabotage_persist':if(t){t._edFields=t._edFields||{};if(t._edFields.rogue_sabotage)t._edFields.rogue_sabotage.turns=Math.max(1,t._edFields.rogue_sabotage.turns);else t._edFields.rogue_sabotage={key:'rogue_sabotage',family:'venom',turns:1,stacks:1,owner:u}}break;
+   case'season_mastery':u._edNextPower=Math.min(.4,(u._edNextPower||0)+.12);break;
+   case'shadow_discount':u._edShadowDiscount=4;break;
+   case'silent_setup':u._edSilentSetup=1;break;
+   case'spirit_rebuke':for(const x of (G.bt.foes||[]).filter(q=>q.alive))applySt(x,{st:[['atkdn',.24,2]]},u);break;
+   case'spirit_ward':addBuff(u,'shield',1);break;
+   case'static_armor':addBuff(u,'defup',2);addBuff(u,'shield',1);break;
+   case'stone_body':u._edStoneBody=Math.max(u._edStoneBody||0,.25);break;
+   case'storm_discount':u._edStormDiscount=Math.min(6,(u._edStormDiscount||0)+2);break;
+   case'third_breath':addBuff(u,'evade',1);break;
+   case'trap_vulnerability':if(foe)foe._edTrapVulnerable=2;break;
+   case'void_evasion':addBuff(u,'evade',1);break;
+   case'volatile_glass':u._edVolatileGlass=1;break;
+   case'wind_accelerate':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.12);addBuff(u,'haste',1);break;
+  }
   if(['free_guard','command_discount','window_discount','fuse_refund','oath_cooldown','leech_cooldown','cooldown_reduction','element_discount','aoe_discount','mixture_efficiency','pollen_discount','line_discount','spell_weave','toxin_discount','wind_discount','cheap_first_shot','perfect_timing','free_rune'].includes(e))u._edFreeNext=1;
   if(['rage_stagger','counter_pierce','counter_ki','perfect_reply','read_opponent','steady_pursuit'].includes(e))u._edCounter={turns:1,power:.4};
   if(['shielded_heal','guardian_shell','antidote_shell','ash_shield','snow_shell','totem_shield','team_aegis','aegis_refresh','overflow_cleanse','ring_heal','blood_armor','leaf_heal','intervene_resource'].includes(e))addBuff(ally,'shield',1);
