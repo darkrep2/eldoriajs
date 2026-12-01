@@ -718,3 +718,124 @@
 @media(max-width:760px){
  #ui #pSkills .ed-branch-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Warrior one-canvas constellation — no boxed branch panels */
+#ui #pSkills.open:has(.ed-warrior-shell){
+ width:min(96%,1580px)!important;max-width:96%!important;height:min(94%,980px)!important;max-height:94%!important;
+ background:linear-gradient(145deg,#111a1d 0%,#101719 55%,#0b1215 100%)!important;
+ border:1px solid #52635b!important;border-radius:12px!important;box-shadow:0 24px 70px #000d,inset 0 1px #ffffff0b!important;
+}
+#ui #pSkills .ed-warrior-shell{gap:7px}
+#ui #pSkills .ed-warrior-header{
+ min-height:62px;padding:6px 52px 6px 9px;border:0!important;border-image:none!important;border-radius:8px!important;
+ background:linear-gradient(105deg,#202d2c,#182322 58%,#1b2525)!important;box-shadow:inset 0 1px #ffffff0d,0 8px 22px #0003!important;
+}
+#ui #pSkills .ed-warrior-crest{border-radius:50%;background:radial-gradient(circle,#5d6959,#293b36 70%,#17211f)!important;box-shadow:0 0 22px #d2b57b22;border:1px solid #aa956b55}
+#ui #pSkills .ed-warrior-title small{color:#b9a477;letter-spacing:2px}
+#ui #pSkills .ed-warrior-title h2{color:#e9dfc9;font-size:19px;letter-spacing:.8px;text-shadow:none}
+#ui #pSkills .ed-warrior-title p{color:#aeb9ad}
+#ui #pSkills .ed-warrior-stats>div{min-width:96px;padding:5px 9px;background:#111b1c!important;border:0!important;border-radius:6px!important;box-shadow:inset 0 1px #ffffff0a}
+#ui #pSkills .ed-warrior-stats small{color:#8f9f92}
+#ui #pSkills .ed-warrior-stats b{color:#e8d3a8;text-shadow:none}
+#ui #pSkills .ed-modal-close{right:3px;top:3px;width:34px;height:34px;border:0!important;border-radius:50%;background:#263432!important;color:#d5c3a1;font:22px/1 monospace;box-shadow:inset 0 1px #ffffff22,0 3px 8px #0005!important}
+#ui #pSkills .ed-modal-close:hover{background:#394944!important;color:#fff2d4}
+#ui #pSkills .ed-branch-jumps{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#ui #pSkills .ed-branch-jump{min-height:42px;padding:4px 7px;display:grid;grid-template-columns:25px minmax(0,1fr);column-gap:6px;row-gap:0;border:0!important;border-radius:6px!important;background:#192423!important;box-shadow:inset 0 1px #ffffff09!important}
+#ui #pSkills .ed-branch-jump::before{left:0;top:8px;bottom:8px;width:2px;background:var(--branch-color);opacity:.65}
+#ui #pSkills .ed-branch-jump.selected{background:linear-gradient(100deg,color-mix(in srgb,var(--branch-color) 19%,#1c2927),#1a2524)!important;box-shadow:inset 0 1px #ffffff0a,0 0 0 1px color-mix(in srgb,var(--branch-color) 50%,transparent)!important}
+#ui #pSkills .ed-jump-mark{width:24px;height:24px;background:none!important;color:var(--branch-color);font:800 10px/1 var(--display)}
+#ui #pSkills .ed-branch-jump b{font-size:9px;color:#e4e3d6}
+#ui #pSkills .ed-branch-jump small{font-size:7px;color:#8fa095}
+#ui #pSkills .ed-branch-jump.all .ed-jump-mark{font-size:18px}
+#ui #pSkills .ed-warrior-legend span{color:#95a499}
+#ui #pSkills .ed-warrior-legend i{background:none!important;border-radius:50%;width:9px;height:9px}
+#ui #pSkills .ed-warrior-legend i.active{background:#c9a77b!important}
+#ui #pSkills .ed-warrior-legend i.passive{background:#89a99a!important}
+#ui #pSkills .ed-warrior-legend i.ready{background:#84c59c!important}
+#ui #pSkills .ed-warrior-legend i.learned{background:#e4c47d!important}
+#ui #pSkills .ed-warrior-controls button{border:0!important;border-radius:5px!important;background:#1d2b29!important;color:#b9c7b9;box-shadow:inset 0 1px #ffffff0c!important}
+#ui #pSkills .ed-warrior-controls button:last-child{background:#342c25!important;color:#d6b99b}
+#ui #pSkills .ed-warrior-viewport{
+ border:0!important;border-radius:9px!important;border-image:none!important;
+ background:radial-gradient(ellipse at 50% 44%,#30413b24,transparent 62%),radial-gradient(ellipse at 10% 15%,#c4a4770b,transparent 35%),linear-gradient(145deg,#0d1719,#111d1d 50%,#0b1416)!important;
+ box-shadow:inset 0 0 50px #050a0b99,0 8px 25px #0004!important;
+}
+#ui #pSkills .ed-warrior-viewport::before{inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 44%,#050b0b66 100%);box-shadow:none}
+#ui #pSkills .ed-board-panel,#ui #pSkills .ed-board-panel-inner{display:none!important}
+#ui #pSkills .ed-branch-rule{fill:none;stroke:var(--branch-color);stroke-width:2.3;opacity:.48;stroke-linecap:round;filter:drop-shadow(0 0 7px var(--branch-color))}
+#ui #pSkills .ed-branch-rule.branch-muted{opacity:.08}
+#ui #pSkills .ed-edge{fill:none;stroke:var(--branch-color);stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;opacity:.74;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--branch-color) 40%,transparent))}
+#ui #pSkills .ed-edge.passive-link{stroke:var(--branch-color);stroke-width:2.8;stroke-dasharray:3 7;opacity:.58}
+#ui #pSkills .ed-edge.learned{stroke:var(--branch-color);stroke-width:6.2;opacity:1;filter:drop-shadow(0 0 7px var(--branch-color))}
+#ui #pSkills .ed-edge.branch-muted{opacity:.09;filter:none}
+#ui #pSkills .ed-branch-heading{width:500px;height:52px;box-sizing:border-box;display:grid;grid-template-columns:25px minmax(0,1fr) 58px;gap:8px;padding:0 7px;align-items:center;background:transparent!important;border:0!important;border-image:none!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid color-mix(in srgb,var(--branch-color) 35%,transparent)!important}
+#ui #pSkills .ed-branch-heading.branch-muted{opacity:.26;filter:none}
+#ui #pSkills .ed-branch-heading.focused{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--branch-color) 35%,transparent))}
+#ui #pSkills .ed-branch-number{display:block;width:auto;height:auto;background:none!important;color:var(--branch-color);font:900 15px/1 var(--display)}
+#ui #pSkills .ed-branch-heading-copy{gap:2px}
+#ui #pSkills .ed-branch-heading-copy small{color:var(--branch-color);font-size:calc(7px * var(--ed-ui-scale,1));letter-spacing:1.6px}
+#ui #pSkills .ed-branch-heading-copy b{color:#e7e4d5;font:900 calc(14px * var(--ed-ui-scale,1))/1.1 var(--display);letter-spacing:.25px;text-overflow:clip;white-space:nowrap}
+#ui #pSkills .ed-branch-heading-copy span{color:#9eada1;font-size:calc(8px * var(--ed-ui-scale,1));line-height:1.1}
+#ui #pSkills .ed-branch-progress{gap:2px}
+#ui #pSkills .ed-branch-progress b{color:var(--branch-color);font-size:calc(11px * var(--ed-ui-scale,1))}
+#ui #pSkills .ed-branch-progress span{font-size:calc(6px * var(--ed-ui-scale,1))}
+#ui #pSkills .ed-branch-progress i{width:52px;height:3px;border:0;border-radius:3px;background:#293532}
+#ui #pSkills .ed-branch-progress em{background:var(--branch-color);box-shadow:0 0 8px var(--branch-color)}
+#ui #pSkills .ed-warrior-map .ed-node{position:absolute;z-index:4;display:flex;box-sizing:border-box;width:150px;height:104px;padding:2px 3px;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;transform:translate(-50%,-50%)!important;border:0!important;border-radius:0!important;background:transparent!important;color:#e9e3d4;cursor:pointer;pointer-events:auto;filter:none!important;box-shadow:none!important}
+#ui #pSkills .ed-warrior-map .ed-node::before{display:none!important;content:none!important}
+#ui #pSkills .ed-warrior-map .ed-node .ed-node-art{position:relative;display:grid;place-items:center;flex:0 0 auto;width:54px;height:54px;border:0!important;border-radius:50%!important;background:radial-gradient(circle,color-mix(in srgb,var(--branch-color) 25%,#182322) 0%,#192322 50%,transparent 73%)!important;box-shadow:0 0 25px -8px var(--branch-color)!important;color:#f0dfc0;font-size:24px;line-height:1;pointer-events:none}
+#ui #pSkills .ed-warrior-map .ed-node .ed-node-art canvas{width:38px!important;height:38px!important;image-rendering:pixelated!important;filter:drop-shadow(0 2px 4px #0008)}
+#ui #pSkills .ed-warrior-map .ed-node-copy{display:flex;min-width:0;max-width:100%;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+#ui #pSkills .ed-warrior-map .ed-node-name{display:block;overflow:visible;max-width:100%;color:#e8e6d9;font:900 calc(9px * var(--ed-ui-scale,1))/1.16 var(--display);letter-spacing:.1px;text-shadow:0 2px 4px #050a0b;white-space:normal}
+#ui #pSkills .ed-warrior-map .ed-node-meta{display:block;color:color-mix(in srgb,var(--branch-color) 72%,#b0b9ad);font:800 calc(6px * var(--ed-ui-scale,1))/1 monospace;letter-spacing:.65px}
+#ui #pSkills .ed-warrior-map .ed-node.passive{width:138px;height:76px;gap:1px}
+#ui #pSkills .ed-warrior-map .ed-node.passive .ed-node-art{width:38px;height:38px;font-size:18px;background:radial-gradient(circle,color-mix(in srgb,var(--branch-color) 22%,#1b2926),transparent 72%)!important;box-shadow:0 0 18px -8px var(--branch-color)!important}
+#ui #pSkills .ed-warrior-map .ed-node.passive .ed-node-art canvas{width:27px!important;height:27px!important}
+#ui #pSkills .ed-warrior-map .ed-node.passive .ed-node-name{color:#cbd8cf;font-size:calc(8px * var(--ed-ui-scale,1));font-weight:800}
+#ui #pSkills .ed-warrior-map .ed-node.passive .ed-node-meta{font-size:calc(5.5px * var(--ed-ui-scale,1));opacity:.8}
+#ui #pSkills .ed-warrior-map .ed-node .ed-order{position:absolute;left:8px;top:8px;display:grid;place-items:center;width:13px;height:13px;background:none!important;border:0!important;color:var(--branch-color);font:900 calc(8px * var(--ed-ui-scale,1))/1 monospace}
+#ui #pSkills .ed-warrior-map .ed-node .ed-state{position:absolute;right:8px;top:8px;display:grid;place-items:center;min-width:13px;height:13px;padding:0;background:none!important;border:0!important;color:var(--branch-color);font:900 calc(9px * var(--ed-ui-scale,1))/1 monospace;box-shadow:none!important}
+#ui #pSkills .ed-warrior-map .ed-node.ready .ed-node-art{box-shadow:0 0 0 1px #8ac69a66,0 0 27px -4px #79ce96!important}
+#ui #pSkills .ed-warrior-map .ed-node.learned .ed-node-art{box-shadow:0 0 0 1px #e3c27a77,0 0 30px -4px #e9c77c!important}
+#ui #pSkills .ed-warrior-map .ed-node.locked{opacity:.44;filter:grayscale(.6)!important}
+#ui #pSkills .ed-warrior-map .ed-node.branch-muted{opacity:.19;filter:saturate(.45)!important}
+#ui #pSkills .ed-warrior-map .ed-node.selected,#ui #pSkills .ed-warrior-map .ed-node:hover{z-index:20;transform:translate(-50%,-50%) scale(1.08)!important;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--branch-color) 55%,transparent))!important}
+#ui #pSkills .ed-warrior-map .ed-node.keystone .ed-node-art{width:62px;height:62px;background:radial-gradient(circle,color-mix(in srgb,var(--branch-color) 45%,#26221b),#332b20 52%,transparent 75%)!important;box-shadow:0 0 34px -4px var(--branch-color)!important}
+#ui #pSkills .ed-warrior-map .ed-node.keystone .ed-node-art canvas{width:44px!important;height:44px!important}
+#ui #pSkills .ed-warrior-map .ed-node.keystone .ed-node-name{color:#f5dfb8;font-size:calc(10px * var(--ed-ui-scale,1))}
+#ui #pSkills .ed-pinned,#ui #pSkills .ed-preview{width:min(370px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;filter:drop-shadow(0 14px 32px #0009)}
+#ui #pSkills .ed-tip{position:relative;padding:17px 18px 15px;color:#e6e6da;background:linear-gradient(145deg,rgba(28,40,38,.97),rgba(12,20,21,.985))!important;border:0!important;border-left:3px solid var(--branch-color,#c4a477)!important;border-radius:9px!important;border-image:none!important;box-shadow:inset 0 1px #ffffff10,inset 0 0 28px #0003!important;backdrop-filter:blur(14px)}
+#ui #pSkills .ed-tip::before{display:none!important;content:none!important}
+#ui #pSkills .ed-tiphead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:9px}
+#ui #pSkills .ed-type{color:var(--branch-color);font-size:9px;letter-spacing:1.5px;font-weight:900}
+#ui #pSkills .ed-level{color:#a8b4aa;font-size:9px;white-space:nowrap}
+#ui #pSkills .ed-tip-close{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#ffffff0d;color:#c6d2c7;font:16px/1 monospace;cursor:pointer}
+#ui #pSkills .ed-tip-close:hover{background:#ffffff1c;color:#fff}
+#ui #pSkills .ed-branch-chip{display:inline-block;padding:0;margin:0 0 5px;background:none!important;color:var(--branch-color);font-size:9px;font-weight:900;letter-spacing:.8px}
+#ui #pSkills .ed-tip h3{margin:0 0 7px;color:#f0e6d1;font:900 19px/1.16 var(--display);letter-spacing:.15px;text-shadow:none}
+#ui #pSkills .ed-tip p{margin:0 0 10px;color:#c5d1c7;font-size:12px;line-height:1.5}
+#ui #pSkills .ed-stat{padding:6px 0;border-top:1px solid #ffffff10;color:#9daea2;font-size:11px;line-height:1.35}
+#ui #pSkills .ed-stat b{color:#e8e5d8;font-size:11px}
+#ui #pSkills .ed-combo{display:flex;flex-direction:column;gap:4px;margin-top:9px;padding:8px 0 0;border:0;border-top:1px solid color-mix(in srgb,var(--branch-color) 28%,#ffffff12);background:transparent!important}
+#ui #pSkills .ed-combo b{color:var(--branch-color);font-size:8px;letter-spacing:1.15px}
+#ui #pSkills .ed-combo span{color:#c7d3c9;font-size:11px;line-height:1.42}
+#ui #pSkills .ed-combo.ed-effect,#ui #pSkills .ed-combo.ed-triggered,#ui #pSkills .ed-combo.ed-prep{border-top-color:color-mix(in srgb,var(--branch-color) 32%,#ffffff10)}
+#ui #pSkills .ed-tipfoot{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+#ui #pSkills .ed-buy,#ui #pSkills .ed-equip{min-height:34px;padding:7px 12px;border:0!important;border-radius:5px!important;background:linear-gradient(105deg,color-mix(in srgb,var(--branch-color) 55%,#65523a),#27332e)!important;color:#fff1d5;font-size:10px;font-weight:900;letter-spacing:.45px;box-shadow:0 3px 12px #0004!important}
+#ui #pSkills .ed-equip{background:#283a35!important;color:#c8e0d1}
+#ui #pSkills .ed-owned{color:#a6d5b1}
+#ui #pSkills .ed-locked{color:#b5afa1;font-size:10px}
+#ui #pSkills .wsk-hold-hint{color:#e5d5ad;font-size:9px;line-height:1.35}
+#ui #pSkills .ed-viewport-hint{border:0;border-radius:4px;background:#0b1315a8;color:#91a197}
+@media(max-width:1100px){
+ #ui #pSkills .ed-branch-jumps{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #ui #pSkills .ed-warrior-header{flex-wrap:wrap}
+ #ui #pSkills .ed-warrior-title{flex:1 1 100%}
+ #ui #pSkills .ed-warrior-stats{width:100%;padding-right:36px}
+ #ui #pSkills .ed-warrior-stats>div{min-width:0;flex:1}
+}
+@media(max-width:760px){
+ #ui #pSkills.open:has(.ed-warrior-shell){width:98%!important;height:96%!important;padding:7px!important}
+ #ui #pSkills .ed-branch-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ui #pSkills .ed-warrior-viewport{min-height:220px}
+}
