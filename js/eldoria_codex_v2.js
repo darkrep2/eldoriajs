@@ -873,14 +873,14 @@
    case'mana_on_echo':addResource(3);break;
    case'preserve_shield':if(u._edFields&&u._edFields.bastion)extendField(u,'bastion',1);addBuff(u,'shield',1);break;
    case'mana_on_void':addResource(2);break;
-   case'void_pierce':u._edNextElementPierce=.28;u._edNextDarkPierce=1;break;
+   case'void_pierce':u._edNextElementPierce=.18;u._edNextDarkPierce=.18;break;
    case'preserve_aim':u._edAimPreserve=1;addBuff(u,'critup',1);break;
    case'mark_extend':if(foe){extendField(foe,'deadeye_mark',1);extendField(foe,'prey_mark',1)}break;
    case'retarget':{const n=otherFoe(t);if(n)addField(n,'deadeye_mark','shadow',2);break}
    case'focus_on_interrupt':if(foe){u._edInterruptFocusTarget=foe;addBuff(u,'critup',1)}break;
    case'lane_control':u._edLaneControl=1;break;
    case'pack_resource':addResource(3);break;
-   case'alpha_spread':u._edAlphaSpread=1;u._edAlphaSource=t&&t.id;break;
+   case'alpha_spread':u._edAlphaSpread=1;break;
    case'trail_preserve':if(foe)extendField(foe,'trail_mark',1);break;
    case'slow_extension':u._edSlowExtend=1;break;
    case'preserve_toxin':if(foe&&foe.st&&foe.st.poison)foe.st.poison=Math.min(8,foe.st.poison+2);break;
@@ -905,14 +905,14 @@
    case'transfer_life_thread':{const n=friends().find(x=>x!==t);if(n){n._edLifeNetwork=Math.max(n._edLifeNetwork||0,2);if(u._edLifeNetwork)u._edLifeNetwork=Math.max(1,u._edLifeNetwork-1)}break}
    case'cleanse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));break}
    case'intervene_resource':addResource(Math.max(2,Math.round((ctx.amount||8)*.08)));break;
-   case'aegis_refresh':if(ally){addBuff(ally,'shield',1);ally._edAegisRefresh=1}break;
+   case'aegis_refresh':if(ally){const turns=ally.st&&ally.st.shield||0;addBuff(ally,'shield',Math.max(2,turns+1))}break;
    case'ring_heal':if((ctx.targets||[]).length>1)for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.035));break;
    case'pain_to_heal':u._edPainHealBonus=Math.min(.5,(u._edPainHealBonus||0)+.15);break;
    case'martyr_self_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.04));break;
    case'redemption_guard':for(const x of friends())addBuff(x,'defup',1);break;
    case'dragon_pierce':u._edNextSpearPierce=.25;break;
    case'ash_shield':addBuff(u,'shield',1);break;
-   case'steadfast_resource':addResource(3);u._edSteadfast=1;break;
+   case'steadfast_resource':addResource(3);break;
    case'rear_guard_heal':u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*.035));break;
    case'healing_cut':if(foe)foe._edHealBlocked=2;break;
    case'pin_crit':if(foe)u._edPinCritTarget=foe;break;
@@ -934,12 +934,12 @@
    case'feather_resource':addResource(3);break;
    case'thorn_bleed':if(foe)applySt(foe,{st:[['bleed',.25,2]]},u);break;
    case'leaf_heal':for(const x of friends())x.hp=Math.min(x.maxHp,x.hp+Math.round(x.maxHp*.02));break;
-   case'moon_mana':addResource(3);u._edMoonPhase=(u._edMoonPhase||0)+1;break;
+   case'moon_mana':addResource(3);u._edMoonPhase=(u._edMoonPhase||0)+1;if(u._edMoonPhase>=3){u._edMoonPhase=0;addResource(3);addBuff(u,'critup',1);popup(u,'AY FAZI TAMAMLANDI','#d8d0ff',16)}break;
    case'eclipse_heal':{const n=weakest();n.hp=Math.min(n.maxHp,n.hp+Math.round(n.maxHp*.05));break}
    case'moon_extend':if(foe)extendField(foe,'druid_moon',1);break;
    case'empty_step':queueSkillModifier(u,{type:'any',kind:'discount',scale:.65});break;
    case'ki_on_stun':u._edKi=Math.min(5,(u._edKi||0)+1);break;
-   case'wind_preserve':if(foe)extendField(foe,'monk_wind',1);u._edWindPreserve=1;break;
+   case'wind_preserve':if(foe)extendField(foe,'monk_wind',1);break;
    case'whirl_ki':u._edKi=Math.min(5,(u._edKi||0)+Math.max(1,(ctx.targets||[t]).filter(Boolean).length));break;
    case'breath_ki':u._edKi=Math.min(5,(u._edKi||0)+1);break;
    case'breath_preserve':u._edBreathGuard=1;addBuff(u,'defup',1);break;
@@ -1008,7 +1008,7 @@
    case'long_reach':u._edPierceNext=Math.min(.4,(u._edPierceNext||0)+.18);break;
    case'misdirect':if(foe)applySt(foe,{st:[['atkdn',.3,2]]},u);u._edMisdirect=1;break;
    case'mountain_calm':u._edDefendDurationBonus=1;addBuff(u,'defup',1);break;
-   case'oath_harvest':u._edBloodPool=(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.03));u._edOathHarvest=1;break;
+   case'oath_harvest':u._edBloodPool=Math.min(u.maxHp*.25+(u._edBloodCapacity||0),(u._edBloodPool||0)+Math.max(1,Math.round(u.maxHp*.03)));u._edOathHarvest=1;break;
    case'omen_shield':addBuff(ally,'shield',1);if(ally._edForesight)ally._edForesight=2;break;
    case'pressure_chance':u._edPressureChance=1;break;
    case'pressure_stack':u._edPressureStacks=(u._edPressureStacks||0)+1;if(u._edPressureStacks>=3){u._edPressureStacks=0;u._edKi=Math.min(5,(u._edKi||0)+1);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06)}break;
@@ -1114,7 +1114,7 @@
       delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});triggerPassives(u,'on_redemption',{target:allies[0]||u,skill:spec});
       for(const b of before)if(b.hp/b.t.maxHp<.36&&b.t.hp/b.t.maxHp>=.36)triggerPassives(u,'on_oath_rescue',{target:b.t,skill:spec});combo=true;
      }else if(ed.consume==='blood_oath'){
-      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),before=allies.map(t=>({t,hp:t.hp})),pool=Math.max(1,u._edBloodPool||0),amount=Math.max(1,Math.round(pool*(spec.heal||.45)));
+      const allies=(G.bt.heroes||[]).filter(t=>t&&t.alive),before=allies.map(t=>({t,hp:t.hp})),pool=Math.max(1,u._edBloodPool||0),harvest=u._edOathHarvest?1.25:1,amount=Math.max(1,Math.round(pool*(spec.heal||.45)*harvest));u._edOathHarvest=0;
       for(const ally of allies)await healUnit(ally,amount);
       u._edBloodPool=0;delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});
       for(const b of before)if(b.hp/b.t.maxHp<.36&&b.t.hp/b.t.maxHp>=.36)triggerPassives(u,'on_oath_rescue',{target:b.t,skill:spec});combo=true;
@@ -1228,12 +1228,15 @@
     if(t._edStance&&t._edStance.name==='rebound'&&!t._edCounter){t._edCounter={turns:1,power:.55};t._edCounterTarget=a}
    }
    if(a&&a.side==='e'&&a._edAttackLock>0){r.d=Math.max(0,Math.round(r.d*.72));a._edAttackLock--}
+  if(t&&t.isP&&a&&a.side!==t.side&&t._edMisdirect){r.d=Math.max(0,Math.round(r.d*.72));t._edMisdirect=0}
+  if(t&&t.isP&&a&&a.side!==t.side&&t._edBreathGuard){r.d=Math.max(0,Math.round(r.d*.72));t._edBreathGuard=0}
   if(t&&t.isP&&t._edDuelReadTarget===a){r.d=Math.round(r.d*.72);t._edDuelReadTarget=null}
   if(a&&a.side==='e'&&a._edCritDenied){r.d=Math.round(r.d*.78);a._edCritDenied=0}
   if(!a||!a.isP||!spec)return r;
   if(a._edNextHolyPower&&el==='holy'){r.d=Math.round(r.d*(1+a._edNextHolyPower));a._edNextHolyPower=0}
   if(a._edNextPower){r.d=Math.round(r.d*(1+a._edNextPower));a._edNextPower=0}
   if(a._edRhythmCharge&&spec&&spec.pow>0){r.d=Math.round(r.d*1.18);a._edRhythmCharge=0;popup(a,'RİTİM +%18','#caa8f4',15)}
+  if(a._edNextDarkPierce&&spec&&spec._eldoria&&spec._eldoria.family==='shadow'){r.d=Math.round(r.d*(1+a._edNextDarkPierce));a._edNextDarkPierce=0}
   if(a._edNextElementPierce&&el!=='phys'){r.d=Math.round(r.d*(1+a._edNextElementPierce));a._edNextElementPierce=0}
   if(a._edNextDarkPower&&(el==='dark'||el==='void'||spec._eldoria&&spec._eldoria.family==='shadow')){r.d=Math.round(r.d*(1+a._edNextDarkPower));a._edNextDarkPower=0}
   if(a._edNextSpearPierce&&spec._eldoria&&spec._eldoria.cls==='lancer'){r.d=Math.round(r.d*(1+a._edNextSpearPierce));a._edNextSpearPierce=0}
@@ -1272,7 +1275,16 @@
   if(!t||!spec||!spec.st)return oldApplySt.apply(this,arguments);
   const before=Object.assign({},t.st||{}),source=src||ED_ACTOR;
   let applied=spec;
-  if(t._edCompanionSenses>0){const filtered=spec.st.filter(x=>!['blind','slow'].includes(x[0]));if(!filtered.length)return;applied=Object.assign({},spec,{st:filtered})}
+  if(source&&source.isP&&source._edSlowExtend&&spec.st.some(x=>x[0]==='slow')){
+   applied=Object.assign({},applied,{st:(applied.st||[]).map(x=>x[0]==='slow'?[x[0],x[1],(x[2]||1)+1]:x)});
+   source._edSlowExtend=0;
+  }
+  if(t._edStunResistTurns>0&&source&&source.side!==t.side&&spec.st.some(x=>x[0]==='stun')){
+   applied=Object.assign({},applied,{st:(applied.st||[]).filter(x=>x[0]!=='stun')});
+   t._edStunResistTurns--;
+   if(!applied.st.length){popup(t,'SERSEMLETME DİRENCİ','#a8d7f0',13);return}
+  }
+  if(t._edCompanionSenses>0){const filtered=applied.st.filter(x=>!['blind','slow'].includes(x[0]));if(!filtered.length)return;applied=Object.assign({},applied,{st:filtered})}
   const result=oldApplySt.apply(this,[t,applied,src]);
   if(source&&source.isP){
    const fresh=(applied.st||[]).filter(x=>!before[x[0]]&&t.st&&t.st[x[0]]);
@@ -1297,7 +1309,13 @@
   if(ED_ACTOR&&ED_ACTOR.isP&&k==='haste')triggerPassives(ED_ACTOR,'on_haste_apply',{target:t});
   return result;
  };
- const oldHealUnit=healUnit;healUnit=async function(target,amount){const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassiveOnce(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassiveOnce(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassiveOnce(ED_ACTOR,'on_low_health_heal',{target});if(target._edForesight)triggerPassiveOnce(ED_ACTOR,'on_foresight_heal',{target})}return result};
+ const oldHealUnit=healUnit;healUnit=async function(target,amount){
+  const before=target.hp,trap=target._edHealTrap,missing=target.maxHp-target.hp;let value=amount;
+  if(target._edHealBlocked>0){value*=.5;target._edHealBlocked--}
+  if(target._edShieldHealOwner&&target._edShieldHealBonus){value*=1+target._edShieldHealBonus;target._edShieldHealOwner=null;target._edShieldHealBonus=0}
+  if(ED_ACTOR&&ED_ACTOR.isP&&ED_ACTOR._edPainHealBonus){value*=1+ED_ACTOR._edPainHealBonus;ED_ACTOR._edPainHealBonus=0}
+  if(trap&&trap.turns>0){value*=.5;delete target._edHealTrap;applySt(target,{st:[['poison',.35,2]]},trap.owner);popup(target,'ŞİŞE TUZAĞI','#8acb77',14)}
+  const result=await oldHealUnit.apply(this,[target,value]);if(ED_ACTOR&&ED_ACTOR.isP&&target.hp>before){triggerPassiveOnce(ED_ACTOR,'on_heal',{target,overheal:amount>missing});if(amount>missing)triggerPassiveOnce(ED_ACTOR,'on_overheal',{target,amount,excess:amount-missing});if(target.hp/target.maxHp<.36)triggerPassiveOnce(ED_ACTOR,'on_low_health_heal',{target});if(target._edForesight)triggerPassiveOnce(ED_ACTOR,'on_foresight_heal',{target})}return result};
  const oldDoSpec=doSpec;
  doSpec=async function(u,spec,label,picked){
   if(spec&&spec._edCostRestore){spec.cost=spec._edCostRestore.cost;spec.cd=spec._edCostRestore.cd;delete spec._edCostRestore}
@@ -1314,14 +1332,24 @@
   const before=targets.map(t=>({t,alive:t.alive,hp:t.hp,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{})}));
   const args=Array.from(arguments);args[1]=actionSpec;
   const res=await oldDoSpec.apply(this,args);
+  if(u&&u.isP&&u._edAlphaSpread&&spec&&spec.pow>0&&!spec._edEchoCopy){
+   const origin=targets[0]||{x:0,y:0};
+   const jump=(G.bt.foes||[]).filter(x=>x&&x.alive&&!targets.includes(x)).sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y))[0];
+   if(jump)await oldDealRaw.apply(this,[jump,Math.max(1,Math.round(u.atk*.3)),'#d5b4e8','Alfa Sıçraması']);
+   u._edAlphaSpread=0;
+  }
   if(u&&u.isP&&ed){
    const combo=await applyMechanic(u,spec,targets);
    const killed=before.some(x=>x.alive&&x.t.side==='e'&&!x.t.alive);
    for(const x of before){if(x.t.hp<x.hp)triggerPassives(u,'on_hit',{target:x.t,skill:spec,before:x});if(x.alive&&!x.t.alive){triggerPassives(u,'on_kill',{target:x.t,skill:spec,before:x});if(x.st.burn)triggerPassives(u,'on_burn_kill',{target:x.t,skill:spec,before:x});if(x.st.poison)triggerPassives(u,'on_poison_kill',{target:x.t,skill:spec,before:x});if(x.st.bleed)triggerPassives(u,'on_bleed_kill',{target:x.t,skill:spec,before:x});if(x.fields.prey_mark||x.fields.deadeye_mark)triggerPassives(u,'on_mark_kill',{target:x.t,skill:spec,before:x})}}
-   if(killed){triggerPassives(u,'on_kill',{targets:before.map(x=>x.t),skill:spec});if(ed.kind==='finisher'&&['chain','lance_chain','storm_harvest','conduit_chain'].includes(ed.finisher))triggerPassives(u,'on_chain_kill',{targets:before.map(x=>x.t),skill:spec});if(spec.drain)triggerPassives(u,'on_leech_kill',{targets:before.map(x=>x.t),skill:spec});if(u._edTotemTurns>0)triggerPassives(u,'on_totem_kill',{targets:before.map(x=>x.t),skill:spec})}
+   if(killed){if(ed.kind==='finisher'&&['chain','lance_chain','storm_harvest','conduit_chain'].includes(ed.finisher))triggerPassives(u,'on_chain_kill',{targets:before.map(x=>x.t),skill:spec});if(spec.drain)triggerPassives(u,'on_leech_kill',{targets:before.map(x=>x.t),skill:spec});if(u._edTotemTurns>0)triggerPassives(u,'on_totem_kill',{targets:before.map(x=>x.t),skill:spec})}
    if(spec.st&&spec.st.length){triggerPassives(u,'on_status',{targets,skill:spec});for(const x of targets){const old=before.find(b=>b.t===x),oldBad=old?Object.keys(old.st).filter(k=>BADST.includes(k)&&old.st[k]).length:0,newBad=Object.keys(x.st||{}).filter(k=>BADST.includes(k)&&x.st[k]).length;if(newBad>=2&&oldBad<2)triggerPassives(u,'on_dual_debuff',{target:x,skill:spec});if(x._edFields&&x._edFields.templar_aegis)triggerPassives(u,'on_aegis_debuff',{target:x,skill:spec});if(x._edFields&&x._edFields.duel_mark)triggerPassives(u,'on_duel_attacked',{target:x,skill:spec});if(x.st&&x.st.stun&&x.boss)triggerPassives(u,'on_boss_stun',{target:x,skill:spec});if(x.st&&x.st.poison&&spec.st.some(a=>a[0]==='slow'||a[0]==='stun'))triggerPassives(u,'on_control_poison',{target:x,skill:spec})}}
-   if(u._edFreeNext&&u._edFreeNext>0){u._edFreeNext=0;u._edNextCostFree=1}
-   if(u._edEchoNext&&spec.pow>0&&!spec._edEchoCopy){u._edEchoNext=0;const echo=Object.assign({},spec,{_edEchoCopy:1,_eldoria:null,pow:spec.pow*.35,st:null,buff:null,cost:0});await oldDoSpec.apply(this,[u,echo,spec.n+' · Yankı',picked]);triggerPassives(u,'on_echo',{target:targets[0],skill:spec})}
+   if(u._edEchoNext&&spec.pow>0&&!spec._edEchoCopy){
+    if(u._edEchoCharges>0){u._edEchoCharges--;if(!u._edEchoCharges)u._edEchoNext=0}else u._edEchoNext=0;
+    const echo=Object.assign({},spec,{_edEchoCopy:1,_eldoria:null,pow:spec.pow*.35,st:null,buff:null,cost:0});
+    await oldDoSpec.apply(this,[u,echo,spec.n+' · Yankı',picked]);
+    triggerPassives(u,'on_echo',{target:targets[0],skill:spec});
+   }
    if(spec.drain)triggerPassives(u,'on_lifesteal',{target:targets[0],skill:spec});
    if(spec.buff)triggerPassives(u,'on_team_support',{target:targets[0],skill:spec});
    for(const x of targets){const old=before.find(b=>b.t===x);if(!old||!x.alive)continue;if(!old.fields.spear_line&&x._edFields&&x._edFields.spear_line&&!x._edLineEntryHit){x._edLineEntryHit=1;triggerPassives(u,'on_line_entry',{target:x,skill:spec})}if(x._edFields&&x._edFields.sin_brand)triggerPassives(u,'on_cursed_hit',{target:x,skill:spec});if(x._edFields&&x._edFields.monk_pressure&&u._edPressureElement!==spec.el){u._edPressureElement=spec.el;triggerPassives(u,'on_pressure_element',{target:x,skill:spec})}}
