@@ -84,22 +84,23 @@
  ];
  const NODE_LAYOUT={act:[[0,-92],[0,18],[0,128],[0,238]],pas:[[-136,-38],[136,72],[-136,182]]};
  const WARRIOR_BOARD={
-  w:2760,h:1290,panelW:850,panelH:600,
-  panels:[{x:30,y:30},{x:955,y:30},{x:1880,y:30},{x:30,y:660},{x:955,y:660},{x:1880,y:660}],
+  w:2400,h:1800,panelW:760,panelH:650,
+  panels:[{x:1050,y:780},{x:1170,y:760},{x:1290,y:780},{x:1290,y:900},{x:1170,y:1020},{x:1050,y:900}],
   nodes:[
-   {act:[[110,330],[310,180],[310,480],[550,330],[750,180]],pas:[[110,520],[550,520],[750,480]]},
-   {act:[[110,180],[310,320],[500,180],[700,320],[500,500]],pas:[[110,500],[310,500],[750,500]]},
-   {act:[[110,330],[310,180],[530,330],[310,500],[730,330]],pas:[[110,150],[530,150],[730,500]]},
-   {act:[[110,470],[300,330],[500,180],[700,330],[700,500]],pas:[[110,180],[300,550],[500,500]]},
-   {act:[[400,330],[170,180],[170,480],[650,180],[560,480]],pas:[[400,150],[400,582],[800,550]]},
-   {act:[[110,180],[300,330],[530,180],[400,500],[730,330]],pas:[[110,500],[650,550],[730,150]]}
+   {act:[[0,0],[-125,-90],[-255,-205],[-405,-255],[-555,-390]],pas:[[-105,-220],[-340,-90],[-475,-465]]},
+   {act:[[0,0],[-20,-150],[95,-300],[-70,-455],[80,-610]],pas:[[-165,-245],[165,-390],[170,-565]]},
+   {act:[[0,0],[125,-90],[255,-205],[405,-255],[555,-390]],pas:[[105,-220],[340,-90],[475,-465]]},
+   {act:[[0,0],[135,95],[265,205],[415,260],[565,405]],pas:[[110,225],[350,100],[480,480]]},
+   {act:[[0,0],[-75,145],[85,295],[-85,450],[100,600]],pas:[[-205,220],[205,370],[190,560]]},
+   {act:[[0,0],[-135,95],[-265,205],[-415,260],[-565,405]],pas:[[-110,225],[-350,100],[-480,480]]}
   ],
   colors:['#c4a477','#c96f5b','#83aaa5','#a48cbb','#c4ad70','#bc7c69']
  };
  function warriorPanel(bi){return WARRIOR_BOARD.panels[bi]||WARRIOR_BOARD.panels[0]}
  function warriorNodeLocal(bi,kind,slot){const group=WARRIOR_BOARD.nodes[bi]||WARRIOR_BOARD.nodes[0],list=kind==='act'?group.act:group.pas;return list[slot]||list[0]}
  function warriorAnchor(bi){const panel=warriorPanel(bi),local=warriorNodeLocal(bi,'act',0);return{x:panel.x+local[0],y:panel.y+local[1],dx:0,dy:0}}
- function branchLabelPoint(bi,cls){if(cls==='warrior'){const p=warriorPanel(bi);return{x:p.x+WARRIOR_BOARD.panelW/2,y:p.y+30}}const a=BRANCH_LAYOUT[bi];return{x:Math.round(a.x+a.dx*320),y:Math.round(a.y+a.dy*320)}}
+ const WARRIOR_LABELS=[{x:455,y:280},{x:1110,y:65},{x:1650,y:280},{x:1770,y:1430},{x:1120,y:1660},{x:330,y:1430}];
+ function branchLabelPoint(bi,cls){if(cls==='warrior')return WARRIOR_LABELS[bi]||WARRIOR_LABELS[0];const a=BRANCH_LAYOUT[bi];return{x:Math.round(a.x+a.dx*320),y:Math.round(a.y+a.dy*320)}}
  function branchAnchor(bi,cls){return cls==='warrior'?warriorAnchor(bi):BRANCH_LAYOUT[bi]}
  function nodePoint(n){
   if(n.cls==='warrior'){const panel=warriorPanel(n.branch),local=warriorNodeLocal(n.branch,n.kind,n.slot);return{x:panel.x+local[0],y:panel.y+local[1]}}
@@ -418,12 +419,12 @@
  function view(){
   if(!G.edView)G.edView={s:.55,x:0,y:0,ready:false,userMoved:false,version:12};
   const V=G.edView;
-  if(V.version!==12){V.s=.55;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=12}
+  if(V.version!==13){V.s=.55;V.x=0;V.y=0;V.ready=false;V.userMoved=false;V.version=13}
   if(!Number.isFinite(V.s)||V.s<.12){V.s=.5;V.ready=false}
   return V;
  }
  function graphBounds(cls){
-  if(cls==='warrior')return{minX:0,maxX:WARRIOR_BOARD.w,minY:0,maxY:WARRIOR_BOARD.h};
+  if(cls==='warrior'){const ns=T9.warrior[0].nodes;let minX=0,maxX=WARRIOR_BOARD.w,minY=0,maxY=WARRIOR_BOARD.h;for(const n of ns){minX=Math.min(minX,n.x-110);maxX=Math.max(maxX,n.x+110);minY=Math.min(minY,n.y-90);maxY=Math.max(maxY,n.y+90)}for(let i=0;i<6;i++){const q=branchLabelPoint(i,cls);minX=Math.min(minX,q.x-190);maxX=Math.max(maxX,q.x+190);minY=Math.min(minY,q.y-50);maxY=Math.max(maxY,q.y+60)}return{minX,maxX,minY,maxY}}
   const nodes=T9[cls][0].nodes,dims=mapDimensions(cls);
   let minX=dims.cx-106,maxX=dims.cx+106,minY=dims.cy-106,maxY=dims.cy+106;
   for(const n of nodes){const r=n.kind==='act'?(n.big?48:38):34;minX=Math.min(minX,n.x-r);maxX=Math.max(maxX,n.x+r);minY=Math.min(minY,n.y-r);maxY=Math.max(maxY,n.y+r)}
@@ -481,14 +482,14 @@
   for(let bi=0;bi<branches.length;bi++){
    const panel=warriorPanel(bi),branch=branches[bi],branchNodes=nodes.filter(n=>n.branch===bi);
    const accent=palette[bi],muted=focus!==null&&focus!==bi;
-   edges.push('<path class="ed-branch-rule '+(muted?'branch-muted':'')+'" style="--branch-color:'+accent+'" d="M '+(panel.x+22)+' '+(panel.y+78)+' H '+(panel.x+WARRIOR_BOARD.panelW-22)+'"/>');
+   
    for(const n of branchNodes)for(const id of n.parents||[]){
     const parent=NODE_INDEX[id];if(!parent)continue;
     const learnedEdge=(p.tal||{})[id]&&(p.tal||{})[n.id],passive=n.kind==='pas';
     edges.push('<path class="ed-edge branch-'+bi+' '+(passive?'passive-link':'main-link')+(learnedEdge?' learned':'')+(muted?' branch-muted':'')+'" style="--branch-color:'+accent+'" d="'+edgePath(parent,n)+'"/>');
    }
    const learned=branchNodes.filter(n=>(p.tal||{})[n.id]>0).length;
-   headers.push('<div class="ed-branch-heading '+(muted?'branch-muted':'')+(focus===bi?' focused':'')+'" style="left:'+(panel.x+18)+'px;top:'+(panel.y+18)+'px;--branch-color:'+accent+'"><span class="ed-branch-number">'+String(bi+1).padStart(2,'0')+'</span><div class="ed-branch-heading-copy"><small>UZMANLIK</small><b>'+esc2(branch.n)+'</b><span>'+esc2(branch.d)+'</span></div><div class="ed-branch-progress"><b>'+learned+'/8</b><span>ÖĞRENİLDİ</span><i><em style="width:'+(learned/7*100)+'%"></em></i></div></div>');
+   const label=branchLabelPoint(bi,'warrior');headers.push('<div class="ed-branch-heading '+(muted?'branch-muted':'')+(focus===bi?' focused':'')+'" style="left:'+label.x+'px;top:'+label.y+'px;--branch-color:'+accent+'"><span class="ed-branch-number">'+String(bi+1).padStart(2,'0')+'</span><div class="ed-branch-heading-copy"><small>UZMANLIK</small><b>'+esc2(branch.n)+'</b><span>'+esc2(branch.d)+'</span></div><div class="ed-branch-progress"><b>'+learned+'/8</b><span>ÖĞRENİLDİ</span><i><em style="width:'+(learned/7*100)+'%"></em></i></div></div>');
    for(const n of branchNodes){
     const rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
     const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(muted?' branch-muted':'')+' branch-'+bi;
@@ -564,8 +565,8 @@
    if(!nextNode&&!nextCard){if(node&&G.edDismissHover===node.dataset.node)G.edDismissHover=null;hoverId=null;if(preview)preview.hidden=true}
   });
   vp.addEventListener('focusin',e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)showPreview(node)});
-  vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ed-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};V.userMoved=true;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
-  vp.addEventListener('pointermove',e=>{if(!drag)return;V.x=drag.ox+e.clientX-drag.x;V.y=drag.oy+e.clientY-drag.y;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()});
+  vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')&&!e.target.closest('.ed-node'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y,moved:false,pointerId:e.pointerId};});
+  vp.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<7)return;drag.moved=true;V.x=drag.ox+dx;V.y=drag.oy+dy;V.userMoved=true;vp.classList.add('dragging');wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()});
   const stop=()=>{drag=null;vp.classList.remove('dragging')};vp.addEventListener('pointerup',stop);vp.addEventListener('pointercancel',stop);
   vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect(),x=e.clientX-r.left-vp.clientLeft,y=e.clientY-r.top-vp.clientTop,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s,warrior=G.p&&G.p.cls==='warrior',z=cl(V.s*(e.deltaY<0?1.09:.917),warrior ? .36 : .12,warrior ? 1.45 : 1.25);V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;wrap.style.transform='translate('+V.x+'px,'+V.y+'px) scale('+V.s+')';syncCards()},{passive:false});
   if(window._edCodexResize)window.removeEventListener('resize',window._edCodexResize);
@@ -586,8 +587,8 @@
    if(Number.isInteger(index)&&index>=0&&index<ELDORIA_SKILL_CATALOG.warrior.branches.length){
     G.edBranchFocus=index;G.edPinned=null;
     if(vp){
-     const panel=warriorPanel(index),scale=cl(Math.min((vp.clientWidth-60)/WARRIOR_BOARD.panelW,(vp.clientHeight-60)/WARRIOR_BOARD.panelH,1.2),.52,1.2);
-     V.s=scale;V.x=vp.clientWidth/2-(panel.x+WARRIOR_BOARD.panelW/2)*scale;V.y=vp.clientHeight/2-(panel.y+WARRIOR_BOARD.panelH/2)*scale;V.ready=true;V.userMoved=true;
+     const group=nodes.filter(n=>n.branch===index);const xs=group.map(n=>n.x),ys=group.map(n=>n.y),minX=Math.min(...xs)-180,maxX=Math.max(...xs)+180,minY=Math.min(...ys)-150,maxY=Math.max(...ys)+150,cx=(minX+maxX)/2,cy=(minY+maxY)/2;const scale=cl(Math.min((vp.clientWidth-70)/(maxX-minX),(vp.clientHeight-70)/(maxY-minY),1.1),.36,1.1);
+     V.s=scale;V.x=vp.clientWidth/2-cx*scale;V.y=vp.clientHeight/2-cy*scale;V.ready=true;V.userMoved=true;
     }else{V.ready=false;V.userMoved=false}
     renderSkills();
    }
@@ -595,7 +596,7 @@
   }
   if(s==='ed-zoom:home'){G.edBranchFocus=null;const V=view();V.ready=false;V.userMoved=false;renderSkills();return}
   if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
-   p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=id;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
+   p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=null;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
   if(s.startsWith('ed-rank:')){
    const id=s.slice(8),p=G.p,skill=SKX[id];
    if(!p||p.cls!=='warrior'||!skill||!p.sk[id]){toast('Önce bu yeteneği öğrenmelisin');return}
@@ -606,7 +607,7 @@
    if(p.lvl<required){toast('Seviye '+required+' gerekli');return}
    if(p.gold<price){toast('Yeterli altının yok');return}
    p.gold-=price;p.sk[id]=rank+1;state.pendingRank=rank+1;
-   const node=T9.warrior[0].nodes.find(n=>n.act===id);if(node)G.edPinned=node.id;
+   const node=T9.warrior[0].nodes.find(n=>n.act===id);if(node)G.edPinned=null;
    blip(700);saveGame();renderSkills();return;
   }
   if(s.startsWith('ed-pick:')){
@@ -615,7 +616,7 @@
    const state=p.skm&&p.skm[id],options=warriorUpgradeOptions(skill._eldoria.branch);
    if(!state||state.pendingRank!==rank||!options.some(o=>o.id===choice)){toast('Bu alt özellik seçimi artık geçerli değil');return}
    state.steps=state.steps||{};state.steps[rank]=choice;delete state.pendingRank;
-   const node=T9.warrior[0].nodes.find(n=>n.act===id);if(node)G.edPinned=node.id;
+   const node=T9.warrior[0].nodes.find(n=>n.act===id);if(node)G.edPinned=null;
    toast(skill.n+' · '+options.find(o=>o.id===choice).name);recalc(p);refreshUI();saveGame();renderSkills();return;
   }
   if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
