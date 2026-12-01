@@ -19,7 +19,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('fury','Kızıl Ocak','Öfkeyi biriktir, sağlığını riske at ve biriken gücü kontrolsüz bir patlamaya dönüştür.','rage_brand','blood',[
    A('Kızıl Nabız','Savaşın ritmini hızlandırır; öfke kaynağını yeniler ve sonraki saldırı için kan izi bırakır.','self','phys',0,5,'resource',{resource:'rage',amount:14,mark:'rage_brand'}),
    A('Acıdan Kudret','Canının bir bölümünü harcayarak iki turluk yıkıcı bir duruşa girersin. Bu duruş iyileştirmeyi değil, doğrudan hasarı ödüllendirir.','self','dark',0,8,'sacrifice',{hpCost:.07,buff:[['atkup',2]]}),
-   A('Kızıl Girdap','Öfke birikimini tüketip düşman hattına dönen bir balta savurur. Kızıl Nabız ile hazırlanan hedefler darbeyi daha ağır alır.','all','phys',1.0,20,'finisher',{consume:'rage_brand',finisher:'whirl',extra:.28,st:[['bleed',.38,2]]}),
+   A('Kızıl Girdap','Kızıl Nabız ile açtığın kan izini tüketir. Girdap düşman hattına yayılır; her hedefte kanınla güçlenen ek bir darbe bırakır.','all','phys',1.0,20,'finisher',{consume:'rage_brand',finisher:'whirl',extra:.28,st:[['bleed',.38,2]]}),
    A('Son Nefes Sözleşmesi','Canın kritik seviyedeyken kullanılırsa ödenen canı geri alır; aksi hâlde kısa bir süre ölümcül darbeyi ayakta tutar.','self','dark',0,28,'special',{op:'warrior_last_breath',buff:[['defup',2],['regen',2]]})
   ],[
    P('Acı Eşiği','Canın yarının altındayken öfke kazandıran her olay bir miktar kalkan da üretir.','on_low_health','rage_to_shield'),
@@ -28,7 +28,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   ]),
   B('bulwark','Kırılmaz Siper','Düşman hamlesini üstlen, müttefiki koru ve gelen darbeyi karşı saldırıya dönüştür.','bastion','ward',[
    A('Siper Duvarı','Kendine kalın bir koruma katmanı örersin. Koruma kırıldığında saldıran hedefin gücü düşer.','self','phys',0,13,'stance',{stance:'bulwark',buff:[['shield',3],['defup',3]]}),
-   A('Zincirli Meydan','Düşmanları sana yönelten bir meydan okuma kurarsın; işaretli hedefler takım arkadaşlarına daha az baskı yapar.','all','phys',.35,11,'field',{mark:'taunt_chain',st:[['taunt',.7,2]]}),
+   A('Zincirli Meydan','İki tur boyunca düşmanların hedef seçimini kendine çekersin. Meydan okuduğun düşmanların saldırı gücü de azalır.','all','phys',.35,11,'special',{op:'warrior_challenge',st:[['atkdn',.28,2]]}),
    A('Geri Tepme Kalkanı','Siper altındaki müttefike gelen ilk saldırıyı emip saldırgana geri yansıtır.','allies','phys',0,19,'special',{op:'warrior_interpose',buff:[['shield',2]]}),
    A('Demir Geçit','Takımın üstüne ortak bir savunma hattı kurar; kalkanı biten müttefik kısa süreli direnç kazanır.','allies','holy',0,29,'special',{op:'warrior_iron_gate',buff:[['defup',3],['shield',2]]})
   ],[
@@ -306,7 +306,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   ]),
   B('martyr','Adanmış','Canını ve gücünü feda ederek müttefikleri kurtar; bedeli inançla geri kazan.','martyr_vow','blood',[
    A('Adanmışlık Yemini','Canının bir bölümünü feda ederek takımına koruma verirsin. Ödenen bedel sonraki şifaya eklenir.','allies','holy',0,8,'sacrifice',{op:'cleric_vow',hpCost:.06,buff:[['shield',2]]}),
-   A('Acıyı Taşı','Bir müttefikin üzerindeki kötü etkileri kendine alır; aldığın etkiler bir sonraki kutsal saldırıyı besler.','ally','holy',0,13,'special',{op:'cleric_take_wounds',cure:1}),
+   A('Acıyı Taşı','Seçtiğin müttefikin üzerindeki kötü etkileri kendine aktarır. Üstlendiğin her etki, Kefaret Işığı için bir adanmışlık yükü oluşturur.','ally','holy',0,13,'special',{op:'cleric_take_wounds',cure:1}),
    A('Kefaret Işığı','Kendi üzerinde biriken kötü etkileri tüketip takımın tamamına iyileştirme ve koruma olarak dağıtırsın.','allies','holy',0,21,'finisher',{consume:'martyr_vow',finisher:'purify',heal:.7,buff:[['regen',2]]}),
    A('Son Adanış','Canın kritik seviyedeyken bir müttefili ölümden döndürür; kendin kısa süre savunmasız kalırsın.','dead','holy',0,34,'special',{op:'cleric_last_devotion',revive:.45})
   ],[
@@ -555,7 +555,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('covenant','Kan Yemini','Yaşamından vazgeç, takımına güç aktar ve bedeli hasatla geri al.','blood_oath','sacrifice',[
    A('Kan Yemini','Canını ödeyerek takımın saldırısını güçlendirir. Ödenen can kan havuzuna yazılır.','allies','dark',0,9,'sacrifice',{op:'blood_oath',hpCost:.055,buff:[['atkup',2]]}),
    A('Acı Paylaşımı','Bir müttefike gelen zararın bir kısmını üstlenir; üstlendiğin hasar sana kan gücü verir.','ally','dark',0,14,'special',{op:'blood_pain_share',buff:[['shield',1]]}),
-   A('Yemin Hasadı','Yeminle biriken kanı tüketerek takımın canını ve kalkanını yeniler.','allies','dark',0,22,'finisher',{consume:'blood_oath',finisher:'purify',heal:.45,buff:[['shield',1]]}),
+   A('Yemin Hasadı','Kan havuzunda biriktirdiğin bedeli tüketir; tüm takımı iyileştirir ve koruyucu kalkanla sararsın.','allies','dark',0,22,'finisher',{consume:'blood_oath',finisher:'purify',heal:.45,buff:[['shield',1]]}),
    A('Son Kan','Canın sıfıra yaklaşırsa bir kere hayatta kalır ve biriken kanı patlatarak düşmanları vurursun.','all','dark',1.0,34,'special',{op:'blood_last_drop'})
   ],[
    P('Yemin Defteri','Can bedeli ödedikten sonra sonraki kan hasadın daha güçlü olur.','on_hp_cost','oath_harvest'),
