@@ -224,19 +224,19 @@
    if(!ed)return lines;
    const branches=ELDORIA_SKILL_CATALOG[s.cls]&&ELDORIA_SKILL_CATALOG[s.cls].branches||[];
    const branch=branches.find(b=>b.id===ed.branch);
-   if(branch)lines.push('<b>UZMANLIK DALI:</b> '+esc2(branch.n));
+   const fieldProducer=key=>{const b=branches.find(x=>x.skills.some(a=>((a.extra&&a.extra.mark)||(a.kind==='field'&&x.field))===key));return b?{branch:b,skill:b.skills.find(a=>((a.extra&&a.extra.mark)||(a.kind==='field'&&b.field))===key)}:null};
    if(ed.key){
     const consumers=branches.flatMap(b=>b.skills.filter(x=>x.extra&&x.extra.consume===ed.key).map(x=>x.n));
-    lines.push('<b>HAZIRLADIĞI İZ:</b> '+esc2(fieldLabel(ed.key))+' oluşturur.');
-    if(consumers.length)lines.push('<b>BU İZİ TÜKETEN:</b> '+consumers.map(esc2).join(', '));
+    const personal=ed.kind==='resource'||['rage_brand','martyr_vow','monk_counter','blood_guard','blood_oath'].includes(ed.key);
+    lines.push('<b class="skill-detail-label">UYGULADIĞI ETKİ:</b> '+esc2(fieldLabel(ed.key))+(personal?' yükünü kendi üzerinde biriktirir.':' etkisini hedef üzerinde oluşturur.'));
+    if(consumers.length)lines.push('<b class="skill-detail-label">TETİKLENEN YETENEKLER:</b> '+consumers.map(esc2).join(' · '));
    }
    if(ed.kind==='finisher'&&ed.consume){
-    const producerBranch=branches.find(b=>b.skills.some(x=>((x.extra&&x.extra.mark)||(x.kind==='field'&&b.field))===ed.consume));
-    const producer=producerBranch&&producerBranch.skills.find(x=>((x.extra&&x.extra.mark)||(x.kind==='field'&&producerBranch.field))===ed.consume);
-    lines.push('<b>TÜKETTİĞİ İZ:</b> '+esc2(fieldLabel(ed.consume))+' yükünü tüketir.');
-    if(producer)lines.push('<b>İZİ HAZIRLAYAN:</b> '+esc2(producer.n)+' · '+esc2(producerBranch.n));
-    lines.push('<b>NASIL HAZIRLANIR?:</b> '+esc2(fieldPreparation(s.cls,Math.max(0,branches.indexOf(branch)),ed.consume)));
-    lines.push('<b>ÖZEL REAKSİYON:</b> '+esc2(finisherHint(ed.finisher)));
+    const producer=fieldProducer(ed.consume);
+    lines.push('<b class="skill-detail-label">TÜKETTİĞİ ETKİ:</b> '+esc2(fieldLabel(ed.consume))+' yükünü tüketir.');
+    if(producer)lines.push('<b class="skill-detail-label">ETKİYİ UYGULAYAN:</b> '+esc2(producer.skill.n)+' · '+esc2(producer.branch.n));
+    lines.push('<b class="skill-detail-label">NASIL HAZIRLANIR?:</b> '+esc2(fieldPreparation(s.cls,Math.max(0,branches.indexOf(branch)),ed.consume)));
+    lines.push('<b class="skill-detail-label">ÖZEL REAKSİYON:</b> '+esc2(finisherHint(ed.finisher)));
    }
    return lines;
   };
@@ -639,7 +639,7 @@
  }
  function fieldFamilyFor(field){for(const cls of CLASSES)for(const b of ELDORIA_SKILL_CATALOG[cls].branches)if(b.field===field)return b.family;return'phys'}
  async function runSpecial(u,spec,targets){
-  const ed=spec._eldoria,x=ed.extra||{},foes=targets.filter(t=>t&&t.side!==u.side&&t.alive),friends=targets.filter(t=>t&&t.side===u.side&&t.alive),allFriends=(G.bt.heroes||[]).filter(t=>t.alive);
+  const ed=spec._eldoria,x=ed.extra||{},foes=targets.filter(t=>t&&t.side!==u.side&&t.alive),defeatedFoes=targets.filter(t=>t&&t.side!==u.side&&!t.alive),friends=targets.filter(t=>t&&t.side===u.side&&t.alive),allFriends=(G.bt.heroes||[]).filter(t=>t.alive);
   const watchedFoes=(G.bt.foes||[]).filter(t=>t.alive).map(t=>({t,charging:!!t.charging,st:Object.assign({},t.st||{}),fields:Object.assign({},t._edFields||{}),hp:t.hp}));
   const watchedAllies=allFriends.map(t=>({t,st:Object.assign({},t.st||{}),hp:t.hp,foresight:!!t._edForesight}));
   const addAll=(buff,dur)=>{for(const t of allFriends)addBuff(t,buff,dur)};
@@ -647,12 +647,12 @@
   switch(x.op){
    case'warrior_challenge':applySt(u,{st:[['taunt',1,2]]},u);break;
     case'warrior_siege':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){delete t.st.defup;applySt(t,{st:[['defdn',.35,2]]},u)}break;
-   case'warrior_last_breath':if(u.hp<u.maxHp*.3){await healUnit(u,Math.round(u.maxHp*.18));u._edLastStand=1}else{addBuff(u,'defup',2);u._edLastStand=1}break;
+   case'warrior_last_breath':if(u.hp<u.maxHp*.3)await healUnit(u,Math.round(u.maxHp*.18));break;
    case'warrior_interpose':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.45,kind:'intervene'};break;
-   case'warrior_iron_gate':addAll('shield',2);addAll('defup',2);u._edGateTurns=2;break;
+   case'warrior_iron_gate':addAll('shield',2);addAll('defup',2);break;
    case'warrior_feint':u._edFeint=1;break;
-   case'warrior_duel_claim':if(foes[0]&&!foes[0].alive){u.mp=Math.min(u.maxMp,u.mp+8);u._edCooldownRefund=1}break;
-   case'warrior_charge_order':for(const t of allFriends)addBuff(t,'atkup',2);u._edOrder=1;break;
+   case'warrior_duel_claim':if(defeatedFoes.length){u.mp=Math.min(u.maxMp,u.mp+8);const reduced=reduceCooldownByOne(u);popup(u,reduced?'+8 Öfke · Bekleme −1':'+8 Öfke','#e8c878',16)}break;
+   case'warrior_charge_order':for(const t of allFriends)addBuff(t,'atkup',2);break;
    case'warrior_second_line':for(const t of allFriends)if(t.hp<t.maxHp*.55)addBuff(t,'shield',2);break;
    case'warrior_break_cast':for(const t of foes)if(t.charging)t.charging=null;break;
    case'warrior_execution_window':if(foes[0]&&foes[0].hp/foes[0].maxHp<.5){u._edExecuteReady=1;triggerPassives(u,'on_execute_window',{target:foes[0],skill:spec})}break;
@@ -1279,6 +1279,7 @@
   if(a._edPinCritTarget===t){r.d=Math.round(r.d*1.22);a._edPinCritTarget=null}
   if(a._edAimPreserve&&spec.cls==='ranger'&&spec.tgt==='one'){r.d=Math.round(r.d*1.2);a._edAimPreserve=0}
   if(a._edBleedExtend&&t&&t.st&&t.st.bleed){t.st.bleed=Math.min(8,t.st.bleed+1);a._edBleedExtend=0}
+  if(a._edFeint&&spec&&spec.pow>0&&el==='phys'){r.d=Math.round(r.d*1.2);a._edFeint=0;popup(a,'AÇI AVANTAJI +%20','#c9d9ef',15)}
   if(a._edNextPhysicalStun&&el==='phys'){if(Math.random()<a._edNextPhysicalStun)applySt(t,{st:[['stun',1,1]]},a);a._edNextPhysicalStun=0}
   if(a._edDrumMark&&spec.pow>0&&t){t._edFields=t._edFields||{};t._edFields.static_circuit={key:'static_circuit',family:'storm',turns:2,stacks:1,owner:a};a._edDrumMark=0}
   if(t&&t.isP&&a&&a.side!==t.side&&t._edStoneBody){r.d=Math.round(r.d*(1-t._edStoneBody));t._edStoneBody=0}
