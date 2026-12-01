@@ -541,7 +541,7 @@
    case'rune_chain':await doDamage(.85);for(const x of (G.bt.foes||[]).filter(q=>q.alive&&q!==t).slice(0,2))await dealRaw(x,Math.max(1,Math.round(base*.4)),'#bba1ed','Rün Zinciri');break;
    case'rune_echo':await doDamage(.75);u._edEchoNext=1;break;
    case'spirit_echo':await doDamage(1.0);u._edEchoNext=1;u.mp=Math.min(u.maxMp,u.mp+2);break;
-    case'echo_burst':await doDamage(1.1);await dealRaw(t,Math.max(1,Math.round(base*.75)),'#b8b4df','Ay Yankısı');applySt(t,{st:[['slow',.35,2]]},u);break;
+    case'echo_burst':await dealRaw(t,Math.max(1,Math.round(base*.75)),'#b8b4df','Ay Yankısı');applySt(t,{st:[['slow',.35,2]]},u);break;
    case'spirit_leap':await doDamage(1.35);addBuff(u,'haste',1);break;
    case'wind_projectile':await doDamage(1.0);applySt(t,{st:[['slow',.4,2]]},u);break;
    case'wind_rush':for(const x of (G.bt.foes||[]).filter(q=>q.alive))await dealRaw(x,Math.max(1,Math.round(base*.7)),'#b5d9d4','Rüzgâr Hücumu');addBuff(u,'haste',1);break;
