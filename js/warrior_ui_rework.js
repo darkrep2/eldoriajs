@@ -19,7 +19,8 @@
   on_execute_kill:'İnfazla bir düşmanı öldürdüğünde'
  };
  const normalizeSearch=s=>String(s||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
- const fieldNames={fracture:'Zırh çatlağı',rage_brand:'Kızıl öfke izi',bastion:'Siper mührü',duel_mark:'Düello işareti',war_banner:'Savaş sancağı',sentence:'Hüküm damgası'};
+ const fieldNames={fracture:'Zırh çatlağı',rage_brand:'Kızıl öfke izi',bastion:'Siper mührü',duel_mark:'Düello işareti',war_banner:'Savaş sancağı',sentence:'Hüküm damgası',sentence_mark:'Hüküm damgası'};
+ const producerFor=key=>{for(const branch of branches){const skill=branch.skills.find(x=>x.extra&&x.extra.mark===key);if(skill)return{skill,branch}}return null};
  const targetNames={one:'Tek hedef',all:'Tüm düşmanlar',self:'Kendin',ally:'Tek müttefik',allies:'Tüm takım',dead:'Düşmüş müttefik'};
  function icon(s){
   try{if(s&&typeof skillIcon==='function'&&typeof icoHTML==='function')return icoHTML(skillIcon(s,CLS.warrior.style),42)}catch(_){}
@@ -38,14 +39,19 @@
  }
  function combo(s){
   const e=s._eldoria||{};
-  if(e.kind==='field')return '<div class="wsk-combo prep"><b>KOMBONUN İLK HAMLESİ</b><span>'+escW(fieldNames[e.key]||e.key||'Savaş izi')+' bırakır. Bu izi bitiriş yetenekleriyle kullan.</span></div>';
-  if(e.kind==='finisher')return '<div class="wsk-combo finish"><b>KOMBO BİTİRİŞİ</b><span>'+(fieldNames[e.consume]||e.consume||'Hazırlanan izi')+' yükünü tüketerek özel reaksiyon oluşturur.</span></div>';
+  if(e.key){const finishers=branches.flatMap(b=>b.skills.filter(x=>x.extra&&x.extra.consume===e.key).map(x=>x.n));return '<div class="wsk-combo prep"><b>HAZIRLADIĞI İZ</b><span><b>'+escW(fieldNames[e.key]||e.key)+'</b> bırakır. '+(finishers.length?'Bu izi '+finishers.map(escW).join(', ')+' tüketir.':'Bu iz ilgili uzmanlık mekaniğinde kullanılır.')+'</span></div>'}
+  if(e.kind==='finisher'){
+   const producer=producerFor(e.consume),name=fieldNames[e.consume]||e.consume||'Hazırlanan iz';
+   const prep=producer?'Önce '+producer.skill.n+' kullan ('+producer.branch.n+').':'Bu izin üretici yeteneği katalogda tanımlı değil.';
+   return '<div class="wsk-combo finish"><b>KOMBO BİTİRİŞİ</b><span><b>'+escW(name)+'</b> yükünü tüketir ve özel reaksiyon oluşturur. '+escW(prep)+'</span></div>';
+  }
   if(e.extra&&e.extra.op)return '<div class="wsk-combo special"><b>ÖZEL MEKANİK</b><span>Bu yetenek kendi savaş kuralını ve tetikleyicisini kullanır.</span></div>';
   return '';
  }
  function searchMatches(n,branch){
   if(!searchTerm.trim())return true;
-  const s=n.act?SKX[n.act]:null,e=s&&s._eldoria||{},parts=[n.n,n.d,branch.n,branch.d,fieldNames[e.key],fieldNames[e.consume],e.key,e.consume];
+  const s=n.act?SKX[n.act]:null,e=s&&s._eldoria||{},producer=e.consume&&producerFor(e.consume),finishers=e.key?branches.flatMap(b=>b.skills.filter(x=>x.extra&&x.extra.consume===e.key).map(x=>x.n)):[];
+  const parts=[n.n,n.d,branch.n,branch.d,fieldNames[e.key],fieldNames[e.consume],e.key,e.consume,producer&&producer.skill.n,producer&&producer.branch.n,finishers.join(' ')];
   if(n.passive)parts.push(triggerNames[n.passive.trigger],n.passive.trigger,n.passive.effect,n.passive.desc);
   if(s)parts.push(s._eldoria.kind,s._eldoria.finisher,s._eldoria.extra&&JSON.stringify(s._eldoria.extra));
   return normalizeSearch(parts.filter(Boolean).join(' ')).includes(normalizeSearch(searchTerm.trim()));
