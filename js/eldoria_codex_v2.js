@@ -853,16 +853,17 @@
       for(const ally of allies)await healUnit(ally,amount);
       u._edBloodPool=0;delete u._edFields[ed.consume];triggerPassives(u,'on_rune_consume',{target:allies[0]||u,skill:spec,field});combo=true;
      }else if(ed.consume==='blood_guard'){
-      const target=u._edBloodSource&&u._edBloodSource.alive?u._edBloodSource:targets.find(t=>t&&t.alive&&t.side!=='p');
+      const target=u._edBloodSource&&u._edBloodSource.alive?u._edBloodSource:null;
       const reflected=Math.max(0,Math.round(u._edBloodAbsorbed||0));
-      if(!reflected){toast('Kan kalkanı henüz hasar emmedi.');return combo}
-      if(target)await dealRaw(target,reflected,'#c65b70','Kan Karşılığı');
+      if(!target||!reflected){toast('Kan kalkanının yansıtabileceği bir saldırı yok.');return combo}
+      await dealRaw(target,reflected,'#c65b70','Kan Karşılığı');
       u._edBloodAbsorbed=0;u._edBloodSource=null;u._edBloodShield=0;delete u._edFields[ed.consume];
       if(target)triggerPassives(u,'on_rune_consume',{target,skill:spec,field});combo=true;
      }else if(ed.consume==='monk_counter'){
-      const target=u._edCounterTarget&&u._edCounterTarget.alive?u._edCounterTarget:targets.find(t=>t&&t.alive&&t.side!=='p');
-      const reflected=Math.max(1,Math.round(u._edCounterDamage||u.atk*.55));
-      if(target)await dealRaw(target,reflected,'#d8d4bc','Avuç Karşılığı');
+      const target=u._edCounterTarget&&u._edCounterTarget.alive?u._edCounterTarget:null;
+      const reflected=Math.max(0,Math.round(u._edCounterDamage||0));
+      if(!target||!reflected){toast('Karşılık verebileceğin canlı bir saldırgan yok.');return combo}
+      await dealRaw(target,reflected,'#d8d4bc','Avuç Karşılığı');
       u._edCounterTarget=null;u._edCounterDamage=0;delete u._edFields[ed.consume];
       if(target)triggerPassives(u,'on_rune_consume',{target,skill:spec,field});combo=true;
      }
