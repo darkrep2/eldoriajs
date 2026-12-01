@@ -307,7 +307,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('martyr','Adanmış','Canını ve gücünü feda ederek müttefikleri kurtar; bedeli inançla geri kazan.','martyr_vow','blood',[
    A('Adanmışlık Yemini','Canının bir bölümünü feda ederek takımına koruma verirsin. Ödenen bedel sonraki şifaya eklenir.','allies','holy',0,8,'sacrifice',{op:'cleric_vow',hpCost:.06,buff:[['shield',2]]}),
    A('Acıyı Taşı','Seçtiğin müttefikin üzerindeki kötü etkileri kendine aktarır. Üstlendiğin her etki, Kefaret Işığı için bir adanmışlık yükü oluşturur.','ally','holy',0,13,'special',{op:'cleric_take_wounds',cure:1}),
-   A('Kefaret Işığı','Kendi üzerinde biriken kötü etkileri tüketip takımın tamamına iyileştirme ve koruma olarak dağıtırsın.','allies','holy',0,21,'finisher',{consume:'martyr_vow',finisher:'purify',heal:.7,buff:[['regen',2]]}),
+   A('Kefaret Işığı','Yemin ve taşıdığın kötü etkilerden biriken adanmışlık yükünü tüketir; takımı iyileştirir, kötü etkileri temizler, kalkan ve yenilenme sağlar.','allies','holy',0,21,'finisher',{consume:'martyr_vow',finisher:'purify',heal:.7,buff:[['regen',2]]}),
    A('Son Adanış','Canın kritik seviyedeyken bir müttefili ölümden döndürür; kendin kısa süre savunmasız kalırsın.','dead','holy',0,34,'special',{op:'cleric_last_devotion',revive:.45})
   ],[
    P('Acı Payı','Üstlendiğin her olumsuz etki sonraki şifanın gücünü yükseltir.','on_take_wound','pain_to_heal'),
@@ -431,7 +431,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('mooncaller','Ay Çağıran','Ay fazlarını değiştir, gecikmiş ışık darbeleri hazırla ve yankıları yönet.','druid_moon','echo',[
    A('Hilal Damgası','Hedefe hilal damgası koyar. Ay ışığı ve karanlık yetenekleri damgayı farklı biçimde etkiler.','one','holy',.65,9,'field',{mark:'druid_moon'}),
    A('Ayın Karanlık Yüzü','Damgalı hedefin güçlendirmelerini gölgeler; bir güçlendirme varsa körlük uygular.','one','dark',.45,14,'special',{op:'druid_dark_moon',st:[['blind',.4,2]]}),
-   A('Dolunay Yankısı','Hilal damgasını tüketip iki tur sonra tekrar vuracak ay ışığı yankısı bırakır.','one','holy',1.0,22,'finisher',{consume:'druid_moon',finisher:'echo'}),
+   A('Dolunay Yankısı','Hilal damgasını tüketir; ay ışığının yankısı aynı hedefe ikinci bir darbe indirir ve onu yavaşlatır.','one','holy',1.0,22,'finisher',{consume:'druid_moon',finisher:'echo'}),
    A('Tutulma','Ayın iki yüzünü birleştirir; damgalı düşmanlardan biri ölürse kalan tüm damgalar patlar.','all','dark',1.0,34,'special',{op:'druid_eclipse'})
   ],[
    P('Ay Takvimi','Ateş veya karanlık yerine kutsal büyü kullandığında ay fazı değişir ve mana yenilenir.','on_moon_phase','moon_mana'),
@@ -483,7 +483,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('countermaster','Karşılık Ustası','Rakibin saldırısını bekle, hareketini oku ve vuruşu ona geri gönder.','monk_counter','ward',[
    A('Açık Avuç','Karşılık duruşuna girersin. Sana gelen ilk fiziksel darbe karşılık yükü oluşturur.','self','phys',0,8,'stance',{stance:'counter_palm',buff:[['defup',2]]}),
    A('Bilek Yönlendirme','Hedefin saldırı gücünü kendi üzerine çevirir; saldırı hazırlığı varsa onu bozar.','one','phys',.6,12,'special',{op:'monk_redirect',st:[['atkdn',.4,2]]}),
-   A('Ustanın Cevabı','Karşılık yükünü tüketip son aldığın darbenin bir bölümünü saldırgana geri gönderir.','one','phys',1.1,20,'finisher',{consume:'monk_counter',finisher:'riposte'}),
+   A('Ustanın Cevabı','Karşılık yükünü tüketip son fiziksel darbeyi yapan saldırgana emdiğin gücü geri gönderir.','one','phys',0,20,'finisher',{consume:'monk_counter',finisher:'riposte'}),
    A('Boşlukta Yakala','Düşmanın kaçırdığı saldırıyı yakalar; bir sonraki yeteneğin kaynak bedelini sıfırlar.','self','wind',0,31,'special',{op:'monk_catch_miss'})
   ],[
    P('Darbe Hafızası','Karşılık sonrası sonraki saldırın hedefin savunmasını deler.','on_riposte','counter_pierce'),
@@ -515,7 +515,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   B('bloodguard','Kan Muhafızı','Canını kalkan gibi kullan; alınan darbeyi kanla mühürleyip geri öde.','blood_guard','ward',[
    A('Damar Kalkanı','Canından bir parça koparıp kan kalkanı oluşturur. Kalkan kırıldığında saldırgana kan izi geçer.','self','dark',0,9,'sacrifice',{op:'blood_vein_shield',hpCost:.04,buff:[['shield',3]]}),
    A('Yara Nöbeti','Bir müttefikin aldığı ilk darbeyi üstlenir; hasarın bir bölümü kan havuzuna eklenir.','ally','dark',0,13,'special',{op:'blood_wound_guard'}),
-   A('Kızıl Karşılık','Kan kalkanını tüketerek emilen hasarı saldırgana geri vurur.','one','dark',1.0,20,'finisher',{consume:'blood_guard',finisher:'blood_counter'}),
+   A('Kızıl Karşılık','Kan kalkanında biriken emilmiş hasarı tüketir ve son saldırganına geri yansıtır.','one','dark',0,20,'finisher',{consume:'blood_guard',finisher:'blood_counter'}),
    A('Yaşam Bedeli','Canını düşük seviyede tutarak daha güçlü savunma ve can çalma kazanırsın.','self','dark',0,31,'stance',{stance:'bloodguard',buff:[['defup',3],['regen',2]]})
   ],[
    P('Kan Zırhı','Kan kalkanı kırıldığında bir tur boyunca alınan hasar azalır.','on_blood_shield_break','blood_armor'),
