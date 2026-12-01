@@ -29,7 +29,6 @@ function drawMapScene(c){
  L.push({y:cf.y,t:3,o:cf});
  for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch))L.push({y:ch.y,t:6,o:ch});
  for(const ev of G.events)L.push({y:ev.y,t:7,o:ev});
- for(const s of (G.shards||[]))if(s.x>x0&&s.x<x1&&s.y>y0&&s.y<y1)L.push({y:s.y,t:10,o:s});
  for(const v of (G.vistas||[]))if(v.x>x0&&v.x<x1&&v.y>y0&&v.y<y1)L.push({y:v.y,t:11,o:v});
  for(const s of (G.fspots||[]))if(s.px>x0&&s.px<x1&&s.py>y0&&s.py<y1)L.push({y:s.py-200,t:12,o:s});
  for(const n of (G.nodes||[]))if(n.x>x0&&n.x<x1&&n.y>y0&&n.y<y1)L.push({y:n.y,t:9,o:n});
@@ -38,7 +37,7 @@ function drawMapScene(c){
  L.push({y:p.y,t:5,o:p});
  L.sort((a,b)=>a.y-b.y);
  for(const it of L){const o=it.o;
-  if(it.t===0){const r=WA.props[o.k];if(!r)continue;let al=null;
+  if(it.t===0){if(o.way||o.k==='runegate'){drawWaystone(c,o);continue}const r=WA.props[o.k];if(!r)continue;let al=null;
    const os=o.s||1;if(o.tree||o.box){const w=r[2]*os/2,top=o.y-r[3]*os*r[4];if(p.y<o.y-4&&p.y>top+10&&Math.abs(p.x-o.x)<w*.8)al=.45}
    drawProp(c,o.k,o.x,o.y,os,al)}
   else if(it.t===1)drawNpcMap(c,o);
@@ -48,7 +47,7 @@ function drawMapScene(c){
   else if(it.t===7)drawEvent(c,o,ov&&ov.o===o);
   else if(it.t===8)drawPuz(c,o,ov&&ov.o===o);
   else if(it.t===9)drawNode(c,o,ov&&ov.o===o);
-  else if(it.t===10)drawShard(c,o);else if(it.t===11)drawVista(c,o);else if(it.t===12)drawFishSpot(c,o);
+  else if(it.t===11)drawVista(c,o);else if(it.t===12)drawFishSpot(c,o);
   else if(it.t===4)drawEnemyMap(c,o,ov&&ov.o===o||p.target===o);
   else drawPlayerMap(c,o);
  }
@@ -82,6 +81,43 @@ function drawNpcMap(c,n){
  if(n.quests){if(n.role==='ally'&&p.allies[n.ally])m=null;else if(n.quests.some(id=>p.q[id]&&qReady(id)))m='?';else if(n.quests.some(qAvail))m='!';else if(n.quests.some(id=>p.q[id]))m='g'}
  if(m){const b=Math.sin(G.t*4)*2;c.font='bold 22px "Cinzel",serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#000';const t=m==='g'?'?':m;c.strokeText(t,n.x,n.y-70+b);c.fillStyle=m==='g'?'#9a9a9a':'#ffd34d';c.fillText(t,n.x,n.y-70+b)}
 }
+function drawWaystone(c,o){
+ const x=Math.round(o.x),y=Math.round(o.y),p=.5+.5*Math.sin(G.t*2.8);
+ drawShadow(c,x,y+2,35);
+ glowXY(c,x,y-55,76,'rgba(80,190,255,'+(.16+p*.12)+')');
+ c.save();c.imageSmoothingEnabled=false;
+ // Ağır taş kaide
+ c.fillStyle='#171c28';c.fillRect(x-29,y-14,58,12);
+ c.fillStyle='#465260';c.fillRect(x-26,y-17,52,10);
+ c.fillStyle='#7c8994';c.fillRect(x-22,y-19,44,3);
+ c.fillStyle='#303d4b';c.fillRect(x-19,y-27,38,10);
+ c.fillStyle='#788893';c.fillRect(x-17,y-29,34,3);
+ // Dört rune ayağı ve üst kemer
+ c.fillStyle='#202a37';c.fillRect(x-24,y-67,7,42);c.fillRect(x+17,y-67,7,42);
+ c.fillStyle='#657784';c.fillRect(x-22,y-65,3,36);c.fillRect(x+19,y-65,3,36);
+ c.fillStyle='#293746';c.fillRect(x-25,y-72,9,7);c.fillRect(x+16,y-72,9,7);
+ c.fillStyle='#8a9aa3';c.fillRect(x-23,y-72,5,2);c.fillRect(x+18,y-72,5,2);
+ c.fillStyle='#273544';c.fillRect(x-20,y-72,40,7);
+ c.fillStyle='#748894';c.fillRect(x-18,y-74,36,3);
+ // Ortadaki sivri rün taşı
+ c.fillStyle='#182635';c.fillRect(x-10,y-75,20,49);
+ c.fillStyle='#526777';c.fillRect(x-8,y-72,16,42);
+ c.fillStyle='#9aaab0';c.fillRect(x-5,y-70,4,32);
+ c.fillStyle='#354a5b';c.fillRect(x-3,y-78,6,6);
+ c.fillStyle='#1a2938';c.fillRect(x-6,y-82,12,5);
+ c.fillStyle='#8edfff';c.fillRect(x-2,y-67,4,27);
+ c.fillStyle='#d5f7ff';c.fillRect(x-1,y-64,2,18);
+ // Rün çizgileri ve taş çatlakları
+ c.fillStyle='#6bdcff';c.fillRect(x-17,y-58,2,8);c.fillRect(x+15,y-58,2,8);
+ c.fillRect(x-17,y-48,5,2);c.fillRect(x+12,y-48,5,2);
+ c.fillStyle='#d3f7ff';c.fillRect(x-16,y-56,1,3);c.fillRect(x+15,y-56,1,3);
+ c.fillStyle='#293642';c.fillRect(x-32,y-12,64,3);
+ c.restore();
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.25+p*.22;
+ c.fillStyle='#70dfff';c.fillRect(x-1,y-88,2,8);c.fillRect(x-19,y-61,2,7);c.fillRect(x+17,y-61,2,7);
+ c.restore();
+ label(c,'Işınlanma Taşı',x,y-96,'#bcecff',12);
+}
 function drawPortal(c,q){
  const locked=q.dir==='next'&&!G.p.bossK[G.zi];
  drawProp(c,'crypt',q.x,q.y,1);
@@ -101,9 +137,11 @@ function drawEvent(c,ev,hv){
  else{drawShadow(c,ev.x,ev.y,13);drawProp(c,'crate',ev.x+22,ev.y+4,1);drawProp(c,'barrel',ev.x-24,ev.y+2,1);if(ev.ch)drawChar(c,ev.ch,'walk',2,0,ev.x,ev.y,1);label(c,'Gezgin Tüccar',ev.x,ev.y-58,'#6cd06c',11)}
 }
 function drawChest(c,ch,hv){
+ const r=ch.rar||0,cols=['#b69b70','#ffd27a','#7fd8ff','#c58cff'];
  drawShadow(c,ch.x,ch.y,12);
- if(hv)glowXY(c,ch.x,ch.y-10,36,'rgba(255,210,80,.4)');
- drawProp(c,ch.gold?'chest2':'chest',ch.x,ch.y,1);
+ if(r>0||hv)glowXY(c,ch.x,ch.y-10,32+r*9,cols[r]+(hv?'bb':r>=2?'77':'44'));
+ drawProp(c,r>=1?'chest2':'chest',ch.x,ch.y,1);
+ if(r>=2){c.save();c.globalAlpha=.75+Math.sin(G.t*3+r)*.2;c.fillStyle=cols[r];c.font='bold 12px Cinzel,serif';c.textAlign='center';c.shadowColor=cols[r];c.shadowBlur=8;c.fillText(r===3?'✦':'◆',ch.x,ch.y-31);c.restore()}
 }
 function drawEnemyMap(c,e,show){
  const s=e.boss?1.25:1;drawShadow(c,e.x,e.y,e.boss?30:14);
@@ -121,7 +159,7 @@ function drawMini(){
  a=m(W.camp.x,W.camp.y);mc.strokeStyle='rgba(255,220,150,.8)';mc.lineWidth=1.5;mc.beginPath();mc.arc(a[0],a[1],W.camp.r/TS*k,0,TAU);mc.stroke();
  for(const v of (W.towns||[]))dot(v.x,v.y,'#e8c48a',4,1);if(G.car)dot(G.car.x,G.car.y,'#ffb04a',3);for(const q of G.portals)dot(q.x,q.y,q.dir==='next'&&!p.bossK[G.zi]?'#ff6a5a':'#7ab8ff',4,1);
  if(W.way)dot(W.way.x,W.way.y,'#9cf0ff',3.5);
- for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch))dot(ch.x,ch.y,'#ffd24a',2.2,1);
+ for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch))dot(ch.x,ch.y,['#b69b70','#ffd27a','#7fd8ff','#c58cff'][ch.rar||0],(ch.rar||0)>=2?3:2.2,1);
  for(const e of G.enemies){if(e.boss){dot(e.x,e.y,'#ff2020',5)}else if(e.d.fb){dot(e.x,e.y,'#ff8a30',4.2)}else if(e.d.rare){const pu=4+Math.sin(G.t*6)*1.5;dot(e.x,e.y,'#d8a0ff',pu)}else dot(e.x,e.y,e.elite?'#ffa030':'#e05050',2)}
  for(const n of G.npcs)dot(n.x,n.y,'#ffe38a',2.2);
  for(const z of (W.puz||[]))if(!(p.puz&&p.puz[z.id]))dot(z.x,z.y,PZT[z.type].c,3.5,1);
@@ -206,8 +244,7 @@ function drawBattle(c){
   c.globalAlpha=1;
   if(u.alive)drawStatusFx(c,u,x,y,unitH(u));
   if(u.alive){
-   // durumlar
-   const ks=Object.keys(u.st),top=y-unitH(u)-(u.side==='e'?30:18);ks.forEach((s,i)=>{const sx=x-(ks.length-1)*11+i*22;c.fillStyle=ST[s].c;c.beginPath();c.arc(sx,top,9,0,TAU);c.fill();c.strokeStyle='#000';c.lineWidth=1.5;c.stroke();label(c,ST[s].n.slice(0,2),sx,top+4,'#111',9,'bold ')});
+   // Durumlar ve sınıf mekanikleri, atlas ikonları olarak class_paths.js tarafından çizilir.
    if(u.side==='e'){const w=cl(monW(u.d,u.sc)*.8,90,200),by=y-unitH(u)-14,bx=x-w/2;c.fillStyle='rgba(0,0,0,.7)';c.fillRect(bx-2,by-2,w+4,10);const f=u.hp/u.maxHp;c.fillStyle=u.boss?'#e0502a':u.elite?'#d8a830':'#c8453d';c.fillRect(bx,by,w*f,6);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(bx,by,w*f,2);
     if(u.shd>0){c.fillStyle='rgba(138,200,255,.9)';c.fillRect(bx,by+7,w*u.shd/u.shdMax,4);c.save();c.globalAlpha=.18+Math.sin(G.t*4)*.05;c.strokeStyle='#8ac8ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-unitH(u)*.45,Math.max(40,w*.5),unitH(u)*.55,0,0,TAU);c.stroke();c.fillStyle='#8ac8ff';c.globalAlpha=.07;c.fill();c.restore()}
     if(u.charging){c.save();c.globalAlpha=.5+Math.sin(G.t*10)*.3;c.strokeStyle='#ff5a4a';c.lineWidth=4;c.beginPath();c.ellipse(x,y-4,w*.55,16,0,0,TAU);c.stroke();c.restore();label(c,'⚠ GÜÇ TOPLUYOR',x,by-22,'#ff5a4a',13,'bold ')}
@@ -289,8 +326,8 @@ function drawStatusFx(c,u,x,y,h){
   if(Math.floor(t*6)%5===0){c.fillStyle='#fff';c.fillRect(x+Math.sin(t*3)*h*.2,y-h*.6,3,3)}}
  if(st.poison){c.globalAlpha=.8;for(let i=0;i<6;i++){const k=(t*.7+i*.17)%1,bx=x+Math.sin(ph+i*1.7)*h*.25,by=y-h*.2-k*h*.8,r=2+((i*7)%4);c.fillStyle='rgba(120,230,80,'+(1-k)*.8+')';c.beginPath();c.arc(bx,by,r,0,TAU);c.fill();c.strokeStyle='rgba(220,255,200,'+(1-k)*.7+')';c.lineWidth=1;c.stroke()}}
  if(st.bleed){c.fillStyle='#d01818';for(let i=0;i<4;i++){const k=(t*1.3+i*.25)%1;c.globalAlpha=1-k;c.beginPath();c.ellipse(x+Math.sin(ph+i*2)*h*.2,y-h*.6+k*h*.55,2.2,3.5,0,0,TAU);c.fill()}}
- if(st.stun){c.globalAlpha=1;for(let i=0;i<3;i++){const a=t*4+i*TAU/3,sx=x+Math.cos(a)*22,sy=y-h-8+Math.sin(a)*7;c.fillStyle='#ffe24a';c.font='bold 18px "Alegreya Sans",sans-serif';c.textAlign='center';c.fillText('★',sx,sy)}}
- if(st.sleep){c.font='900 16px "Cinzel",serif';c.textAlign='center';for(let i=0;i<3;i++){const k=(t*.5+i/3)%1;c.globalAlpha=1-k;c.fillStyle='#bfc8ff';c.fillText('z',x+14+k*18,y-h-4-k*30)}}
+ if(st.stun){c.globalCompositeOperation='lighter';c.globalAlpha=.9;for(let i=0;i<3;i++){const a=t*4+i*TAU/3,sx=x+Math.cos(a)*22,sy=y-h-8+Math.sin(a)*7;c.fillStyle='#ffe24a';c.beginPath();c.moveTo(sx,sy-5);c.lineTo(sx+3,sy);c.lineTo(sx,sy+5);c.lineTo(sx-3,sy);c.closePath();c.fill()}c.globalCompositeOperation='source-over'}
+ if(st.sleep){for(let i=0;i<3;i++){const k=(t*.5+i/3)%1;c.globalAlpha=1-k;c.strokeStyle='#bfc8ff';c.lineWidth=1.5;c.beginPath();c.arc(x+14+k*18,y-h-4-k*30,2+k*3,0,TAU);c.stroke()}}
  if(st.blind){c.globalAlpha=.7;c.fillStyle='#202028';for(let i=0;i<4;i++){c.beginPath();c.arc(x-12+i*8+Math.sin(t*3+i)*2,y-h*.82,7,0,TAU);c.fill()}}
  if(st.regen){c.globalAlpha=.9;c.fillStyle='#6cf08a';c.font='bold 14px "Alegreya Sans",sans-serif';c.textAlign='center';for(let i=0;i<3;i++){const k=(t*.6+i/3)%1;c.globalAlpha=1-k;c.fillText('+',x+Math.sin(i*2.1)*h*.25,y-h*.2-k*h*.7)}}
  if(st.atkup){c.globalAlpha=.8;c.strokeStyle='#ff8a3a';c.lineWidth=2.5;for(let i=0;i<2;i++){const k=(t*1.2+i*.5)%1,yy=y-k*h*.6;c.globalAlpha=1-k;c.beginPath();c.moveTo(x-h*.3,yy+8);c.lineTo(x-h*.3+6,yy);c.lineTo(x-h*.3+12,yy+8);c.stroke()}}

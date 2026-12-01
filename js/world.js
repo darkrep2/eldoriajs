@@ -33,7 +33,7 @@ const BLD={timber:{shop:'b_timber_inn',smith:'b_timber_smithy',lore:'b_timber_ch
 function buildZone(zi){
  const Zn=ZONES[zi],T=THM[Zn.theme]||THM.meadow,R=mulb(zi*7919+13);WZ.w=zi===0?9600:11520;WZ.h=zi===0?6016:7200;TW=WZ.w/TS;TH=WZ.h/TS;const W=WZ.w,H=WZ.h,AR=W*H/(3840*2400);G.zi=zi;G.Z=Zn;
  const N1=vnoise(zi*31+7),N2=vnoise(zi*57+3),N3=vnoise(zi*91+11);
- const tier=zi<6?0:zi<14?1:2;const camp={x:[1000,1150,1300][tier],y:Math.round(H/2+(R()-.5)*600),r:[480,620,800][tier],tier};Zn.camp=camp;
+ const tier=zi<2?0:zi<8?1:2;const camp={x:[1000,1150,1300][tier],y:Math.round(H/2+(R()-.5)*600),r:[480,620,800][tier],tier};Zn.camp=camp;
  const boss={x:W-640,y:340+R()*(H-680)};Zn.bossPos=boss;
  const portals=[];
  if(zi>0)portals.push({x:150,y:camp.y+40,to:zi-1,dir:'prev',label:ZONES[zi-1].name});
@@ -127,10 +127,12 @@ function buildZone(zi){
  const TCOL={grass:'#3f8a3a',grassd:'#24563a',grassf:'#4a9040',grassalt:'#4a8a40',dirt:'#9a6a3a',dirt2:'#8a5a30',dirtr:'#7a3a28',sandl:'#c8a868',sand:'#e0cc90',sandy:'#e8c860',rockd:'#2a2a30',cobble:'#5a5a60',lava:'#e05a1a',hole:'#1a1010',void:'#08040e',water:'#2a70b0',brack:'#2a4030',ice:'#a8d8f0',snow:'#e8f0f8'};
  const mini=buildMiniMap(V,LAY,VWd,VHd,obs,camp);
  const chests=[];tries=0;let mimics=0;
- pois.forEach((P,i)=>{chests.push({x:P.x+(i%2?-60:60),y:P.y+50,id:zi+'_p'+i,mimic:false,r:16,gold:true})});
- while(chests.length<Math.round(1.6*AR)&&tries++<3000){const x=200+R()*(W-400),y=200+R()*(H-400);if(cellBlockedRaw(x,y)||segD(x,y)<80)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+100||townNear0(x,y,120))continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+34))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<320))continue;const mm=mimics<(zi?1:0)&&R()<.08&&Math.hypot(x-camp.x,y-camp.y)>1500;if(mm)mimics++;chests.push({x,y,id:zi+'_'+chests.length,mimic:mm,r:16,gold:R()<.18})}
+ const chestRarity=()=>{const r=R(),late=Math.min(.02,zi*.0007);return r<.004+late?3:r<.032+late*1.8?2:r<.22+late*2?1:0};
+ pois.forEach((P,i)=>{if(R()<.22)chests.push({x:P.x+(i%2?-60:60),y:P.y+50,id:zi+'_p'+i,mimic:false,r:16,rar:0,gold:false})});
+ const chestTarget=Math.max(2,Math.round(.55*AR));
+ while(chests.length<chestTarget&&tries++<3000){const x=200+R()*(W-400),y=200+R()*(H-400);if(cellBlockedRaw(x,y)||segD(x,y)<80)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+100||townNear0(x,y,120))continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+34))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<560))continue;const mm=mimics<(zi?1:0)&&R()<.08&&Math.hypot(x-camp.x,y-camp.y)>1500;if(mm)mimics++;const rar=chestRarity();chests.push({x,y,id:zi+'_'+chests.length,mimic:mm,r:16,rar,gold:rar>=1})}
  const puz=[];{const np=7+(zi>=8?1:0);let pt=0;while(puz.length<np&&pt++<4000){const x=260+R()*(W-520),y=240+R()*(H-480);if(cellBlockedRaw(x,y)||segD(x,y)<60||segD(x,y)>600)continue;if(Math.hypot(x-camp.x,y-camp.y)<camp.r+500||townNear0(x,y,300))continue;if(Math.hypot(x-boss.x,y-boss.y)<600)continue;if(obs.some(o=>Math.hypot(o.x-x,o.y-y)<(o.r||40)+50))continue;if(chests.some(c=>Math.hypot(c.x-x,c.y-y)<200)||puz.some(c=>Math.hypot(c.x-x,c.y-y)<900))continue;
-  puz.push({x,y,id:'pz'+zi+'_'+puz.length,type:PZORDER[(zi*3+puz.length)%PZORDER.length],d:Math.min(5,pzDiff(zi)+(puz.length>=2?1:0)+(puz.length>=4?1:0))})}}
+  puz.push({x,y,id:'pz'+zi+'_'+puz.length,type:PZORDER[(zi*3+puz.length)%PZORDER.length],d:Math.min(5,pzDiff(zi)+(puz.length>=5?1:0)+(puz.length>=7?1:0))})}}
  G.W={wetAt,segD,edges,rnodes:nodes,obs,grid,gw,gh,cs,mini,blocked,camp,boss,T,lights,way,regions,towns:villages,npcPos:Zn._npcPos||{},vnpcs:Zn._vnpcs||[],pois,routes,puz,ponds,chunks:{},cl:[],
   draw(c,x0,y0,x1,y1){const CS=1024;for(let cy=Math.floor(y0/CS);cy<=Math.floor((y1-1)/CS);cy++)for(let cx=Math.floor(x0/CS);cx<=Math.floor((x1-1)/CS);cx++){const ch=this.chunk(cx,cy);if(ch)c.drawImage(ch,cx*CS,cy*CS)}},
   chunk(ci,cj){const CS=1024,key=ci+','+cj;if(ci<0||cj<0||ci*CS>=W||cj*CS>=H)return null;if(this.chunks[key])return this.chunks[key];
@@ -191,16 +193,16 @@ function spawnWorld(){
  for(let i=0;hab.length<ms.length&&i<400;i++){const x=rnd(400,WZ.w-400),y=rnd(300,WZ.h-300);if(bad(x,y)||hab.some(h=>Math.hypot(h.x-x,h.y-y)<700))continue;const lv=zoneLvl(x,y);hab.push({type:ms[hab.length],x,y,r:320,lv:[Math.max(Zn.lv[0],lv-1),Math.min(Zn.lv[1],lv+1)],rn:''})}
  W.hab=hab;const per=Math.max(5,Math.round(n/Math.max(1,hab.length)));
  hab.forEach((h,hi)=>{h.sub=ms.length>1?ms[(ms.indexOf(h.type)+1+Math.floor(SR()*(ms.length-1)))%ms.length]:null;if(h.sub===h.type)h.sub=null});
- const minD=G.zi<3?140:G.zi<8?115:95,perZ=G.zi<3?Math.round(per*.8):per;for(const h of hab){let k=0;const hr=h.r*(G.zi<3?1.25:1);for(let t=0;k<perZ&&t<400;t++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*hr,x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d*.8;if(bad(x,y)||G.enemies.some(e=>Math.hypot(e.x-x,e.y-y)<minD))continue;k++;const ty=h.sub&&Math.random()<.22?h.sub:h.type;G.enemies.push(makeMapEnemy(ty,x,y,ri(h.lv[0],h.lv[1])))}}
+ const minD=G.zi===0?195:G.zi<3?180:G.zi<8?135:110,perZ=G.zi===0?Math.round(per*.92):G.zi<3?Math.round(per*.8):per;for(const h of hab){let k=0;const hr=h.r*(G.zi<3?1.25:1);for(let t=0;k<perZ&&t<400;t++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*hr,x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d*.8;if(bad(x,y)||G.enemies.some(e=>Math.hypot(e.x-x,e.y-y)<minD))continue;k++;const ty=h.sub&&Math.random()<.22?h.sub:h.type;G.enemies.push(makeMapEnemy(ty,x,y,ri(h.lv[0],h.lv[1])))}}
  // saha bossları
  for(const fb of (Zn.fbs||[])){const d=EN[fb.key];const hh=hab.find(h=>h.type===d.base)||hab[Math.floor(SR()*hab.length)];if(!hh)continue;let x=hh.x,y=hh.y;for(let t=0;t<40&&bad(x,y);t++){x=hh.x+(SR()-.5)*hh.r;y=hh.y+(SR()-.5)*hh.r}
   const e=makeMapEnemy(fb.key,x,y,fb.lv,false);e.r=24;G.enemies.push(e);monPre(d)}
  // devriyeler: yollarda gezen küçük gruplar
  const R2=W.routes||[];for(let g=0;g<2+Math.floor(WZ.w/3200)&&R2.length;g++){const rt=R2[Math.floor(SR()*R2.length)];if(!rt||rt.length<3)continue;const pts=rt.filter((q,i)=>i%2===0&&!bad(q.x,q.y));if(pts.length<2)continue;const path=pts.concat(pts.slice(1,-1).reverse()),ty=ms[Math.floor(SR()*ms.length)],st=Math.floor(SR()*path.length);
-  for(let m=0;m<3;m++){const p0=path[st],ox=(m-1)*36,oy=(m%2)*28;if(bad(p0.x+ox,p0.y+oy))continue;const e=makeMapEnemy(ty,p0.x+ox,p0.y+oy,cl(zoneLvl(p0.x,p0.y)+1,Zn.lv[0],Zn.lv[1]),m===0&&SR()<.5);e.pat=path;e.patI=st;e.pox=ox;e.poy=oy;e.r+=2;G.enemies.push(e)}}
+  for(let m=0,patrolCount=G.zi===0?2:3;m<patrolCount;m++){const p0=path[st],ox=(m-(patrolCount-1)/2)*70,oy=(m%2)*40;if(bad(p0.x+ox,p0.y+oy))continue;const e=makeMapEnemy(ty,p0.x+ox,p0.y+oy,cl(zoneLvl(p0.x,p0.y)+1,Zn.lv[0],Zn.lv[1]),m===0&&SR()<.5);e.pat=path;e.patI=st;e.pox=ox;e.poy=oy;e.r+=2;G.enemies.push(e)}}
  {const b=makeMapEnemy(Zn.boss,W.boss.x,W.boss.y,Zn.bossLv,false);G.enemies.push(b)}
  for(const r of G.W.regions)if(r.type==='den'){const hh=(W.hab||[]).find(h=>h.rn===r.name),types=hh?[hh.type]:Zn.mons;for(let i=0;i<4;i++){const a=i/4*TAU,x=r.x+Math.cos(a)*90,y=r.y+Math.sin(a)*60;if(blockedAt(x,y,20))continue;G.enemies.push(makeMapEnemy(pick(types),x,y,cl(zoneLvl(x,y)+1,Zn.lv[0],Zn.lv[1]+1),i===0))}}
- G.rareT=rnd(120,200);if(Math.random()<.018)setTimeout(()=>spawnRare(),4000);
+ G.rareT=rnd(120,200);if(Math.random()<.008)setTimeout(()=>spawnRare(),4000);
  // gizli dünya bossu
  const wb=WORLDBOSS.find(w=>w.z===G.zi);if(wb&&!G.p.wbK[wb.key]){for(let t=0;t<400;t++){const x=rnd(300,WZ.w-300),y=rnd(220,WZ.h-220);if(bad(x,y)||Math.hypot(x-W.camp.x,y-W.camp.y)<1400)continue;G.enemies.push(makeMapEnemy(wb.key,x,y,wb.lv,false));break}}
 }
@@ -272,7 +274,7 @@ function updEnemy(e,dt){
 function updMap(dt){
  const p=G.p;p.safeT=Math.max(0,p.safeT-dt);p.play+=dt;
  const safe=inSafe(p);
- const rate=safe?.12:.008;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*rate*dt);p.mp=Math.min(p.maxMp,p.mp+p.maxMp*(safe?.12:.003)*dt);
+ const rate=safe?.12:.008;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*rate*dt);if(p.cls==='warrior'){p.mp=Math.floor(p.mp||0);p.rageDecayT=(p.rageDecayT||0)+dt;if(p.rageDecayT>=12){const ticks=Math.floor(p.rageDecayT/12);p.mp=Math.max(0,Math.floor(p.mp||0)-ticks*4);p.rageDecayT-=ticks*12;}}else p.mp=Math.min(p.maxMp,p.mp+p.maxMp*(safe?.12:.003)*dt);
  for(const id in p.allies){const a=p.allies[id],s=allyStats(id,p.lvl);a.hp=Math.min(s.maxHp,a.hp+s.maxHp*rate*dt);a.mp=Math.min(s.maxMp,a.mp+s.maxMp*rate*dt)}
  if(G.mouse.hold&&G.mouse.down&&!p.pend&&!anyPanel()){p.dest={x:G.mouse.wx,y:G.mouse.wy};p.target=null}
  let goal=null,stopD=4;const pe=p.pend;
@@ -303,7 +305,7 @@ function updMap(dt){
  if(G.evtGob){G.evtGob.t-=dt;const e=G.evtGob.e;if(e.dead)G.evtGob=null;else if(G.evtGob.t<=0){G.enemies=G.enemies.filter(x=>x!==e);feed('Hazine Goblini bir portalda kayboldu...');G.evtGob=null}else if(e.st==='chase'){e.st='flee'}}
  nightTick(dt);invTick(dt);nodeTickAll(dt);exploreTick();for(const s of (G.fspots||[]))if(s.cd>0)s.cd-=dt;
  if(p.buff){p.buff.t-=dt;if(p.buff.t<=0){const bn=p.buff.n;p.buff=null;recalc(p);toast((bn||'Kutsama')+' sona erdi')}}
- G.rareT=(G.rareT||120)-dt;if(G.rareT<=0){G.rareT=rnd(100,160);if(Math.random()<.009&&!G.rareMark)spawnRare()}
+ G.rareT=(G.rareT||120)-dt;if(G.rareT<=0){G.rareT=rnd(100,160);if(Math.random()<.004&&!G.rareMark)spawnRare()}
  if(G.rareMark){G.rareMark.t-=dt;if(G.rareMark.t<=0||G.rareMark.e.dead)G.rareMark=null}
  if(G.recall){G.recall.t-=dt;if(G.recall.t<=0){G.recall=null;startTrans(G.zi,null)}}
 }
@@ -336,19 +338,24 @@ function openChest(c){
  const p=G.p;if(p.opened.includes(c.id))return;
  p.opened.push(c.id);for(const id in p.q){const q=QS[id];if(q.kind==='chest'&&q.z===G.zi&&p.q[id].n<q.n)p.q[id].n++}renderTracker();
  if(c.mimic){toast('Bu bir Mimik!');const e=makeMapEnemy('mimic',c.x,c.y,G.Z.lv[1]+1,false);G.enemies.push(e);startBattle(e,'enemy');return}
- sfx('open-chest');burst(c.x,c.y-14,'#ffd24a',26,220,.9,3);ring(c.x,c.y,60,'#ffd24a',.6);
- const lv=G.Z.lv[1],r=Math.random();let msg='';const gm=c.gold?2:1;
- const g=Math.round(rnd(2,4)*(8+lv*4)*gm);p.gold+=g;msg=g+' altın';sfx('gold');
- if(r<.35){const k=pick(['hp','mp','cure','rev']),n=k==='rev'?1:ri(1,2);p.pot[k]+=n;msg+=', '+n+' '+POTN[k]}
- if(Math.random()<.4*gm){const n=ri(1,2);addMat('Güçlendirme Taşı',n);msg+=', '+n+' Güçlendirme Taşı'}
- if(c.gold&&Math.random()<.25){addMat(Math.random()<.5?'Şans Tozu':'Koruma Tılsımı',1);msg+=', nadir malzeme!'}
- if(Math.random()<(c.gold?.7:.3)){const rar=rollW(c.gold?[0,50,38,10,2,0]:[50,38,10,2,0,0]),it=genItem(evLv(lv),rar,undefined,p.cls,{anyCls:true});giveItem(it);msg+=', <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>'}
- toast('Sandık: '+msg,true);saveGame();
+ sfx('open-chest');burst(c.x,c.y-14,c.rar>=3?'#c58cff':c.rar>=2?'#7fd8ff':c.rar===1?'#ffd27a':'#b69b70',26,220,.9,3);ring(c.x,c.y,60,c.rar>=2?'#8ecbff':'#ffd27a',.6);
+ const lv=G.Z.lv[1],rar=cl(c.rar==null?(c.gold?1:0):c.rar,0,3),cfg=[
+  {gold:.62,pot:.2,stone:.13,item:.07,mat:.02},
+  {gold:1.15,pot:.28,stone:.26,item:.22,mat:.08},
+  {gold:2.25,pot:.36,stone:.5,item:.62,mat:.24},
+  {gold:4.1,pot:.45,stone:.82,item:.95,mat:.58}
+ ][rar];let msg='';
+ const g=Math.round((4+lv*1.25)*rnd(1,2)*cfg.gold);p.gold+=g;msg=g+' altın';sfx('gold');
+ if(Math.random()<cfg.pot){const k=pick(['hp','mp','cure','rev']),n=k==='rev'?1:ri(1,rar>=2?3:2);p.pot[k]+=n;msg+=', '+n+' '+POTN[k]}
+ if(Math.random()<cfg.stone){const n=ri(1,rar>=3?5:rar>=2?3:2);addMat('Güçlendirme Taşı',n);msg+=', '+n+' Güçlendirme Taşı'}
+ if(Math.random()<cfg.mat){const m=rar>=2&&Math.random()<.5?'Koruma Tılsımı':'Şans Tozu';addMat(m,1);msg+=', '+m}
+ if(Math.random()<cfg.item){const pools=[[76,21,3,0,0,0],[28,52,18,2,0,0],[0,20,48,27,5,0],[0,0,15,48,32,5]],drop=rollW(pools[rar]),it=genItem(evLv(lv),drop,undefined,p.cls,{anyCls:true});giveItem(it);msg+=', <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>'}
+ toast((['Sıradan','İşlenmiş','Nadir','Destansı'][rar]+' Sandık: ')+msg,true);saveGame();
 }
 
 /* WoW tarzı algılama: seviye farkına göre menzil; gri (çok düşük) yaratıklar saldırmaz */
 function aggroR(e,P){if(e.boss||e.d.boss)return 200;if(e.evt||e.d.evt)return 0;const d=e.lvl-P.lvl;if(d<=-8)return 0;
- let r=150*(1+d*.09);r=Math.max(60,Math.min(260,r));return r*(e.elite?1.15:1)}
+ let r=190*(1+d*.07);r=Math.max(100,Math.min(320,r));return r*(e.elite?1.2:1)}
 
 /* ---- v5.6: temiz, elle boyanmış gibi piksel harita (gürültü yok, ormanlar ağaç simgeli) ---- */
 const MMS=5;
