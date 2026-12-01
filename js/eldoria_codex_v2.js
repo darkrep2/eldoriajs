@@ -88,7 +88,7 @@
   return'<span class="ed-glyph">'+esc2(symbol)+'</span>';
  }
  function statusText(k){
-  const m={burn:'Yanma',poison:'Zehir',bleed:'Kanama',freeze:'Donma',stun:'Sersemletme',sleep:'Uyku',blind:'Körlük',atkdn:'Saldırı zayıflığı',atkup:'Saldırı artışı',defdn:'Savunma açığı',defup:'Savunma artışı',slow:'Yavaşlama',regen:'Yenilenme',shield:'Kalkan',evade:'Kaçınma',haste:'Hız artışı'};
+  const m={burn:'Yanma',poison:'Zehir',bleed:'Kanama',freeze:'Donma',stun:'Sersemletme',sleep:'Uyku',blind:'Körlük',atkdn:'Saldırı zayıflığı',atkup:'Saldırı artışı',defdn:'Savunma açığı',defup:'Savunma artışı',slow:'Yavaşlama',regen:'Yenilenme',shield:'Kalkan',evade:'Kaçınma',haste:'Hız artışı',taunt:'Meydan okuma',focus:'Odak',critup:'Kritik şansı'};
   return m[k]||k;
  }
  const fieldText={
@@ -101,12 +101,12 @@
   druid_root:'Kök izi',druid_tempest:'Fırtına tohumu',druid_lifebloom:'Yaşam filizi',druid_form:'Yaban biçimi',druid_thorn:'Diken tacı',druid_moon:'Ay damgası',
   monk_flow:'Akış yükü',monk_stagger:'Denge kırığı',monk_wind:'Rüzgâr izi',monk_breath:'Nefes döngüsü',monk_counter:'Karşılık yükü',monk_pressure:'Basınç noktası',
   blood_wound:'Kan yarası',blood_guard:'Kan kalkanı',leech_mark:'Yaşam işareti',blood_rune:'Kan rünü',grave_mark:'Mezar damgası',blood_oath:'Kan yemini',
-  shaman_totem:'Totem izi',ancestor_echo:'Ata yankısı',shaman_static:'Gök çentiği',shaman_rime:'Kırağı izi',shaman_earth:'Taş mührü',shaman_cinder:'Köz çanağı'
+  shaman_totem:'Totem izi',ancestor_echo:'Ata yankısı',shaman_static:'Gök çentiği',shaman_rime:'Kırağı izi',shaman_earth:'Taş mührü',shaman_cinder:'Köz çanağı',sentence_mark:'Hüküm damgası',taunt_chain:'Meydan zinciri'
  };
  function tooltip(n,pinned){
   const p=G.p,rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),skill=n.act&&SKX[n.act];
   const def=ELDORIA_SKILL_CATALOG[n.cls],branch=def.branches[n.branch];
-  let h='<div class="ed-tip"><div class="ed-tiphead"><span class="ed-type">'+(skill?'AKTİF YETENEK':'PASİF USTALIK')+'</span><span class="ed-level">Seviye '+n.lv+'</span></div>';
+  let h='<div class="ed-tip"><div class="ed-tiphead"><span class="ed-type">'+(skill?'AKTİF YETENEK':'PASİF USTALIK')+'</span><span class="ed-level">Seviye '+n.lv+'</span>'+(pinned?'<button class="ed-tip-close" type="button" data-act="ed-close" aria-label="Yetenek kartını kapat" title="Kapat">×</button>':'')+'</div>';
   h+='<div class="ed-branch">'+esc2(branch.n)+'</div><h3>'+esc2(n.n)+'</h3><p>'+esc2(n.d)+'</p>';
   if(skill){
    if(skill.pow)h+='<div class="ed-stat">Vuruş gücü <b>%'+Math.round(skill.pow*100)+(skill.hits>1?' · '+skill.hits+' darbe':'')+'</b></div>';
@@ -129,10 +129,101 @@
   h+='</div></div>';return h;
  }
  function finisherHint(k){
-  const x={impact:'Kırılma ve sersemletme tepkisi arar.',projectile:'İşareti başka hedefe taşımaya uygundur.',chain:'Yükü hedefler arasında sıçratır.',whirl:'İşareti çevreye yayar.',blast:'Alan patlaması üretir.',precision:'Zayıf noktayı cezalandırır.',shatter:'Donma veya kök katmanını parçalar.',echo:'Önceki hamlenin yankısını çağırır.',siphon:'İşareti yaşama veya kaynağa dönüştürür.',execution:'Can eşiğini ve ölüm işaretini kullanır.',purify:'İşareti temizliğe ve desteğe çevirir.',riposte:'Karşılık fırsatı oluşturur.',rush:'Hücum izini takip eder.',cut:'Yara katmanını derinleştirir.',detonate:'İşareti patlatır.'};return x[k]||'Hazırlanmış işareti farklı bir sonuca dönüştürür.';
+  const x={
+   impact:'Hedefin kırılgan noktasına yüklenir; darbeyi sersemletme veya savunma kırma ile tamamlar.',
+   projectile:'Hazırlanan işareti izleyerek uzak hedeflere sıçrayan bir mermi ya da diken gönderir.',
+   chain:'İşaretin etkisini yakın hedeflere zincirleme aktarır.',
+   whirl:'İşareti çevresine yayar ve geniş bir dönüş saldırısı üretir.',
+   blast:'İşareti alan patlamasına dönüştürür.',
+   precision:'Zayıf noktaya odaklanır; işaretli hedefe daha isabetli ve ağır vurur.',
+   shatter:'Buz, kök veya benzeri kontrol katmanını parçalayarak kırılma etkisi yaratır.',
+   echo:'Hazırlanan etkinin ikinci bir yankısını üretir.',
+   siphon:'İşareti cana veya sınıf kaynağına dönüştürür.',
+   execution:'Hedefin can eşiğini kontrol eder; düşük canlı hedefi infaz eder.',
+   purify:'Hazırlanan yükü takım desteği, iyileştirme veya arındırmaya çevirir.',
+   riposte:'Önceden karşılanan darbeyi saldırgana geri gönderir.',
+   rush:'Hücum izini takip ederek hattın içinden geçer.',
+   cut:'Yarayı derinleştirir; kanama ve savunma açığı bırakır.',
+   detonate:'Biriktirilmiş karışımı ya da rünü kontrollü biçimde patlatır.',
+   leap:'Hazırlanan işaretin üzerine sıçrayıp iniş hasarı verir.',
+   assassin_execution:'Suikast açığını tüketip kör hedefi cezalandırır.',
+   volatile_mix:'Toksin karışımını yakarak zehir ve yanmayı birlikte yayar.',
+   phantom_echo:'Hayalet izini ikinci saldırıya ve gölge savunmasına dönüştürür.',
+   judgment:'Günah işaretini kutsal hükme çevirir.',
+   omen_replay:'Kötü alameti yeniden oynatıp hedefin hamlesini geciktirir.',
+   linebreak:'Saf çatlağını kullanarak düşman hattını yarar.',
+   pin_execution:'Kazık izini tüketerek hedefin hazırlığını bozar.',
+   lance_chain:'Mızrak işaretini yıldırım zincirine dönüştürür.',
+   storm_harvest:'Fırtına tohumunu tüm düşman hattında hasada çevirir.',
+   bloom_convert:'Yaşam filizini takım iyileştirmesine dönüştürür.',
+   stagger:'Denge kırığını parçalayarak sersemletme ve savunma açığı bırakır.',
+   wind_vortex:'Rüzgâr izini hortuma çevirip düşmanları yavaşlatır.',
+   breath_release:'Nefes yükünü boşaltarak kendini ve bir yoldaşını iyileştirir.',
+   blood_counter:'Kan kalkanında emilen hasarı karşı saldırıyla geri gönderir.',
+   blood_rune:'Kan rününü yakıp kanamalı hedefte ek patlama üretir.',
+   grave_siphon:'Mezar işaretini sökerek destek etkilerini siler ve can çeker.',
+   ancestor_echo:'Ata işaretini takım yenilenmesiyle birlikte yankılı saldırıya çevirir.',
+   conduit_chain:'Gök çentiğini düşman hattında iletir.',
+   freeze_burst:'Kırağı işaretini parçalayarak donmuş hedefte patlama üretir.',
+   cinder_circle:'Köz çanağını yakıcı kor çemberine dönüştürür.'
+  };
+  return x[k]||'Hazırlanan işareti kendine özgü bir sonuca dönüştürür.';
  }
  function triggerText(k){
-  const m={on_fracture_hit:'Zırhı kırılmış hedefe ilk vuruş',on_block:'Bir saldırıyı siperle karşılama',on_combo:'Sınıf kombosu tamamlama',on_kill:'Düşman öldürme',on_low_health:'Canın kritik seviyedeyken',on_rage_spend:'Öfke harcama',on_field:'Bir alan veya işaret kurma',on_field_switch:'Başka element alanına geçiş',on_cross_branch:'Farklı uzmanlık yoluna geçiş',on_status:'Durum etkisi uygulama',on_heal:'Müttefik iyileştirme',on_dodge:'Saldırıdan kaçınma',on_crit:'Kritik vuruş',on_intercept:'Müttefikin yerine hasar alma',on_shatter:'Buz veya zırh katmanı kırma',on_chain_hit:'Zincir saldırı sıçraması'};return m[k]||k.replaceAll('_',' ');
+  const m={
+   on_aegis_blast:'Aegis patlaması yaptığında',on_aegis_debuff:'Aegis halkası altındaki hedef zayıflatıldığında',on_air_prepare:'Havada saldırı hazırladığında',
+   on_ally_critical:'Bir müttefik kritik darbe aldığında',on_ally_death:'Bir müttefik düştüğünde',on_ally_heal:'Bir müttefiki iyileştirdiğinde',on_ancestor_echo:'Ata yankısı tetiklendiğinde',
+   on_bleed_hit:'Kanayan hedefe vurduğunda',on_bleed_kill:'Kanayan hedefi öldürdüğünde',on_blind_hit:'Kör hedefe vurduğunda',on_block:'Bir saldırıyı blokladığında',
+   on_blood_heal:'Kan gücüyle iyileştiğinde',on_blood_shield_break:'Kan kalkanı kırıldığında',on_bloom_heal:'Filiz iyileştirmesi yaptığında',
+   on_boss_combo:'Boss üzerinde kombo tamamladığında',on_boss_rune_burst:'Boss üzerindeki rün patladığında',on_boss_stun:'Boss\'u sersemlettiğinde',
+   on_branch_chain:'Farklı uzmanlık dallarını art arda kullandığında',on_breath_cycle:'Nefes döngüsünü tamamladığında',on_buff_strip:'Düşmanın güçlendirmesini sildiğinde',
+   on_burn_cleanse:'Yanma etkisini temizlediğinde',on_burn_kill:'Yanma ile hedef öldürdüğünde',on_chain_hit:'Zincir saldırısı sıçradığında',on_chain_kill:'Zincir saldırısıyla hedef öldürdüğünde',
+   on_charge_kill:'Saldırı hazırlığındaki hedefi öldürdüğünde',on_cinder_kill:'Yanmış hedefi öldürdüğünde',on_claw_kill:'Pençe biçimindeyken hedef öldürdüğünde',
+   on_cleanse:'Bir kötü etkiyi temizlediğinde',on_combo:'Bir yetenek kombosu tamamladığında',on_combo_kill:'Kombo ile hedef öldürdüğünde',
+   on_companion_guard:'Yoldaşın seni koruduğunda',on_control_poison:'Zehirli hedefi kontrol etkisine aldığında',on_counter_success:'Karşı saldırı gerçekleştirdiğinde',
+   on_cover_block:'Koruma altındaki müttefike saldırı geldiğinde',on_cover_turn:'Koruma duruşuyla turu tamamladığında',
+   on_cross_branch:'Başka bir uzmanlık dalına geçtiğinde',on_cross_element_hit:'Farklı elementle işaretli hedefe vurduğunda',on_cursed_hit:'Zayıflatılmış hedefe vurduğunda',
+   on_damage_share:'Müttefik adına hasar üstlendiğinde',on_dark_cleanse:'Karanlık etkiyi temizlediğinde',on_deadeye_stance:'Keskin nişancı duruşuna geçtiğinde',
+   on_defence_strip:'Düşmanın savunma güçlendirmesini sildiğinde',on_dodge:'Bir saldırıdan kaçındığında',on_double_trap:'Aynı hedefte ikinci tuzağı kurduğunda',
+   on_dragon_landing:'Ejder inişini tamamladığında',on_dual_debuff:'Hedefte iki zayıflatma biriktiğinde',on_dual_rune:'Hedefte iki ayrı rün bulunduğunda',
+   on_dual_status:'Hedefte iki farklı durum etkisi bulunduğunda',on_duel_attacked:'Düello işaretli hedefe saldırdığında',on_duel_kill:'Düello işaretli hedefi öldürdüğünde',
+   on_early_detonation:'Sabotaj fitilini erken patlattığında',on_earth_stun:'Toprak etkisiyle sersemlettiğinde',on_echo:'Bir yeteneğin yankısı tekrarlandığında',
+   on_element_cycle:'Element döngüsünü tamamladığında',on_element_weave:'Ardışık farklı elementler kullandığında',on_execute_kill:'İnfazla hedef öldürdüğünde',
+   on_execute_window:'İnfaz penceresi açıldığında',on_failed_execute:'İnfaz eşiği sağlanamadığında',on_feather_dodge:'Tüy biçiminde saldırıdan kaçındığında',
+   on_field_switch:'Farklı bir alan veya işarete geçtiğinde',on_fire_water_combo:'Ateş ve suyu art arda kullandığında',on_foresight_heal:'Öngörüden sonra iyileştirme yaptığında',
+   on_form_switch:'Yaban biçimini değiştirdiğinde',on_fracture_hit:'Zırhı kırılmış hedefe ilk vuruşta',on_freeze_shatter:'Donmuş hedefi parçaladığında',
+   on_front_hit:'Ön saftan saldırı yaptığında',on_frost_cleanse:'Donma etkisini temizlediğinde',on_gallop:'Atlı hücumu başlattığında',
+   on_guard_hit:'Koruma altındaki hedef darbe aldığında',on_haste_apply:'Hız artışı uyguladığında',on_haste_hit:'Hız artışı sürerken vurduğunda',
+   on_hold_breath_hit:'Nefesini tuttuktan sonra vurduğunda',on_hp_cost:'Can bedeli ödediğinde',on_ice_shell_break:'Buz kabuğu kırıldığında',
+   on_intercept:'Müttefik yerine hasar aldığında',on_intercept_heal:'Üstlendiği hasardan sonra iyileştiğinde',on_interrupt:'Düşmanın hazırlığını bozduğunda',
+   on_intervene:'Bir müttefikin saldırısını üzerine çektiğinde',on_kill:'Bir düşmanı öldürdüğünde',on_leaf_block:'Yaprak zırhıyla darbe karşıladığında',
+   on_leech_kill:'Can çalma yeteneğiyle öldürdüğünde',on_life_link_turn:'Yaşam bağı sürerken tur başladığında',on_lifesteal:'Can çalma gerçekleştirdiğinde',
+   on_lightning_chain:'Yıldırım başka hedefe sıçradığında',on_line_entry:'Düşman hattına girdiğinde',on_linked_death:'Yaşam ağı ölümcül darbeyi karşıladığında',
+   on_low_health:'Canı kritik seviyeye indiğinde',on_low_health_heal:'Canı azken iyileştirildiğinde',on_low_target_mark:'Canı azalmış hedefi işaretlediğinde',
+   on_mark_buff:'İşaretli hedefe güçlendirme uyguladığında',on_mark_crit:'İşaretli hedefe kritik vurduğunda',on_mark_kill:'İşaretli hedefi öldürdüğünde',
+   on_mechanism_break:'Düşman mekanizmasını bozduğunda',on_moon_echo:'Ay işaretini yankıladığında',on_moon_phase:'Ay evresi değiştiğinde',
+   on_multi_detonation:'Birden fazla işareti aynı anda patlattığında',on_multi_fracture:'Birden fazla hedefin zırhını kırdığında',on_oath_rescue:'Kan yemini bir müttefiki ölümden kurtardığında',
+   on_omen_burst:'Kâhin alameti tetiklendiğinde',on_overheal:'Gereğinden fazla iyileştirme yaptığında',on_pack_focus:'Sürü işaretli hedefe odaklandığında',
+   on_pain_share:'Müttefik hasarını paylaştığında',on_pet_kill:'Yoldaşın bir hedefi öldürdüğünde',on_phantom_guard:'Hayalet koruması devreye girdiğinde',
+   on_phantom_hit:'Hayalet yankısı isabet ettiğinde',on_pin_hold:'Kazık işaretli hedef yerinde tutulduğunda',on_pin_kill:'Kazık işaretli hedef öldürüldüğünde',
+   on_poison_bloom:'Zehirli filiz yayıldığında',on_poison_cleanse:'Zehir etkisini temizlediğinde',on_pre_attack_dodge:'Saldırı gelmeden önce kaçındığında',
+   on_pressure_element:'Basınç noktası elementle tetiklendiğinde',on_pressure_strip:'Basınç noktası güçlendirmeyi söktüğünde',on_prey_dodge:'Av işaretli hedefin saldırısından kaçındığında',
+   on_prey_kill:'Av işaretli hedefi öldürdüğünde',on_rage_spend:'Öfke harcadığında',on_redemption:'Kefaret etkisi tamamlandığında',
+   on_redirect:'Saldırıyı yönlendirdiğinde',on_regen_strip:'Yenilenme etkisini sildiğinde',on_repeat_root:'Kök işaretini yeniden uyguladığında',
+   on_rewind:'Zamanı geri sardığında',on_rime_hit:'Kırağı veya yavaşlama altındaki hedefe vurduğunda',on_riposte:'Karşılık vuruşu yaptığında',
+   on_root_trigger:'Kök tuzağı tetiklendiğinde',on_rune_burst:'Rün patlaması gerçekleştiğinde',on_rune_consume:'Bir rün veya işaret tükettiğinde',
+   on_rune_stack:'Hedefte yeni rün katmanı biriktiğinde',on_shatter:'Buz veya zırh katmanı kırıldığında',on_shield_break:'Kalkanı kırıldığında',
+   on_slow_lightning:'Yavaş hedefe yıldırım vurduğunda',on_slow_storm:'Yavaş hedef fırtınayla vurulduğunda',on_spell_weave:'Büyü dizisi örüldüğünde',
+   on_spirit_cleanse:'Ruh etkisini temizlediğinde',on_stagger_combo:'Sersemletme kombosu tamamlandığında',on_storm_combo:'Fırtına kombosu tamamlandığında',
+   on_storm_feed:'Fırtına alanı güçlendiğinde',on_stun_apply:'Sersemletme uyguladığında',on_stun_hit:'Sersemlemiş hedefe vurduğunda',
+   on_stun_mark:'Sersemlemiş hedefi işaretlediğinde',on_take_wound:'Müttefikten kötü etki üstlendiğinde',on_team_support:'Takıma destek yeteneği uyguladığında',
+   on_thorn_react:'Diken etkisi karşılık verdiğinde',on_three_skills:'Üç farklı yeteneği art arda kullandığında',on_three_skills_same_target:'Aynı hedefe üç farklı yetenek vurduğunda',
+   on_totem_combo:'Totem kombosu tamamlandığında',on_totem_kill:'Totem etkisiyle hedef öldürüldüğünde',on_totem_variety:'Farklı totemler kurduğunda',
+   on_toxin_spread:'Toksin başka hedefe yayıldığında',on_trap_escape:'Hedef tuzaktan kurtulduğunda',on_trap_interrupt:'Tuzak düşman hazırlığını bozduğunda',
+   on_void_hit:'Hiçlik işaretli hedefe vurduğunda',on_void_kill:'Hiçlik işaretli hedefi öldürdüğünde',on_wait_turn:'Eylem kullanmadan turu bitirdiğinde',
+   on_whirl_hit:'Dönüş saldırısı isabet ettiğinde'
+  };
+  return m[k]||'Sınıf ustalığı tetiklendi.';
  }
  function canText(s,n){return({lv:'Seviye '+n.lv+' olduğunda açılır.',req:'Önce bağlı mühürlerden birini uyandır.',pt:'Yetenek puanın yok.',max:'Bu yetenek zaten öğrenildi.'})[s]||'Henüz açılamıyor.'}
  function canLearn(p,n){
@@ -301,6 +392,7 @@
  const oldAct=act;
  act=function(a){
   const s=String(a||'');
+  if(s==='ed-close'){G.edPinned=null;renderSkills();return}
   if(s.startsWith('ed-node:')){const id=s.slice(8);if(NODE_INDEX[id]&&G.p&&NODE_INDEX[id].cls===G.p.cls){G.edPinned=id;renderSkills()}return}
   if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
    p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=id;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
