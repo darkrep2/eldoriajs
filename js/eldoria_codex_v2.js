@@ -157,14 +157,14 @@
   const addStatus=(key,chance,duration)=>{skill.st=skill.st||[];const old=skill.st.find(x=>x[0]===key);if(old){old[1]=Math.min(.95,old[1]+chance);old[2]+=duration}else skill.st.push([key,chance,duration])};
   switch(choice){
    case'force':if(skill.pow)skill.pow=+(skill.pow*1.04).toFixed(3);else if(skill.heal)skill.heal=+(skill.heal*1.04).toFixed(3);else if(skill.buff)skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+1));else skill.cost=Math.max(1,skill.cost-1);break;
-   case'pierce':skill.pierce=Math.min(.78,(skill.pierce||0)+.03);break;
-   case'control':if(skill.st&&skill.st.length)skill.st.forEach(x=>x[1]=Math.min(.95,x[1]+.04));else if(skill.pow)addStatus('defdn',.18,1);else skill.cost=Math.max(1,skill.cost-1);break;
+   case'pierce':if(skill.pow)skill.pierce=Math.min(.78,(skill.pierce||0)+.03);else if(skill.buff){const at=skill.buff.find(x=>x[0]==='atkup');if(at)at[1]=Math.min(5,at[1]+1);else skill.buff.push(['atkup',1])}else skill.cost=Math.max(1,skill.cost-1);break;
+   case'control':if(skill.st&&skill.st.length)skill.st.forEach(x=>x[1]=Math.min(.95,x[1]+.04));else if(skill.pow)addStatus('defdn',.18,1);else if(skill.buff)skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+1));else skill.cost=Math.max(1,skill.cost-1);break;
    case'bleed':if(skill.st&&skill.st.some(x=>x[0]==='bleed')){const x=skill.st.find(x=>x[0]==='bleed');x[1]=Math.min(.95,x[1]+.04);x[2]=Math.min(5,x[2]+1)}else if(skill.pow)addStatus('bleed',.22,2);else skill.cost=Math.max(1,skill.cost-1);break;
    case'rage':if(skill._eldoria&&skill._eldoria.extra&&Number.isFinite(skill._eldoria.extra.amount))skill._eldoria.extra.amount+=2;else skill.cost=Math.max(1,skill.cost-1);break;
    case'duration':if(skill.st)skill.st.forEach(x=>x[2]=Math.min(6,x[2]+1));if(skill.buff)skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+1));if(!skill.st?.length&&!skill.buff?.length)skill.cost=Math.max(1,skill.cost-1);break;
-   case'shield':skill.buff=skill.buff||[];{const sh=skill.buff.find(x=>x[0]==='shield');if(sh)sh[1]=Math.min(6,sh[1]+1);else skill.buff.push(['shield',2]);}break;
+   case'shield':if(skill.tgt==='self'||skill.tgt==='allies'){skill.buff=skill.buff||[];const sh=skill.buff.find(x=>x[0]==='shield');if(sh)sh[1]=Math.min(6,sh[1]+1);else skill.buff.push(['shield',2])}else if(skill.st&&skill.st.length)skill.st.forEach(x=>x[1]=Math.min(.95,x[1]+.035));else skill.cost=Math.max(1,skill.cost-1);break;
    case'efficiency':case'tempo':skill.cost=Math.max(1,skill.cost-1);break;
-   case'precision':skill.critB=(skill.critB||0)+5;break;
+   case'precision':if(skill.pow)skill.critB=(skill.critB||0)+5;else if(skill.buff){const at=skill.buff.find(x=>x[0]==='atkup');if(at)at[1]=Math.min(5,at[1]+1);else skill.buff.push(['atkup',1])}else skill.cost=Math.max(1,skill.cost-1);break;
    case'command':skill.buff=skill.buff||[];skill.buff.forEach(x=>x[1]=Math.min(6,x[1]+1));if(!skill.buff.some(x=>x[0]==='shield'))skill.buff.push(['shield',1]);break;
    case'rally':skill.buff=skill.buff||[];{const at=skill.buff.find(x=>x[0]==='atkup');if(at)at[1]+=1;else skill.buff.push(['atkup',1]);}break;
    case'execution':skill.exec=Math.min(.62,(skill.exec||.12)+.03);break;
@@ -203,6 +203,8 @@
    if(skill&&n.cls==='warrior'){
     const skillRank=Math.max(1,p.sk[skill.id]||1),upgradeState=p.skm&&p.skm[skill.id]||{},pending=upgradeState.pendingRank;
     h+='<div class="ed-skill-rank"><div><b>USTALIK KADEMESİ</b><strong>'+skillRank+' / 10</strong></div><div class="ed-rank-track">'+Array.from({length:10},(_,i)=>'<i class="'+(i<skillRank?'on':'')+'"></i>').join('')+'</div></div>';
+    const picked=Object.keys(upgradeState.steps||{}).map(Number).sort((a,b)=>a-b);
+    if(picked.length){h+='<div class="ed-rank-picks"><b>SEÇİLEN ALT ÖZELLİKLER</b><div>'+picked.map(r=>{const opt=warriorUpgradeOptions(n.b).find(o=>o.id===upgradeState.steps[r]);return'<span><i>K'+r+'</i> '+esc2(opt?opt.name:upgradeState.steps[r])+'</span>'}).join('')+'</div></div>'}
     if(pending){const opts=warriorUpgradeOptions(n.b);h+='<div class="ed-upgrade-block"><b>KADEME '+pending+' · BİR ALT ÖZELLİK SEÇ</b><div class="ed-upgrade-options">'+opts.map(o=>'<button class="ed-upgrade-choice" data-act="ed-pick:'+skill.id+':'+pending+':'+o.id+'"><strong>'+esc2(o.name)+'</strong><small>'+esc2(o.desc)+'</small></button>').join('')+'</div></div>'}
     else if(skillRank<10){const nextLevel=warriorRankLevel(baseSkill,skillRank),cost=warriorRankCost(baseSkill,skillRank);h+='<div class="ed-upgrade-block"><b>SONRAKİ KADEME</b><span>Seviye '+nextLevel+' · '+fmtN(cost)+' altın</span><p>Geliştirme yetenek gücünü artırır. Ardından üç alt özellikten birini seçersin.</p><button class="ed-rank-up" data-act="ed-rank:'+skill.id+'"'+(p.lvl<nextLevel||p.gold<cost?' disabled':'')+'>KADEME '+(skillRank+1)+' YÜKSELT</button>'+(p.lvl<nextLevel?'<small>Karakter seviyesi '+nextLevel+' gerekli</small>':p.gold<cost?'<small>'+fmtN(cost-p.gold)+' altın daha gerekli</small>':'')+'</div>'}
     else h+='<div class="ed-upgrade-block mastered"><b>USTALAŞILDI</b><span>Bu teknik 10. kademeye ulaştı.</span></div>';
