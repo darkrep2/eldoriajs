@@ -79,9 +79,9 @@
    {act:[[680,315],[515,230],[320,300],[125,220]],pas:[[610,145],[430,125],[230,140]]},
    {act:[[380,315],[560,230],[380,145],[195,85]],pas:[[200,290],[650,150],[260,200]]},
    {act:[[80,315],[245,230],[440,300],[635,220]],pas:[[150,145],[330,125],[530,140]]},
-   {act:[[680,95],[515,180],[320,110],[125,195]],pas:[[610,280],[430,300],[230,285]]},
+   {act:[[680,95],[515,180],[320,110],[125,195]],pas:[[650,310],[430,300],[275,300]]},
    {act:[[380,95],[560,180],[380,265],[195,190]],pas:[[200,105],[650,300],[260,305]]},
-   {act:[[80,95],[245,180],[440,110],[635,195]],pas:[[150,280],[330,300],[530,285]]}
+   {act:[[80,95],[245,180],[440,110],[635,195]],pas:[[110,310],[330,300],[465,300]]}
   ],
   colors:['#c4a477','#c96f5b','#83aaa5','#a48cbb','#c4ad70','#bc7c69']
  };
@@ -423,7 +423,7 @@
     const learnedEdge=(p.tal||{})[id]&&(p.tal||{})[n.id],passive=n.kind==='pas';
     edges.push('<path class="ed-edge branch-'+bi+' '+(passive?'passive-link':'main-link')+(learnedEdge?' learned':'')+(faded?' is-muted':'')+'" style="--branch-color:'+accent+'" d="'+edgePath(parent,n)+'"/>');
    }
-   headers.push('<div class="ed-branch-heading '+(faded?'is-muted':'')+(focus===bi?' focused':'')+'" style="left:'+(panel.x+18)+'px;top:'+(panel.y+12)+'px;--branch-color:'+accent+'"><span class="ed-branch-number">'+String(bi+1).padStart(2,'0')+'</span><div class="ed-branch-heading-copy"><small>UZMANLIK DALI</small><b>'+esc2(branch.n)+'</b><span>'+esc2(branch.d)+'</span></div><div class="ed-branch-progress"><b>'+learned+'/7</b><span>ÖĞRENİLDİ</span><i><em style="width:'+(learned/7*100)+'%"></em></i></div></div>');
+   headers.push('<div class="ed-branch-heading '+(faded?'is-muted':'')+(focus===bi?' focused':'')+'" style="left:'+(panel.x+18)+'px;top:'+(panel.y+8)+'px;--branch-color:'+accent+'"><span class="ed-branch-number">'+String(bi+1).padStart(2,'0')+'</span><div class="ed-branch-heading-copy"><small>UZMANLIK DALI</small><b>'+esc2(branch.n)+'</b><span>'+esc2(branch.d)+'</span></div><div class="ed-branch-progress"><b>'+learned+'/7</b><span>ÖĞRENİLDİ</span><i><em style="width:'+(learned/7*100)+'%"></em></i></div></div>');
    for(const n of branchNodes){
     const rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),active=n.kind==='act';
     const c='ed-node '+(active?'active':'passive')+(n.big?' keystone':'')+(rank?' learned':'')+(state==='ok'?' ready':'')+(['lv','req','pt'].includes(state)?' locked':'')+(G.edPinned===n.id?' selected':'')+(faded?' branch-muted':'')+' branch-'+bi;
@@ -481,7 +481,7 @@
  }
  function bind(){
   const vp=$('edViewport'),wrap=$('edMapWrap');if(!vp||!wrap||vp._edBound)return;vp._edBound=true;
-  const preview=$('edPreview'),pinned=$('edPinned'),V=view();placeMap();requestAnimationFrame(()=>{V.ready=false;placeMap();syncCards()});let drag=null,hoverId=null;
+  const preview=$('edPreview'),pinned=$('edPinned'),V=view();placeMap();requestAnimationFrame(()=>{placeMap();syncCards()});let drag=null,hoverId=null;
   const syncCards=()=>{
    if(pinned&&!pinned.hidden){const n=NODE_INDEX[G.edPinned],node=n&&vp.querySelector('[data-node="'+G.edPinned+'"]');if(node)repositionCard(pinned,node,vp)}
    if(preview&&!preview.hidden){const n=NODE_INDEX[hoverId],node=n&&vp.querySelector('[data-node="'+hoverId+'"]');if(node)repositionCard(preview,node,vp)}
