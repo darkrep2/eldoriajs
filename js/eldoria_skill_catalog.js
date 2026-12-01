@@ -17,10 +17,10 @@ const ELDORIA_SKILL_CATALOG = (() => {
    P('Çelik Yankı','Zırh kırma kombosu tamamlandığında takımın en düşük canlı üyesine küçük bir kalkan geçer.','on_combo','lowest_ally_shield')
   ]),
   B('fury','Kızıl Ocak','Öfkeyi biriktir, sağlığını riske at ve biriken gücü kontrolsüz bir patlamaya dönüştür.','rage_brand','blood',[
-   A('Kızıl Nabız','Savaşın ritmini hızlandırır; öfke kaynağını yeniler ve sonraki saldırı için kan izi bırakır.','self','phys',0,5,'resource',{resource:'rage',amount:14,mark:'rage_brand'}),
+   A('Kızıl Nabız','Öfke kaynağını yeniler ve üzerinde üç tur kalacak Kızıl öfke izi biriktirir. Kızıl Girdap bu izi tüketir.','self','phys',0,5,'resource',{resource:'rage',amount:14,mark:'rage_brand'}),
    A('Acıdan Kudret','Canının bir bölümünü harcayarak iki turluk yıkıcı bir duruşa girersin. Bu duruş iyileştirmeyi değil, doğrudan hasarı ödüllendirir.','self','dark',0,8,'sacrifice',{hpCost:.07,buff:[['atkup',2]]}),
-   A('Kızıl Girdap','Kızıl Nabız ile açtığın kan izini tüketir. Girdap düşman hattına yayılır; her hedefte kanınla güçlenen ek bir darbe bırakır.','all','phys',1.0,20,'finisher',{consume:'rage_brand',finisher:'whirl',extra:.28,st:[['bleed',.38,2]]}),
-   A('Son Nefes Sözleşmesi','Canın kritik seviyedeyken kullanılırsa ödenen canı geri alır; aksi hâlde kısa bir süre ölümcül darbeyi ayakta tutar.','self','dark',0,28,'special',{op:'warrior_last_breath',buff:[['defup',2],['regen',2]]})
+   A('Kızıl Girdap','Üzerinde biriktirdiğin Kızıl öfke izini tüketerek tüm düşmanlara ek bir girdap darbesi indirir. Vuruşlar kanama bırakabilir.','all','phys',1.0,20,'finisher',{consume:'rage_brand',finisher:'whirl',extra:.28,st:[['bleed',.38,2]]}),
+   A('Son Nefes Sözleşmesi','Kendine iki tur savunma artışı ve yenilenme kazandırır. Canın %30’un altındaysa ayrıca %18 can yeniler.','self','dark',0,28,'special',{op:'warrior_last_breath',buff:[['defup',2],['regen',2]]})
   ],[
    P('Acı Eşiği','Canın yarının altındayken öfke kazandıran her olay bir miktar kalkan da üretir.','on_low_health','rage_to_shield'),
    P('Kızıl Artçı','Öfke harcayan bir bitirişten sonra sıradaki ilk saldırın hedefin kanamasını uzatır.','on_rage_spend','extend_bleed'),
@@ -30,7 +30,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
    A('Siper Duvarı','Kendine kalın bir koruma katmanı örersin. Koruma kırıldığında saldıran hedefin gücü düşer.','self','phys',0,13,'stance',{stance:'bulwark',buff:[['shield',3],['defup',3]]}),
    A('Zincirli Meydan','İki tur boyunca düşmanların hedef seçimini kendine çekersin. Meydan okuduğun düşmanların saldırı gücü de azalır.','all','phys',.35,11,'special',{op:'warrior_challenge',st:[['atkdn',.28,2]]}),
    A('Geri Tepme Kalkanı','Siper altındaki müttefike gelen ilk saldırıyı emip saldırgana geri yansıtır.','allies','phys',0,19,'special',{op:'warrior_interpose',buff:[['shield',2]]}),
-   A('Demir Geçit','Takımın üstüne ortak bir savunma hattı kurar; kalkanı biten müttefik kısa süreli direnç kazanır.','allies','holy',0,29,'special',{op:'warrior_iron_gate',buff:[['defup',3],['shield',2]]})
+   A('Demir Geçit','Tüm müttefiklere iki tur kalkan ve savunma artışı vererek ortak bir savunma hattı kurar.','allies','holy',0,29,'special',{op:'warrior_iron_gate',buff:[['defup',3],['shield',2]]})
   ],[
    P('Kalkan Ustası','Siperin bir müttefikin hasarını emdiğinde sonraki iyileştirme ona fazladan can kazandırır.','on_intercept','shielded_heal'),
    P('Duvarın Arkası','Kalkanı kırılan düşman sana vurduğunda sersemletme direncin artar.','on_shield_break','stun_resist'),
@@ -38,9 +38,9 @@ const ELDORIA_SKILL_CATALOG = (() => {
   ]),
   B('duelist','Meydan Okuyan','Tek bir rakibi seç, hareketlerini oku ve açtığı boşluğu düellonun lehine kullan.','duel_mark','shadow',[
    A('Meydan Mührü','Tek hedefi düelloya çağırır. Mühürlü rakip başka hedeflere yönelse bile senin saldırıların ona odaklanır.','one','phys',.7,8,'field',{mark:'duel_mark'}),
-   A('Kılıç Aralığı','Rakibin hamlesini boşa çıkaran bir adım atarsın; bir sonraki vuruşun onun savunma açısına göre şekillenir.','self','wind',0,10,'special',{op:'warrior_feint',buff:[['evade',2],['haste',1]]}),
+   A('Kılıç Aralığı','İki tur kaçınma ve bir tur hız kazanırsın. Hazırladığın açı, sonraki fiziksel vuruşunu %20 güçlendirir.','self','wind',0,10,'special',{op:'warrior_feint',buff:[['evade',2],['haste',1]]}),
    A('Tek Söz','Düello mührü taşıyan hedefin kalkanını yok sayıp onu sersemletmeye çalışır. Mühür tüketilir.','one','phys',1.7,19,'finisher',{consume:'duel_mark',finisher:'precision',pierce:.55,st:[['stun',.22,1]]}),
-   A('Kazananın Hakkı','Düelloyu bitiren vuruş hedefi öldürürse bekleme süresini kısaltır ve öfkenin bir kısmını geri verir.','one','phys',1.9,26,'special',{op:'warrior_duel_claim',exec:.24})
+   A('Kazananın Hakkı','Bu vuruş düello hedefini öldürürse 8 Öfke kazanır ve en uzun beklemedeki yeteneğinin süresi bir tur kısalır.','one','phys',1.9,26,'special',{op:'warrior_duel_claim',exec:.24})
   ],[
    P('Rakip Okuma','Mühürlü hedefin ilk saldırısını gördükten sonra ona karşı kaçınman artar.','on_duel_attacked','read_opponent'),
    P('Düello Yemini','Aynı hedefe arka arkaya farklı yeteneklerle vurduğunda üçüncü vuruş savunmayı deler.','on_three_skills_same_target','duel_third_strike'),
@@ -48,7 +48,7 @@ const ELDORIA_SKILL_CATALOG = (() => {
   ]),
   B('warlord','Savaş Sancağı','Takımın ritmini yönet, savunma düzeni kur ve komutları zincirleme hücuma dönüştür.','war_banner','spirit',[
    A('Sancağı Dik','Savaş alanına üç tur kalan bir sancak kurar. Sancak altındaki müttefikler ilk saldırılarını daha güçlü yapar.','allies','holy',0,15,'field',{mark:'war_banner',buff:[['atkup',2]]}),
-   A('Hücum Buyruğu','Sancak alanındaki müttefiklerin sıradaki yeteneğini hızlandırır; alan dışında kalanlar yalnızca küçük destek alır.','allies','wind',0,17,'special',{op:'warrior_charge_order',buff:[['haste',2]]}),
+   A('Hücum Buyruğu','Tüm müttefiklere iki tur hız ve saldırı artışı vererek takımın hücum temposunu yükseltir.','allies','wind',0,17,'special',{op:'warrior_charge_order',buff:[['haste',2]]}),
    A('Sancağın Patlaması','Sancağın gücünü tüketerek takımın savunma ve saldırı desteğini tek bir hücum dalgasında birleştirir.','allies','holy',.35,22,'finisher',{consume:'war_banner',finisher:'blast',buff:[['atkup',2],['shield',1]]}),
    A('İkinci Saf','Takımın kaybettiği canı savaş disiplinine çevirir; düşük canlı müttefiklere koruma verir.','allies','holy',0,30,'special',{op:'warrior_second_line',buff:[['defup',3]]})
   ],[
