@@ -97,9 +97,13 @@
  const previousRender=renderSkills;
  renderSkills=function(){
   if(G.p&&G.p.cls==='warrior'&&G.skTab!=='tal'){
-   const p=G.p,free=talPts(p)-talSpent(p);
-   const tabs='<div class="tabs wsk-tabs"><button class="tab on" data-act="sktab:sk">Yetenekler</button><button class="tab" data-act="sktab:tal">Yetenek Ağacı'+(free>0?' <b class="gold">('+free+')</b>':'')+'</button></div>';
-   $('skBody').innerHTML=tabs+warriorBook(p);return;
+   const p=G.p,free=talPts(p)-talSpent(p),body=$('skBody'),saved=G._wsbScroll||{};
+   const tabs='<div class="tabs wsk-tabs"><button type="button" class="tab on" data-act="sktab:sk">Yetenekler</button><button type="button" class="tab" data-act="sktab:tal">Yetenek Ağacı'+(free>0?' <b class="gold">('+free+')</b>':'')+'</button></div>';
+   body.innerHTML=tabs+skBookHTML();
+   const shell=body.querySelector('.wsb-shell'),left=body.querySelector('.wsb-left');
+   if(shell&&saved.shell!=null)shell.scrollTop=saved.shell;
+   if(left&&saved.left!=null)left.scrollTop=saved.left;
+   return;
   }
   previousRender.apply(this,arguments);
  };
@@ -116,7 +120,12 @@
  if(skillBody&&!skillBody._wskAccordionBound){skillBody._wskAccordionBound=true;
   skillBody.addEventListener('click',e=>{
    const clear=e.target.closest('[data-wsk-clear]');if(clear){e.preventDefault();searchTerm='';renderSkills();const input=$('wskSkillSearch');if(input)input.focus();return}
-   const t=e.target.closest('[data-wsk-branch]');if(!t)return;e.preventDefault();e.stopPropagation();const i=Number(t.dataset.wskBranch);if(openBranches.has(i))openBranches.delete(i);else openBranches.add(i);renderSkills()
+   const branchToggle=e.target.closest('[data-wsk-branch]');
+   if(branchToggle){e.preventDefault();e.stopPropagation();const i=Number(branchToggle.dataset.wskBranch);if(openBranches.has(i))openBranches.delete(i);else openBranches.add(i);renderSkills();return}
+   const skillPick=e.target.closest('[data-wsb-skill]');
+   if(skillPick){e.preventDefault();e.stopPropagation();const body=$('skBody'),left=body&&body.querySelector('.wsb-left'),shell=body&&body.querySelector('.wsb-shell');G._wsbScroll={left:left?left.scrollTop:0,shell:shell?shell.scrollTop:0};G.skSel=skillPick.dataset.wsbSkill;renderSkills();return}
+   const filterPick=e.target.closest('[data-wsb-filter]');
+   if(filterPick){e.preventDefault();e.stopPropagation();const body=$('skBody'),left=body&&body.querySelector('.wsb-left'),shell=body&&body.querySelector('.wsb-shell');G._wsbScroll={left:left?left.scrollTop:0,shell:shell?shell.scrollTop:0};G.skF=filterPick.dataset.wsbFilter;renderSkills();return}
   });
   skillBody.addEventListener('input',e=>{
    if(!e.target||e.target.id!=='wskSkillSearch')return;
@@ -138,15 +147,27 @@
   if(!hold||e.pointerId!==hold.pointerId||hold.done)return;
   if(Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>7)clearHold();
  },true);
+ function holdActionForNode(node){
+  const p=G.p,id=node&&node.dataset&&node.dataset.node,n=id&&typeof NODE_INDEX!=='undefined'&&NODE_INDEX[id];
+  if(!p||!n||p.cls!=='warrior')return null;
+  if((p.tal||{})[id]>0&&n.act){
+   const skill=SKX[n.act],rank=Math.max(1,p.sk&&p.sk[n.act]||1),state=p.skm&&p.skm[n.act]||{},required=typeof warriorRankLevel==='function'?warriorRankLevel(skill,rank):(skill.lv+rank*2),free=(typeof talPts==='function'&&typeof talSpent==='function')?(talPts(p)-talSpent(p)):0;
+   if(!state.pendingRank&&rank<15&&p.lvl>=required&&free>0)return 'ed-rank:'+n.act;
+  }
+  if(typeof canLearn==='function'&&canLearn(p,n)==='ok'&&!(p.tal||{})[id])return 'ed-buy:'+id;
+  return null;
+ }
  function bindHold(){
   const vp=$('edViewport');if(!vp||vp._wpHoldBound)return;vp._wpHoldBound=true;
   vp.addEventListener('pointerdown',e=>{
    if(e.button!==0||hold)return;
-   const node=e.target.closest&&e.target.closest('.ed-node.ready');
-   if(!node||node.classList.contains('learned'))return;
+   const node=e.target.closest&&e.target.closest('.ed-node');
+   if(!node)return;
+   const action=holdActionForNode(node);
+   if(!action)return;
    const id=node.dataset.node;if(!id)return;
-   e.preventDefault();
-   const duration=1000;hold={node,id,pointerId:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),duration,done:false,raf:0};
+   e.preventDefault();e.stopPropagation();
+   const duration=1000;hold={node,id,action,pointerId:e.pointerId,x:e.clientX,y:e.clientY,start:performance.now(),duration,done:false,raf:0};
    node.classList.add('wp-holding');
    const tick=now=>{
     if(!hold||hold.node!==node||hold.done)return;
@@ -154,7 +175,7 @@
     node.style.setProperty('--wp-progress',(ratio*100)+'%');
     if(ratio>=1){
      hold.done=true;node.classList.remove('wp-holding');node.classList.add('wp-unlocked');
-     act('ed-buy:'+id);
+     act(action);
      return;
     }
     hold.raf=requestAnimationFrame(tick);
@@ -166,3 +187,6 @@
  renderSkills=function(){renderWithHold.apply(this,arguments);if(G.skTab==='tal'&&G.p&&G.p.cls==='warrior')bindHold()};
  const css=document.createElement('link');css.rel='stylesheet';css.href='css/warrior-ui-rework.css';document.head.appendChild(css);
 })();
+
+
+

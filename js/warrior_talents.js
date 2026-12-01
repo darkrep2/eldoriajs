@@ -8,7 +8,7 @@
        oldSkDesc=skDesc,oldSkillIcon=skillIcon,oldT9Ico=t9Ico,oldTalRepair=typeof talRepair==='function'?talRepair:null;
 
  const WLV=[1,5,10,15,20,25,30,40,55,70];
- const WACTIVE_MAX=15;
+ const WACTIVE_MAX=5;
  if(typeof RUNE==='object')RUNE.wr='⚡';
  if(typeof RUNE2T==='object')RUNE2T['⚡']='wr';
  if(typeof T9IC==='object'){T9IC.wr='orb_red';T9IC.phys='w_longsword';T9IC.holy='n_cross_gold_red';}
@@ -77,25 +77,25 @@
   else s.buff.push([key,duration]);
  }
  const WEVOLVE={
-  w1:[{rank:5,text:'Zırh delme artar ve savunma kırığı daha uzun sürer.'},{rank:10,text:'Darbe kanama da açar; açılış kombosu daha güvenli olur.'},{rank:15,text:'Savunması kırılmış hedefe ayrıca infaz baskısı kurar.'}],
-  w2:[{rank:5,text:'Sersemletme süresi uzar ve maliyet biraz düşer.'},{rank:10,text:'Hedefin savunmasını da kırar.'},{rank:15,text:'Vuruş sana kısa savunma artışı kazandırır.'}],
-  w4:[{rank:5,text:'Kalkan ve savunma süresi uzar.'},{rank:10,text:'Duruş yenilenme de verir.'},{rank:15,text:'Bekleme süresi azalır; daha sık rotasyona girer.'}],
-  w6:[{rank:5,text:'Naraya hız da eklenir.'},{rank:10,text:'Takım küçük bir kalkan kazanır.'},{rank:15,text:'Nara daha uzun sürer ve daha kolay zincir kurdurur.'}],
-  w7:[{rank:5,text:'Meydan okuma daha uzun sürer.'},{rank:10,text:'Kullanırken kalkan kazanırsın.'},{rank:15,text:'Rakibin saldırısını da zayıflatır.'}],
-  w9:[{rank:5,text:'Sersemletme baskısı yükselir.'},{rank:10,text:'Savunma kırığı ağırlaşır.'},{rank:15,text:'Vuruş alan baskısına dönüşüp yavaşlatır.'}],
-  w10:[{rank:5,text:'Bir ek dönüş kazanır.'},{rank:10,text:'Kanama daha güvenilir hâle gelir.'},{rank:15,text:'Kasırga seni hızlandırır; sonraki skill’e geçişi hızlandırır.'}],
-  w11:[{rank:5,text:'Bir ek kesik daha atarsın.'},{rank:10,text:'Kanayan hedefte savunma delmeye başlar.'},{rank:15,text:'Son vuruş sersemletme baskısı kurar.'}],
-  w12:[{rank:5,text:'Kanama süresi uzar.'},{rank:10,text:'Can çalma oranı yükselir.'},{rank:15,text:'Hasat sonrası kısa saldırı artışı alırsın.'}],
-  w14:[{rank:5,text:'Kanama patlatması daha sert vurur.'},{rank:10,text:'Hedef bitmezse yine de kanama bırakır.'},{rank:15,text:'İnfaz eşiği açılır; finisher kimliği güçlenir.'}],
-  w15:[{rank:5,text:'Kanama daha uzun sürer.'},{rank:10,text:'Savunma kırığı da eklenir.'},{rank:15,text:'Kanayan hedefe ek hasar açılır.'}],
-  w17:[{rank:5,text:'Stun baskısı yükselir.'},{rank:10,text:'Savunma kırığı daha ağır olur.'},{rank:15,text:'Kullanım seni de savunmaya hazırlar.'}],
-  w18:[{rank:5,text:'Zırh delme ciddi biçimde artar.'},{rank:10,text:'Açtığı savunma boşluğu daha uzun sürer.'},{rank:15,text:'Aynı anda kanama da açar.'}],
-  w19:[{rank:5,text:'İnfaz eşiği genişler.'},{rank:10,text:'Kanayan hedefte daha ölümcül olur.'},{rank:15,text:'Öldürürse bekleme akışın hızlanır; temizleyici finisher olur.'}],
-  w20:[{rank:5,text:'Daha fazla öfke ve kısa hız kazanırsın.'},{rank:10,text:'Bekleme süresi düşer; rotasyona güvenli girer.'},{rank:15,text:'Savunma artışı da verir; sadece spam tuşu olmaktan çıkar.'}],
-  w24:[{rank:5,text:'Yedinci kesik eklenir.'},{rank:10,text:'Kanayan hedefte kritik baskısı kurar.'},{rank:15,text:'Son zincir sersemletme ihtimali kazanır.'}],
-  w25:[{rank:5,text:'Takım kalkanı güçlenir ve uzar.'},{rank:10,text:'Hızlı iyileşme eklenir.'},{rank:15,text:'Savunma hattı hücum hazırlığı da sunar.'}],
-  w26:[{rank:5,text:'Karşı darbe daha çok deler.'},{rank:10,text:'Rakibi sersemletme baskısı kurar.'},{rank:15,text:'Kullanım sonrası kendi savunmanı yeniden örer.'}],
-  w27:[{rank:5,text:'Darbe daha sert delmeye başlar.'},{rank:10,text:'Kanayan hedefte infaz eşiği büyür.'},{rank:15,text:'Son formu hem kanama patlatır hem de hüküm darbesine dönüşür.'}]
+  w1:[{rank:1,text:'Zırh delme artar ve savunma kırığı daha uzun sürer.'},{rank:3,text:'Darbe kanama da açar; açılış kombosu daha güvenli olur.'},{rank:5,text:'Savunması kırılmış hedefe ayrıca infaz baskısı kurar.'}],
+  w2:[{rank:1,text:'Sersemletme süresi uzar ve maliyet biraz düşer.'},{rank:3,text:'Hedefin savunmasını da kırar.'},{rank:5,text:'Vuruş sana kısa savunma artışı kazandırır.'}],
+  w4:[{rank:1,text:'Kalkan ve savunma süresi uzar.'},{rank:3,text:'Duruş yenilenme de verir.'},{rank:5,text:'Bekleme süresi azalır; daha sık rotasyona girer.'}],
+  w6:[{rank:1,text:'Naraya hız da eklenir.'},{rank:3,text:'Takım küçük bir kalkan kazanır.'},{rank:5,text:'Nara daha uzun sürer ve daha kolay zincir kurdurur.'}],
+  w7:[{rank:1,text:'Meydan okuma daha uzun sürer.'},{rank:3,text:'Kullanırken kalkan kazanırsın.'},{rank:5,text:'Rakibin saldırısını da zayıflatır.'}],
+  w9:[{rank:1,text:'Sersemletme baskısı yükselir.'},{rank:3,text:'Savunma kırığı ağırlaşır.'},{rank:5,text:'Vuruş alan baskısına dönüşüp yavaşlatır.'}],
+  w10:[{rank:1,text:'Bir ek dönüş kazanır.'},{rank:3,text:'Kanama daha güvenilir hâle gelir.'},{rank:5,text:'Kasırga seni hızlandırır; sonraki skill’e geçişi hızlandırır.'}],
+  w11:[{rank:1,text:'Bir ek kesik daha atarsın.'},{rank:3,text:'Kanayan hedefte savunma delmeye başlar.'},{rank:5,text:'Son vuruş sersemletme baskısı kurar.'}],
+  w12:[{rank:1,text:'Kanama süresi uzar.'},{rank:3,text:'Can çalma oranı yükselir.'},{rank:5,text:'Hasat sonrası kısa saldırı artışı alırsın.'}],
+  w14:[{rank:1,text:'Kanama patlatması daha sert vurur.'},{rank:3,text:'Hedef bitmezse yine de kanama bırakır.'},{rank:5,text:'İnfaz eşiği açılır; finisher kimliği güçlenir.'}],
+  w15:[{rank:1,text:'Kanama daha uzun sürer.'},{rank:3,text:'Savunma kırığı da eklenir.'},{rank:5,text:'Kanayan hedefe ek hasar açılır.'}],
+  w17:[{rank:1,text:'Stun baskısı yükselir.'},{rank:3,text:'Savunma kırığı daha ağır olur.'},{rank:5,text:'Kullanım seni de savunmaya hazırlar.'}],
+  w18:[{rank:1,text:'Zırh delme ciddi biçimde artar.'},{rank:3,text:'Açtığı savunma boşluğu daha uzun sürer.'},{rank:5,text:'Aynı anda kanama da açar.'}],
+  w19:[{rank:1,text:'İnfaz eşiği genişler.'},{rank:3,text:'Kanayan hedefte daha ölümcül olur.'},{rank:5,text:'Öldürürse bekleme akışın hızlanır; temizleyici finisher olur.'}],
+  w20:[{rank:1,text:'Daha fazla öfke ve kısa hız kazanırsın.'},{rank:3,text:'Bekleme süresi düşer; rotasyona güvenli girer.'},{rank:5,text:'Savunma artışı da verir; sadece spam tuşu olmaktan çıkar.'}],
+  w24:[{rank:1,text:'Yedinci kesik eklenir.'},{rank:3,text:'Kanayan hedefte kritik baskısı kurar.'},{rank:5,text:'Son zincir sersemletme ihtimali kazanır.'}],
+  w25:[{rank:1,text:'Takım kalkanı güçlenir ve uzar.'},{rank:3,text:'Hızlı iyileşme eklenir.'},{rank:5,text:'Savunma hattı hücum hazırlığı da sunar.'}],
+  w26:[{rank:1,text:'Karşı darbe daha çok deler.'},{rank:3,text:'Rakibi sersemletme baskısı kurar.'},{rank:5,text:'Kullanım sonrası kendi savunmanı yeniden örer.'}],
+  w27:[{rank:1,text:'Darbe daha sert delmeye başlar.'},{rank:3,text:'Kanayan hedefte infaz eşiği büyür.'},{rank:5,text:'Son formu hem kanama patlatır hem de hüküm darbesine dönüşür.'}]
  };
  function applyWarriorEvolution(s,rank){
   if(!s||s.cls!=='warrior')return s;
@@ -122,7 +122,7 @@
     case 'w27': s.pierce=(s.pierce||0)+.18; break;
    }
   }
-  if(rank>=10){
+  if(rank>=3){
    switch(s.id){
     case 'w1': ensureStatus(s,'bleed',.45,2); break;
     case 'w2': ensureStatus(s,'defdn',.55,2); break;
@@ -145,7 +145,7 @@
     case 'w27': s.exec=Math.max(s.exec||0,.33); break;
    }
   }
-  if(rank>=15){
+  if(rank>=5){
    switch(s.id){
     case 'w1': s.bonus=['defdn',1.45]; s.exec=Math.max(s.exec||0,.22); break;
     case 'w2': ensureBuff(s,'defup',2); break;
@@ -172,7 +172,7 @@
  }
  function evolutionText(id,rank){
   const rows=WEVOLVE[id]||[];
-  return rows.map(x=>'<span class="'+(rank>=x.rank?'ok':'mt')+'">'+(x.rank===15?'Final':'K'+x.rank)+': '+x.text+'</span>').join('<br>');
+  return rows.map(x=>'<span class="'+(rank>=x.rank?'ok':'mt')+'">'+(x.rank===5?'Final':'K'+x.rank)+': '+x.text+'</span>').join('<br>');
  }
 
  /* Eski Warrior yetenekleri artık ağaç dışında öğrenilemez. */
@@ -326,14 +326,14 @@
  t9Ensure=function(p){
   if(!p||p.cls!=='warrior')return oldEnsure(p);
   p.tal=p.tal||{};
-  if(p.tal.__wTalentVersion!==3){
-   p.tal={__wTalentVersion:3};p.talFree={};p.sk={w1:1,w2:1,w20:1};p.load=['w1','w2','w20'];
+  if(p.tal.__wTalentVersion!==4){
+   p.tal={__wTalentVersion:4};p.talFree={};p.sk={w1:1,w2:1,w20:1};p.load=['w1','w2','w20'];
    const keep={};for(const id in p.ps||{})if(!PSX[id]||PSX[id].cls!=='warrior')keep[id]=p.ps[id];p.ps=keep;
    p.psl=(p.psl||[]).filter(id=>!PSX[id]||PSX[id].cls!=='warrior');
    for(const S of starterNodes()){p.tal[S.id]=1;p.talFree[S.id]=1;}
   }else{
    p.talFree=p.talFree||{};p.sk=p.sk||{};p.load=p.load||[];
-   for(const S of starterNodes()){if(!p.tal[S.id])p.tal[S.id]=1;p.talFree[S.id]=1;if(S.act&&!p.sk[S.act])p.sk[S.act]=1;if(S.act&&!p.load.includes(S.act)&&p.load.length<loadSlots(p))p.load.push(S.act)}
+   for(const S of starterNodes()){if(!p.tal[S.id])p.tal[S.id]=1;p.talFree[S.id]=1;if(S.act){p.sk[S.act]=Math.max(1,Math.min(5,p.sk[S.act]||1))};if(S.act&&!p.load.includes(S.act)&&p.load.length<loadSlots(p))p.load.push(S.act)}
   }
   // Önceki sürümde ücretsiz başlangıç düğümleri puansızca yükseltilebiliyordu.
   // Eski kayıttaki bu fazladan kademeleri, mevcut puan bütçesine sığana kadar geri al.
@@ -367,6 +367,10 @@
   const names={bleed:'Kanama',defdn:'Savunma Kırığı',stun:'Sersemletme',atkdn:'Saldırı Zayıflığı',burn:'Yanma',poison:'Zehir',blind:'Körlük',slow:'Yavaşlatma',freeze:'Donma',taunt:'Kışkırtma',shield:'Kalkan',defup:'Savunma Artışı',atkup:'Saldırı Artışı',regen:'Yenilenme',haste:'Hız',evade:'Kaçınma',critup:'Kritik Gücü'};
   return ST[k]&&ST[k].n||names[k]||k;
  }
+ function warriorTripodState(id){
+  const p=typeof G!=='undefined'&&G?G.p:null,state=p&&p.skm&&p.skm[id]||{},steps=state.steps||{};
+  return [1,3,5].map(rank=>{const opt=steps[rank],row=(WEVOLVE[id]||[]).find(x=>x.rank===rank);return{rank,name:opt?(warriorUpgradeOptions(SKX[id]._eldoria.branch).find(o=>o.id===opt)||{}).name||opt:'—',desc:row?row.text:'',picked:!!opt}});
+ }
  function warriorDescription(s,r){
   r=Math.max(1,r||1);const mul=skRankMul(r),a=[];
   const target={one:'tek hedef',all:'tüm düşmanlar',self:'kendine',ally:'tek dosta',allies:'tüm takıma',dead:'düşen dosta'};
@@ -389,6 +393,9 @@
   if(s.drain)a.push('Verdiğin hasarın %40’ı kadar can yenilersin');
   if(s.mpgain)a.push(Math.round(s.mpgain*100)+' Öfke kazanırsın');
   if(s.cure)a.push('Üzerindeki olumsuz etkileri temizler');
+  if(s._eldoria&&s._eldoria.kind)a.push('Rol: '+(s._eldoria.kind==='primer'?'Hazırlık / Kombo kurucu':'Bitirici / Kombo tüketici'));
+  const tripods=warriorTripodState(s.id).map(x=>(x.rank===5?'Final':'K'+x.rank)+': '+x.name+(x.picked&&x.desc?' — '+x.desc:''));
+  a.push('Tripodlar: '+tripods.join(' | '));
   return a.join(' · ');
  }
  skDesc=function(s,r){if(s&&s.cls==='warrior')return warriorDescription(s,r);return oldSkDesc.apply(this,arguments)};
@@ -431,7 +438,7 @@
    h+='<p>'+s.d+'</p>';
    if(r>0)h+='<div class="t9st">'+warriorDescription(s,r)+'</div>';
    if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açıldığında · K1')+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
-   if(WEVOLVE[s.id])h+='<div class="t9next"><small>Tripod eşikleri · K5 · K10 · Final</small><p>'+evolutionText(s.id,r)+'</p></div>';
+   if(WEVOLVE[s.id])h+='<div class="t9next"><small>Tripod eşikleri · K1 · K3 · Final</small><p>'+evolutionText(s.id,r)+'</p></div>';
   }else{
    h+='<div class="t9st">'+passiveEffectText(N,r)+'</div>';
    if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açılınca · K1')+'</small><p>'+passiveEffectText(N,r+1)+'</p></div>';
@@ -503,6 +510,102 @@
   recalc(p);refreshUI();saveGame();
  };
 
+
+ function warriorSkillRoleLabel(s){
+  const kind=s&&s._eldoria&&s._eldoria.kind;
+  if(kind==='primer')return 'Hazırlık';
+  if(kind==='finisher')return 'Bitirici';
+  return s&&s.buff&&!s.pow?'Destek':'Teknik';
+ }
+ function warriorSkillComboHint(s){
+  if(!s||!s._eldoria)return 'Rotasyonda kendi alanını kurar.';
+  const ed=s._eldoria;
+  if(ed.kind==='primer')return 'Kombo açar, hedefi işaretler veya sonraki darbe için zemin hazırlar.';
+  if(ed.kind==='finisher')return 'Hazırlanmış hedefi tüketir, zinciri bitirir ve baskıyı tepeye taşır.';
+  return 'Ritmi korur, döngüyü besler ve araya güvenli utility yerleştirir.';
+ }
+ function warriorSkillStatsHTML(s,r){
+  const p=G.p,o=heroSkills(p).find(x=>x.id===s.id)||Object.assign({},s,{rank:r||1}),rows=[];
+  if(o.pow)rows.push(['Vuruş gücü','x'+o.pow+(o.hits>1?' · '+o.hits+' vuruş':'')]);
+  if(o.heal)rows.push(['İyileştirme','%'+Math.round(o.heal*100)]);
+  rows.push(['Hedef',({one:'Tek hedef',all:'Alan',self:'Kendin',ally:'Bir dost',allies:'Takım',dead:'Düşen dost'}[o.tgt]||'Özel')]);
+  rows.push(['Bedel',(o.cost||0)+' '+CLS[p.cls].res]);
+  rows.push(['Hasar türü',o.pow?(o.el==='phys'?'Fiziksel':EL[o.el]?EL[o.el].n:o.el):'Destek']);
+  rows.push(['Kombo rolü',warriorSkillRoleLabel(o)]);
+  return '<div class="wsb-stat-grid">'+rows.map(x=>'<div class="wsb-stat"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>';
+ }
+ function warriorTripodHTML(s){
+  return '<div class="wsb-tripods">'+warriorTripodState(s.id).map(x=>'<div class="wsb-tripod'+(x.picked?' picked':'')+'"><small>'+(x.rank===5?'Final':'K'+x.rank)+'</small><b>'+esc(x.name)+'</b><span>'+esc(x.desc||'Henüz seçim yapılmadı.')+'</span></div>').join('')+'</div>';
+ }
+ function warriorSkillFlowHTML(s){
+  if(!s||!s._eldoria)return '';
+  const role=warriorSkillRoleLabel(s),combo=warriorSkillComboHint(s),family=(s._eldoria&&s._eldoria.family)||'Savaş zinciri';
+  const beats=[['Rol',role],['Kullanım',combo],['Hat',family]];
+  return '<div class="wsb-flow">'+beats.map(x=>'<div class="wsb-flow-row"><small>'+x[0]+'</small><b>'+esc(x[1])+'</b></div>').join('')+'</div>';
+ }
+ function warriorCatalogBranch(skill){
+  const branches=ELDORIA_SKILL_CATALOG&&ELDORIA_SKILL_CATALOG.warrior&&ELDORIA_SKILL_CATALOG.warrior.branches||[];
+  const key=skill&&skill._eldoria&&skill._eldoria.branch;
+  return branches.find((b,i)=>b.id===key||i===key)||branches[0]||{id:'steel',n:'Çelik Hattı',d:'',color:(ELDORIA_SKILL_CATALOG.warrior&&ELDORIA_SKILL_CATALOG.warrior.color)||'#d8c9a8'};
+ }
+ function warriorSkillCardHTML(s,sel){
+  const p=G.p,r=Math.max(0,p.sk[s.id]||0),on=(p.load||[]).includes(s.id),branch=warriorCatalogBranch(s),role=warriorSkillRoleLabel(s),color=(EL[s.el]&&s.pow?EL[s.el].c:branch&&branch.color)||(ELDORIA_SKILL_CATALOG.warrior&&ELDORIA_SKILL_CATALOG.warrior.color)||'#d8c9a8';
+  return '<button type="button" class="wsb-card'+(sel&&sel.id===s.id?' sel':'')+(on?' on':'')+(r?'':' lock')+'" style="--wsb-accent:'+color+'" data-act="sksel:'+s.id+'" data-wsb-skill="'+s.id+'">'
+   +'<div class="wsb-card-top">'+icoHTML(skillIcon(s,CLS[p.cls].style),42)+'<div class="wsb-card-copy"><b>'+esc(s.n)+'</b><small>'+esc(branch.n)+' · '+role+'</small></div>'+(on?'<em>Kuşanıldı</em>':'')+'</div>'
+   +'<div class="wsb-card-meta"><span>'+skType(s)+'</span><span>'+(s.cost||0)+' Öfke</span><span>'+(r?'K'+r+'/5':'Sv '+s.lv)+'</span></div>'
+   +'<div class="wsb-card-combo">'+esc(warriorSkillComboHint(s))+'</div></button>';
+ }
+ function warriorSkillLoadoutHTML(){
+  const p=G.p,L=p.load||[],max=loadSlots(p);
+  let h='<section class="wsb-loadout"><div class="wsb-section-head"><div><small>Savaş Dizilimi</small><h5>Kuşanılan Teknikler</h5></div><b>'+L.length+' / '+max+'</b></div><div class="wsb-loadout-grid">';
+  for(let i=0;i<max;i++){
+   const id=L[i],s=id&&SKX[id];
+   h+=s?'<button type="button" class="wsb-slot" data-act="sksel:'+id+'" data-wsb-skill="'+id+'"><i>'+(i+1)+'</i>'+icoHTML(skillIcon(s,CLS[p.cls].style),34)+'<span><b>'+esc(s.n)+'</b><small>K'+Math.max(1,G.p.sk[id]||1)+' · '+(s.cost||0)+' Öfke</small></span></button>':'<div class="wsb-slot empty"><i>'+(i+1)+'</i><span><b>Boş Yuva</b><small>Bir teknik kuşan</small></span></div>';
+  }
+  return h+'</div></section>';
+ }
+ function warriorSkillBookHTML(){
+  const p=G.p,all=classSkills(p),f=G.skF||'all',free=talPts(p)-talSpent(p);
+  const list=all.filter(s=>f==='new'?!p.sk[s.id]:(p.sk[s.id]&&(f==='all'||skCat(s)===f)));
+  const sel=(G.skSel&&all.find(x=>x.id===G.skSel))||list[0]||all.find(x=>p.sk[x.id])||all[0];
+  G.skSel=sel&&sel.id;
+  let h='<div class="wsb-shell"><section class="wsb-hero"><div class="wsb-hero-crest">⚔</div><div class="wsb-hero-copy"><small>ELDORIA / SAVAŞÇI SINIFI</small><h2>Savaş Sanatları</h2><p>Yetenekler, kombo rolleri ve tripod gelişimleri tek panelde. Rotasyonunu kur, bitiricilerini hizala ve dizilimini savaş sahnesine göre şekillendir.</p></div><div class="wsb-hero-stats"><div><small>Kuşanılan</small><b>'+(p.load||[]).length+' / '+loadSlots(p)+'</b></div><div><small>Açık Teknik</small><b>'+all.filter(x=>p.sk[x.id]).length+'</b></div><div><small>Boş Puan</small><b>'+free+'</b></div></div></section>';
+  h+=warriorSkillLoadoutHTML();
+  h+='<section class="wsb-main"><div class="wsb-left"><div class="wsb-filterbar">'+[['all','Tümü'],['one','Tek Hedef'],['aoe','Alan'],['sup','Destek'],['new','Kilitli']].map(([k,n])=>'<button type="button" class="tab sm'+(f===k?' on':'')+'" data-act="skf:'+k+'" data-wsb-filter="'+k+'">'+n+'</button>').join('')+'</div>';
+  for(const branch of ELDORIA_SKILL_CATALOG.warrior.branches){
+   const branchSkills=list.filter(x=>x._eldoria&&x._eldoria.branch===branch.id);
+   if(!branchSkills.length)continue;
+   const learned=branchSkills.filter(x=>p.sk[x.id]).length;
+   h+='<section class="wsb-branch" style="--wsb-branch:'+(branch.color||(ELDORIA_SKILL_CATALOG.warrior&&ELDORIA_SKILL_CATALOG.warrior.color)||'#d8c9a8')+'"><header><div class="wsb-branch-no">'+String(ELDORIA_SKILL_CATALOG.warrior.branches.indexOf(branch)+1).padStart(2,'0')+'</div><div><b>'+esc(branch.n)+'</b><small>'+esc(branch.d)+'</small></div><span>'+learned+' / '+branchSkills.length+'</span></header><div class="wsb-card-list">'+branchSkills.map(x=>warriorSkillCardHTML(x,sel)).join('')+'</div></section>';
+  }
+  h+='</div><div class="wsb-right">'+(sel?warriorSkillDetailHTML(sel):'<div class="wsb-empty">Bir teknik seç.</div>')+'</div></section></div>';
+  return h;
+ }
+ function warriorSkillDetailHTML(s){
+  const p=G.p,r=Math.max(0,p.sk[s.id]||0),on=(p.load||[]).includes(s.id),branch=warriorCatalogBranch(s),color=(EL[s.el]&&s.pow?EL[s.el].c:branch.color)||(ELDORIA_SKILL_CATALOG.warrior&&ELDORIA_SKILL_CATALOG.warrior.color)||'#d8c9a8',pending=p.skm&&p.skm[s.id]&&p.skm[s.id].pendingRank;
+  let h='<article class="wsb-detail" style="--wsb-accent:'+color+'"><div class="wsb-detail-head">'+icoHTML(skillIcon(s,CLS[p.cls].style),72)+'<div><small>'+esc(branch.n)+' · '+warriorSkillRoleLabel(s)+'</small><h3>'+esc(s.n)+'</h3><p>'+esc(s.d||'')+'</p></div>'+(on?'<em class="on">Kuşanıldı</em>':'<em>'+(r?'Hazır değil':'Kilitli')+'</em>')+'</div>';
+  h+='<div class="wsb-detail-tags"><span>'+skType(s)+'</span><span>'+(s.el==='phys'?'Fiziksel':EL[s.el]?EL[s.el].n:'Destek')+'</span><span>'+warriorSkillComboHint(s)+'</span></div>';
+  h+=warriorSkillStatsHTML(s,r||1);
+  h+='<div class="wsb-detail-desc"><h5>Savaş Özeti</h5><p>'+skDesc(s,r||1)+'</p></div>';
+  const family=(s._eldoria&&s._eldoria.family)||branch.family||branch.n;
+  const related=classSkills(p).filter(x=>x.id!==s.id&&x._eldoria&&((x._eldoria.branch===s._eldoria.branch)||x._eldoria.family===family)).slice(0,4);
+  h+='<div class="wsb-detail-block"><h5>Taktik Rolü</h5>'+warriorSkillFlowHTML(s)+'</div>';
+  h+='<div class="wsb-detail-block"><h5>Gelişim Çizgisi</h5>'+(pending?'<p class="gold">Bu teknik için K'+pending+' seçimi bekleniyor.</p>':'<p>K1, K3 ve Final eşiklerinde yeni alt kademe seçersin.</p>')+warriorTripodHTML(s)+'</div>';
+  if(related.length)h+='<div class="wsb-detail-block"><h5>Kombo Yoldaşları</h5><div class="wsb-related">'+related.map(x=>'<button type="button" class="wsb-related-item" data-act="sksel:'+x.id+'" data-wsb-skill="'+x.id+'"><b>'+esc(x.n)+'</b><small>'+warriorSkillRoleLabel(x)+'</small></button>').join('')+'</div></div>';
+  h+='<div class="wsb-detail-actions">'+(r&&s.lv<=p.lvl?'<button class="btn '+(on?'':'gold')+'" data-act="ldo:'+s.id+'">'+(on?'Kuşanmayı Bırak':'Dizilime Ekle')+'</button>':'<span class="mt">'+(r?'Seviye '+s.lv+' gerekli':'Yetenek Ağacı\'ndan açılır (Sv '+s.lv+') <button class="btn sm" data-act="sktab:tal">Ağaca git</button>')+'</span>')+'</div></article>';
+  return h;
+ }
+ const oldSkillBookHTML=skBookHTML,oldSkillDetailHTML=skDetailHTML,oldWarriorBookAct=act;
+ skBookHTML=function(){if(G.p&&G.p.cls==='warrior')return warriorSkillBookHTML();return oldSkillBookHTML.apply(this,arguments)};
+ skDetailHTML=function(s){if(G.p&&G.p.cls==='warrior'&&s&&s.cls==='warrior')return warriorSkillDetailHTML(s);return oldSkillDetailHTML.apply(this,arguments)};
+ function warriorRememberBookScroll(){
+  const body=$('skBody'),left=body&&body.querySelector('.wsb-left'),shell=body&&body.querySelector('.wsb-shell');
+  G._wsbScroll={left:left?left.scrollTop:0,shell:shell?shell.scrollTop:0};
+ }
+ act=function(a){const [k,v]=String(a||'').split(':');if(G.p&&G.p.cls==='warrior'){if(k==='sksel'||k==='skf'||k==='sktab')warriorRememberBookScroll();if(k==='sksel'){G.skSel=v;renderSkills();return}if(k==='skf'){G.skF=v;renderSkills();return}if(k==='sktab'){G.skTab=v;renderSkills();return}}return oldWarriorBookAct.apply(this,arguments)};
+
  /* Kayıt yüklenince eski otomatik kademeleri sil; yeni sistemde rank = harcanan puan. */
  if(G.p&&G.p.cls==='warrior')t9Ensure(G.p);
 })();
+
+
