@@ -145,12 +145,12 @@
  }
 
  const WARRIOR_UPGRADE_OPTIONS={
-  steel:[{id:'force',name:'Kırıcı Kuvvet',desc:'Hasar ve iyileştirme %8 artar.'},{id:'pierce',name:'Zırh Delici',desc:'Zırh delme %5 artar.'},{id:'control',name:'Sarsıcı Ustalık',desc:'Durum etkisi şansı artar; kontrol yoksa savunma açığı ekler.'}],
-  fury:[{id:'force',name:'Vahşi Güç',desc:'Hasar ve iyileştirme %8 artar.'},{id:'bleed',name:'Kanlı İz',desc:'Kanama şansı ve süresi artar.'},{id:'rage',name:'Öfke Dönüşü',desc:'Kaynak hazırlığı +2 Öfke; diğer tekniklerde bedel -2.'}],
-  bulwark:[{id:'duration',name:'Uzun Siper',desc:'Savunma ve durum etkileri 1 tur daha sürer.'},{id:'shield',name:'Katmanlı Kalkan',desc:'Kalkan desteği 1 tur uzar; yoksa kısa kalkan kazandırır.'},{id:'efficiency',name:'Ekonomik Duruş',desc:'Öfke bedeli 2 azalır.'}],
-  duelist:[{id:'precision',name:'Keskin Açı',desc:'Kritik gücüne +5 puan ekler.'},{id:'pierce',name:'Açık Nokta',desc:'Zırh delme %5 artar.'},{id:'tempo',name:'Düello Temposu',desc:'Öfke bedeli 2 azalır.'}],
+  steel:[{id:'force',name:'Kırıcı Kuvvet',desc:'Hasar/iyileştirme %4 artar; destek tekniğinde saldırı desteği uzar.'},{id:'pierce',name:'Zırh Delici',desc:'Zırh delme %3 artar; hazırlık tekniğinde saldırı desteği uzar.'},{id:'control',name:'Sarsıcı Ustalık',desc:'Durum etkisi şansı artar; kontrol yoksa savunma açığı ekler.'}],
+  fury:[{id:'force',name:'Vahşi Güç',desc:'Hasar ve iyileştirme %8 artar.'},{id:'bleed',name:'Kanlı İz',desc:'Vuruş tekniklerinde kanama şansı ve süresi artar; hazırlıkta bedel 1 azalır.'},{id:'rage',name:'Öfke Dönüşü',desc:'Kaynak hazırlığı +2 Öfke; diğer tekniklerde bedel 1 azalır.'}],
+  bulwark:[{id:'duration',name:'Uzun Siper',desc:'Savunma ve durum etkileri 1 tur daha sürer.'},{id:'shield',name:'Katmanlı Kalkan',desc:'Kalkan desteği 1 tur uzar; yoksa kısa kalkan kazandırır.'},{id:'efficiency',name:'Ekonomik Duruş',desc:'Öfke bedeli 1 azalır.'}],
+  duelist:[{id:'precision',name:'Keskin Açı',desc:'Kritik gücüne +5 puan ekler; hazırlık tekniğinde saldırı desteği uzar.'},{id:'pierce',name:'Açık Nokta',desc:'Zırh delme %5 artar.'},{id:'tempo',name:'Düello Temposu',desc:'Öfke bedeli 2 azalır.'}],
   warlord:[{id:'command',name:'Kesin Komuta',desc:'Takım destekleri uzar ve kalkanla pekişir.'},{id:'duration',name:'Sancak Süresi',desc:'Durum ve destek etkileri 1 tur uzar.'},{id:'rally',name:'Yüreklendirme',desc:'Takım desteğine ek saldırı disiplini kazandırır.'}],
-  executioner:[{id:'execution',name:'Kesin İnfaz',desc:'İnfaz eşiği 4 puan yükselir.'},{id:'pierce',name:'Hüküm Delişi',desc:'Zırh delme %5 artar.'},{id:'control',name:'Kilit Kesit',desc:'Durum etkisi şansı artar; kontrol yoksa savunma açığı ekler.'}]
+  executioner:[{id:'execution',name:'Kesin İnfaz',desc:'İnfaz eşiği 3 puan yükselir.'},{id:'pierce',name:'Hüküm Delişi',desc:'Zırh delme %5 artar.'},{id:'control',name:'Kilit Kesit',desc:'Durum etkisi şansı artar; kontrol yoksa savunma açığı ekler.'}]
  };
  function warriorUpgradeOptions(branchId){return WARRIOR_UPGRADE_OPTIONS[branchId]||WARRIOR_UPGRADE_OPTIONS.steel}
  function applyWarriorChoice(skill,choice){
