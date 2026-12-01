@@ -20,7 +20,7 @@
  };
  const normalizeSearch=s=>String(s||'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
  const fieldNames={fracture:'Zırh çatlağı',rage_brand:'Kızıl öfke izi',bastion:'Siper mührü',duel_mark:'Düello işareti',war_banner:'Savaş sancağı',sentence:'Hüküm damgası',sentence_mark:'Hüküm damgası'};
- const producerFor=key=>{for(const branch of branches){const skill=branch.skills.find(x=>x.extra&&x.extra.mark===key);if(skill)return{skill,branch}}return null};
+ const producerFor=key=>{for(const branch of branches){const skill=branch.skills.find(x=>((x.extra&&x.extra.mark)||(x.kind==='field'&&branch.field))===key);if(skill)return{skill,branch}}return null};
  const targetNames={one:'Tek hedef',all:'Tüm düşmanlar',self:'Kendin',ally:'Tek müttefik',allies:'Tüm takım',dead:'Düşmüş müttefik'};
  function icon(s){
   try{if(s&&typeof skillIcon==='function'&&typeof icoHTML==='function')return icoHTML(skillIcon(s,CLS.warrior.style),42)}catch(_){}
@@ -39,11 +39,16 @@
  }
  function combo(s){
   const e=s._eldoria||{};
-  if(e.key){const finishers=branches.flatMap(b=>b.skills.filter(x=>x.extra&&x.extra.consume===e.key).map(x=>x.n));return '<div class="wsk-combo prep"><b>HAZIRLADIĞI İZ</b><span><b>'+escW(fieldNames[e.key]||e.key)+'</b> bırakır. '+(finishers.length?'Bu izi '+finishers.map(escW).join(', ')+' tüketir.':'Bu iz ilgili uzmanlık mekaniğinde kullanılır.')+'</span></div>'}
+  if(e.key){
+   const triggered=branches.flatMap(b=>b.skills.filter(x=>x.extra&&x.extra.consume===e.key).map(x=>x.n));
+   const personal=e.kind==='resource'||['rage_brand','martyr_vow','monk_counter','blood_guard','blood_oath'].includes(e.key);
+   const turns=(e.extra&&e.extra.turns)||3;
+   return '<div class="wsk-combo prep"><b>UYGULADIĞI ETKİ</b><span><strong>'+escW(fieldNames[e.key]||e.key)+'</strong> · '+(personal?'Kendi üzerinde '+turns+' tur biriktirir.':'Hedef üzerinde '+turns+' tur kalır.')+'</span>'+(triggered.length?'<div class="wsk-triggered"><b>TETİKLENEN YETENEKLER</b><div class="wsk-triggered-list">'+triggered.map(x=>'<span>'+escW(x)+'</span>').join('')+'</div></div>':'')+'</div>';
+  }
   if(e.kind==='finisher'){
-   const producer=producerFor(e.consume),name=fieldNames[e.consume]||e.consume||'Hazırlanan iz';
-   const prep=producer?'Önce '+producer.skill.n+' kullan ('+producer.branch.n+').':'Bu izin üretici yeteneği katalogda tanımlı değil.';
-   return '<div class="wsk-combo finish"><b>KOMBO BİTİRİŞİ</b><span><b>'+escW(name)+'</b> yükünü tüketir ve özel reaksiyon oluşturur. '+escW(prep)+'</span></div>';
+   const producer=producerFor(e.consume),name=fieldNames[e.consume]||e.consume||'Hazırlanan etki';
+   const prep=producer?producer.skill.n+' · '+producer.branch.n:'Üretici yetenek katalogda tanımlı değil.';
+   return '<div class="wsk-combo finish"><b>TÜKETTİĞİ ETKİ</b><span><strong>'+escW(name)+'</strong> yükünü tüketir ve özel reaksiyon oluşturur.</span>'+(producer?'<div class="wsk-triggered"><b>ETKİYİ UYGULAYAN YETENEK</b><div class="wsk-triggered-list"><span>'+escW(prep)+'</span></div></div>':'')+'</div>';
   }
   if(e.extra&&e.extra.op)return '<div class="wsk-combo special"><b>ÖZEL MEKANİK</b><span>Bu yetenek kendi savaş kuralını ve tetikleyicisini kullanır.</span></div>';
   return '';
