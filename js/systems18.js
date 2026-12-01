@@ -99,6 +99,21 @@
     wn('tactics_final','pas','Savaşın Akışı',34,9,2,'Her kademe kaynak yenilenmesini %2 artırır.',{mpT:.02},null,680,555,[],'mp')
   ]);
 
+  /* Mevcut savaşçı temel yeteneklerini de kaybetme: yeni ağaçta erişilebilir düğümler olarak tut. */
+  const legacy={arm:['w1','w8','w10','w11','w14'],fury:['w3','w5','w12'],prot:['w2','w4','w7','w13'],tactics:['w6','w9']};
+  for(const B of [arm,fury,prot,tactics]){
+    const ids=legacy[B.k]||[];
+    ids.forEach((id,i)=>{
+      const s=SKX[id];if(!s)return;
+      s._b9=B.k;
+      const x=120+(i%3)*360,y=620+Math.floor(i/3)*115;
+      const n=wn('legacy_'+id,'act',s.n,s.lv,i===0&&s.lv===1?0:Math.min(9,2+Math.floor(i/2)*2),1,s.d,{},id,x,y,[], 'a');
+      n.tier=tierOf(n.lv);n.b=B.k;n.cls='warrior';B.nodes.push(n);CTALN[n.id]=n;
+    });
+    B.nodes.sort((a,b)=>a.tier-b.tier||a.lv-b.lv);
+    B.tiers=[...new Set(B.nodes.map(n=>n.tier))].sort((a,b)=>a-b);
+  }
+
   /* Eski ortak yol ve alt sınıf dalları korunur; yalnızca savaşçının üç eski ana dalı yenilenir. */
   const keep=(T9.warrior||[]).filter(b=>!['arm','fury','prot'].includes(b.k));
   for(const id of Object.keys(CTALN))if(CTALN[id]&&CTALN[id].cls==='warrior'&&['arm','fury','prot'].includes(CTALN[id].b))delete CTALN[id];
@@ -132,9 +147,9 @@
     let nodes='';
     for(const n of B.nodes){
       const r=p.tal[n.id]||0,st=warriorNodeStatus(p,n);
-      nodes+='<button class="wnode '+n.kind+(r?' on':'')+(st==='ok'?' can':'')+(st!=='ok'&&!r?' lk':'')+(n.id===sel.id?' sel':'')+'" style="left:'+(n.x/10)+'%;top:'+(n.y/6.2)+'%;--wc:'+B.c+'" data-act="t9n:'+n.id+'"'+(n.act?' data-skt="'+n.act+'"':' data-tx="'+txa(n.n+' — '+n.d)+'"')+' title="'+esc(n.n)+'"><span class="wicon">'+t9Ico(n,42)+'</span>'+(n.max>1?'<i>'+r+'/'+n.max+'</i>':'')+'</button>';
+      nodes+='<button class="wnode '+n.kind+(r?' on':'')+(st==='ok'?' can':'')+(st!=='ok'&&!r?' lk':'')+(n.id===sel.id?' sel':'')+'" style="left:'+(n.x/10)+'%;top:'+(n.y/9.0)+'%;--wc:'+B.c+'" data-act="t9n:'+n.id+'"'+(n.act?' data-skt="'+n.act+'"':' data-tx="'+txa(n.n+' — '+n.d)+'"')+' title="'+esc(n.n)+'"><span class="wicon">'+t9Ico(n,42)+'</span>'+(n.max>1?'<i>'+r+'/'+n.max+'</i>':'')+'</button>';
     }
-    return '<div class="warrior-map"><div class="warrior-graph"><svg class="warrior-links" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true">'+edges+'</svg>'+nodes+'</div></div>';
+    return '<div class="warrior-map"><div class="warrior-graph"><svg class="warrior-links" viewBox="0 0 1000 900" preserveAspectRatio="none" aria-hidden="true">'+edges+'</svg>'+nodes+'</div></div>';
   }
   const oldTalHTML=talHTML;
   talHTML=function(){
