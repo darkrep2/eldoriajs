@@ -1030,38 +1030,7 @@
    case'volatile_glass':u._edVolatileGlass=1;break;
    case'wind_accelerate':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.12);addBuff(u,'haste',1);break;
   }
-  return;
-
-  if(['rage_stagger','counter_pierce','counter_ki','perfect_reply','read_opponent','steady_pursuit'].includes(e))u._edCounter={turns:1,power:.4};
-  if(['shielded_heal','guardian_shell','antidote_shell','ash_shield','snow_shell','totem_shield','team_aegis','aegis_refresh','overflow_cleanse','ring_heal','blood_armor','leaf_heal','intervene_resource'].includes(e))addBuff(ally,'shield',1);
-  if(['rage_to_shield','shield_on_heal','shielded_heal','lowest_ally_shield','team_aegis','aegis_refresh'].includes(e)){
-   const low=(G.bt&&G.bt.heroes||[]).filter(x=>x.alive).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(low)addBuff(low,'shield',1);
-  }
-  if(e.includes('heal')||e.includes('regen')||['leech_overflow','bloom_resource','reaver_power','steam_heal','martyr_self_heal','linked_regen','frost_resource','earth_regen'].includes(e)){
-   const target=ally||u;target.hp=Math.min(target.maxHp,target.hp+Math.max(1,Math.round(target.maxHp*.025)));
-  }
-  if(e.includes('resource')||e.includes('mana')||e.includes('rage')||e.includes('ki')||e.includes('blood')||e.includes('reserve')||e.includes('capacity'))u.mp=Math.min(u.maxMp,u.mp+2);
-  if(['extend_bleed','banner_extend','mark_extend','root_extend','trail_preserve','wind_preserve','phantom_preserve','sin_extend','shadow_extend','preserve_toxin','keep_blood','preserve_burn','preserve_aim','sentence_extend','last_trace','moon_extend','preserve_shield','totem_extend'].includes(e)){
-   if(t&&t._edFields)for(const k in t._edFields)if(t._edFields[k])t._edFields[k].turns++;
-   for(const k of ['bleed','burn','poison','slow','blind'])if(t&&t.st&&t.st[k])t.st[k]++;
-  }
-  if(['crit','aim','precision','weakpoint','focus','chain_focus','execution_crit','pin_crit','wrist_crit','dragon_pierce','storm_scale','formation_bonus','mounted_control','reaver_power'].some(k=>e.includes(k)))addBuff(u,'critup',1);
-  if(e.includes('pierce')||e.includes('fracture')||e.includes('break')||['void_pierce','line_discount','boss_resist_break'].includes(e))u._edPierceNext=.2;
-  if(e.includes('spread')||e.includes('transfer')||e.includes('carry')||e.includes('retarget')||e.includes('chain')){
-   if(t&&t._edFields){const next=(G.bt&&G.bt.foes||[]).find(x=>x.alive&&x!==t);if(next)next._edFields=Object.assign({},next._edFields||{},t._edFields)}
-  }
-  if(e.includes('mark')||e.includes('hunt')||e.includes('prey')||e.includes('trace')){if(t)t._edHunted={turns:2,owner:u}}
-  if(e.includes('echo')||e.includes('yank'))u._edEchoNext=1;
-  if(e.includes('protect')||e.includes('intercept')||e.includes('guard'))u._edProtectNext=1;
-  if(e.includes('bleed')||e.includes('wound')||e.includes('artery')||e.includes('rupture')){if(foe)applySt(foe,{st:[['bleed',.28,2]]},u)}
-  if(e.includes('poison')||e.includes('toxin')||e.includes('venom')||e.includes('spore')){if(foe)applySt(foe,{st:[['poison',.28,2]]},u)}
-  if(e.includes('burn')||e.includes('cinder')||e.includes('ember')||e.includes('ash')){if(foe)applySt(foe,{st:[['burn',.25,2]]},u)}
-  if(e.includes('slow')||e.includes('root')||e.includes('control')||e.includes('stagger')||e.includes('nerve')){if(foe)applySt(foe,{st:[['slow',.25,2]]},u)}
-  if(e.includes('stun')||e.includes('interrupt')){if(foe){foe.charging=null;applySt(foe,{st:[['stun',.16,1]]},u)}}
-  if(e.includes('evade')||e.includes('dodge')||e.includes('feather')||e.includes('step'))addBuff(u,'evade',1);
-  if(e.includes('cleanse')){for(const k of (BADST||[]))delete ally.st[k]}
-  if(e.includes('damage')||e.includes('power')||e.includes('bonus')||e.includes('focus'))u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06);
- }
+  return;}
  function triggerPassives(u,event,ctx={}){
   if(!u||!u.isP)return;
   const pass=passiveNodes(u);
