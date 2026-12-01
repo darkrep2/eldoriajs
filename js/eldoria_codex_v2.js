@@ -143,8 +143,55 @@
   if(branch){const fallback=branch.skills.find(x=>x.kind==='field'&&branch.field===key);if(fallback)return'Önce '+fallback.n+' kullanarak '+fieldLabel(key)+' yükünü oluştur.';return branch.n+' yolunda bu yükü oluşturan özel hazırlık mekaniklerini kullan.'}
   return'Bu yükü oluşturan hazırlık yeteneği bulunamadı; bu açıklama katalogda tamamlanmalı.';
  }
+
+ const WARRIOR_UPGRADE_OPTIONS={
+  steel:[{id:'force',name:'Kırıcı Kuvvet',desc:'Hasar ve iyileştirme %8 artar.'},{id:'pierce',name:'Zırh Delici',desc:'Zırh delme %5 artar.'},{id:'control',name:'Sarsıcı Ustalık',desc:'Durum etkisi şansı artar; kontrol yoksa savunma açığı ekler.'}],
+  fury:[{id:'force',name:'Vahşi Güç',desc:'Hasar ve iyileştirme %8 artar.'},{id:'bleed',name:'Kanlı İz',desc:'Kanama şansı ve süresi artar.'},{id:'rage',name:'Öfke Dönüşü',desc:'Kaynak hazırlığı +2 Öfke; diğer tekniklerde bedel -2.'}],
+  bulwark:[{id:'duration',name:'Uzun Siper',desc:'Savunma ve durum etkileri 1 tur daha sürer.'},{id:'shield',name:'Katmanlı Kalkan',desc:'Kalkan desteği 1 tur uzar; yoksa kısa kalkan kazandırır.'},{id:'efficiency',name:'Ekonomik Duruş',desc:'Öfke bedeli 2 azalır.'}],
+  duelist:[{id:'precision',name:'Keskin Açı',desc:'Kritik gücüne +5 puan ekler.'},{id:'pierce',name:'Açık Nokta',desc:'Zırh delme %5 artar.'},{id:'tempo',name:'Düello Temposu',desc:'Öfke bedeli 2 azalır.'}],
+  warlord:[{id:'command',name:'Kesin Komuta',desc:'Takım destekleri uzar ve kalkanla pekişir.'},{id:'duration',name:'Sancak Süresi',desc:'Durum ve destek etkileri 1 tur uzar.'},{id:'rally',name:'Yüreklendirme',desc:'Takım desteğine ek saldırı disiplini kazandırır.'}],
+  executioner:[{id:'execution',name:'Kesin İnfaz',desc:'İnfaz eşiği 4 puan yükselir.'},{id:'pierce',name:'Hüküm Delişi',desc:'Zırh delme %5 artar.'},{id:'control',name:'Kilit Kesit',desc:'Durum etkisi şansı artar; kontrol yoksa savunma açığı ekler.'}]
+ };
+ function warriorUpgradeOptions(branchId){return WARRIOR_UPGRADE_OPTIONS[branchId]||WARRIOR_UPGRADE_OPTIONS.steel}
+ function applyWarriorChoice(skill,choice){
+  const addStatus=(key,chance,duration)=>{skill.st=skill.st||[];const old=skill.st.find(x=>x[0]===key);if(old){old[1]=Math.min(.95,old[1]+chance);old[2]+=duration}else skill.st.push([key,chance,duration])};
+  switch(choice){
+   case'force':if(skill.pow)skill.pow=+(skill.pow*1.08).toFixed(3);else if(skill.heal)skill.heal=+(skill.heal*1.08).toFixed(3);else skill.cost=Math.max(1,skill.cost-2);break;
+   case'pierce':skill.pierce=Math.min(.85,(skill.pierce||0)+.05);break;
+   case'control':if(skill.st&&skill.st.length)skill.st.forEach(x=>x[1]=Math.min(.95,x[1]+.055));else if(skill.pow)addStatus('defdn',.22,1);else skill.cost=Math.max(1,skill.cost-2);break;
+   case'bleed':if(skill.st&&skill.st.some(x=>x[0]==='bleed')){const x=skill.st.find(x=>x[0]==='bleed');x[1]=Math.min(.95,x[1]+.06);x[2]+=1}else if(skill.pow)addStatus('bleed',.28,2);else skill.cost=Math.max(1,skill.cost-2);break;
+   case'rage':if(skill._eldoria&&skill._eldoria.extra&&Number.isFinite(skill._eldoria.extra.amount))skill._eldoria.extra.amount+=2;else skill.cost=Math.max(1,skill.cost-2);break;
+   case'duration':if(skill.st)skill.st.forEach(x=>x[2]+=1);if(skill.buff)skill.buff.forEach(x=>x[1]+=1);if(!skill.st?.length&&!skill.buff?.length)skill.cost=Math.max(1,skill.cost-2);break;
+   case'shield':skill.buff=skill.buff||[];{const sh=skill.buff.find(x=>x[0]==='shield');if(sh)sh[1]+=1;else skill.buff.push(['shield',2]);}break;
+   case'efficiency':case'tempo':skill.cost=Math.max(1,skill.cost-2);break;
+   case'precision':skill.critB=(skill.critB||0)+5;break;
+   case'command':skill.buff=skill.buff||[];skill.buff.forEach(x=>x[1]+=1);if(!skill.buff.some(x=>x[0]==='shield'))skill.buff.push(['shield',1]);break;
+   case'rally':skill.buff=skill.buff||[];{const at=skill.buff.find(x=>x[0]==='atkup');if(at)at[1]+=1;else skill.buff.push(['atkup',1]);}break;
+   case'execution':skill.exec=Math.min(.65,(skill.exec||.12)+.04);break;
+  }
+  return skill;
+ }
+ function warriorSkillPreview(p,base){
+  const skill=Object.assign({},base,{st:clone(base.st||[]),buff:clone(base.buff||[]),_eldoria:clone(base._eldoria||{})});
+  const rank=Math.max(1,Math.min(10,Math.floor((p.sk&&p.sk[base.id])||1)));
+  skill.rank=rank;
+  const multiplier=1+.055*(rank-1);
+  if(skill.pow)skill.pow=+(skill.pow*multiplier).toFixed(3);
+  if(skill.heal)skill.heal=+(skill.heal*multiplier).toFixed(3);
+  if(skill.revive)skill.revive=Math.min(1,skill.revive*multiplier);
+  if(skill.st)skill.st.forEach(x=>{x[1]=Math.min(.95,x[1]+.018*(rank-1));if(rank>=6)x[2]+=1});
+  if(skill.buff)skill.buff.forEach(x=>x[1]+=Math.floor((rank-1)/3));
+  const state=p.skm&&p.skm[base.id],steps=state&&state.steps||{};
+  Object.keys(steps).map(Number).sort((a,b)=>a-b).forEach(r=>applyWarriorChoice(skill,steps[r]));
+  return skill;
+ }
+ function warriorRankCost(skill,rank){
+  if(typeof skPrice==='function'){try{return Math.max(1,Math.round(skPrice(skill,rank)))}catch(_e){}}
+  return Math.round((45+Math.max(4,skill.cost||8)*1.3)*(1+rank*.32));
+ }
+ function warriorRankLevel(skill,rank){return skill.lv+rank*2}
  function tooltip(n,pinned){
-  const p=G.p,rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),skill=n.act&&SKX[n.act];
+  const p=G.p,rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),baseSkill=n.act&&SKX[n.act],skill=baseSkill&&n.cls==='warrior'&&p.tal[n.id]?warriorSkillPreview(p,baseSkill):baseSkill;
   const def=ELDORIA_SKILL_CATALOG[n.cls],branch=def.branches[n.branch],accent=n.cls==='warrior'?WARRIOR_BOARD.colors[n.branch]:def.color;
   let h='<div class="ed-tip" style="--branch-color:'+esc2(accent)+'"><div class="ed-tiphead"><span class="ed-type">'+(skill?'AKTİF TEKNİK':'PASİF USTALIK')+'</span><span class="ed-level">GEREKEN SEVİYE '+n.lv+'</span>'+(pinned?'<button class="ed-tip-close" type="button" data-act="ed-close" aria-label="Yetenek kartını kapat" title="Kapat">×</button>':'')+'</div>';
   h+='<div class="ed-branch ed-branch-chip">'+esc2(branch.n)+'</div><h3>'+esc2(n.n)+'</h3><p>'+esc2(n.d)+'</p>';
@@ -153,6 +200,13 @@
    h+='<div class="ed-combo ed-prep"><b>ORTAK BİTİRİŞ İÇİN GEREKENLER</b><span>'+needs.map(esc2).join(' + ')+' mühürleri birlikte öğrenilmeli.</span></div>';
   }
   if(skill){
+   if(skill&&n.cls==='warrior'){
+    const skillRank=Math.max(1,p.sk[skill.id]||1),upgradeState=p.skm&&p.skm[skill.id]||{},pending=upgradeState.pendingRank;
+    h+='<div class="ed-skill-rank"><div><b>USTALIK KADEMESİ</b><strong>'+skillRank+' / 10</strong></div><div class="ed-rank-track">'+Array.from({length:10},(_,i)=>'<i class="'+(i<skillRank?'on':'')+'"></i>').join('')+'</div></div>';
+    if(pending){const opts=warriorUpgradeOptions(n.b);h+='<div class="ed-upgrade-block"><b>KADEME '+pending+' · BİR ALT ÖZELLİK SEÇ</b><div class="ed-upgrade-options">'+opts.map(o=>'<button class="ed-upgrade-choice" data-act="ed-pick:'+skill.id+':'+pending+':'+o.id+'"><strong>'+esc2(o.name)+'</strong><small>'+esc2(o.desc)+'</small></button>').join('')+'</div></div>'}
+    else if(skillRank<10){const nextLevel=warriorRankLevel(baseSkill,skillRank),cost=warriorRankCost(baseSkill,skillRank);h+='<div class="ed-upgrade-block"><b>SONRAKİ KADEME</b><span>Seviye '+nextLevel+' · '+fmtN(cost)+' altın</span><p>Geliştirme yetenek gücünü artırır. Ardından üç alt özellikten birini seçersin.</p><button class="ed-rank-up" data-act="ed-rank:'+skill.id+'"'+(p.lvl<nextLevel||p.gold<cost?' disabled':'')+'>KADEME '+(skillRank+1)+' YÜKSELT</button>'+(p.lvl<nextLevel?'<small>Karakter seviyesi '+nextLevel+' gerekli</small>':p.gold<cost?'<small>'+fmtN(cost-p.gold)+' altın daha gerekli</small>':'')+'</div>'}
+    else h+='<div class="ed-upgrade-block mastered"><b>USTALAŞILDI</b><span>Bu teknik 10. kademeye ulaştı.</span></div>';
+   }
    if(skill.pow)h+='<div class="ed-stat">Vuruş gücü <b>%'+Math.round(skill.pow*100)+(skill.hits>1?' · '+skill.hits+' darbe':'')+'</b></div>';
    if(skill.heal)h+='<div class="ed-stat">İyileştirme <b>%'+Math.round(skill.heal*100)+'</b></div>';
    if(skill.st&&skill.st.length)h+='<div class="ed-stat">Uygulanan durum <b>'+skill.st.map(x=>statusText(x[0])+' · %'+Math.round(x[1]*100)+' · '+x[2]+' tur').join(' / ')+'</b></div>';
@@ -177,8 +231,8 @@
   }
   h+='<div class="ed-tipfoot">';
   if(pinned&&state==='ok')h+='<button class="ed-buy" data-act="ed-buy:'+n.id+'">YETENEĞİ AÇ · 1 PUAN</button>';
-  else if(pinned&&rank)h+='<span class="ed-owned">ÖĞRENİLDİ</span>';
-  else if(pinned)h+='<span class="ed-locked">'+esc2(canText(state,n))+'</span>';
+  else if(pinned&&rank&&n.kind==='pas')h+='<span class="ed-owned">PASİF ÖĞRENİLDİ</span>';
+  else if(pinned&&!rank)h+='<span class="ed-locked">'+esc2(canText(state,n))+'</span>';
   if(skill&&rank&&pinned)h+='<button class="ed-equip" data-act="ed-equip:'+skill.id+'">'+(p.load.includes(skill.id)?'KUŞANMAYI BIRAK':'KUŞAN')+'</button>';
   h+='</div></div>';return h;
  }
@@ -344,7 +398,7 @@
  const oldHeroSkills=heroSkills;
  heroSkills=function(p){
   if(!p||!SK[p.cls])return oldHeroSkills.apply(this,arguments);
-  const out=[];for(const id of p.load||[]){const s=SKX[id];if(!s||s.cls!==p.cls||!p.sk[id]||s.lv>p.lvl)continue;const rank=Math.max(1,p.sk[id]);out.push(Object.assign({},s,{rank}))}return out;
+  const out=[];for(const id of p.load||[]){const s=SKX[id];if(!s||s.cls!==p.cls||!p.sk[id]||s.lv>p.lvl)continue;const rank=Math.max(1,p.sk[id]);out.push(p.cls==='warrior'?warriorSkillPreview(p,s):Object.assign({},s,{rank}))}return out;
  };
  const oldTalPv=talPv;
  talPv=function(p,pv){if(oldTalPv)oldTalPv.apply(this,arguments);if(!p||!SK[p.cls])return;updatePassiveSnapshot(p);pv._eldoriaCodex={passives:p._eldoriaPassives.slice(),class:p.cls};};
@@ -543,9 +597,31 @@
   if(s.startsWith('ed-node:')){const id=s.slice(8);if(NODE_INDEX[id]&&G.p&&NODE_INDEX[id].cls===G.p.cls){G.edDismissHover=null;G.edPinned=id;renderSkills()}return}
   if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
    p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=id;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
+  if(s.startsWith('ed-rank:')){
+   const id=s.slice(8),p=G.p,skill=SKX[id];
+   if(!p||p.cls!=='warrior'||!skill||!p.sk[id]){toast('Önce bu yeteneği öğrenmelisin');return}
+   p.skm=p.skm||{};p.skm[id]=p.skm[id]||{};
+   const state=p.skm[id],rank=Math.max(1,p.sk[id]||1),required=warriorRankLevel(skill,rank),price=warriorRankCost(skill,rank);
+   if(state.pendingRank){toast('Önce bu kademenin alt özelliğini seç');return}
+   if(rank>=10){toast('Bu yetenek 10. kademeye ulaştı');return}
+   if(p.lvl<required){toast('Seviye '+required+' gerekli');return}
+   if(p.gold<price){toast('Yeterli altının yok');return}
+   p.gold-=price;p.sk[id]=rank+1;state.pendingRank=rank+1;
+   const node=T9.warrior[0].nodes.find(n=>n.act===id);if(node)G.edPinned=node.id;
+   blip(700);saveGame();renderSkills();return;
+  }
+  if(s.startsWith('ed-pick:')){
+   const parts=s.split(':'),id=parts[1],rank=Number(parts[2]),choice=parts[3],p=G.p,skill=SKX[id];
+   if(!p||p.cls!=='warrior'||!skill||!choice)return;
+   const state=p.skm&&p.skm[id],options=warriorUpgradeOptions(skill._eldoria.branch);
+   if(!state||state.pendingRank!==rank||!options.some(o=>o.id===choice)){toast('Bu alt özellik seçimi artık geçerli değil');return}
+   state.steps=state.steps||{};state.steps[rank]=choice;delete state.pendingRank;
+   const node=T9.warrior[0].nodes.find(n=>n.act===id);if(node)G.edPinned=node.id;
+   toast(skill.n+' · '+options.find(o=>o.id===choice).name);recalc(p);refreshUI();saveGame();renderSkills();return;
+  }
   if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
   if(s.startsWith('ed-zoom:')){const vp=$('edViewport'),V=view();if(vp){const z=cl(V.s*(s.endsWith('in')?1.16:.862),.36,1.45),x=vp.clientWidth/2,y=vp.clientHeight/2,wx=(x-V.x)/V.s,wy=(y-V.y)/V.s;V.s=z;V.x=x-wx*z;V.y=y-wy*z;V.userMoved=true;renderSkills()}return}
-  if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;G.edBranchFocus=null;view().ready=false;renderSkills();return}
+  if(s==='ed-reset'){const p=G.p;if(!p)return;const price=typeof talResetCost==='function'?talResetCost():100+p.lvl*p.lvl*4;if(p.gold<price){toast('Yeterli altının yok');return}p.gold-=price;for(const id of Object.keys(p.tal||{})){const n=NODE_INDEX[id];if(!n||n.cls!==p.cls||n.free)continue;delete p.tal[id];if(n.act){delete p.sk[n.act];delete p.skm[n.act];p.load=p.load.filter(x=>x!==n.act)}}updatePassiveSnapshot(p);recalc(p);saveGame();G.edPinned=null;G.edBranchFocus=null;view().ready=false;renderSkills();return}
   return oldAct.apply(this,arguments);
  };
  // Unique cross-skill field/finisher reactions.
