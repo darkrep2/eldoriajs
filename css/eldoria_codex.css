@@ -888,3 +888,56 @@
 #ui .ed-node.ready.selected .ed-state{background-color:#72c47a!important;color:#0b2410!important;border-color:#234d2c!important}
 #ui .ed-node.learned.selected .ed-state{background-color:#69b9d0!important;color:#09202a!important;border-color:#28586b!important}
 #ui .ed-node.locked.selected .ed-state{background-color:#747d88!important;color:#161c24!important;border-color:#202833!important}
+
+
+/* ===== Warrior mastery atlas v8: centered viewport, deliberate radial routes ===== */
+#ui #pSkills.open{
+ box-sizing:border-box!important;
+ left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+ margin:0!important;transform:translate(-50%,-50%)!important;
+ width:min(96vw,1720px)!important;height:min(94vh,1020px)!important;
+ max-width:96vw!important;max-height:94vh!important;
+}
+#ui #pSkills #skBody{min-width:0!important;min-height:0!important}
+#ui .ed-shell{box-sizing:border-box;width:100%;min-width:0;min-height:0}
+#ui .ed-toolbar{box-sizing:border-box;width:100%;justify-content:space-between;gap:10px 16px}
+#ui .ed-title{min-width:210px}
+#ui .ed-viewport{
+ box-sizing:border-box;width:100%;min-width:0;min-height:0;flex:1 1 auto;
+ align-self:stretch;position:relative;overflow:hidden;
+ background:
+  radial-gradient(ellipse at 50% 50%,rgba(168,131,78,.14),transparent 42%),
+  radial-gradient(circle at 50% 50%,rgba(101,139,132,.12),transparent 68%),
+  repeating-linear-gradient(0deg,rgba(175,188,174,.035) 0 1px,transparent 1px 28px),
+  repeating-linear-gradient(90deg,rgba(175,188,174,.035) 0 1px,transparent 1px 28px),
+  #090f16!important;
+}
+#ui .ed-map{transform-origin:0 0;pointer-events:none}
+#ui .ed-edge{stroke-width:5;opacity:.76}
+#ui .ed-edge.main-link{stroke:var(--branch-color,#c9a96f);stroke-width:6;opacity:.94}
+#ui .ed-edge.passive-link{stroke:var(--branch-color,#72998f);stroke-width:3.5;stroke-dasharray:5 7;opacity:.84}
+#ui .ed-edge.ed-core-link{stroke:var(--branch-color,#e0be7b);stroke-width:7;stroke-dasharray:10 7;opacity:.9}
+#ui .ed-edge.learned{stroke:#d5dfb4;stroke-width:7;filter:drop-shadow(0 0 3px #b9d2a488)}
+#ui .ed-branch-label rect{fill:#141f28;stroke:var(--branch-color,#b6945c);stroke-width:4}
+#ui .ed-branch-label text{fill:#f0dfbd;font:bold 18px monospace;letter-spacing:.7px}
+#ui .ed-node{
+ border:2px solid var(--branch-color,#b99a6e)!important;
+ box-shadow:0 2px 0 #03060a,0 0 0 2px #101720,0 0 8px color-mix(in srgb,var(--branch-color,#b99a6e) 32%,transparent)!important;
+}
+#ui .ed-node.passive{border-color:var(--branch-color,#79afa7)!important}
+#ui .ed-node.keystone{border-width:3px!important}
+#ui .ed-node.ready{box-shadow:0 2px 0 #03060a,0 0 0 3px #132018,0 0 0 5px #7fc68a88!important}
+#ui .ed-node.learned{box-shadow:0 2px 0 #03060a,0 0 0 3px #1d1b13,0 0 0 5px #e4c77a99!important}
+#ui .ed-node.selected{outline-color:#d6b8ff!important;outline-offset:5px!important}
+#ui .ed-node .ed-order{left:-5px;bottom:-5px;min-width:19px;height:19px}
+#ui .ed-core{filter:drop-shadow(0 0 12px #dfbd7655)!important}
+#ui .ed-pinned,#ui .ed-preview{max-width:min(360px,calc(100% - 20px))}
+@media(max-width:1000px){
+ #ui #pSkills.open{width:97vw!important;height:94vh!important;max-height:94vh!important}
+ #ui .ed-viewport{min-height:0}
+}
+@media(max-width:640px){
+ #ui #pSkills.open{width:98vw!important;height:95vh!important}
+ #ui .ed-toolbar{gap:6px}
+ #ui .ed-viewport{min-height:0}
+}
