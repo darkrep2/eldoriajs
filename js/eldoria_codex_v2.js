@@ -103,6 +103,24 @@
   blood_wound:'Kan yarası',blood_guard:'Kan kalkanı',leech_mark:'Yaşam işareti',blood_rune:'Kan rünü',grave_mark:'Mezar damgası',blood_oath:'Kan yemini',
   shaman_totem:'Totem izi',ancestor_echo:'Ata yankısı',shaman_static:'Gök çentiği',shaman_rime:'Kırağı izi',shaman_earth:'Taş mührü',shaman_cinder:'Köz çanağı',sentence_mark:'Hüküm damgası',taunt_chain:'Meydan zinciri'
  };
+ function fieldLabel(key){return fieldText[key]||'hazırlık yükü'}
+ function fieldPreparation(cls,branchIndex,key){
+  const personal={
+   rage_brand:'Önce Kızıl Nabız kullanarak kendi üzerinde Kızıl öfke izi biriktir.',
+   martyr_vow:'Önce Adanmışlık Yemini kullan. Acıyı Taşı ile üstlendiğin kötü etkiler adanmışlık yükünü artırır.',
+   monk_counter:'Önce Açık Avuç duruşuna gir. Fiziksel bir düşman darbesini karşıladığında karşılık yükü oluşur.',
+   blood_guard:'Önce Damar Kalkanı kur. Saldırganın hasarını kan kalkanınla emmeden yansıma yükü oluşmaz.',
+   blood_oath:'Önce Kan Yemini kullan. Ödediğin can kan havuzunda birikir.'
+  };
+  if(personal[key])return personal[key];
+  const branch=ELDORIA_SKILL_CATALOG[cls]&&ELDORIA_SKILL_CATALOG[cls].branches[branchIndex];
+  if(!branch)return'Bu yük aynı uzmanlık yolundaki hazırlık yeteneğiyle oluşturulur.';
+  const producer=branch.skills.find(x=>x.extra&&x.extra.mark===key);
+  if(producer)return'Önce '+producer.n+' kullanarak '+fieldLabel(key)+' yükünü oluştur.';
+  const branchProducer=branch.skills.find(x=>x.kind==='field'&&branch.field===key);
+  if(branchProducer)return'Önce '+branchProducer.n+' kullanarak '+fieldLabel(key)+' yükünü oluştur.';
+  return branch.n+' yolundaki hazırlık yeteneğiyle '+fieldLabel(key)+' yükünü oluştur.';
+ }
  function tooltip(n,pinned){
   const p=G.p,rank=(p.tal||{})[n.id]||0,state=canLearn(p,n),skill=n.act&&SKX[n.act];
   const def=ELDORIA_SKILL_CATALOG[n.cls],branch=def.branches[n.branch];
@@ -113,17 +131,11 @@
    if(skill.heal)h+='<div class="ed-stat">İyileştirme <b>%'+Math.round(skill.heal*100)+'</b></div>';
    if(skill.st&&skill.st.length)h+='<div class="ed-stat">Durum etkisi <b>'+skill.st.map(x=>statusText(x[0])+' · %'+Math.round(x[1]*100)+' · '+x[2]+' tur').join(' / ')+'</b></div>';
    if(skill.buff&&skill.buff.length)h+='<div class="ed-stat">Destek <b>'+skill.buff.map(x=>statusText(x[0])+' · '+x[1]+' tur').join(' / ')+'</b></div>';
-   if(skill._eldoria.kind==='field')h+='<div class="ed-combo"><b>HAZIRLADIĞI ETKİ</b><span>'+esc2(fieldText[skill._eldoria.key]||skill._eldoria.key)+' · '+esc2(branch.d)+'</span></div>';
+   if(skill._eldoria.kind==='field')h+='<div class="ed-combo"><b>HAZIRLADIĞI ETKİ</b><span>'+esc2(fieldLabel(skill._eldoria.key))+' · '+esc2(branch.d)+'</span></div>';
    if(skill._eldoria.kind==='finisher'){
-    const consume=skill._eldoria.consume,prep={
-     rage_brand:'Önce Kızıl Nabız kullanarak kendi üzerinde Kızıl öfke izi biriktir',
-     martyr_vow:'Adanmışlık Yemini kullan veya Acıyı Taşı ile kötü etkileri üstlen',
-     monk_counter:'Önce Açık Avuç duruşuna gir ve fiziksel bir darbeyi karşıla',
-     blood_guard:'Önce Damar Kalkanı kur; saldırganın kalkanından hasar emmesini bekle',
-     blood_oath:'Önce Kan Yemini kullanarak can bedelini kan havuzunda biriktir'
-    };
-    h+='<div class="ed-combo"><b>KOMBOSU</b><span>'+esc2(fieldText[consume]||consume)+' yükünü tüketir. '+esc2(finisherHint(skill._eldoria.finisher))+'</span></div>';
-    if(prep[consume])h+='<div class="ed-combo ed-prep"><b>NASIL HAZIRLANIR?</b><span>'+esc2(prep[consume])+'</span></div>';
+    const consume=skill._eldoria.consume;
+    h+='<div class="ed-combo"><b>KOMBOSU</b><span>'+esc2(fieldLabel(consume))+' yükünü tüketir. '+esc2(finisherHint(skill._eldoria.finisher))+'</span></div>';
+    h+='<div class="ed-combo ed-prep"><b>NASIL HAZIRLANIR?</b><span>'+esc2(fieldPreparation(n.cls,n.branch,consume))+'</span></div>';
    }
    if(skill._eldoria.extra&&skill._eldoria.extra.op)h+='<div class="ed-combo"><b>USTALIK HAREKETİ</b><span>'+esc2(skill.d)+'</span></div>';
    h+='<div class="ed-stat">Kaynak bedeli <b>'+skill.cost+' '+esc2(def.name==='Savaşçı'?'Öfke':def.name==='Keşiş'?'Ki':def.name==='Kan Şövalyesi'?'Kan':def.name==='Şaman'?'Ruh':'Kaynak')+'</b></div>';
@@ -333,7 +345,7 @@
    const symbol=active?(glyphs[family]||[ELDORIA_SKILL_CATALOG[p.cls].icon])[n.slot]||ELDORIA_SKILL_CATALOG[p.cls].icon:'✧';
    let art=esc2(symbol);
    if(active&&typeof skillIcon==='function'&&typeof icoHTML==='function'&&typeof CLS!=='undefined'&&CLS[p.cls]){try{art=icoHTML(skillIcon(SKX[n.act],CLS[p.cls].style),30)}catch(_e){}}
-   h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch:'+ELDORIA_SKILL_CATALOG[p.cls].color+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span class="ed-node-art">'+art+'</span><i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
+   h+='<button class="'+c+'" data-node="'+n.id+'" data-act="ed-node:'+n.id+'" style="left:'+n.x+'px;top:'+n.y+'px;--branch:'+ELDORIA_SKILL_CATALOG[p.cls].color+'" aria-label="'+esc2(n.n)+' · Seviye '+n.lv+'"><span class="ed-node-art">'+art+'</span>'+(active?'<b class="ed-order">'+(n.slot+1)+'</b>':'')+'<i class="ed-state">'+(rank?'✓':state==='ok'?'✦':state==='lv'?'⌑':state==='req'?'↗':'')+'</i><small>'+esc2(n.n)+'</small></button>';
   }
   return h+'</div>';
  }
@@ -342,7 +354,7 @@
   let chosen=G.edPinned;if(!chosen||!NODE_INDEX[chosen]||NODE_INDEX[chosen].cls!==p.cls)chosen=null;
   G.edPinned=chosen;
   const free=talPts(p)-talSpentInternal(p),available=T9[p.cls][0].nodes.filter(n=>canLearn(p,n)==='ok').length,V=view();
-  return'<div class="ed-shell"><div class="ed-toolbar"><div class="ed-title"><span class="ed-crest">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><div><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+' · Yetenek Yazgısı</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].desc)+'</small></div></div><div class="ed-resources"><span><b>'+free+'</b> yetenek puanı</span><span><b>'+available+'</b> açılabilir mühür</span><span>Seviye '+p.lvl+'</span></div><div class="ed-controls"><button data-act="ed-zoom:out">−</button><button data-act="ed-zoom:in">+</button><button data-act="ed-zoom:home">Ortala</button><button data-act="ed-reset"'+(talSpentInternal(p)?'':' disabled')+'>Yeniden şekillendir</button></div></div><div class="ed-legend"><span><i class="active"></i> Aktif yetenek</span><span><i class="passive"></i> Pasif ustalık</span><span><i class="ready"></i> Açılabilir</span><span><i class="learned"></i> Öğrenildi</span><span><i class="locked"></i> Kilitli</span><em>Her yol başka bir ustalık döngüsü kurar; dallar kesiştiğinde kombolar açılır.</em></div><div class="ed-viewport" id="edViewport"><div id="edMapWrap" style="width:'+W+'px;height:'+H+'px;transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+')">'+mapHTML(p)+'</div><div class="ed-pinned" id="edPinned" hidden></div><div class="ed-preview" id="edPreview" hidden></div></div></div>';
+  return'<div class="ed-shell"><div class="ed-toolbar"><div class="ed-title"><span class="ed-crest">'+esc2(ELDORIA_SKILL_CATALOG[p.cls].icon)+'</span><div><b>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].name)+' · Yetenek Yazgısı</b><small>'+esc2(ELDORIA_SKILL_CATALOG[p.cls].desc)+'</small></div></div><div class="ed-resources"><span><b>'+free+'</b> yetenek puanı</span><span><b>'+available+'</b> açılabilir mühür</span><span>Seviye '+p.lvl+'</span></div><div class="ed-controls"><button data-act="ed-zoom:out">−</button><button data-act="ed-zoom:in">+</button><button data-act="ed-zoom:home">Ortala</button><button data-act="ed-reset"'+(talSpentInternal(p)?'':' disabled')+'>Yeniden şekillendir</button></div></div><div class="ed-legend"><span><i class="active"></i> Aktif yetenek</span><span><i class="passive"></i> Pasif ustalık</span><span><i class="main"></i> Ana hat · 1–4</span><span><i class="passive-link"></i> Pasif bağlantı</span><span><i class="ready"></i> Açılabilir</span><span><i class="learned"></i> Öğrenildi</span><span><i class="locked"></i> Kilitli</span><span><i class="selected"></i> Seçili</span></div><div class="ed-viewport" id="edViewport"><div id="edMapWrap" style="width:'+W+'px;height:'+H+'px;transform:translate('+V.x+'px,'+V.y+'px) scale('+V.s+')">'+mapHTML(p)+'</div><div class="ed-pinned" id="edPinned" hidden></div><div class="ed-preview" id="edPreview" hidden></div></div></div>';
  };
  function repositionCard(card,node,vp){
   if(!card||!node||!vp)return;
@@ -371,7 +383,8 @@
    if(preview&&!preview.hidden){const n=NODE_INDEX[hoverId],node=n&&vp.querySelector('[data-node="'+hoverId+'"]');if(node)repositionCard(preview,node,vp)}
   };
   const showPreview=node=>{
-   const id=node&&node.dataset.node,n=NODE_INDEX[id];if(!n||id===G.edPinned||!preview)return;
+   const id=node&&node.dataset.node,n=NODE_INDEX[id];if(!n||id===G.edPinned||id===G.edDismissHover||!preview)return;
+   if(G.edDismissHover&&G.edDismissHover!==id)G.edDismissHover=null;
    hoverId=id;preview.innerHTML=tooltip(n,false);preview.hidden=false;preview.style.visibility='hidden';repositionCard(preview,node,vp);preview.style.visibility='visible';
   };
   const showPinned=()=>{
@@ -385,7 +398,7 @@
   vp.addEventListener('pointerout',e=>{
    const node=e.target.closest&&e.target.closest('.ed-node'),card=e.target.closest&&(e.target.closest('.ed-preview')||e.target.closest('.ed-pinned'));if(!node&&!card)return;
    const next=e.relatedTarget,nextNode=next&&next.closest?next.closest('.ed-node'):null,nextCard=next&&next.closest?next.closest('.ed-preview, .ed-pinned'):null;
-   if(!nextNode&&!nextCard){hoverId=null;if(preview)preview.hidden=true}
+   if(!nextNode&&!nextCard){if(node&&G.edDismissHover===node.dataset.node)G.edDismissHover=null;hoverId=null;if(preview)preview.hidden=true}
   });
   vp.addEventListener('focusin',e=>{const node=e.target.closest&&e.target.closest('.ed-node');if(node)showPreview(node)});
   vp.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.ed-node')||e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,ox:V.x,oy:V.y};V.userMoved=true;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)});
@@ -402,8 +415,8 @@
  const oldAct=act;
  act=function(a){
   const s=String(a||'');
-  if(s==='ed-close'){G.edPinned=null;renderSkills();return}
-  if(s.startsWith('ed-node:')){const id=s.slice(8);if(NODE_INDEX[id]&&G.p&&NODE_INDEX[id].cls===G.p.cls){G.edPinned=id;renderSkills()}return}
+  if(s==='ed-close'){G.edDismissHover=G.edPinned;G.edPinned=null;renderSkills();return}
+  if(s.startsWith('ed-node:')){const id=s.slice(8);if(NODE_INDEX[id]&&G.p&&NODE_INDEX[id].cls===G.p.cls){G.edDismissHover=null;G.edPinned=id;renderSkills()}return}
   if(s.startsWith('ed-buy:')){const id=s.slice(7),p=G.p,n=NODE_INDEX[id];if(!p||!n||canLearn(p,n)!=='ok'){toast('Bu mühür henüz açılamıyor');return}
    p.tal[id]=1;if(n.kind==='act'){p.sk[n.act]=1;if(!p.load.includes(n.act)){if(p.load.length<loadSlots(p))p.load.push(n.act);else toast('Yetenek açıldı; savaş yuvasına daha sonra ekleyebilirsin.')}}G.edPinned=id;updatePassiveSnapshot(p);recalc(p);refreshUI();saveGame();renderSkills();return}
   if(s.startsWith('ed-equip:')){const id=s.slice(9),p=G.p;if(!p)return;if(p.load.includes(id))p.load=p.load.filter(x=>x!==id);else if(p.sk[id]&&p.load.length<loadSlots(p))p.load.push(id);else toast('Yetenek yuvaların dolu.');saveGame();renderSkills();return}
@@ -565,7 +578,7 @@
   if(['lancer_chain','shaman_conduit_chain','overload','rune_chain','arc_chain'].includes(rx))triggerPassives(u,'on_lightning_chain',{target:t,skill:skill,field});
   if(field.key==='druid_moon')triggerPassives(u,'on_moon_echo',{target:t,skill:skill,field});
   if(rx==='blood_rune_burst'&&u._edRuneCharge){u._edRuneCharge=0}
-  if(consumeField&&fieldHolder&&fieldHolder._edFields)delete fieldHolder._edFields[field.key||ed.consume];popup(t,'KOMBİ: '+(fieldText[field.key||ed.consume]||field.key||ed.consume),'#d6f0c8',16);
+  if(consumeField&&fieldHolder&&fieldHolder._edFields)delete fieldHolder._edFields[field.key||ed.consume];popup(t,'KOMBİ: '+fieldLabel(field.key||ed.consume),'#d6f0c8',16);
   triggerPassives(u,'on_combo',{target:t,field:field,skill:skill});
   return true;
  }
@@ -763,10 +776,22 @@
   if(trigger.includes('intercept')&&!ctx.intercept&&!t?._edProtectedBy)return false;
   return true;
  }
+ function reduceCooldownByOne(u,predicate){
+  if(!u||!u.cdl)return false;
+  const choices=Object.entries(u.cdl)
+   .filter(([id,turns])=>turns>0&&SKX[id]&&SKX[id].cls===u.cls&&(!predicate||predicate(SKX[id],id)))
+   .sort((a,b)=>b[1]-a[1]);
+  if(!choices.length)return false;
+  const [id,turns]=choices[0],left=turns-1;
+  if(left>0)u.cdl[id]=left;else delete u.cdl[id];
+  return true;
+ }
  function passiveEffect(u,e,ctx){
   const t=ctx.target,ally=t&&t.side==='p'?t:u,foe=t&&t.side!=='p'?t:null;
   switch(e){
    case'air_read':u._edPierceNext=Math.min(.35,(u._edPierceNext||0)+.16);u._edNextPower=Math.min(.35,(u._edNextPower||0)+.06);break;
+   case'execution_surge':if(!reduceCooldownByOne(u))u._edNextPower=Math.min(.35,(u._edNextPower||0)+.1);break;
+   case'crystal_geometry':if(!reduceCooldownByOne(u,s=>s.el==='ice'))u.mp=Math.min(u.maxMp,u.mp+3);break;
    case'ancestral_weave':u._edEchoNext=1;u._edNextPower=Math.min(.35,(u._edNextPower||0)+.08);break;
    case'attack_lock':if(foe){foe._edAttackLock=2;applySt(foe,{st:[['atkdn',.28,2]]},u)}break;
    case'companion_senses':u._edCompanionSenses=2;for(const k of ['blind','slow'])if(u.st&&u.st[k])delete u.st[k];addBuff(u,'evade',1);break;
@@ -803,7 +828,7 @@
    case'volatile_glass':u._edVolatileGlass=1;break;
    case'wind_accelerate':u._edNextPower=Math.min(.35,(u._edNextPower||0)+.12);addBuff(u,'haste',1);break;
   }
-  if(['free_guard','command_discount','window_discount','fuse_refund','oath_cooldown','leech_cooldown','cooldown_reduction','element_discount','aoe_discount','mixture_efficiency','pollen_discount','line_discount','spell_weave','toxin_discount','wind_discount','cheap_first_shot','perfect_timing','free_rune'].includes(e))u._edFreeNext=1;
+  if(['free_guard','command_discount','window_discount','fuse_refund','oath_cooldown','leech_cooldown','element_discount','aoe_discount','mixture_efficiency','pollen_discount','line_discount','spell_weave','toxin_discount','wind_discount','cheap_first_shot','perfect_timing','free_rune'].includes(e))u._edFreeNext=1;
   if(['rage_stagger','counter_pierce','counter_ki','perfect_reply','read_opponent','steady_pursuit'].includes(e))u._edCounter={turns:1,power:.4};
   if(['shielded_heal','guardian_shell','antidote_shell','ash_shield','snow_shell','totem_shield','team_aegis','aegis_refresh','overflow_cleanse','ring_heal','blood_armor','leaf_heal','intervene_resource'].includes(e))addBuff(ally,'shield',1);
   if(['rage_to_shield','shield_on_heal','shielded_heal','lowest_ally_shield','team_aegis','aegis_refresh'].includes(e)){
