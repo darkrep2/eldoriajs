@@ -511,3 +511,16 @@
  #ui #pSkills .ed-warrior-viewport{min-height:260px}
  #ui #pSkills .ed-viewport-hint{display:none}
 }
+
+
+/* Micro-alignment pass: short pixel titlebars clear every node label. */
+#ui #pSkills .ed-branch-heading{height:40px;padding:2px 8px;grid-template-columns:34px minmax(0,1fr) 70px}
+#ui #pSkills .ed-branch-heading-copy{gap:0}
+#ui #pSkills .ed-branch-heading-copy small{font-size:6px;line-height:1.05}
+#ui #pSkills .ed-branch-heading-copy b{font-size:11px;line-height:1.05}
+#ui #pSkills .ed-branch-heading-copy span{font-size:7px;line-height:1.05}
+#ui #pSkills .ed-branch-number{width:28px;height:28px}
+#ui #pSkills .ed-branch-progress b{font-size:11px}
+#ui #pSkills .ed-branch-progress i{width:58px}
+#ui #pSkills .ed-warrior-map .ed-node small{font-size:9px;max-height:24px}
+#ui #pSkills .ed-warrior-map .ed-node.passive small{font-size:8px;max-height:23px}
