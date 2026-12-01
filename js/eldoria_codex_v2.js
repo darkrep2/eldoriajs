@@ -575,7 +575,7 @@
    case'warrior_challenge':applySt(u,{st:[['taunt',1,2]]},u);break;
     case'warrior_siege':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){delete t.st.defup;applySt(t,{st:[['defdn',.35,2]]},u)}break;
    case'warrior_last_breath':if(u.hp<u.maxHp*.3){await healUnit(u,Math.round(u.maxHp*.18));u._edLastStand=1}else{addBuff(u,'defup',2);u._edLastStand=1}break;
-   case'warrior_interpose':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.45};break;
+   case'warrior_interpose':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.45,kind:'intervene'};break;
    case'warrior_iron_gate':addAll('shield',2);addAll('defup',2);u._edGateTurns=2;break;
    case'warrior_feint':u._edFeint=1;break;
    case'warrior_duel_claim':if(foes[0]&&!foes[0].alive){u.mp=Math.min(u.maxMp,u.mp+8);u._edCooldownRefund=1}break;
@@ -592,7 +592,7 @@
    case'mage_broken_clock':for(const t of foes)applySt(t,{st:[['slow',.55,2],['atkdn',.2,2]]},u);break;
    case'mage_rune_gate':u.mp=Math.min(u.maxMp,u.mp+Math.round((u.maxMp||20)*.1));u._edRuneDiscount=1;break;
    case'ranger_false_trail':for(const t of foes)applySt(t,{st:[['blind',.35,2]]},u);break;
-   case'ranger_companion_guard':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.35};break;
+   case'ranger_companion_guard':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.35,kind:'companion'};break;
    case'ranger_pack_tactics':for(const t of foes){if(t._edFields&&Object.keys(t._edFields).some(k=>t._edFields[k]))await hit(t,.22)}break;
    case'ranger_cut_route':for(const t of foes)applySt(t,{st:[['slow',.6,2]]},u);break;
    case'ranger_antidote_trap':for(const t of foes){delete t.st.poison;applySt(t,{st:[['stun',.2,1]]},u)}break;
@@ -609,17 +609,17 @@
    case'cleric_confession':for(const t of foes){for(const k of ['atkup','defup','regen','haste'])delete t.st[k];applySt(t,{st:[['burn',.35,2]]},u)}break;
    case'cleric_fate_knot':for(const t of allFriends)t._edFateKnot=2;break;
    case'cleric_overheal_weave':if(friends[0])addBuff(friends[0],'shield',2);break;
-   case'cleric_intervene':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.5};break;
+   case'cleric_intervene':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.5,kind:'intervene'};break;
    case'cleric_life_network':for(const t of allFriends)t._edLifeNetwork=2;break;
    case'cleric_take_wounds':{const ally=friends[0];let moved=0;if(ally&&ally.st){for(const k of (BADST||[])){if(ally.st[k]){u.st=u.st||{};u.st[k]=Math.max(u.st[k]||0,ally.st[k]);delete ally.st[k];moved++}}}if(moved){const old=u._edFields&&u._edFields.martyr_vow;personalField(u,'martyr_vow','blood',(old&&old.stacks||0)+moved,3);triggerPassives(u,'on_take_wound',{target:ally,amount:moved})}addBuff(u,'defup',2);break}
    case'cleric_last_appeal':if(friends[0]&&friends[0].alive===false){friends[0].alive=true;friends[0].hp=Math.round(friends[0].maxHp*.35)}break;
    case'lancer_grounding_strike':for(const t of foes){t.charging=null;applySt(t,{st:[['stun',.25,1]]},u)}break;
-   case'lancer_hold_passage':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.4};break;
+   case'lancer_hold_passage':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.4,kind:'intervene'};break;
    case'lancer_arc_return':for(const t of foes)if(t._edFields&&Object.keys(t._edFields).length)await hit(t,.3);break;
    case'lancer_storm_breach':for(const t of foes)applySt(t,{st:[['defdn',.45,2]]},u);break;
    case'lancer_gallop':u._edMomentum=2;u.mp=Math.min(u.maxMp,u.mp+3);break;
    case'lancer_cavalry_ring':for(const t of allFriends)addBuff(t,'evade',1);break;
-   case'lancer_flank_pierce':for(const t of foes)await hit(t,.2);break;
+   case'lancer_flank_pierce':{const rear=foes.slice(1).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]||foes[0];if(rear)await hit(rear,.72);break}
    case'lancer_break_formation':for(const t of (G.bt.foes||[]).filter(t=>t.alive)){for(const k of ['defup','shield'])delete t.st[k];applySt(t,{st:[['defdn',.4,2]]},u)}break;
    case'druid_underground_vine':for(const t of foes)if(t.st.slow)applySt(t,{st:[['stun',.2,1]]},u);break;
    case'druid_wind_shift':for(const t of foes)applySt(t,{st:[['slow',.45,2]]},u);addBuff(u,'evade',1);break;
@@ -635,16 +635,16 @@
    case'monk_stone_palm':for(const t of foes)if(t.st.defup)delete t.st.defup;break;
    case'monk_quake_wave':for(const t of foes)if(t.st.stun)await hit(t,.25);break;
    case'monk_void_step':u._edKi=Math.min(5,(u._edKi||0)+2);break;
-   case'monk_hold_breath':u._edKi=Math.min(5,(u._edKi||0)+1);break;
+   case'monk_hold_breath':u._edKi=Math.min(5,(u._edKi||0)+1);u._edStance={name:'hold_breath',turns:1,branch:'breath'};break;
    case'monk_perfect_flow':if((u._edFlowBranches||0)>=3){for(const t of foes)await hit(t,.25);u._edFlowBranches=0}else addBuff(u,'haste',1);break;
    case'monk_redirect':for(const t of foes){applySt(t,{st:[['atkdn',.35,2]]},u);t._edRedirectOwner=u}break;
    case'monk_catch_miss':u._edFreeNext=1;break;
-   case'monk_nerve_cut':for(const t of foes)t.charging=null;break;
-   case'monk_silent_nerve':for(const t of foes)if(!t.boss)t.charging=null;break;
+   case'monk_nerve_cut':for(const t of foes){t.charging=null;for(const k of ['atkup','defup'])delete t.st[k]}break;
+   case'monk_silent_nerve':for(const t of foes)if(!t.boss){t.charging=null;for(const k of ['atkup','defup'])delete t.st[k]}break;
    case'blood_reaver_hook':if(foes[0])await healUnit(u,Math.round(u.atk*.35));break;
    case'blood_last_drop':if(u.hp<u.maxHp*.18){await healUnit(u,Math.round(u.maxHp*.15));u._edLastStand=1}break;
    case'blood_vein_shield':u._edBloodShield=(u._edBloodShield||0)+Math.round(u.maxHp*.08);break;
-   case'blood_pain_share':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.35};break;
+   case'blood_pain_share':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.35,kind:'pain'};break;
    case'blood_hunger_tongue':if(foes[0])await healUnit(u,Math.round(foes[0].hp*.08));break;
    case'blood_sated_heart':{const t=allFriends.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(t)await healUnit(t,Math.round(t.maxHp*.1));break}
    case'blood_rune_inscribe':u._edBloodPool=(u._edBloodPool||0)+Math.round(u.maxHp*.04);break;
@@ -675,7 +675,7 @@
    case'druid_leaf_armor':for(const t of allFriends){t._edLeafArmor=2;addBuff(t,'defup',2)}break;
    case'monk_inner_calm':for(const k of (BADST||[]))delete u.st[k];u._edKi=Math.min(5,(u._edKi||0)+2);await healUnit(u,Math.round(u.maxHp*.04));break;
    case'blood_reaper_circle':for(const t of (G.bt.foes||[]).filter(t=>t.alive&&t.st.bleed)){const amount=Math.max(1,Math.round(u.atk*.22));await hit(t,.22);u._edBloodPool=(u._edBloodPool||0)+amount}break;
-   case'blood_wound_guard':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.38};break;
+   case'blood_wound_guard':if(friends[0])friends[0]._edProtectedBy={guard:u,turns:2,ratio:.38,kind:'intervene'};break;
    case'shaman_totem_link':u._edTotemTurns=Math.max(u._edTotemTurns||0,3);break;
    case'shaman_ancient_pillar':u._edTotemTurns=Math.max(u._edTotemTurns||0,5);for(const t of allFriends)addBuff(t,'defup',1);break;
    case'shaman_spirit_gate':for(const t of allFriends)for(const k of (BADST||[]))if(t.st[k]){delete t.st[k];break}break;
@@ -685,7 +685,7 @@
    case'shaman_frost_breath':for(const t of allFriends){for(const k of (BADST||[]))delete t.st[k];addBuff(t,'defup',1)}break;
    case'shaman_silent_snow':for(const t of foes)applySt(t,{st:[['slow',.6,2]]},u);break;
    case'shaman_earth_cover':for(const t of allFriends)addBuff(t,'shield',2);break;
-   case'shaman_mountain_awake':for(const t of foes)await hit(t,.35);break;
+   case'shaman_mountain_awake':for(const t of foes){await hit(t,.35);applySt(t,{st:[['stun',.28,1],['defdn',.18,2]]},u)}break;
    case'shaman_ash_sprinkle':for(const t of allFriends)addBuff(t,'defup',2);break;
    case'shaman_fire_circle':for(const t of allFriends)for(const k of ['freeze','slow'])delete t.st[k];break;
   }
