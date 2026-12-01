@@ -6,6 +6,7 @@
  const escW=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const nodes=()=>T9&&T9.warrior&&T9.warrior[0]?T9.warrior[0].nodes:[];
  const branches=ELDORIA_SKILL_CATALOG.warrior.branches;
+ const openBranches=new Set();
  const fieldNames={fracture:'Zırh çatlağı',rage_brand:'Kızıl öfke izi',bastion:'Siper mührü',duel_mark:'Düello işareti',war_banner:'Savaş sancağı',sentence:'Hüküm damgası'};
  const targetNames={one:'Tek hedef',all:'Tüm düşmanlar',self:'Kendin',ally:'Tek müttefik',allies:'Tüm takım',dead:'Düşmüş müttefik'};
  function icon(s){
@@ -35,12 +36,12 @@
   const equipped=!!(s&&p.load.includes(s.id));
   const title=escW(n.n),desc=escW(n.d||'');
   let h='<article class="wsk-card '+(kind==='active'?'active':'passive')+(ready?' learned':' locked')+(equipped?' equipped':'')+'">';
-  h+='<div class="wsk-cardhead"><div class="wsk-art">'+(s?icon(s):'<span class="wsk-fallback">✧</span>')+'</div><div class="wsk-cardtitle"><small>'+(kind==='active'?'AKTİF YETENEK':'PASİF USTALIK')+' · '+escW(branch.n)+'</small><h4>'+title+'</h4><span>Gereken seviye '+n.lv+'</span></div><b class="wsk-state">'+(equipped?'YUVADA':ready?'ÖĞRENİLDİ':'KİLİTLİ')+'</b></div>';
+  h+='<div class="wsk-cardhead"><div class="wsk-art">'+(s?icon(s):'<span class="wsk-fallback">✧</span>')+'</div><div class="wsk-cardtitle"><small>'+(kind==='active'?'AKTİF YETENEK':'PASİF USTALIK')+' · '+escW(branch.n)+'</small><h4>'+title+'</h4><span>Gereken seviye '+n.lv+'</span></div><b class="wsk-state">'+(equipped?'KUŞANILDI':ready?'ÖĞRENİLDİ':'KİLİTLİ')+'</b></div>';
   h+='<p class="wsk-desc">'+desc+'</p>';
   if(s)h+='<div class="wsk-stats">'+activeStats(s)+'</div>'+combo(s);
   else h+='<div class="wsk-combo passive"><b>TETİKLEYİCİ</b><span>'+(n.passive?escW(n.passive.trigger).replace(/_/g,' '):'Pasif etki')+'</span></div><div class="wsk-combo passive"><b>USTALIK ETKİSİ</b><span>'+desc+'</span></div>';
   h+='<footer class="wsk-foot">';
-  if(ready&&s)h+='<button class="wsk-action '+(equipped?'remove':'equip')+'" data-act="ed-equip:'+s.id+'">'+(equipped?'YUVADAN ÇIKAR':'SAVAŞA YERLEŞTİR')+'</button>';
+  if(ready&&s)h+='<button class="wsk-action '+(equipped?'remove':'equip')+'" data-act="ed-equip:'+s.id+'">'+(equipped?'KUŞANMAYI BIRAK':'KUŞAN')+'</button>';
   else if(!ready)h+='<button class="wsk-action tree" data-act="wskill-tree:'+n.id+'">AĞAÇTA GÖRÜNTÜLE</button>';
   else h+='<span class="wsk-passive-owned">PASİF ETKİN</span>';
   h+='</footer></article>';return h;
@@ -49,15 +50,15 @@
   if(typeof t9Ensure==='function')t9Ensure(p);
   const all=nodes(),active=all.filter(n=>n.kind==='act'),passive=all.filter(n=>n.kind==='pas');
   const learned=all.filter(n=>(p.tal||{})[n.id]>0).length,free=Math.max(0,talPts(p)-talSpent(p));
-  let h='<div class="wsk-shell"><header class="wsk-overview"><div><small>SAVAŞÇI · TEKNİK DEFTERİ</small><h2>Çelik, öfke ve karşı hamleler</h2><p>Her uzmanlık kendi savaş döngüsünü kurar. Hazırlık izlerini doğru bitirişlerle birleştir; pasifler bu komboları değiştirir.</p></div><div class="wsk-counts"><b>'+active.length+'</b><span>aktif</span><b>'+passive.length+'</b><span>pasif</span><b>'+free+'</b><span>boş puan</span></div></header>';
-  h+='<div class="wsk-loadout"><b>SAVAŞA HAZIR YETENEKLER</b><span>'+p.load.length+' / '+loadSlots(p)+' yuva dolu</span><div class="wsk-slots">';
-  for(let i=0;i<loadSlots(p);i++){const id=p.load[i],s=id&&SKX[id];h+='<div class="wsk-slot '+(s?'filled':'empty')+'"><small>'+(i+1)+'</small>'+(s?'<b>'+escW(s.n)+'</b><span>'+s.cost+' Öfke</span>':'<span>Boş yuva</span>')+'</div>'}
-  h+='</div></div><div class="wsk-legend"><span><i class="a"></i> Aktif yetenek</span><span><i class="p"></i> Pasif ustalık</span><span><i class="l"></i> Öğrenildi</span><span><i class="k"></i> Henüz açılmadı</span></div>';
+  let h='<div class="wsk-shell"><header class="wsk-overview"><div class="wsk-banner-mark">⚔</div><div class="wsk-banner-copy"><small>ELDORIA  /  SAVAŞÇI SINIFI</small><h2>Savaş Sanatları</h2><p>Uzmanlığını seç, tekniklerini öğren ve savaş düzenini kendi oyun tarzına göre kur.</p></div><div class="wsk-counts"><div><b>'+active.length+'</b><span>Aktif</span></div><i></i><div><b>'+passive.length+'</b><span>Pasif</span></div><i></i><div><b>'+free+'</b><span>Boş puan</span></div></div></header>';
+  h+='<section class="wsk-loadout"><div class="wsk-loadout-head"><div><small>SAVAŞ DÜZENİ</small><b>Kuşanılan Teknikler</b></div><span>'+p.load.length+' / '+loadSlots(p)+' DOLU</span></div><div class="wsk-slots">';
+  for(let i=0;i<loadSlots(p);i++){const id=p.load[i],s=id&&SKX[id];h+='<div class="wsk-slot '+(s?'filled':'empty')+'"><div class="wsk-slot-key">'+(i+1)+'</div><div class="wsk-slot-info">'+(s?'<b>'+escW(s.n)+'</b><span>'+s.cost+' Öfke</span>':'<b>Boş teknik yuvası</b><span>Henüz teknik atanmadı</span>')+'</div><span class="wsk-slot-state">'+(s?'KUŞANILDI':'BOŞ')+'</span></div>'}
+  h+='</div></section><div class="wsk-legend"><span><i class="a"></i> Aktif yetenek</span><span><i class="p"></i> Pasif ustalık</span><span><i class="l"></i> Öğrenildi</span><span><i class="k"></i> Henüz açılmadı</span></div>';
   for(let bi=0;bi<branches.length;bi++){
-   const b=branches[bi],bn=all.filter(n=>n.branch===bi);
-   h+='<section class="wsk-branch" style="--branch:'+ELDORIA_SKILL_CATALOG.warrior.color+'"><header><span>UZMANLIK '+String(bi+1).padStart(2,'0')+'</span><h3>'+escW(b.n)+'</h3><p>'+escW(b.d)+'</p></header><div class="wsk-grid">';
-   for(const n of bn)h+=card(n,b,n.kind==='act'?'active':'passive',p);
-   h+='</div></section>';
+   const b=branches[bi],bn=all.filter(n=>n.branch===bi),isOpen=openBranches.has(bi),learnedBranch=bn.filter(n=>(p.tal||{})[n.id]>0).length;
+   h+='<section class="wsk-branch '+(isOpen?'expanded':'collapsed')+'"><button class="wsk-branch-toggle" type="button" data-wsk-branch="'+bi+'" aria-expanded="'+(isOpen?'true':'false')+'"><span class="wsk-branch-index">'+String(bi+1).padStart(2,'0')+'</span><span class="wsk-branch-copy"><b>'+escW(b.n)+'</b><small>'+escW(b.d)+'</small></span><span class="wsk-branch-meta"><b>'+learnedBranch+'/'+bn.length+'</b><small>öğrenildi</small></span><span class="wsk-branch-chevron">'+(isOpen?'−':'+')+'</span></button>';
+   if(isOpen){h+='<div class="wsk-grid">';for(const n of bn)h+=card(n,b,n.kind==='act'?'active':'passive',p);h+='</div>'}
+   h+='</section>';
   }
   h+='<p class="wsk-bottom-note">Kilitli bir yeteneğin üzerine gidip açıklamasını incele; ağaçta ilgili düğümü açarak öğrenebilirsin. Açılan aktif yetenekleri üstteki savaş yuvalarına yerleştir.</p></div>';
   return h;
@@ -80,6 +81,8 @@
   return previousAct.apply(this,arguments);
  };
  let hold=null,skipClick=false,clearSkip=null;
+ const skillBody=$('skBody');
+ if(skillBody&&!skillBody._wskAccordionBound){skillBody._wskAccordionBound=true;skillBody.addEventListener('click',e=>{const t=e.target.closest('[data-wsk-branch]');if(!t)return;e.preventDefault();e.stopPropagation();const i=Number(t.dataset.wskBranch);if(openBranches.has(i))openBranches.delete(i);else openBranches.add(i);renderSkills()})}
  function clearHold(){
   if(!hold)return;
   if(hold.raf)cancelAnimationFrame(hold.raf);
