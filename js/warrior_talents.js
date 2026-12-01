@@ -8,6 +8,7 @@
        oldSkDesc=skDesc,oldSkillIcon=skillIcon,oldT9Ico=t9Ico,oldTalRepair=typeof talRepair==='function'?talRepair:null;
 
  const WLV=[1,5,10,15,20,25,30,40,55,70];
+ const WACTIVE_MAX=15;
  if(typeof RUNE==='object')RUNE.wr='⚡';
  if(typeof RUNE2T==='object')RUNE2T['⚡']='wr';
  if(typeof T9IC==='object'){T9IC.wr='orb_red';T9IC.phys='w_longsword';T9IC.holy='n_cross_gold_red';}
@@ -27,7 +28,7 @@
   w19:{n:'Son Darbe',lv:80,cost:42,tgt:'one',el:'phys',pow:1.75,exec:.3,bonus:['bleed',1.25],ic:'attacks/scimitar',d:'Rakibin son bir açık verdiğinde tereddüt etmeden bitirirsin.'},
   w27:{n:'Hükümdar Kesiği',lv:90,cost:58,tgt:'one',el:'phys',pow:2.45,pierce:.35,exec:.25,bonus:['bleed',1.3],ic:'attacks/axe-deathblade',d:'Bütün gücünü tek bir kusursuz darbede toplarsın.'},
 
-  w20:{n:'Öfke Topla',lv:10,cost:0,tgt:'self',mpgain:.25,buff:[['atkup',2]],cd:3,ic:'attacks/frenzy',d:'Bir anlığına nefeslenir, öfkeni yeniden savaşa yöneltirsin.'},
+  w20:{n:'Öfke Topla',lv:1,cost:0,tgt:'self',mpgain:.25,buff:[['atkup',2]],cd:3,ic:'attacks/frenzy',d:'Bir anlığına nefeslenir, öfkeni yeniden savaşa yöneltirsin.'},
   w10:{n:'Kanlı Kasırga',lv:20,cost:34,tgt:'all',el:'phys',pow:.72,hits:2,st:[['bleed',.42,3]],ic:'attacks/battleaxe',d:'Silahını çevrende savurup yakındaki herkesi biçersin.'},
   w11:{n:'Kılıç Fırtınası',lv:40,cost:38,tgt:'one',el:'phys',pow:.55,hits:4,bonus:['bleed',1.2],ic:'attacks/sword-flaming',d:'Hedefinin üzerine art arda kesikler indirirsin.'},
   w12:{n:'Kan Hasadı',lv:60,cost:46,tgt:'all',el:'phys',pow:.86,drain:1,st:[['bleed',.38,2]],ic:'attacks/claws-flaming',d:'Düşmanların arasına dalar, her darbeyle yeniden güç bulursun.'},
@@ -60,7 +61,119 @@
   aw_berserker1:{n:'Ölümsüz Öfke',lv:88,cost:58,tgt:'self',buff:[['atkup',5],['regen',4],['haste',4]],cure:1,ic:'attacks/frenzy',group:'berserker_awk',d:'Bedenini son sınırına kadar zorlarsın.'}
  };
  for(const id in SKILLS)patchSkill(id,SKILLS[id]);
- if(SK.warrior)SK.warrior.sort((a,b)=>a.lv-b.lv);
+  if(SK.warrior)SK.warrior.sort((a,b)=>a.lv-b.lv);
+
+ function cloneList(v){return Array.isArray(v)?v.map(x=>Array.isArray(x)?x.slice():x):v}
+ function ensureStatus(s,key,chance,duration){
+  s.st=cloneList(s.st)||[];
+  const cur=s.st.find(x=>x[0]===key);
+  if(cur){cur[1]=Math.max(cur[1],chance);cur[2]=Math.max(cur[2],duration)}
+  else s.st.push([key,chance,duration]);
+ }
+ function ensureBuff(s,key,duration){
+  s.buff=cloneList(s.buff)||[];
+  const cur=s.buff.find(x=>x[0]===key);
+  if(cur)cur[1]=Math.max(cur[1],duration);
+  else s.buff.push([key,duration]);
+ }
+ const WEVOLVE={
+  w1:[{rank:5,text:'Zırh delme artar ve savunma kırığı daha uzun sürer.'},{rank:10,text:'Darbe kanama da açar; açılış kombosu daha güvenli olur.'},{rank:15,text:'Savunması kırılmış hedefe ayrıca infaz baskısı kurar.'}],
+  w2:[{rank:5,text:'Sersemletme süresi uzar ve maliyet biraz düşer.'},{rank:10,text:'Hedefin savunmasını da kırar.'},{rank:15,text:'Vuruş sana kısa savunma artışı kazandırır.'}],
+  w4:[{rank:5,text:'Kalkan ve savunma süresi uzar.'},{rank:10,text:'Duruş yenilenme de verir.'},{rank:15,text:'Bekleme süresi azalır; daha sık rotasyona girer.'}],
+  w6:[{rank:5,text:'Naraya hız da eklenir.'},{rank:10,text:'Takım küçük bir kalkan kazanır.'},{rank:15,text:'Nara daha uzun sürer ve daha kolay zincir kurdurur.'}],
+  w7:[{rank:5,text:'Meydan okuma daha uzun sürer.'},{rank:10,text:'Kullanırken kalkan kazanırsın.'},{rank:15,text:'Rakibin saldırısını da zayıflatır.'}],
+  w9:[{rank:5,text:'Sersemletme baskısı yükselir.'},{rank:10,text:'Savunma kırığı ağırlaşır.'},{rank:15,text:'Vuruş alan baskısına dönüşüp yavaşlatır.'}],
+  w10:[{rank:5,text:'Bir ek dönüş kazanır.'},{rank:10,text:'Kanama daha güvenilir hâle gelir.'},{rank:15,text:'Kasırga seni hızlandırır; sonraki skill’e geçişi hızlandırır.'}],
+  w11:[{rank:5,text:'Bir ek kesik daha atarsın.'},{rank:10,text:'Kanayan hedefte savunma delmeye başlar.'},{rank:15,text:'Son vuruş sersemletme baskısı kurar.'}],
+  w12:[{rank:5,text:'Kanama süresi uzar.'},{rank:10,text:'Can çalma oranı yükselir.'},{rank:15,text:'Hasat sonrası kısa saldırı artışı alırsın.'}],
+  w14:[{rank:5,text:'Kanama patlatması daha sert vurur.'},{rank:10,text:'Hedef bitmezse yine de kanama bırakır.'},{rank:15,text:'İnfaz eşiği açılır; finisher kimliği güçlenir.'}],
+  w15:[{rank:5,text:'Kanama daha uzun sürer.'},{rank:10,text:'Savunma kırığı da eklenir.'},{rank:15,text:'Kanayan hedefe ek hasar açılır.'}],
+  w17:[{rank:5,text:'Stun baskısı yükselir.'},{rank:10,text:'Savunma kırığı daha ağır olur.'},{rank:15,text:'Kullanım seni de savunmaya hazırlar.'}],
+  w18:[{rank:5,text:'Zırh delme ciddi biçimde artar.'},{rank:10,text:'Açtığı savunma boşluğu daha uzun sürer.'},{rank:15,text:'Aynı anda kanama da açar.'}],
+  w19:[{rank:5,text:'İnfaz eşiği genişler.'},{rank:10,text:'Kanayan hedefte daha ölümcül olur.'},{rank:15,text:'Öldürürse bekleme akışın hızlanır; temizleyici finisher olur.'}],
+  w20:[{rank:5,text:'Daha fazla öfke ve kısa hız kazanırsın.'},{rank:10,text:'Bekleme süresi düşer; rotasyona güvenli girer.'},{rank:15,text:'Savunma artışı da verir; sadece spam tuşu olmaktan çıkar.'}],
+  w24:[{rank:5,text:'Yedinci kesik eklenir.'},{rank:10,text:'Kanayan hedefte kritik baskısı kurar.'},{rank:15,text:'Son zincir sersemletme ihtimali kazanır.'}],
+  w25:[{rank:5,text:'Takım kalkanı güçlenir ve uzar.'},{rank:10,text:'Hızlı iyileşme eklenir.'},{rank:15,text:'Savunma hattı hücum hazırlığı da sunar.'}],
+  w26:[{rank:5,text:'Karşı darbe daha çok deler.'},{rank:10,text:'Rakibi sersemletme baskısı kurar.'},{rank:15,text:'Kullanım sonrası kendi savunmanı yeniden örer.'}],
+  w27:[{rank:5,text:'Darbe daha sert delmeye başlar.'},{rank:10,text:'Kanayan hedefte infaz eşiği büyür.'},{rank:15,text:'Son formu hem kanama patlatır hem de hüküm darbesine dönüşür.'}]
+ };
+ function applyWarriorEvolution(s,rank){
+  if(!s||s.cls!=='warrior')return s;
+  if(rank>=5){
+   switch(s.id){
+    case 'w1': s.pierce=(s.pierce||0)+.15; ensureStatus(s,'defdn',.8,3); break;
+    case 'w2': s.cost=Math.max(10,(s.cost||0)-2); ensureStatus(s,'stun',.52,2); break;
+    case 'w4': ensureBuff(s,'shield',3); break;
+    case 'w6': ensureBuff(s,'haste',2); break;
+    case 'w7': ensureBuff(s,'taunt',4); break;
+    case 'w9': ensureStatus(s,'stun',.45,1); break;
+    case 'w10': s.hits=(s.hits||1)+1; break;
+    case 'w11': s.hits=(s.hits||1)+1; break;
+    case 'w12': ensureStatus(s,'bleed',.45,3); s.drain=1.2; break;
+    case 'w14': s.det=['bleed',.55]; break;
+    case 'w15': ensureStatus(s,'bleed',.82,4); break;
+    case 'w17': ensureStatus(s,'stun',.4,1); break;
+    case 'w18': s.pierce=(s.pierce||0)+.15; break;
+    case 'w19': s.exec=Math.max(s.exec||0,.36); break;
+    case 'w20': s.mpgain=(s.mpgain||0)+.12; ensureBuff(s,'haste',1); break;
+    case 'w24': s.hits=(s.hits||1)+1; break;
+    case 'w25': ensureBuff(s,'shield',4); break;
+    case 'w26': s.pierce=(s.pierce||0)+.15; break;
+    case 'w27': s.pierce=(s.pierce||0)+.18; break;
+   }
+  }
+  if(rank>=10){
+   switch(s.id){
+    case 'w1': ensureStatus(s,'bleed',.45,2); break;
+    case 'w2': ensureStatus(s,'defdn',.55,2); break;
+    case 'w4': ensureBuff(s,'regen',3); break;
+    case 'w6': ensureBuff(s,'shield',2); break;
+    case 'w7': ensureBuff(s,'shield',2); break;
+    case 'w9': ensureStatus(s,'defdn',.6,3); break;
+    case 'w10': ensureStatus(s,'bleed',.6,3); break;
+    case 'w11': s.pierce=Math.max(s.pierce||0,.25); break;
+    case 'w12': s.drain=1.45; break;
+    case 'w14': ensureStatus(s,'bleed',.7,2); break;
+    case 'w15': ensureStatus(s,'defdn',.5,2); break;
+    case 'w17': ensureStatus(s,'defdn',.75,3); break;
+    case 'w18': ensureStatus(s,'defdn',.9,4); break;
+    case 'w19': s.bonus=['bleed',1.45]; break;
+    case 'w20': s.cd=2; break;
+    case 'w24': s.critB=(s.critB||0)+25; break;
+    case 'w25': ensureBuff(s,'regen',3); break;
+    case 'w26': ensureStatus(s,'stun',.4,1); break;
+    case 'w27': s.exec=Math.max(s.exec||0,.33); break;
+   }
+  }
+  if(rank>=15){
+   switch(s.id){
+    case 'w1': s.bonus=['defdn',1.45]; s.exec=Math.max(s.exec||0,.22); break;
+    case 'w2': ensureBuff(s,'defup',2); break;
+    case 'w4': s.cd=Math.max(1,(s.cd||3)-1); break;
+    case 'w6': ensureBuff(s,'atkup',4); break;
+    case 'w7': ensureStatus(s,'atkdn',.55,2); break;
+    case 'w9': s.tgt='all'; ensureStatus(s,'slow',.6,2); s.pow=+(s.pow*.9).toFixed(2); break;
+    case 'w10': ensureBuff(s,'haste',2); break;
+    case 'w11': ensureStatus(s,'stun',.3,1); break;
+    case 'w12': ensureBuff(s,'atkup',2); break;
+    case 'w14': s.exec=Math.max(s.exec||0,.32); break;
+    case 'w15': s.bonus=['bleed',1.45]; break;
+    case 'w17': ensureBuff(s,'defup',2); break;
+    case 'w18': ensureStatus(s,'bleed',.65,3); break;
+    case 'w19': s.cd=Math.max(1,(s.cd||skBaseCd(s))-1); break;
+    case 'w20': ensureBuff(s,'defup',2); break;
+    case 'w24': ensureStatus(s,'stun',.25,1); break;
+    case 'w25': ensureBuff(s,'atkup',2); break;
+    case 'w26': ensureBuff(s,'defup',4); break;
+    case 'w27': s.det=['bleed',.65]; break;
+   }
+  }
+  return s;
+ }
+ function evolutionText(id,rank){
+  const rows=WEVOLVE[id]||[];
+  return rows.map(x=>'<span class="'+(rank>=x.rank?'ok':'mt')+'">'+(x.rank===15?'Final':'K'+x.rank)+': '+x.text+'</span>').join('<br>');
+ }
 
  /* Eski Warrior yetenekleri artık ağaç dışında öğrenilemez. */
  for(const id of Object.keys(SKX)){
@@ -71,7 +184,7 @@
 
  function addActive(B,id,tier,level){
   const s=SKX[id],lv=level||WLV[tier],awk=!!(B.sub&&s.group===B.sub+'_awk');
-  const N={id:'wt_'+B.k+'_a'+B.nodes.filter(x=>x.kind==='act').length,kind:'act',act:id,n:s.n,lv,max:5,tier,req:WREQ[tier],b:B.k,cls:'warrior',pos:tier,d:s.d,awk};
+  const N={id:'wt_'+B.k+'_a'+B.nodes.filter(x=>x.kind==='act').length,kind:'act',act:id,n:s.n,lv,max:WACTIVE_MAX,tier,req:WREQ[tier],b:B.k,cls:'warrior',pos:tier,d:s.d,awk};
   s.lv=lv;s._b9=B.k;s.cls='warrior';N.big=tier>=8||awk;B.nodes.push(N);CTALN[N.id]=N;
  }
  function addPassive(B,tier,tpl,name,desc,mul){
@@ -102,7 +215,7 @@
    [8,'li','Kan Bağı','Verdiğin hasarın küçük bir kısmı canına döner.',1.5],
    [9,'fi','İlk Hamle','Savaşın ilk saldırısında daha sert vurursun.',1.5]]);
  const fury=makeBranch('fury','Kızıl Hiddet','#e76b48','Öfkeni zincirleme saldırılara yatır. Kanama, çoklu vuruş ve kendini güçlendiren hamlelerle savaş uzadıkça tehlikeli ol.',null,
-  [['w20',1],['w10',2],['w11',3],['w12',5],['w14',7],['w24',9]],
+  [['w20',0],['w10',2],['w11',3],['w12',5],['w14',7],['w24',9]],
   [[0,'wr','Öfke Akışı','Saldırı ve savunmadan daha fazla Öfke kazanırsın.',1.5],
    [1,'lo','Köşeye Sıkışmış','Canın azaldığında saldırı gücün yükselir.',1.5],
    [2,'cr','Kana Susamış Göz','Kritik vuruş ihtimalin artar.',1.5],
@@ -209,18 +322,18 @@
 
  /* Kayıtta hem dağılımı hem ücretsiz başlangıç kademesini sakla. */
  if(Array.isArray(SAVEF)&&!SAVEF.includes('talFree'))SAVEF.push('talFree');
- function starterNodes(){return arm.nodes.filter(n=>n.act==='w1'||n.act==='w2')}
+ function starterNodes(){return WBRANCHES.flatMap(b=>b.nodes).filter(n=>n.act==='w1'||n.act==='w2'||n.act==='w20')}
  t9Ensure=function(p){
   if(!p||p.cls!=='warrior')return oldEnsure(p);
   p.tal=p.tal||{};
-  if(p.tal.__wTalentVersion!==2){
-   p.tal={__wTalentVersion:2};p.talFree={};p.sk={w1:1,w2:1};p.load=['w1','w2'];
+  if(p.tal.__wTalentVersion!==3){
+   p.tal={__wTalentVersion:3};p.talFree={};p.sk={w1:1,w2:1,w20:1};p.load=['w1','w2','w20'];
    const keep={};for(const id in p.ps||{})if(!PSX[id]||PSX[id].cls!=='warrior')keep[id]=p.ps[id];p.ps=keep;
    p.psl=(p.psl||[]).filter(id=>!PSX[id]||PSX[id].cls!=='warrior');
    for(const S of starterNodes()){p.tal[S.id]=1;p.talFree[S.id]=1;}
   }else{
    p.talFree=p.talFree||{};p.sk=p.sk||{};p.load=p.load||[];
-   for(const S of starterNodes()){if(!p.tal[S.id])p.tal[S.id]=1;p.talFree[S.id]=1;}if(!p.load.includes('w2'))p.load.push('w2');
+   for(const S of starterNodes()){if(!p.tal[S.id])p.tal[S.id]=1;p.talFree[S.id]=1;if(S.act&&!p.sk[S.act])p.sk[S.act]=1;if(S.act&&!p.load.includes(S.act)&&p.load.length<loadSlots(p))p.load.push(S.act)}
   }
   // Önceki sürümde ücretsiz başlangıç düğümleri puansızca yükseltilebiliyordu.
   // Eski kayıttaki bu fazladan kademeleri, mevcut puan bütçesine sığana kadar geri al.
@@ -289,6 +402,7 @@
    const rank=Math.max(1,p.sk[o.id]||1);
    if(o.st)o.st=o.st.map(x=>[x[0],Math.min(1,x[1]*(1+(rank-1)*.05)),x[2]+(rank>=5?1:0)]);
    if(o.buff)o.buff=o.buff.map(x=>[x[0],x[1]+Math.floor((rank-1)/2)]);
+   applyWarriorEvolution(o,rank);
    return o;
   });
  };
@@ -317,11 +431,12 @@
    h+='<p>'+s.d+'</p>';
    if(r>0)h+='<div class="t9st">'+warriorDescription(s,r)+'</div>';
    if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açıldığında · K1')+'</small><p>'+warriorDescription(s,Math.max(1,r+1))+'</p></div>';
+   if(WEVOLVE[s.id])h+='<div class="t9next"><small>Tripod eşikleri · K5 · K10 · Final</small><p>'+evolutionText(s.id,r)+'</p></div>';
   }else{
    h+='<div class="t9st">'+passiveEffectText(N,r)+'</div>';
    if(r<N.max)h+='<div class="t9next"><small>'+(r?'Sonraki kademe · K'+(r+1):'Açılınca · K1')+'</small><p>'+passiveEffectText(N,r+1)+'</p></div>';
   }
-  h+='<div class="t9rk">'+(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):'')+'<b>'+r+' / '+N.max+'</b></div>';
+  h+='<div class="t9rk">'+(N.max>8?'<small>'+(s?'K5 · K10 · Final':'')+'</small>':(N.max>1?Array.from({length:N.max},(_,i)=>'<i class="'+(i<r?'on':'')+'"></i>').join(''):''))+'<b>'+r+' / '+N.max+'</b></div>';
   const why={max:'Bu düğümün tüm kademelerini açtın.',lv:'Seviye '+N.lv+' gerekli.',awk:'Uyanış sınavını geçince bu yeteneği geliştirebilirsin.',req:'Bu dalda '+N.req+' puan harcamalısın (şu an '+talSpent(p,B.k)+').',pt:'Boş yetenek puanın kalmadı.',sub:'Bu yol için önce '+(B.sub==='paladin'?'Paladin':'Berserker')+' uzmanlığını seçmelisin.'};
   h+='<div class="t9act">'+(st==='ok'?'<button class="btn gold" data-act="tal:'+N.id+'">'+(r?'Geliştir':'Aç')+' · 1 puan</button>':'<span class="'+(st==='max'?'ok':'mt')+'">'+(why[st]||'Bu düğüm henüz açılamıyor.')+'</span>');
   if(s&&r)h+='<button class="btn sm ghost" data-act="ldo:'+s.id+'">'+(p.load.includes(s.id)?'Yuvadan çıkar':'Yuvaya koy')+'</button>';
