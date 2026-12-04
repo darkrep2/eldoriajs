@@ -6,7 +6,7 @@ function toast(m,html){const d=document.createElement('div');d.className='toast'
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const txa=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function feed(m,imp){const F=$('feed');if(!F)return;const d=document.createElement('div');d.className='fl'+(imp?' imp':'');d.innerHTML=m;F.appendChild(d);while(F.children.length>7)F.firstChild.remove();setTimeout(()=>d.classList.add('old'),12000)}
-const PANELS=['pInv','pQuest','pNpc','pMenu','pWorld','pBes','pTeam','pAch','pMap','pPuz','pFish'];
+const PANELS=['pInv','pQuest','pNpc','pMenu','pWorld','pBes','pTeam','pTalents','pAch','pMap','pPuz','pFish'];
 const anyPanel=()=>PANELS.some(id=>$(id).classList.contains('open'));
 function closeAll(keepDead){PANELS.forEach(id=>$(id).classList.remove('open'));G.openNpc=null;hideTip();if(!keepDead)$('pDead').classList.remove('open')}
 function openPanel(id){closeAll(true);$(id).classList.add('open');blip(440);refreshUI()}
@@ -302,7 +302,7 @@ setInterval(()=>{try{if(G.p&&G.scene==='play')hudClock()}catch(e){}},120);
 function pinCloseBtns(){document.querySelectorAll('.panel').forEach(P=>{const x=[...P.children].find(e=>e.classList&&e.classList.contains('xbtn'));if(!x)return;const hd=[...P.children].find(e=>(e.tagName==='H3'&&!e.id)||(e.classList&&e.classList.contains('npchead')));if(hd){hd.appendChild(x)}else x.classList.add('xstick')})}
 pinCloseBtns();
 /* ---- ALT HUD: ortada menü madalyonları, sağ altta iksir kutusu ---- */
-const HUDMENU2=[['inv','Karakter','C','c_plate_iron'],['team','Takım','T','s_crusader'],['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
+const HUDMENU2=[['inv','Karakter','C','c_plate_iron'],['talents','Yetenekler','K','tome2'],['team','Takım','T','s_crusader'],['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
 const POTD={hp:'Canının %45\'ini yeniler',mp:'Kaynağının %50\'sini yeniler',cure:'Tüm kötü etkileri (zehir, yanık, sersemlik…) siler',rev:'Savaşta düşen bir dostu %50 canla diriltir',elixir:'Tüm takımın canını ve kaynağını tamamen yeniler'};
 function buildBar(){const p=G.p;if(!p)return;
  if(!$('bar')._v2){$('bar')._v2=1;$('bar').className='mnubar';$('bar').innerHTML=HUDMENU2.map(m=>'<button class="mdl'+(m[0]==='recall'?' rc':'')+'" data-act="'+m[0]+'" data-lbl="'+m[1]+'"><span class="ring">'+icoFill(m[3])+'</span><em>'+m[2]+'</em><b>'+m[1]+'</b></button>').join('')}
@@ -478,7 +478,7 @@ async function drawPreview(){const p=G.p;await refreshPlayerSprite();const cv=$(
  const R=document.createElement('span');R.className='tbr';['.ttg','.tc'].forEach(q=>{const e=b.querySelector(':scope>'+q);if(e)R.appendChild(e)});
  tb.appendChild(L);tb.appendChild(R);b.appendChild(tb)})}catch(e){}}}
 /* alt menü: açık pencereye karşılık gelen taş parlar */
-setInterval(()=>{try{const map={inv:'pInv',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mdl').forEach(b=>{const id=map[b.dataset.act];b.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
+setInterval(()=>{try{const map={inv:'pInv',talents:'pTalents',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mdl').forEach(b=>{const id=map[b.dataset.act];b.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
 /* ---- AYARLAR ---- */
 const SETD={music:AUD.vol.music,sfx:AUD.vol.sfx,mute:AUD.muted,zoom:1.25,ui:1,shake:1,helm:1,intro:1,wfx:1,dmgn:1};
 let SET=Object.assign({},SETD);
@@ -534,10 +534,10 @@ function renderTracker(){try{syncCol()}catch(e){}if(!G.p)return;const p=G.p,allQ
   h+='<div class="trq'+(ok?' done':'')+'" data-act="quest"><i class="qk">'+(ok?'✓':QKIND[q.kind]||'◆')+'</i><div class="qb"><b>'+q.t+'</b><span>'+(ok?'Görevi veren kişiye dön':qShort(id))+'</span><div class="qbar"><i style="width:'+(k*100)+'%"></i><em>'+Math.min(s.n,q.n)+' / '+q.n+'</em></div></div></div>'}
  $('tracker').innerHTML=h}
 // alt menü: gruplanmış, ikonlu, kısayol rozetli
-const HUDM3=[['inv','Karakter','C','c_plate_iron'],['team','Takım','T','s_crusader'],'|',['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],'|',['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
+const HUDM3=[['inv','Karakter','C','c_plate_iron'],['talents','Yetenekler','K','tome2'],['team','Takım','T','s_crusader'],'|',['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],'|',['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
 function barSetup(){const b=$('bar');if(!b||b._v63)return;b._v63=1;b._v2=1;b.className='mnubar3';
  b.innerHTML=HUDM3.map(m=>m==='|'?'<span class="msep"></span>':'<button class="mb3'+(m[0]==='recall'?' rc':'')+'" data-act="'+m[0]+'" data-tx="'+m[1]+' ('+m[2]+')"><span class="mi">'+icoFill(m[3])+'</span><b>'+m[1]+'</b><em>'+m[2]+'</em></button>').join('')}
-setInterval(()=>{try{barSetup();const map={inv:'pInv',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mb3').forEach(x=>{const id=map[x.dataset.act];x.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
+setInterval(()=>{try{barSetup();const map={inv:'pInv',talents:'pTalents',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mb3').forEach(x=>{const id=map[x.dataset.act];x.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
 /* ---- BÖLGE HARİTASI: pusula gülü ve lejant ---- */
 {const _dz=drawZoneMap;drawZoneMap=function(){const r=_dz.apply(this,arguments);try{const cv=$('zmap'),c=cv.getContext('2d'),W2=cv.width,H2=cv.height;
  // pusula

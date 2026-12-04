@@ -1,0 +1,37 @@
+// Rün Gecesi yetenek sayfası: açılma, kaydırma, öğrenme, yuvaya koyma, savaşta 1 tuşu
+module.exports = async (page, h) => {
+  await h.boot(page);
+  await page.evaluate(() => {
+    G.p.lvl = 40;
+    TREES.warrior[0].nodes = TREES.warrior[0].nodes.length ? TREES.warrior[0].nodes : [
+      { id: 'u1', n: 'Deneme Darbesi', kind: 'a', tier: 1, pos: [1, 0], rage: 0, do: [{ t: 'dmg', pow: 1.2 }] },
+      ...Array.from({ length: 16 }, (_, i) => ({ id: 'up' + i, n: 'Pasif ' + i, kind: 'p', tier: 1 + (i >> 2), pos: [i % 4, 1 + (i >> 2)], trig: 'hit', do: [{ t: 'rage', n: 1 }] })),
+    ];
+  });
+
+  // panel_acilir_kayar
+  await page.keyboard.press('k');
+  await page.waitForTimeout(300);
+  h.eq(await page.evaluate(() => { const P = $('pTalents'), B = $('talBody'); return [P.classList.contains('open'), B.scrollHeight > B.clientHeight]; }), [true, true], 'panel_acilir_kayar');
+
+  // ogren_dugmesi: düğümü seç, öğren
+  const id = await page.evaluate(() => TREES.warrior[0].nodes.find(n => n.kind === 'a').id);
+  await page.click(`[data-act="tnode:${id}"]`);
+  await page.click(`[data-act="tlearn:${id}"]`);
+  h.eq(await page.evaluate(i => G.p.tree[i] === 1, id), true, 'ogren_dugmesi');
+
+  // yuvaya_koy
+  await page.click(`[data-act="tslot:0:${id}"]`);
+  h.eq(await page.evaluate(() => G.p.loadout[0]), id, 'yuvaya_koy');
+  await page.keyboard.press('Escape');
+
+  // tus_1_yetenek_kullanir
+  await h.battle(page, 'wolf', 2);
+  await page.waitForFunction(() => document.querySelector('#btCmd [data-bact]'), null, { timeout: 5000 });
+  await page.waitForTimeout(300);
+  h.ok(await page.evaluate(() => !!document.querySelector('#skbar [data-key="1"]')), 'savas_cubugu_gorunur');
+  const hp0 = await page.evaluate(() => G.bt.foes[0].hp);
+  await page.keyboard.press('1');
+  await page.waitForTimeout(200);
+  await page.waitForFunction(h0 => !G.bt || G.bt.foes[0].hp < h0, hp0, { timeout: 8000 });
+};

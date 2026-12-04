@@ -49,6 +49,7 @@ function refreshUI(){syncCol();
  if($('pBes').classList.contains('open'))renderBes();
  if($('pTeam').classList.contains('open'))renderTeam();
  if($('pAch').classList.contains('open'))renderAch();
+ if($('pTalents').classList.contains('open'))renderTalents();
  if($('pMap').classList.contains('open'))renderMap();
  buildBar();
 }

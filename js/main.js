@@ -50,7 +50,8 @@ function act(a){
  if(TITLE_ACTS[k]){TITLE_ACTS[k](v);return}
  if(!p)return;
  switch(k){
-  case 'inv':togglePanel('pInv');break;case 'ach':togglePanel('pAch');break;
+  case 'inv':togglePanel('pInv');break;case 'ach':togglePanel('pAch');break;case 'talents':togglePanel('pTalents');break;
+  case 'ttree':case 'tnode':case 'tlearn':case 'treset':case 'tslot':case 'tunslot':talAct(k,v,v2);break;
   case 'map':togglePanel('pMap');break;
   case 'crtab':case 'craft':case 'forge':craftAct(k,v,v2);break;
   case 'rcsel':case 'rcbuy':case 'rcraft':rcpAct(k,a.slice(k.length+1));break;
@@ -143,9 +144,11 @@ window.addEventListener('pointerup',()=>{G.mouse.down=false;G.mouse.hold=false})
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#stage'))e.preventDefault()});
 const p0=()=>G.p;
 window.addEventListener('keydown',e=>{
- if(e.target&&e.target.tagName==='INPUT')return;if(G.scene!=='play'||!G.p)return;const k=e.key.toLowerCase();
+ if(e.target&&e.target.tagName==='INPUT')return;
+ if(G.scene==='battle'&&/^[1-8]$/.test(e.key)){useSlotKey(+e.key-1);return}
+ if(G.scene!=='play'||!G.p)return;const k=e.key.toLowerCase();
  if(k==='escape'){if(anyPanel())closeAll(true);else openPanel('pMenu');return}
- const map={z:()=>usePotMap('hp'),x:()=>usePotMap('mp'),v:()=>usePotMap('cure'),j:()=>togglePanel('pAch'),i:()=>togglePanel('pInv'),c:()=>togglePanel('pInv'),l:()=>togglePanel('pQuest'),m:()=>togglePanel('pMap'),b:()=>togglePanel('pBes'),t:()=>togglePanel('pTeam'),h:()=>act('recall'),' ':()=>{if(G.fish){e.preventDefault();if(document.activeElement)document.activeElement.blur();fishPull()}},r:()=>{if(p0().mount)rideToggle()}};
+ const map={k:()=>togglePanel('pTalents'),z:()=>usePotMap('hp'),x:()=>usePotMap('mp'),v:()=>usePotMap('cure'),j:()=>togglePanel('pAch'),i:()=>togglePanel('pInv'),c:()=>togglePanel('pInv'),l:()=>togglePanel('pQuest'),m:()=>togglePanel('pMap'),b:()=>togglePanel('pBes'),t:()=>togglePanel('pTeam'),h:()=>act('recall'),' ':()=>{if(G.fish){e.preventDefault();if(document.activeElement)document.activeElement.blur();fishPull()}},r:()=>{if(p0().mount)rideToggle()}};
  if(map[k])map[k]();
 });
 /* ================= Döngü ================= */
