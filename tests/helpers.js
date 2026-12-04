@@ -10,7 +10,7 @@ module.exports = {
       startGame();
     }, cls || 'warrior');
     await page.waitForFunction(() => G.scene === 'play' && G.p && G.W, null, { timeout: 30000 });
-    await page.evaluate(() => { G.testFast = true; });
+    await page.evaluate(() => { G.testFast = true; const i = document.getElementById('intro'); if (i) i.remove(); });
   },
   // verilen türde bir düşmanla savaş başlatır, sıra oyuncuya gelene kadar bekler
   async battle(page, type, lvl) {

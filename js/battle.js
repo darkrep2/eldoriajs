@@ -67,6 +67,7 @@ async function runBattle(){
  {const ms=[...new Set(bt.foes.flatMap(f=>f.mech||[]))];if(ms.length){setMsg('Dikkat: '+ms.map(m=>MECH[m].ic+' '+MECH[m].n).join(', ')+'',3.2);await wait(G.testFast?0:900)}}
  if(bt.adv==='player'){bt.msg='İlk hamle sende!';bt.msgT=1.5}
  registerPassives(bt.heroes.find(h=>h.isP));
+ assignRows(bt.foes);for(const f of bt.foes)planIntent(f);
  await emit('battleStart',{});
  while(true){
   bt.round++;
@@ -114,6 +115,7 @@ function calcHit(a,t,spec,el){
  const L=Math.max(a.lvl,t.lvl);
  const pv=a.pv||{},A=a.atk*(a.st.atkup?1.35:1)*(a.st.atkdn?.7:1)*(a.atkMul||1),D=t.def*(t.st.defup?1.4:1)*(t.st.defdn?.65:1)*(1-Math.min(.85,(spec.pierce||0)+(pv.pierce||0)+(a.st.pen?.45:0)));
  let mult=1,weak=false,res=false;
+ if(isBroken(a,'arm'))mult*=.7;
  if(t.imm.includes(el))mult=0;else if(t.weak.includes(el)){mult=1.6;weak=true}else if(t.res.includes(el)){mult=.5;res=true}
  if(t.eres&&t.eres[el])mult*=Math.pow(.8,t.eres[el]);
  if(spec.bonus&&t.st[spec.bonus[0]])mult*=spec.bonus[1];
@@ -188,7 +190,7 @@ async function perform(u,act){
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
  else if(act.kind==='enemy'){spec=act.spec;label=spec.n;if(spec&&spec.fx===undefined&&typeof skRule==='function'){const R=skRule(spec);spec.fx=R?R.fx:0}}
  if(spec&&spec.do){const bt=G.bt,foes=(u.side==='p'?bt.foes:bt.heroes).filter(f=>f.alive);
-  const tg=spec.tgt==='self'?[u]:spec.tgt==='all'?foes:[act.target&&act.target.alive?act.target:foes[0]].filter(Boolean);
+  const tg=spec.tgt==='self'?[u]:spec.tgt==='all'?foes:[reachable(u,act.target&&act.target.alive?act.target:foes[0],spec)].filter(Boolean);
   bt.banner={s:spec.n,t:1.1,col:EL[spec.el]?EL[spec.el].c:'#3ff0c8'};setMsg(u.name+': '+spec.n+'!',2);
   await runRecipe(u,spec,tg,{labeled:1})}
  else await doSpec(u,spec,label,act.target||act.targets);
@@ -299,22 +301,39 @@ async function summonSeq(spec){
  setTimeout(()=>{if(G.bt)G.bt.summon=null},900/(G.speed||1));
 }
 /* ---- Düşman zekâsı ---- */
+/* ---- Düşman niyeti: bir sonraki hamle önceden seçilir ve ekranda görünür ---- */
+const INTN={attack:'Saldırı',skill:'Yetenek',guard:'Savunma',heal:'İyileşme',charge:'Güç topluyor',summon:'Çağırma'};
+function intentKind(s){return !s||!s.n?'attack':s.call?'summon':s.charge?'charge':s.heal&&!s.pow?'heal':s.buff&&!s.pow?'guard':'skill'}
+function planIntent(u){
+ const bt=G.bt,d=u.d;if(!bt||!u.alive)return;
+ // başı kırık düşman yalnızca temel saldırı yapabilir
+ if(isBroken(u,'head')){u.intent={kind:'attack',spec:{pow:1}};return}
+ const alive=bt.foes.filter(f=>f.alive).length;
+ const pool=d.a.filter(s=>{if(s.call)return alive<5&&bt.foes.filter(f=>f.alive&&f.added).length<(s.max||2)&&(u.used[s.n]||0)<4;if(s.heal&&s.tgt==='self')return u.hp/u.maxHp<.6&&(u.used[s.n]||0)<(s.max||9);if(s.buff&&s.tgt==='self')return !u.st[s.buff[0][0]];return true});
+ const tot=pool.reduce((a,s)=>a+(s.w||1),0);let x=Math.random()*tot,spec=pool[0];for(const s of pool){x-=(s.w||1);if(x<=0){spec=s;break}}
+ u.intent={kind:intentKind(spec),spec};
+}
 async function enemyTurn(u){
- const bt=G.bt,d=u.d;let spec;
+ const bt=G.bt;let spec;
  if(u.charging){spec=u.charging;u.charging=null;u.fireNow=true}
- else if(await mechTurn(u))return;
+ else if(await mechTurn(u)){planIntent(u);return}
  else{
-  const alive=bt.foes.filter(f=>f.alive).length;
-  const pool=d.a.filter(s=>{if(s.call)return alive<5&&bt.foes.filter(f=>f.alive&&f.added).length<(s.max||2)&&(u.used[s.n]||0)<4;if(s.heal&&s.tgt==='self')return u.hp/u.maxHp<.6&&(u.used[s.n]||0)<(s.max||9);if(s.buff&&s.tgt==='self')return !u.st[s.buff[0][0]];return true});
-  const tot=pool.reduce((a,s)=>a+(s.w||1),0);let x=Math.random()*tot;spec=pool[0];for(const s of pool){x-=(s.w||1);if(x<=0){spec=s;break}}
+  if(!u.intent)planIntent(u);
+  spec=u.intent.spec;
+  if(isBroken(u,'head')&&spec.n)spec={pow:1};
   if(spec.n)u.used[spec.n]=(u.used[spec.n]||0)+1;
  }
+ u.intent=null;
  const s2=Object.assign({el:'phys'},spec,{pow:spec.pow!=null?spec.pow:1,basic:!spec.n});
- if(spec.buff&&spec.tgt==='self'&&!spec.pow){for(const [k,dd] of spec.buff)addBuff(u,k,dd);fxAt(u,'buff');setMsg(u.name+': '+spec.n);await wait(600);return}
+ if(spec.buff&&spec.tgt==='self'&&!spec.pow){for(const [k,dd] of spec.buff)addBuff(u,k,dd);fxAt(u,'buff');setMsg(u.name+': '+spec.n);await wait(600);planIntent(u);return}
  let tg=null;const heroes=bt.heroes.filter(h=>h.alive);
  if(s2.tgt==='one'&&heroes.length){const tn=heroes.filter(h=>h.st.taunt);tg=tn.length?pick(tn):(Math.random()<.35?heroes.slice().sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]:pick(heroes))}
  await doSpec(u,s2,spec.n,tg);
+ planIntent(u);
 }
+/* ---- Ön ve arka sıra: yakın dövüş, ön sıra ayaktayken arka sıraya ulaşamaz ---- */
+function assignRows(foes){const L=foes.filter(f=>f.alive).slice().sort((a,b)=>a.x-b.x),nf=Math.ceil(L.length/2);L.forEach((f,i)=>{f.row=f.boss||i<nf?'front':'back'})}
+function reachable(u,t,spec){if(!spec||!spec.melee||!t||t.row!=='back')return t;const fr=(u.side==='p'?G.bt.foes:G.bt.heroes).filter(f=>f.alive&&f.row!=='back');return fr.length?fr[0]:t}
 /* ---- Oyuncu seçimi ---- */
 function chooseAction(u){return new Promise(res=>{G.bt.pending={u,res};showMenu('main')})}
 function autoChoose(u){

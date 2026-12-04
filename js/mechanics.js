@@ -41,6 +41,12 @@ async function emit(trigger, ctx) {
   } finally { MT.depth--; }
 }
 
+// kırılan bölgenin kalıcı etkisi: bacak → sırası geriye kayar, baş → yeteneği iptal olur (kol: calcHit içinde)
+function onBreak(t, r) {
+  const bt = G.bt; if (!bt) return;
+  if (r === 'leg') { const i = bt.order.indexOf(t); if (i >= 0) { bt.order.splice(i, 1); bt.order.push(t); } }
+  if (r === 'head' && t.intent && t.intent.kind !== 'attack') { t.intent = { kind: 'attack', spec: { pow: 1 } }; t.charging = null; }
+}
 /* ---- Koşullar ---- */
 const isBroken = (u, r) => cnt(u, 'wound', r) >= 3;
 function mtest(cond, u, t, ctx) {
@@ -97,7 +103,7 @@ async function runEffect(u, e, base, ctx, skill) {
       for (const t of ts) {
         const r = e.region ? pickRegion(t, e.region, ctx) : null, was = r && isBroken(t, r);
         cntAdd(t, e.key, e.n, r || undefined);
-        if (r && e.key === 'wound' && !was && isBroken(t, r)) { popup(t, REGN[r] + ' kırıldı!', '#ff4a8a', 20); await emit('break', { src: u, tgt: t, region: r }); }
+        if (r && e.key === 'wound' && !was && isBroken(t, r)) { popup(t, REGN[r] + ' kırıldı!', '#ff4a8a', 20); onBreak(t, r); await emit('break', { src: u, tgt: t, region: r }); }
       }
       break;
     case 'heal': await healUnit(e.to === 'self' || !ts.length ? u : ts[0], (e.pow || .1) * u.maxHp); break;

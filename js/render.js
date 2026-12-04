@@ -205,6 +205,7 @@ function drawBattle(c){
     if(u.shd>0){c.fillStyle='rgba(138,200,255,.9)';c.fillRect(bx,by+7,w*u.shd/u.shdMax,4);c.save();c.globalAlpha=.18+Math.sin(G.t*4)*.05;c.strokeStyle='#8ac8ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-unitH(u)*.45,Math.max(40,w*.5),unitH(u)*.55,0,0,TAU);c.stroke();c.fillStyle='#8ac8ff';c.globalAlpha=.07;c.fill();c.restore()}
     if(u.charging){c.save();c.globalAlpha=.5+Math.sin(G.t*10)*.3;c.strokeStyle='#ff5a4a';c.lineWidth=4;c.beginPath();c.ellipse(x,y-4,w*.55,16,0,0,TAU);c.stroke();c.restore();label(c,'⚠ GÜÇ TOPLUYOR',x,by-22,'#ff5a4a',13,'bold ')}
     label(c,(u.mech&&u.mech.length?mechTag(u)+' ':'')+u.name+'  Sv '+u.lvl,x,by-6,u.enr?'#ff7a5a':lvlCol(u.lvl),13);
+    drawFoeMarks(c,u,x,by);
     const kb=G.p.bes[u.type];if((kb&&(kb.k>=1||kb.sc))||u.scanned)u.weak.forEach((w2,i)=>{c.fillStyle=EL[w2].c;c.beginPath();c.arc(bx+7+i*16,by+16,6,0,TAU);c.fill();c.strokeStyle='#000';c.lineWidth=1;c.stroke()})}
   }
   if(bt.active===u&&u.alive){const b=Math.sin(G.t*6)*4,top=y-unitH(u)-(u.side==='e'?64:46);c.fillStyle='#ffe38a';c.beginPath();c.moveTo(x-10,top-b);c.lineTo(x+10,top-b);c.lineTo(x,top+13-b);c.fill()}
@@ -537,3 +538,17 @@ function drawNode(c,n,hv){const K=NODEK[n.k],dn=n.cd>0,sh=n.shk>0?Math.sin(n.shk
  const cd=dgCdLeft(ev.id);if(!cd){for(const dx of [-48,48])drawFlame(c,x+dx,y-58,1,t+dx)}
  c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y-30,hv?70:50,cd?'rgba(120,120,140,.15)':'rgba(255,140,60,.18)');c.restore();
  if(hv||Math.hypot(G.p.x-x,G.p.y-y)<420)label(c,'⛫ '+ev.name+' '+DGROMAN[ev.tier]+' · Sv '+ev.lv+(cd?' · mühürlü':''),x,y-104,cd?'#9a9080':'#ffb070',12)}}
+
+/* ---- Düşman üstü göstergeler: niyet, sıra ve bölge yaraları ---- */
+const REGS={head:'Bş',arm:'Kl',leg:'Bc',torso:'Gv'};
+const INTC={attack:'#ff4a8a',skill:'#b07aff',guard:'#8ac8ff',heal:'#7be07b',charge:'#ffb14a',summon:'#c8d2ff'};
+function drawFoeMarks(c,u,x,by){
+ if(u.intent&&!u.charging){const k=u.intent.kind,t=INTN[k]+(k==='skill'&&u.intent.spec&&u.intent.spec.n?': '+u.intent.spec.n:'');label(c,'▸ '+t,x,by-24,INTC[k]||'#c8d2ff',12)}
+ if(u.row==='back')label(c,'arka sıra',x,by+30,'#8e98c4',10);
+ if(!cnt(u,'wound'))return;
+ const rs=regionsOf(u),w=18,x0=x-rs.length*w/2;
+ rs.forEach((r,i)=>{const n=Math.min(3,cnt(u,'wound',r)),bx=x0+i*w,brk=n>=3;
+  c.fillStyle='rgba(15,19,38,.85)';c.fillRect(bx,by+12,w-3,14);
+  for(let j=0;j<3;j++){c.fillStyle=j<n?(brk?'#ff4a8a':'#3ff0c8'):'#2a3256';c.fillRect(bx+2+j*4.4,by+20,3,4)}
+  label(c,REGS[r],bx+(w-3)/2,by+18,brk?'#ff4a8a':'#c8d2ff',9)});
+}
