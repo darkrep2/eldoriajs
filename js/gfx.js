@@ -7,11 +7,6 @@ async function loadCore(onProg){
  let n=0;await Promise.all(list.map(s=>loadImg(s).then(()=>{n++;onProg&&onProg(n/list.length)})));
  buildFxSeq();
 }
-/* ---- Atlas çizimi ---- */
-function atlasRect(kind,key){return MAN[kind][key]}
-function drawAtlas(c,kind,key,x,y,w,h){const r=MAN[kind][key];if(!r)return false;const im=img('assets/'+kind+'.png');c.drawImage(im,r[0],r[1],r[2],r[3],x,y,w==null?r[2]:w,h==null?r[3]:h);return true}
-const ICONC={};
-function iconCanvas(key,size){const k=key+'@'+size;if(ICONC[k])return ICONC[k];const cv=mk(size,size),c=cv.getContext('2d'),r=MAN.icons[key];if(r){const s=Math.min(size/r[2],size/r[3]);c.imageSmoothingEnabled=true;c.drawImage(img('assets/icons.png'),r[0],r[1],r[2],r[3],(size-r[2]*s)/2,(size-r[3]*s)/2,r[2]*s,r[3]*s)}ICONC[k]=cv;return cv}
 /* ---- Efekt dizileri ---- */
 const FXS={};
 function buildFxSeq(){
@@ -116,9 +111,8 @@ function drawChar(c,ch,anim,dir,frame,x,y,s,o){
 }
 // Portre için yüz kırpması (karakter seçimi / kartlar)
 function charFaceCanvas(ch,size){const a=charAnim(ch,'walk',2);if(!a)return null;const cv=mk(size,size),c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(a.cv,64+14,64+4,36,36,0,0,size,size);return cv}
-/* ==== Eldoria 4.5: meslek animasyonları, görünür binekler, balıkçılık görseli, zengin damarlar, altın patlaması ==== */
 
-/* ---------- yardımcılar ---------- */
+/* ---- yardımcılar ---- */
 function drawIcoAt(c,key,x,y,sz,alpha){let r=WI[key],src='assets/w/icons.png',pix=true;if(!r){r=MAN.icons[key];src='assets/icons.png';pix=false}if(!r)return;const I=img(src);if(!I||!I.complete||!I.naturalWidth)return;
  const s=Math.min(sz/r[2],sz/r[3]);c.save();if(alpha!=null)c.globalAlpha*=alpha;c.imageSmoothingEnabled=!pix;c.drawImage(I,r[0],r[1],r[2],r[3],x-r[2]*s/2,y-r[3]*s/2,r[2]*s,r[3]*s);c.restore()}
 const WEAPON_RX=/^(w_|m_|b_|sp_|sh_)/;
@@ -132,25 +126,14 @@ G.fly=G.fly||[];
 const HAS_DL=typeof LPCDL!=='undefined';
 const DLC=HAS_DL?LPCDL:{};
 const dlOf=t=>Object.keys(DLC).filter(k=>(Array.isArray(t)?t:[t]).includes(DLC[k].t));
-/* ---------------- 10) YETENEK İKONLARI: elle boyanmış büyü ikonları ---------------- */
-const PI={fire:['fireball-red','explosion-orange','beam-orange','lighting-fire','wild-orange','explosion-red','needles-fire'],
- ice:['ice-blue','ice-sky','ice-jade','beam-sky','needles-sky','fog-blue'],thun:['lightning-blue','lightning-orange','lighting-royal','lighting-sky','lightning-magenta','lightning-jade'],
- earth:['rock-orange','rock-plain','vines-plain','leaf-orange','rock-acid','vines-jade'],wind:['wind-sky','wind-blue','air-burst-sky','wind-grasp-air','air-burst-air','wind-grasp-sky'],
- holy:['light-sky','light-royal','beam-royal','enchant-royal','light-air-fire','runes-orange'],dark:['evil-eye-red','horror-red','horror-eerie','beam-eerie','rip-magenta','explosion-magenta','wind-grasp-eerie'],
- melee:['slice-orange','slice-sky','slice-spirit','rip-jade','rip-sky','slice-acid'],shoot:['needles-royal','needles-blue','fire-arrows-sky','needles-acid','fire-arrows-royal'],
- cast:['beam-blue','runes-blue','enchant-blue','runes-royal','beam-magenta'],heal:['heal-jade','heal-sky','heal-royal'],revive:['light-air-fire'],scan:['evil-eye-eerie'],
- taunt:['protect-red','protect-orange','shielding-fire'],evade:['haste-sky','haste-royal','haste-fire'],buff:['enchant-orange','enchant-jade','protect-royal','shielding-spirit','enchant-sky','protect-blue'],
- poison:['needles-acid','fog-acid','horror-acid','wild-acid'],aoe:{fire:['explosion-orange','explosion-red'],ice:['fog-blue','ice-sky'],thun:['lightning-orange','lighting-sky'],dark:['explosion-magenta','fog-magenta'],holy:['runes-orange','light-royal'],earth:['wild-orange','rock-sky'],wind:['fog-air','air-burst-sky']}};
-const PIHAS=new Set();
-function piPick(L,id){const h=hashS(String(id||''));const base=L[h%L.length];const v=1+((h>>>8)%3);const k=base+'-'+v;return k}
+/* ---- elle boyanmış büyü ikonları (pi:) ---- */
 const PIIMG={};
 function piImg(n){if(!PIIMG[n]){const im=new Image();PIIMG[n]=im;im.onerror=()=>{im._bad=1};im.src='assets/icons/pi/'+n+'.png'}return PIIMG[n]}
 function piDraw(c,n,W,H){let im=piImg(n);if(im._bad){im=piImg(n.replace(/-\d$/,'-1'))}if(!im.complete||!im.naturalWidth)return false;
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const pad=Math.round(W*.04);c.drawImage(im,pad,pad,W-pad*2,H-pad*2);
  // ince çerçeve: koyu kenar + üst ışık
  c.strokeStyle='rgba(0,0,0,.85)';c.lineWidth=Math.max(2,W*.04);c.strokeRect(pad,pad,W-pad*2,H-pad*2);return true}
-{const _ic=iconCanvas;iconCanvas=function(key,size){if(key&&key.startsWith('pi:')){const k=key+'@'+size;if(ICONC[k])return ICONC[k];const cv=mk(size,size);if(piDraw(cv.getContext('2d'),key.slice(3),size,size))ICONC[k]=cv;return cv}return _ic.apply(this,arguments)}}
-/* ==== Eldoria 7.4.1: tek tarz piksel ikonlar (7Soul, CC0) — yetenek, ağaç, eşya, iksir, malzeme ==== */
+/* ================= tek tarz piksel ikonlar (7Soul, CC0) — yetenek, eşya, iksir, malzeme ================= */
 const IC7IMG=new Image();
 IC7IMG.src='assets/ui/ic7.png';
 IC7IMG.onload=()=>{try{document.querySelectorAll('canvas[data-ico]').forEach(c=>{delete c.dataset.p});paintIcons($('ui'))}catch(e){}};
@@ -171,7 +154,7 @@ function r7(key){if(!key)return null;const k=String(key);if(k.startsWith('7:'))r
   [/^pot_hp/,'P_Red'],[/^pot_mp/,'P_Blue'],[/^pot_cure/,'P_Green'],[/^pot_rev/,'P_Yellow'],[/^pot_elixir|^pot_vial/,'P_White'],[/^mat_orb/,'I_Crystal'],[/^mat_stone/,'I_Rock'],[/^mat_silk/,'I_Fabric'],[/^mat_fur/,'I_WolfFur'],[/^mat_bone/,'I_Bone'],[/^mat_horn/,'I_Fang'],[/^mat_feather/,'I_Feather'],[/^mat_scroll/,'I_Scroll'],[/^mat_map/,'I_Map'],[/^mat_leaf/,'I_Leaf'],[/^mat_mush/,'I_C_Mushroom'],[/^mat_apple/,'I_C_Cherry']];
  for(const [re,b] of R)if(re.test(k)){if(b==='W_Sword'&&/gold/.test(k)&&IC7.W_Gold_Sword!=null)return 'W_Gold_Sword';if(b==='Ac_Ring')return /gold|red|purple/.test(k)?'Ac_Ring01':'Ac_Ring02';if(b==='Ac_Medal')return ic7(b,k);if(/^P_/.test(b))return IC7N[b]?IC7N[b][0]:null;return ic7(b,k,b.startsWith('I_')?null:tier)}
  return null}
-/* ---------- eşyalar: tür ve kademeye göre ---------- */
+/* ---- eşyalar: tür ve kademeye göre ---- */
 const WT7={sword:'W_Sword',axe:'W_Axe',mace:'W_Mace',scepter:'W_Mace',wand:'W_Staff',staff:'W_Staff',bow:'W_Bow',dagger:'W_Dagger',spear:'W_Spear',fist:'W_Fist'};
 const OT7={shield:'E_Metal',orb:'I_Crystal',quiver:'W_Throw',kama:'W_Dagger',totem:'E_Bones',beads:'Ac_Necklace'};
 {const _da=drawIcoAt;drawIcoAt=function(c,key,x,y,sz,alpha){const n=r7(key),i=n!=null?IC7[n]:null;if(i==null||!IC7IMG.complete)return _da.apply(this,arguments);c.save();if(alpha!=null)c.globalAlpha*=alpha;c.imageSmoothingEnabled=false;c.drawImage(IC7IMG,(i%IC7C)*IC7T,Math.floor(i/IC7C)*IC7T,IC7T,IC7T,Math.round(x-sz/2),Math.round(y-sz/2),sz,sz);c.restore()}}

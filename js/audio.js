@@ -11,7 +11,6 @@ function music(name,loop=true){
  const target=()=>AUD.muted?0:AUD.vol.music;let t=0;
  clearInterval(AUD.fadeT);AUD.fadeT=setInterval(()=>{t+=.05;a.volume=Math.min(target(),t*target()/0.8||0);if(old){old.volume=Math.max(0,old.volume-.06);if(old.volume<=0.01){old.pause()}}if(t>=1&&(!old||old.paused))clearInterval(AUD.fadeT)},50);
 }
-function musicStop(){if(AUD.cur){AUD.cur.pause();AUD.cur=null;AUD.curName=null}}
 function unlockAudio(){if(AUD.unlocked)return;AUD.unlocked=true;if(AUD.cur&&!AUD.muted)AUD.cur.play().catch(()=>{})}
 function setMuted(m){AUD.muted=m;if(AUD.cur){AUD.cur.volume=m?0:AUD.vol.music;if(!m&&AUD.unlocked)AUD.cur.play().catch(()=>{})}saveAudio()}
 function sfx(name,vol){
@@ -21,10 +20,9 @@ function sfx(name,vol){
  a.volume=Math.min(1,AUD.vol.sfx*(vol||1));try{a.currentTime=0}catch(e){}a.play().catch(()=>{});
 }
 // Arayüz için küçük sentez sesleri
-let AC=null;
 const ELSFX={phys:'sword-1',fire:'fire',ice:'magic-missile-2',thun:'lightning',earth:'rumble',wind:'magic-faeriefire',holy:'magic-holy-1',dark:'magic-dark'};
 const BATTLE_MUS=['battle','frantic','casualties_of_war','breaking_the_chains'];
-/* ---------------- 7) SES TASARIMI (Kenney CC0, OpenGameArt CC0/CC-BY/CC-BY-SA) ---------------- */
+/* ---- SES TASARIMI (Kenney CC0, OpenGameArt CC0/CC-BY/CC-BY-SA) ---- */
 const SNDA={
  'fanfare-short':['j_level'],'gold':['coin1','coin2','coin3','coin4'],'coins':['coin1','coin2','coin3','coin4'],'mace':['forge1','forge2'],'miss-2':['fail'],'miss-1':['swing'],
  'magic-holy-1':['holy1','holy2','holy3'],'magic-faeriefire':['spell1','buff1'],'heal':['heal1','heal2'],'potion':['potion'],'open-chest':['chest'],'hiss-big':['roar1','roar2','roar3'],
@@ -43,7 +41,7 @@ document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.clo
 {const seen=new Map();const mo=new MutationObserver(ms=>{for(const m of ms){const el=m.target;if(!el.classList||!el.classList.contains('panel'))continue;const on=el.classList.contains('open'),was=seen.get(el)||false;if(on===was)continue;seen.set(el,on);
   if(on){if(el.id==='pVic')sfx('fanfare-win',.8);else if(el.id==='pDead')sfx('fanfare-lose',.8);else if(el.id!=='pStart')sfx('k:ui_open',.45)}else if(el.id!=='pStart'&&el.id!=='pVic')sfx('k:ui_close',.35)}});
  mo.observe($('ui'),{subtree:true,attributes:true,attributeFilter:['class']})}
-/* ---------------- 2) SES YÖNLENDİRMELERİ (paket 3 — yoksa eski seslere düşer) ---------------- */
+/* ---- SES YÖNLENDİRMELERİ (paket 3 — yoksa eski seslere düşer) ---- */
 const SND2={fsplash:['fish/splash'],freel:['fish/reeltick'],fcatch:['fish/point_special','fish/point_normal'],ffail:['fish/uhoh'],
  win:['fsl/win6'],lose:['fsl/Jingle_Lose_00'],ach:['fsl/Jingle_Achievement_00'],lvl:['lvlup/glassbell'],
  quest:['winj/WinStrings','winj/WinFantasia'],puz:['winj/WinHarpsichord','winj/WinFantasia'],rare:['fsl/Dragon_Growl_00','fsl/Dragon_Growl_01'],gob:['fsl/Goblin_00','fsl/Goblin_02','fsl/Goblin_04'],
@@ -61,7 +59,7 @@ Object.assign(SNDA,{'fanfare-win':null,'fanfare-lose':null});
 {const _s=sfx;const MAP={'fanfare-win':'k2:win','fanfare-lose':'k2:lose','fanfare-ach':'k2:ach','fanfare-short':'k2:lvl','fanfare-quest':'k2:quest','fanfare-puz':'k2:puz','fanfare-rare':'k2:rare|event','fanfare-epic':'k2:epic',
   'sword-1':'k2:sword','human-hit-1':'k2:pierce|sword','gold':'k2:gold','coins':'k2:gold','miss-1':'k:swing'};
  sfx=function(name,vol){if(MAP[name])return _s(MAP[name],vol);return _s(name,vol)}}
-/* ---------------- 15) VURUŞ SESLERİ: silah/element sesi + yaratığın kendi sesi ---------------- */
+/* ---- VURUŞ SESLERİ: silah/element sesi + yaratığın kendi sesi ---- */
 const CV=(dir,arr)=>arr.map(n=>'c/'+dir+'/'+n);
 const VOX={
  beast:{hurt:CV('cr1',['grunt_01','grunt_02','grunt_03','barking_01']).concat(['c/single/wolf_monster_6_1']),die:CV('cr1',['howl']).concat(CV('cr2',['die_01','die_02']))},
@@ -102,7 +100,7 @@ function hitSound(u,t,el,spec,r){
  else{sfx('k2:sword',.7);if(t.side==='p'||(t.d&&t.d.L))sfx('k:plate1|plate2',.25)}  // metal metale
  // 2) hedefin sesi (her vuruşta değil)
  const now=performance.now();if(now-_vlast>260&&(Math.random()<.6||r.crit)){_vlast=now;setTimeout(()=>voiceOf(t,'hurt'),70)}}
-/* ---------------- 17) BÖLGE ATMOSFERLERİ: ortam sesi, müzik, element ve durum etkileri ---------------- */
+/* ---- BÖLGE ATMOSFERLERİ: ortam sesi, müzik, element ve durum etkileri ---- */
 const ATMO={
  meadow:{n:'Esen Bahar',fx:{wind:.1,earth:.05},st:{},amb:'birds',night:'crickets',mus:['field_of_dreams']},
  forest:{n:'Kadim Orman',fx:{earth:.15,fire:-.05},st:{poison:1.25},amb:'birds',night:'crickets',mus:['woodland_fantasy','dark_forest']},

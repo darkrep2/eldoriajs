@@ -6,7 +6,7 @@ function toast(m,html){const d=document.createElement('div');d.className='toast'
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const txa=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function feed(m,imp){const F=$('feed');if(!F)return;const d=document.createElement('div');d.className='fl'+(imp?' imp':'');d.innerHTML=m;F.appendChild(d);while(F.children.length>7)F.firstChild.remove();setTimeout(()=>d.classList.add('old'),12000)}
-const PANELS=['pInv','pQuest','pNpc','pMenu','pWorld','pBes','pTeam','pSkills','pAch','pMap','pPuz','pFish'];
+const PANELS=['pInv','pQuest','pNpc','pMenu','pWorld','pBes','pTeam','pAch','pMap','pPuz','pFish'];
 const anyPanel=()=>PANELS.some(id=>$(id).classList.contains('open'));
 function closeAll(keepDead){PANELS.forEach(id=>$(id).classList.remove('open'));G.openNpc=null;hideTip();if(!keepDead)$('pDead').classList.remove('open')}
 function openPanel(id){closeAll(true);$(id).classList.add('open');blip(440);refreshUI()}
@@ -62,13 +62,11 @@ function statTip(k){const p=G.p,C=CLS[p.cls],pr=C.primary;
  const D={atk:'Tüm hasarın temeli. Yetenek gücü bununla çarpılır.',def:'Gelen hasarı azaltır (düşman seviyesine göre ölçeklenir).',crit:'Kritik vuruş şansı. Kritik ×1.6 civarı vurur.',critd:'Kritik vuruşların ek çarpanı.',spd:'Savaşta sıra önceliği ve haritada yürüme hızı.',life:'Verdiğin hasarın bu kadarı can olarak döner.',eva:'Saldırıdan tamamen kaçınma şansı.',hp:'Can',mp:C.res+': yetenekler bunu harcar. Savaşta her turda %5 yenilenir.'};
  return '<div class="tipbox"><div class="tnm">'+(STN[k]||k)+'</div><div>'+(D[k]||'')+'</div></div>'}
 /* ---- Karakter paneli ---- */
-let PREV=null;
 function renderInv(){
  const p=G.p,C=CLS[p.cls];
  const eqc=s=>'<div class="eqs"><span>'+SLOTN[s]+'</span>'+itemCell(p.eq[s],'selq:'+s)+'</div>';
  $('eqL').innerHTML=['helm','chest','legs','boots','gloves'].map(eqc).join('');$('eqR').innerHTML=['weapon','offhand','ring','amulet'].map(eqc).join('');
- const SB=p.sub&&SUB[p.sub];
- let st='<div class="cname"><b>'+esc(p.name)+'</b><span style="color:'+C.col+'">'+C.name+(SB?' · <i style="color:'+SB.col+'">'+SB.n+(p.awk?' (Uyanmış)':'')+'</i>':'')+'</span><small>Sv '+p.lvl+' · '+fmtN(p.xp)+' / '+fmtN(need(p.lvl))+' TP</small></div>';
+ let st='<div class="cname"><b>'+esc(p.name)+'</b><span style="color:'+C.col+'">'+C.name+'</span><small>Sv '+p.lvl+' · '+fmtN(p.xp)+' / '+fmtN(need(p.lvl))+' TP</small></div>';
  st+='<div class="pts">'+(p.pts?'<b class="up">'+p.pts+' puan dağıtılabilir</b>':'<span class="mt">Dağıtılacak puan yok</span>')+'</div>';
  for(const k of ['str','agi','int','vit']){st+='<div class="srow" data-stt="'+k+'"><span>'+STN[k]+(k===C.primary?' ★':'')+'</span><b>'+p.E[k]+'</b><small class="mt">('+p.base[k]+'+'+(p.E[k]-p.base[k])+')</small>'+(p.pts?'<button class="pb" data-act="stat:'+k+'">+</button><button class="pb" data-act="stat5:'+k+'">+5</button>':'')+'</div>'}
  st+='<div class="sgrid">'+[['atk',p.atk],['def',p.def],['hp',p.maxHp],['mp',p.maxMp],['crit',p.crit.toFixed(1)+'%'],['critd',Math.round(p.critd)+'%'],['spd',p.spd.toFixed(1)],['eva',p.eva.toFixed(1)+'%'],['life',p.life.toFixed(1)+'%']].map(([k,v])=>'<div data-stt="'+k+'"><span>'+(k==='mp'?C.res:STN[k])+'</span><b>'+v+'</b></div>').join('')+'</div>';
@@ -119,7 +117,7 @@ function renderWorld(){
 /* ---- HUD ---- */
 function updHUD(){
  const p=G.p,C=CLS[p.cls];
- setT('pname',p.name);setT('plvl',String(p.lvl));setH('pcls','<span style="color:'+C.col+'">'+C.name+'</span>'+(p.sub?' · <span style="color:'+SUB[p.sub].col+'">'+SUB[p.sub].n+'</span>':''));
+ setT('pname',p.name);setT('plvl',String(p.lvl));setH('pcls','<span style="color:'+C.col+'">'+C.name+'</span>');
  setW('hpf',p.hp/p.maxHp*100);setT('hpt',fmtN(Math.ceil(p.hp))+' / '+fmtN(p.maxHp));
  setW('mpf',p.mp/p.maxMp*100);setT('mpt',C.res+' '+fmtN(Math.floor(p.mp))+' / '+fmtN(p.maxMp));
  setW('xpf',p.lvl>=MAXLV?100:p.xp/need(p.lvl)*100);setT('xpt',p.lvl>=MAXLV?'MAKS':'Sv '+p.lvl+' · '+fmtN(p.xp)+' / '+fmtN(need(p.lvl))+' TP ('+(p.xp/need(p.lvl)*100).toFixed(1)+'%)');
@@ -141,7 +139,6 @@ function updBattleUI(){
   b[0].firstChild.style.width=(u.hp/u.maxHp*100)+'%';b[0].lastChild.textContent=fmtN(Math.ceil(u.hp))+' / '+fmtN(u.maxHp);b[1].firstChild.style.width=(u.mp/u.maxMp*100)+'%';b[1].lastChild.textContent=fmtN(Math.floor(u.mp))+' / '+fmtN(u.maxMp);
   el.classList.toggle('act',bt.active===u);el.classList.toggle('ko',!u.alive);el.classList.toggle('low',u.alive&&u.hp<u.maxHp*.3);
   const s=Object.keys(u.st).map(k=>'<em style="background:'+ST[k].c+'">'+ST[k].n+(k==='focus'&&u.fstk?' ×'+u.fstk:' '+u.st[k])+'</em>').join('')+(u.guard?'<em style="background:#6aa8ff">Savunma</em>':'');const hs=el.querySelector('.hcs');if(hs._s!==s){hs._s=s;hs.innerHTML=s}});
- $('limF').style.width=bt.limit+'%';$('limBox').classList.toggle('full',bt.limit>=100);
  const lg=$('btLog');if(bt.msgT>0&&bt.msg){lg.hidden=false;if(lg._m!==bt.msg){lg._m=bt.msg;lg.textContent=bt.msg}}else lg.hidden=true;
  const ord=bt.order.slice(0,10),key=(bt.active?bt.active.name:'')+'|'+ord.map(u=>u.name+u.alive).join(',');
  if($('btOrder')._k!==key){$('btOrder')._k=key;$('btOrder').innerHTML='<b>SIRA</b>'+(bt.active?'<span class="ochip now '+bt.active.side+'">'+bt.active.name.slice(0,12)+'</span>':'')+ord.map(u=>'<span class="ochip '+u.side+'">'+u.name.slice(0,12)+'</span>').join('')}
@@ -160,8 +157,6 @@ function estDmg(u,s,t){if(!t||!s.pow)return null;const el=s.el==='rand'?null:(s.
  const pv=u.pv||{};let cmb='';if(s.bonus&&t.st[s.bonus[0]]){m*=s.bonus[1];cmb='KOMBO'}if(s.det&&t.st[s.det[0]]){m*=1+s.det[1]*t.st[s.det[0]];cmb='PATLAT'}if(s.exec&&t.hp/t.maxHp<s.exec*(1+(pv.exP||0))){m*=2;cmb='İNFAZ'}
  if(pv.el&&pv.el[el])m*=1+pv.el[el];if(pv.low&&u.hp<u.maxHp*.35)m*=1+pv.low;if(pv.boss&&t.boss)m*=1+pv.boss;const D2=D*(1-Math.min(.85,(s.pierce||0)+(pv.pierce||0)+(u.st.pen?.45:0)));
  const d=Math.round(s.pow*A*dmgFactor(D2,L)*m)*(s.hits||1);return{d,mark,el:el||'phys',cmb}}
-function estHTML(e,all){if(!e)return '';const c=EL[e.el]?EL[e.el].c:'#fff';const ic={weak:'<i class="mk w" title="Zayıf">▲</i>',res:'<i class="mk r" title="Dirençli">▼</i>',imm:'<i class="mk x" title="Bağışık">⛔</i>','?':'<i class="mk q" title="Bilinmiyor">?</i>'}[e.mark]||'';
- return '<em class="est" style="color:'+c+';text-shadow:0 0 6px '+c+'">'+(e.cmb?'<b class="cmbt">'+e.cmb+'!</b> ':'')+'≈'+fmtN(e.d)+(all?'<small>×her</small>':'')+ic+'</em>'}
 function hideMenu(){$('btCmd').hidden=true;$('btCmd').innerHTML='';G.menuMode=null}
 function recentKey(u){return u.isP?'P':(u.aid||u.id||u.name)}
 function pushRecent(u,s){const p=G.p;p.recent=p.recent||{};const k=recentKey(u),L=(p.recent[k]||[]).filter(x=>x!==s.id);L.unshift(s.id);p.recent[k]=L.slice(0,4)}
@@ -172,7 +167,6 @@ function onBtAct(a){
  if(k==='skills'||k==='items'||k==='summons'){showMenu(k);return}
  if(k==='guard'){done({kind:'guard'});return}
  if(k==='flee'){done({kind:'flee'});return}
- if(k==='limit'){done({kind:'limit'});return}
  if(k==='attack'){if(foes().length===1){done({kind:'attack',target:foes()[0]});return}askTarget('foe','Kime saldıracaksın?',t=>done({kind:'attack',target:t}));return}
  if(k==='sk'){const s=u.skills[+v];if(!s)return;if(cdLeft(u,s)){setMsg(s.n+' bekliyor: '+cdLeft(u,s)+' tur');return}if(u.mp<s.cost){setMsg('Yeterli '+(u.res_n||'mana')+' yok');return}pushRecent(u,s);
   if(s.tgt==='one'){const f=foes();if(f.length===1){done({kind:'skill',skill:s,target:f[0]});return}askTarget('foe',s.n+' — hedefini seç',t=>done({kind:'skill',skill:s,target:t}))}
@@ -186,7 +180,7 @@ function onBtAct(a){
 function showVictory(o){
  const p=G.p;G.vicDrops=o.drops;
  let h='<div class="vrow">Tecrübe <b class="xpc">+'+fmtN(o.xp)+'</b> · Altın <b class="gold">+'+fmtN(o.gold)+'</b></div>';
- if(o.lv>o.lv0){h+='<div class="vlvl">SEVİYE ATLADIN! Sv '+o.lv+'</div>';const ns=classSkills(p).filter(s=>s.lv>o.lv0&&s.lv<=o.lv).map(s=>s.n);if(ns.length)h+='<div class="vrow">Yetenek Ağacı\'nda yeni yetenek: <b>'+ns.join(', ')+'</b></div>';if(allySlots({lvl:o.lv})>allySlots({lvl:o.lv0}))h+='<div class="vrow ok">Yeni yoldaş yuvası açıldı!</div>'}
+ if(o.lv>o.lv0){h+='<div class="vlvl">SEVİYE ATLADIN! Sv '+o.lv+'</div>';const ns=classSkills(p).filter(s=>s.lv>o.lv0&&s.lv<=o.lv).map(s=>s.n);if(ns.length)h+='<div class="vrow">Yeni yetenek: <b>'+ns.join(', ')+'</b></div>';if(allySlots({lvl:o.lv})>allySlots({lvl:o.lv0}))h+='<div class="vrow ok">Yeni yoldaş yuvası açıldı!</div>'}
  if(o.drops.length){h+='<div class="loot">'+o.drops.map((it,i)=>'<div class="lcard r'+it.rar+'" style="animation-delay:'+(.25+i*.35)+'s" data-tip="'+it.id+'">'+itemCell(it,'x')+'<b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</b><small>'+RAR[it.rar].n+' '+SLOTN[it.slot]+(canUse(it,p)?'':' · <span class="dn">'+CLS[it.cls].name+'</span>')+'</small></div>').join('')+'</div>'}
  const mk=Object.keys(o.mats||{});if(mk.length)h+='<div class="vmats">'+mk.map(k=>'<span>'+icoHTML(matIcon(k),24)+' '+k+' ×'+o.mats[k]+'</span>').join('')+'</div>';
  o.pots.forEach(x=>h+='<div class="vrow mt">+1 '+x+'</div>');
@@ -265,18 +259,18 @@ function renderWorldList(){const p=G.p;let h='<p class="mt">Eldoria\'nın 24 bö
  setH('worldList',h+'</div>')}
 $('zmap').addEventListener('pointerdown',e=>{if(!G.p||G.scene!=='play')return;const r=$('zmap').getBoundingClientRect(),cv=$('zmap'),x=(e.clientX-r.left)/r.width*cv.width,y=(e.clientY-r.top)/r.height*cv.height,{s,ox,oy}=zmapXf();
  const wx=(x-ox)/s,wy=(y-oy)/s;if(wx<0||wy<0||wx>WZ.w||wy>WZ.h)return;G.p.dest={x:wx,y:wy};G.p.target=null;G.p.pend=null;blip(600);toast('Hedefe gidiliyor')});
-/* ---------- altın patlaması (DOM) ---------- */
+/* ---- altın patlaması (DOM) ---- */
 function goldBurst(g){const ui=$('ui');if(!ui)return;const d=document.createElement('div');d.className='goldfly';d.innerHTML='<b>+'+fmtN(g)+'</b><span>altın</span>';
  for(let i=0;i<14;i++){const c=document.createElement('i');const a=Math.random()*Math.PI*2,r=3+Math.random()*6;c.style.setProperty('--dx',(Math.cos(a)*r).toFixed(2)+'em');c.style.setProperty('--dy',(Math.sin(a)*r-3).toFixed(2)+'em');c.style.animationDelay=(Math.random()*.12).toFixed(2)+'s';d.appendChild(c)}
  ui.appendChild(d);setTimeout(()=>d.remove(),1600)}
-/* ---------- Kaydırma konumu korunur: panel yeniden çizilince yukarı zıplamaz ---------- */
+/* ---- Kaydırma konumu korunur: panel yeniden çizilince yukarı zıplamaz ---- */
 function scrollSnap(){const out=[];document.querySelectorAll('.panel.open').forEach(P=>{const sig=[...P.querySelectorAll('.tab.on')].map(t=>t.textContent).join('|');const list=[P,...P.querySelectorAll('*')].filter(e=>e.scrollTop>0||e.scrollLeft>0);
  list.forEach(e=>{let key;if(e===P)key='#';else if(e.id)key='#'+e.id;else{const cls=e.className&&typeof e.className==='string'?e.className.split(' ')[0]:e.tagName;const same=[...P.querySelectorAll(e.id?'#'+e.id:(cls&&e.className?'.'+CSS.escape(cls):e.tagName))];key=(cls||e.tagName)+':'+same.indexOf(e)}out.push({P,sig,key,top:e.scrollTop,left:e.scrollLeft})})});return out}
 function scrollRestore(snap){for(const s of snap){if(!s.P.classList.contains('open'))continue;const sig=[...s.P.querySelectorAll('.tab.on')].map(t=>t.textContent).join('|');if(sig!==s.sig)continue;let e;
  if(s.key==='#')e=s.P;else if(s.key[0]==='#')e=s.P.querySelector(s.key);else{const [c,i]=s.key.split(':');const same=[...s.P.querySelectorAll(/^[A-Z]/.test(c)?c:'.'+CSS.escape(c))];e=same[+i]}
  if(e){e.scrollTop=s.top;e.scrollLeft=s.left}}}
-['renderInv','renderQuest','renderNpc','renderWorld','renderBes','renderTeam','renderSkills','renderAch','renderMap','renderPuzzle','refreshUI'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const sn=scrollSnap();const r=f.apply(this,arguments);if(r&&r.then)r.then(()=>scrollRestore(sn));else scrollRestore(sn);return r}});
-/* ---------- GÖK SAATİ: gece-gündüz göstergesi ---------- */
+['renderInv','renderQuest','renderNpc','renderWorld','renderBes','renderTeam','renderAch','renderMap','renderPuzzle','refreshUI'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const sn=scrollSnap();const r=f.apply(this,arguments);if(r&&r.then)r.then(()=>scrollRestore(sn));else scrollRestore(sn);return r}});
+/* ---- GÖK SAATİ: gece-gündüz göstergesi ---- */
 const SKYK=[[0,'#0a1230','#1a2450'],[300,'#1c1c44','#4a3260'],[360,'#e8885a','#6a6aa8'],[450,'#7ab4ec','#cfe6ff'],[720,'#5aa2ee','#bfe0ff'],[1020,'#78aee8','#e8d8b0'],[1110,'#f07a48','#8a4e98'],[1200,'#2a2a5e','#3a2a5a'],[1260,'#0e1636','#1c2450'],[1440,'#0a1230','#1a2450']];
 function mixC(a,b,k){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const r=Math.round(((pa>>16)&255)*(1-k)+((pb>>16)&255)*k),g=Math.round(((pa>>8)&255)*(1-k)+((pb>>8)&255)*k),bl=Math.round((pa&255)*(1-k)+(pb&255)*k);return 'rgb('+r+','+g+','+bl+')'}
 function skyAt(m){for(let i=0;i<SKYK.length-1;i++){const a=SKYK[i],b=SKYK[i+1];if(m>=a[0]&&m<=b[0]){const k=(m-a[0])/(b[0]-a[0]);return [mixC(a[1],b[1],k),mixC(a[2],b[2],k)]}}return [SKYK[0][1],SKYK[0][2]]}
@@ -304,25 +298,22 @@ function hudClock(){const el=$('clock');if(!el||!G.p)return;const m=clockMin(),w
  if(wk==='snow'){c.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<16;i++){c.fillRect((i*37+Math.sin(G.t+i)*6)%W,(i*19+G.t*20)%H,2,2)}}
  c.restore();c.strokeStyle='#c9a24b';c.lineWidth=1.5;c.beginPath();c.roundRect(1,1,W-2,H-2,10);c.stroke()}
 setInterval(()=>{try{if(G.p&&G.scene==='play')hudClock()}catch(e){}},120);
-/* ---------- ALT HUD: ortada menü + iksirler, sağ altta kuşanılan yetenekler ---------- */
-const HUDMENU=[['inv','Karakter','C','c_plate_iron'],['skills','Yetenek','K','tome2'],['team','Takım','T','s_crusader'],['quest','Görev','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarım','J','h_crown_gold'],['menu','Menü','Esc','ring_gold']];
-{const m=$('menu');if(m)m.remove()}
-/* ---------- Kapat (×) düğmesi panel başlığına sabitlenir: aşağı kaydırınca kaybolmaz ---------- */
+/* ---- Kapat (×) düğmesi panel başlığına sabitlenir: aşağı kaydırınca kaybolmaz ---- */
 function pinCloseBtns(){document.querySelectorAll('.panel').forEach(P=>{const x=[...P.children].find(e=>e.classList&&e.classList.contains('xbtn'));if(!x)return;const hd=[...P.children].find(e=>(e.tagName==='H3'&&!e.id)||(e.classList&&e.classList.contains('npchead')));if(hd){hd.appendChild(x)}else x.classList.add('xstick')})}
 pinCloseBtns();
-/* ---------- 4) ALT HUD v2: ortada menü madalyonları, sağ altta yetenek + iksir kutusu ---------- */
-const HUDMENU2=[['inv','Karakter','C','c_plate_iron'],['skills','Yetenekler','K','tome2'],['team','Takım','T','s_crusader'],['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
+/* ---- ALT HUD: ortada menü madalyonları, sağ altta iksir kutusu ---- */
+const HUDMENU2=[['inv','Karakter','C','c_plate_iron'],['team','Takım','T','s_crusader'],['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
 const POTD={hp:'Canının %45\'ini yeniler',mp:'Kaynağının %50\'sini yeniler',cure:'Tüm kötü etkileri (zehir, yanık, sersemlik…) siler',rev:'Savaşta düşen bir dostu %50 canla diriltir',elixir:'Tüm takımın canını ve kaynağını tamamen yeniler'};
 function buildBar(){const p=G.p;if(!p)return;
  if(!$('bar')._v2){$('bar')._v2=1;$('bar').className='mnubar';$('bar').innerHTML=HUDMENU2.map(m=>'<button class="mdl'+(m[0]==='recall'?' rc':'')+'" data-act="'+m[0]+'" data-lbl="'+m[1]+'"><span class="ring">'+icoFill(m[3])+'</span><em>'+m[2]+'</em><b>'+m[1]+'</b></button>').join('')}
  let d=$('skdock');if(!d){d=document.createElement('div');d.id='skdock';d.className='hit';$('hud').appendChild(d)}
- const max=loadSlots(p),kk=p.load.join(',')+max+'|'+['hp','mp','cure','rev','elixir'].map(k=>p.pot[k]||0).join(',');if(d._k===kk)return;d._k=kk;
- let s='<div class="skh">HAZIR YETENEKLER</div><div class="skg">';for(let i=0;i<max;i++){const id=p.load[i],sk=id&&SKX[id];s+='<button class="slot sk'+(sk?' el_'+(sk.el||'phys'):' empty')+'" data-act="skills"'+(sk?' data-skt="'+id+'"':' data-tx="Boş yuva"')+'>'+(sk?icoFill(skillIcon(sk,CLS[p.cls].style)):'')+'<em class="key">'+(i+1)+'</em>'+(sk?'<span class="skn"><b>'+esc(sk.n)+'</b><small>'+(typeof elName==='function'&&sk.pow?elName(sk.el||'phys'):skType(sk))+'</small></span>':'<span class="skn"><small>boş yuva</small></span>')+'</button>'}
- s+='</div><div class="skh">İKSİRLER</div><div class="skg pots">';[['hp','Z'],['mp','X'],['cure','V'],['rev',''],['elixir','']].forEach(([k,key])=>{const n=p.pot[k]||0;s+='<button class="slot pot'+(n?'':' none')+'" '+(key?'data-act="pot:'+k+'"':'')+' data-tx="'+POTN[k]+(key?' ('+key+')':'')+' — '+POTD[k]+(key?'':' · yalnızca savaşta')+' · Elinde: '+n+'">'+icoFill(POTICON[k])+(key?'<em class="key">'+key+'</em>':'')+'<b class="cnt">'+n+'</b></button>'});
+ const kk=['hp','mp','cure','rev','elixir'].map(k=>p.pot[k]||0).join(',');if(d._k===kk)return;d._k=kk;
+ let s='';
+ s+='<div class="skh">İKSİRLER</div><div class="skg pots">';[['hp','Z'],['mp','X'],['cure','V'],['rev',''],['elixir','']].forEach(([k,key])=>{const n=p.pot[k]||0;s+='<button class="slot pot'+(n?'':' none')+'" '+(key?'data-act="pot:'+k+'"':'')+' data-tx="'+POTN[k]+(key?' ('+key+')':'')+' — '+POTD[k]+(key?'':' · yalnızca savaşta')+' · Elinde: '+n+'">'+icoFill(POTICON[k])+(key?'<em class="key">'+key+'</em>':'')+'<b class="cnt">'+n+'</b></button>'});
  d.innerHTML=s+'</div>'}
 // ruhlar kaldırıldı
 setInterval(()=>{try{if(G.p&&G.p.summons&&G.p.summons.length)G.p.summons=[]}catch(e){}},1000);
-/* ---------- 6) OLAY BİLDİRİMLERİ: olaya göre süslü ama küçük kartlar ---------- */
+/* ---- OLAY BİLDİRİMLERİ: olaya göre süslü ama küçük kartlar ---- */
 const NTK={rare:{ic:'★',c:'#c07cff',l:'NADİR YARATIK'},gob:{ic:'◉',c:'#ffcf4a',l:'HAZİNE'},shrine:{ic:'✦',c:'#7fe0ff',l:'SUNAK'},merch:{ic:'⚖',c:'#7be07b',l:'GEZGİN TÜCCAR'},
  night:{ic:'☾',c:'#9aa8ff',l:'GECE'},dawn:{ic:'☀',c:'#ffc870',l:'ŞAFAK'},inv:{ic:'⚔',c:'#ff6a4a',l:'İSTİLA'},boss:{ic:'☠',c:'#ff4d6d',l:'BOSS'},zone:{ic:'⌖',c:'#e3bf6a',l:'BÖLGE'},
  lvl:{ic:'▲',c:'#ffe48a',l:'SEVİYE'},skill:{ic:'✧',c:'#ffd27a',l:'YENİ YETENEK'},rcp:{ic:'📜',c:'#e8d8b0',l:'TARİF'},rcpM:{ic:'📜',c:'#ffb84a',l:'USTA TARİF'},gather:{ic:'⛏',c:'#9af0ff',l:'MESLEK'},fish:{ic:'🐟',c:'#ffae3a',l:'EFSANEVİ'},
@@ -333,34 +324,28 @@ function ntKind(t,s){const x=(t||'')+' '+(s||'');if(/Başarı/.test(s||''))retur
  if(/UYANIŞ|EFSANE|Yıldız/.test(x))return'epic';if(G.Z&&(t===G.Z.name||(G.W&&G.W.regions&&G.W.regions.some(r=>r.name===t))))return'zone';return'info'}
 G.notify=1;
 function banner(t,s){notify(ntKind(t,s),t,s)}
-/* ---------- 7) SAVAŞ EKRANI v2 ---------- */
-// zemin halkaları: aktif birim altın, takım mavi, düşman kırmızı; limit dolunca kahraman altın alev
+/* ---- SAVAŞ EKRANI v2 ---- */
+// zemin halkaları: aktif birim altın, takım mavi, düşman kırmızı
 function drawBtRing(c,u,x,y){const bt=G.bt;if(!bt)return;const act=bt.active===u,rw=u.side==='e'?Math.max(34,monW(u.d,u.sc)*.46):40,ry=rw*.3;
  const col=act?'255,214,110':u.side==='p'?'110,170,255':u.boss?'255,70,90':'255,110,90';c.save();
  c.globalAlpha=act?.55+Math.sin(G.t*6)*.2:.28;c.strokeStyle='rgba('+col+',1)';c.lineWidth=act?3:2;c.beginPath();c.ellipse(x,y+2,rw,ry,0,0,TAU);c.stroke();
  if(act){c.globalAlpha=.18;c.fillStyle='rgba('+col+',1)';c.fill();c.globalAlpha=.5;c.lineWidth=1;c.beginPath();c.ellipse(x,y+2,rw+8+Math.sin(G.t*6)*3,ry+3,0,0,TAU);c.stroke()}
- if(u.isP&&bt.limit>=100){c.globalCompositeOperation='lighter';c.globalAlpha=.35+Math.sin(G.t*8)*.15;glowXY(c,x,y-50,90,'rgba(255,200,80,.5)');if(Math.random()<.4)bt.fx&&G.parts&&G.parts.push({x:x+rnd(-30,30),y:y-rnd(0,90),vx:rnd(-10,10),vy:-rnd(40,90),life:.8,max:.8,col:pick(['#ffe48a','#ffb84d','#fff']),sz:3,ng:1})}
  c.restore()}
 // arka plan: arena zemini, ufuk sisi, kenar karartması
 const BGC2={};
 {const _ub=updBattleUI;updBattleUI=function(){_ub.apply(this,arguments);const bt=G.bt;if(!bt)return;
  const ord=[bt.active].concat(bt.order).filter(u=>u&&u.alive).slice(0,9),key=ord.map(u=>(u.uid||(u.uid=Math.random()))+'').join(',');const el=$('btOrder');
  if(el._k2!==key){el._k2=key;el.className='ordv2';el.innerHTML='<b class="ol">SIRA</b>'+ord.map((u,i)=>'<div class="oq '+u.side+(i===0?' now':'')+(u.boss?' boss':'')+'" data-tx="'+txa(u.name+' · Sv '+u.lvl)+'"><canvas width="'+(i===0?56:40)+'" height="'+(i===0?56:40)+'"></canvas>'+(i===0?'<em>ŞİMDİ</em>':'')+'</div>'+(i===0?'<i class="osep">❯</i>':'')).join('');
-  const cs=el.querySelectorAll('canvas');ord.forEach((u,i)=>{try{ordPortrait(cs[i],u)}catch(e){}})}
- // limit küresi
- const lb=$('limBox');if(lb){if(!lb._v2){lb._v2=1;lb.className='lim2';lb.innerHTML='<i id="limF" hidden></i><div class="lorb"><i id="limF2"></i><span id="limT"></span></div><b>LİMİT</b><small id="limN"></small>'}
-  const v=Math.floor(bt.limit);lb.style.setProperty('--lv',v);$('limT').textContent=v>=100?'HAZIR':v+'%';$('limN').textContent=heroLimit(G.p).n;const full=v>=100;if(full&&!lb.classList.contains('full')){sfx('magic-holy-1',.5);popup&&bt.heroes[0]&&popup(bt.heroes[0],'LİMİT HAZIR!','#ffd76a',20)}lb.classList.toggle('full',full)}}}
-/* ---------- 10) SAVAŞ KONSOLU v3: altta sıcak, oyun gibi bir panel ---------- */
+  const cs=el.querySelectorAll('canvas');ord.forEach((u,i)=>{try{ordPortrait(cs[i],u)}catch(e){}})}}}
+/* ---- SAVAŞ KONSOLU v3: altta sıcak, oyun gibi bir panel ---- */
 const STYLE_IC={shoot:'attacks/bow',cast:'attacks/magic-missile',thrust:'attacks/spear'};
-// limit küresi: dolunca tıklanınca ulti
-setInterval(()=>{try{const bt=G.bt,lb=$('limBox');if(!bt||!lb)return;const ok=bt.limit>=100&&bt.pending&&bt.pending.u&&bt.pending.u.isP&&!bt.targeting;if(ok){lb.dataset.bact='limit';lb.dataset.tx='<b>'+heroLimit(G.p).n+'</b><br>Limit dolu — ultimate hazır.'}else{delete lb.dataset.bact;lb.dataset.tx='Limit: hasar verdikçe ve aldıkça dolar. Dolunca ultimate yeteneğini kullanabilirsin.'}lb.classList.toggle('go',!!ok)}catch(e){}},200);
-/* ---------- 11) Zafer ekranı: 5 sn sonra otomatik devam (üzerine gelince durur) ---------- */
+/* ---- Zafer ekranı: 5 sn sonra otomatik devam (üzerine gelince durur) ---- */
 {let vt=null,hov=false;const V=()=>$('pVic');
  document.addEventListener('mouseover',e=>{hov=!!(V()&&V().contains(e.target))});
  setInterval(()=>{try{const v=V();if(!v)return;const btn=v.querySelector('[data-act="vicok"]');if(!v.classList.contains('open')||G.testFast){vt=null;if(btn&&btn._b){btn.textContent='Devam';btn._b=0}return}
   if(vt==null)vt=5;if(!hov)vt-=.25;btn._b=1;const n=Math.max(0,Math.ceil(vt));btn.innerHTML='Devam <span class="vcd">'+(hov?'⏸':n)+'</span>';btn.style.setProperty('--vp',Math.max(0,vt/5));
   if(vt<=0){vt=null;act('vicok')}}catch(e){}},250)}
-/* ---------- 12) SAVAŞ ARAYÜZÜ v5: gece mavisi cam paneller, büyük karolar, hedef çerçevesi ---------- */
+/* ---- SAVAŞ ARAYÜZÜ v5: gece mavisi cam paneller, büyük karolar, hedef çerçevesi ---- */
 const ELIC={fire:'🔥',ice:'❄',thun:'⚡',earth:'⛰',wind:'🌀',holy:'✦',dark:'☾',phys:'⚔'};
 function elChip(e,cls){const E=EL[e];if(!E)return'';return '<span class="elc '+(cls||'')+'" style="--c:'+E.c+'">'+(ELIC[e]||'')+' '+E.n+'</span>'}
 function showMenu(mode){const bt=G.bt,u=bt.pending&&bt.pending.u;if(!u)return;clearTarget();G.menuMode=mode;const C=$('btCmd'),p=G.p,t=estTarget();let h='';
@@ -368,23 +353,20 @@ function showMenu(mode){const bt=G.bt,u=bt.pending&&bt.pending.u;if(!u)return;cl
  if(mode==='main'){const be=estDmg(u,{pow:1,el:u.attEl},t);const rk=recentKey(u),rc=((p.recent||{})[rk]||[]).map(id=>u.skills.findIndex(s=>s.id===id)).filter(i=>i>=0);const q=u.skills.map((s,i)=>i).slice(0,8);
   const pb=(a,ic,l,sub,dis,tip,cls)=>'<button class="pbtn'+(cls?' '+cls:'')+'" data-bact="'+a+'"'+(dis?' disabled':'')+' data-tx="'+txa(tip)+'">'+icoHTML(ic,34)+'<span><b>'+l+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
   h+='<div class="c5head"><span class="who">'+esc(u.full||u.name)+'</span><span class="mt">sıra sende</span>'+(t?'<span class="tg">hedef: <b>'+esc(t.name)+'</b></span>':'')+'</div>';
-  h+='<div class="pbtns">'+(u.isP&&bt.limit>=100?pb('limit','attacks/lightbeam','ULTİ',heroLimit(p).n,false,'<div class=ttl>'+heroLimit(p).n+'</div><p>Limit dolu — ultimate yeteneğini kullan!</p>','ult'):'')+
+  h+='<div class="pbtns">'+
    pb('attack',STYLE_IC[u.style]||'attacks/sword-human','Saldır',atkSub(u,be),false,atkTip(u,be,t),'atk')+
    pb('items','pot_hp','Eşya','iksirler',false,'<div class=ttl>Eşyalar</div><p>Can, kaynak ve diğer iksirler.</p>')+
    pb('guard','attacks/heater-shield','Savun','',false,'<div class=ttl>Savun</div><p>Bu tur alınan hasar azalır ve %10 kaynak kazanırsın.</p>')+
    pb('flee','attacks/foot-boot','Kaç','',bt.boss,bt.boss?'<p>Bosstan kaçılmaz.</p>':'<div class=ttl>Kaç</div><p>Savaştan kaçmayı dener.</p>','sm')+'</div>';
-  h+='<div class="c5q"><small>YETENEKLER · '+(u.res_n||'Kaynak')+': '+Math.floor(u.mp)+' / '+u.maxMp+'</small><div class="qtiles">'+q.map(i=>tileHTML(u,u.skills[i],i,t)).join('')+'</div></div>';
+  if(q.length)h+='<div class="c5q"><small>YETENEKLER · '+(u.res_n||'Kaynak')+': '+Math.floor(u.mp)+' / '+u.maxMp+'</small><div class="qtiles">'+q.map(i=>tileHTML(u,u.skills[i],i,t)).join('')+'</div></div>';
  }else if(mode==='skills'){h+='<div class="c5head"><span class="who">Yetenekler</span><span class="mt">'+(u.res_n||'Kaynak')+': <b class="mpv">'+Math.floor(u.mp)+'</b> / '+u.maxMp+'</span>'+(t?'<span class="tg">hedef: <b>'+esc(t.name)+'</b></span>':'')+'<button class="c3x" data-bact="back">✕</button></div><div class="tgrid">'+u.skills.map((s,i)=>tileHTML(u,s,i,t)).join('')+'</div>';
  }else if(mode==='items'){h+='<div class="c5head"><span class="who">Eşyalar</span><button class="c3x" data-bact="back">✕</button></div><div class="tgrid it">';
   [['hp','Canının %45\'ini yeniler'],['mp','Kaynağının %50\'sini yeniler'],['cure','Kötü etkileri siler'],['rev','Düşen dostu %50 canla diriltir'],['elixir','Tüm takımı tamamen yeniler']].forEach((a,i)=>{const n=p.pot[a[0]]||0;h+='<button class="tile'+(n?'':' dis')+'" style="--ec:#ffd76a;--d:'+(i*.03)+'s" data-bact="it:'+a[0]+'"'+(n?'':' disabled')+' data-tx="'+txa('<div class=ttl>'+POTN[a[0]]+'</div><p>'+a[1]+'</p><div class=tft><span>Elinde: '+n+'</span></div>')+'">'+icoHTML(POTICON[a[0]],48)+'<em class="tc">×'+n+'</em><span class="tn">'+POTN[a[0]]+'</span></button>'});h+='</div>'}
  C.innerHTML=h;C.hidden=false}
-// takım kartları: limit göstergesi oyuncunun kartında
+// takım kartları
 function buildPartyCards(){const bt=G.bt,P=$('btParty');let dock=$('btDock');if(!dock){dock=document.createElement('div');dock.id='btDock';$('bt').insertBefore(dock,$('bt').firstChild)}
- P.innerHTML='<div class="pcs5">'+bt.heroes.map((u,i)=>'<div class="hc pc5'+(u.isP?' me':'')+'" id="hc'+i+'" style="--d:'+(i*.07)+'s"><div class="pcp"><canvas width="64" height="64"></canvas><b class="plv">'+u.lvl+'</b></div><div class="hci"><div class="hcn"><b>'+esc(u.name)+'</b><span class="hcs"></span></div><div class="bar hp"><i></i><span></span></div><div class="bar mp"><i></i><span></span></div>'+(u.isP?'<div class="lgauge" id="lgauge"><i></i><span>LİMİT</span></div>':'')+'</div></div>').join('')+'</div><div class="lim" id="limBox" hidden><i id="limF"></i></div>';
+ P.innerHTML='<div class="pcs5">'+bt.heroes.map((u,i)=>'<div class="hc pc5'+(u.isP?' me':'')+'" id="hc'+i+'" style="--d:'+(i*.07)+'s"><div class="pcp"><canvas width="64" height="64"></canvas><b class="plv">'+u.lvl+'</b></div><div class="hci"><div class="hcn"><b>'+esc(u.name)+'</b><span class="hcs"></span></div><div class="bar hp"><i></i><span></span></div><div class="bar mp"><i></i><span></span></div>'+'</div></div>').join('')+'</div>';
  bt.heroes.forEach((u,i)=>{const f=charFaceCanvas(u.ch,64);if(f)$('hc'+i).querySelector('canvas').getContext('2d').drawImage(f,0,0)})}
-setInterval(()=>{try{const bt=G.bt,g=$('lgauge');if(!bt||!g)return;const v=Math.floor(bt.limit),full=v>=100,ok=full&&bt.pending&&bt.pending.u&&bt.pending.u.isP&&!bt.targeting;
- g.firstChild.style.width=v+'%';g.lastChild.textContent=full?'✦ ULTİ HAZIR':'LİMİT '+v+'%';const card=g.closest('.hc');card.classList.toggle('ultr',full);
- if(ok){g.dataset.bact='limit';g.dataset.tx='<div class=ttl>'+heroLimit(G.p).n+'</div><p>Limit dolu — ultimate hazır.</p>'}else{delete g.dataset.bact;g.dataset.tx='<div class=ttl>Limit</div><p>Hasar verdikçe ve aldıkça dolar. Dolunca ultimate yeteneğin açılır.</p>'}}catch(e){}},200);
 // hava durumu: sağ üstte küçük rozet, detay üzerine gelince
 function wxChipUpd(){const bt=$('bt');if(!bt||bt.hidden)return;let c=$('btWx');if(!c){c=document.createElement('div');c.id='btWx';c.className='hit';bt.appendChild(c)}
  if(G.rift){c.hidden=true;return}c.hidden=false;const k=wxKey(),W=WX[k]||WX.clear,sig=k+isNight();if(c._s===sig)return;c._s=sig;const f=Object.assign({},W.fx);if(isNight()){f.dark=(f.dark||0)+.2;f.holy=(f.holy||0)-.1}
@@ -399,7 +381,7 @@ function wxChipUpd(){const bt=$('bt');if(!bt||bt.hidden)return;let c=$('btWx');i
   if(h.aff)s+='<div class="tfr"><small>ELİT</small><span class="aff">'+affName(h.aff)+'</span></div>';for(const m of (h.mech||[]))s+='<div class="tfm" style="--c:'+MECH[m].c+'"><b>'+MECH[m].ic+' '+MECH[m].n+'</b><span>'+MECH[m].d+'</span></div>';if(h.charging)s+='<div class="tfm warn"><b>⚠ Güç topluyor!</b><span>Sonraki turda ağır vuracak — savun!</span></div>'}
  const sts=Object.keys(h.st);if(sts.length)s+='<div class="tfr st">'+sts.map(k=>'<span class="stc" style="--c:'+ST[k].c+'">'+ST[k].n+' '+h.st[k]+'</span>').join('')+'</div>';
  inf.innerHTML=s;const cv=inf.querySelector('canvas');try{if(h.side==='e')ordPortrait(cv,h);else{const f=charFaceCanvas(h.ch,56);if(f)cv.getContext('2d').drawImage(f,0,0)}}catch(e){}}}
-/* ---------- 13) v5.1: büyük karolar, kombo rozeti, zengin açıklamalar, ulti ---------- */
+/* ---- büyük karolar, kombo rozeti, zengin açıklamalar, ulti ---- */
 function skFxLines(s){const o=[];if(s.st)s.st.forEach(x=>o.push((ST[x[0]]?ST[x[0]].n:x[0])+' %'+Math.round(Math.min(1,x[1])*100)+' · '+x[2]+' tur'));if(s.buff)o.push('Güçlendirir: '+s.buff.map(b=>ST[b[0]]?ST[b[0]].n:b[0]).join(', '));if(s.heal)o.push('İyileştirir ×'+s.heal);if(s.cure)o.push('Kötü etkileri siler');if(s.revive)o.push('Diriltir');if(s.hits>1)o.push(s.hits+' kez vurur');if(s.mpgain)o.push('+%'+Math.round(s.mpgain*100)+' kaynak');
  if(s.bonus)o.push('<b class=cmb>KOMBO:</b> '+(ST[s.bonus[0]]?ST[s.bonus[0]].n:s.bonus[0])+' olan hedefe ×'+s.bonus[1]);if(s.det)o.push('<b class=cmb>PATLAT:</b> '+(ST[s.det[0]]?ST[s.det[0]].n:s.det[0])+' yığınlarını patlatır');if(s.exec)o.push('<b class=cmb>İNFAZ:</b> canı %'+Math.round(s.exec*100)+' altındaki hedefe ×2');return o}
 function tileHTML(u,s,i,t){const cl=cdLeft(u,s),dis=u.mp<s.cost||cl,ec=EL[s.el]&&s.pow?EL[s.el].c:'#e8c878',e=(s.tgt==='one'||s.tgt==='all')&&s.pow?estDmg(u,s,t):null,wm=s.pow&&s.el&&s.el!=='phys'&&typeof wxMul==='function'?wxMul(s.el):1,fx=skFxLines(s);
@@ -409,15 +391,11 @@ function tileHTML(u,s,i,t){const cl=cdLeft(u,s),dis=u.mp<s.cost||cl,ec=EL[s.el]&
   (fx.length?'<div class=tfx>'+fx.map(x=>'<div>• '+x+'</div>').join('')+'</div>':'')+(e&&e.cmb?'<div class=tcmb>✦ '+e.cmb+' ŞU AN AKTİF!</div>':'')+(mk?'<div>'+mk+'</div>':'')+
   '<div class=tft><span>💧 '+s.cost+' '+(u.res_n||'kaynak')+'</span>'+(s.cd?'<span>⌛ '+s.cd+' tur</span>':'')+(Math.abs(wm-1)>.01?'<span class='+(wm>1?'up':'dn')+'>Hava '+(wm>1?'+':'')+Math.round((wm-1)*100)+'%</span>':'')+'</div>'+(cl?'<div class=dn>'+cl+' tur daha bekliyor</div>':u.mp<s.cost?'<div class=dn>Yeterli kaynak yok</div>':'');
  return '<button class="tile'+(dis?' dis':'')+(e&&e.cmb&&!dis?' combo':'')+'" style="--ec:'+ec+';--d:'+(i*.03)+'s" data-bact="sk:'+i+'"'+(dis?' disabled':'')+' data-tx="'+txa(tip)+'">'+icoHTML(skillIcon(s,u.style),48)+'<em class="tc">'+s.cost+'</em>'+(cl?'<i class="tcd">'+cl+'</i>':'')+(e?'<b class="te'+(e.mark==='weak'?' w':e.mark==='res'||e.mark==='imm'?' r':'')+'">'+fmtN(e.d)+'</b>':'')+(Math.abs(wm-1)>.01?'<i class="twx '+(wm>1?'up':'dn')+'">'+(wm>1?'▲':'▼')+'</i>':'')+(e&&e.cmb&&!dis?'<i class="tcb">'+e.cmb+'</i>':'')+'<span class="tn">'+esc(s.n)+'</span></button>'}
-// ulti düğmesi: zengin tasarım + açıklama
-{const _sm5=showMenu;showMenu=function(mode){_sm5.apply(this,arguments);const b=$('btCmd').querySelector('.pbtn.ult');if(!b)return;const p=G.p,L=heroLimit(p),bt=G.bt,u=bt.pending.u,t=estTarget(),e=L.pow?estDmg(u,L,t):null,ec=EL[L.el]?EL[L.el].c:'#ffd76a';
- b.innerHTML='<span class="ufl"></span>'+icoHTML('attacks/lightbeam',38)+'<span><small class="uk">ULTİ</small><b>'+esc(L.n)+'</b>'+(e?'<small>≈'+fmtN(e.d)+(L.tgt==='all'?' her birine':'')+'</small>':'')+'</span>';
- b.dataset.tx='<div class=ttl style="color:#ffd76a">✦ '+esc(L.n)+'</div><div class=tsub>Ultimate · '+(TGTN[L.tgt]||'')+'</div><p>Limit dolunca kullanılabilen en güçlü yeteneğin.</p>'+(L.pow?'<div class=trow><span>Hasar türü</span><b style="color:'+ec+'">'+elName(L.el)+'</b></div><div class=trow><span>Güç</span><b>×'+(+L.pow).toFixed(1)+'</b></div>':'')+(e?'<div class=trow><span>Tahmini hasar</span><b class=gold>≈'+fmtN(e.d)+'</b></div>':'')+(L.heal?'<div class=trow><span>İyileştirme</span><b>×'+L.heal+'</b></div>':'')+(skFxLines(L).length?'<div class=tfx>'+skFxLines(L).map(x=>'<div>• '+x+'</div>').join('')+'</div>':'')+'<div class=tft><span>Kaynak harcamaz</span><span>Limit sıfırlanır</span></div>'}}
-/* ---------- 14) İpucu takılı kalmasın; gök saati minimapin altına ---------- */
+/* ---- İpucu takılı kalmasın; gök saati minimapin altına ---- */
 document.addEventListener('mousemove',e=>{const t=$('tip');if(!t||t.hidden)return;const el=document.elementFromPoint(e.clientX,e.clientY);if(!el||!el.closest||!el.closest('[data-tip],[data-stt],[data-skt],[data-tx]'))hideTip()},{passive:true});
 $('ui').addEventListener('mouseleave',()=>hideTip());
 {const c=$('clock'),tr=$('tr');if(c&&tr)tr.appendChild(c)}
-/* ---------- 15) Piksel ikonlar (emoji yerine) ---------- */
+/* ---- Piksel ikonlar (emoji yerine) ---- */
 function pxi(n,cls){const i=PIXI[n];if(i==null)return'';return '<i class="pxi'+(cls?' '+cls:'')+'" style="background-position:'+(i/(PIXN-1)*100).toFixed(4)+'% 0"></i>'}
 Object.assign(ELIC,{fire:pxi('fire'),ice:pxi('ice'),thun:pxi('thun'),earth:pxi('earth'),wind:pxi('wind'),holy:pxi('holy'),dark:pxi('dark'),phys:pxi('phys')});
 const WXPX={clear:'sun',rain:'rain',storm:'storm',snow:'snow',fog:'fog',sand:'sand',ash:'ash'};
@@ -429,8 +407,8 @@ function elName(e){return (ELIC[e||'phys']||'')+' '+(!e||e==='phys'?'Fiziksel':E
 // gök saati ve savaş hava rozeti: piksel ikon
 {const _hc=hudClock;hudClock=function(){_hc.apply(this,arguments);const p=$('ckP');if(!p)return;const k=(G.wx&&G.wx.k)||'clear',sig=k+isNight()+dayPhase(clockMin());if(p._px===sig)return;p._px=sig;const W=WX[k]||WX.clear;p.innerHTML=dayPhase(clockMin())+' · '+wxIcon()+' '+(k==='clear'?(isNight()?'Açık':'Güneşli'):W.n)}}
 {const _wc=wxChipUpd;wxChipUpd=function(){const c=$('btWx'),s0=c&&c._s;_wc.apply(this,arguments);const c2=$('btWx');if(c2&&c2._s!==c2._pxs){c2._pxs=c2._s;const wi=c2.querySelector('.wi');if(wi)wi.innerHTML=wxIcon();c2.dataset.tx=(c2.dataset.tx||'').replace(/^<div class=ttl>[^ ]+ /,'<div class=ttl>')}}}
-/* ---------- 16) Haritada üzerine gelince açıklama (NPC, nesne, yaratık...) ---------- */
-const ROLED={shop:'Eşya, iksir ve binek alıp satar. Toplu satış burada.',smith:'Eşyalarını güçlendirir (basma), mücevher takar, tamir eder.',craft:'Simya, tarifle eşya üretimi ve mücevhercilik. Tarif satar.',trainer:'Yetenek ve pasif öğretir, kademelerini yükseltir. Sınıf ustalığı görevi.',quest:'Bölgenin ana görevlerini verir.',rift:'Zindan ve Sonsuz Kule kapılarını açar.',bounty:'Ödül sözleşmeleri: belirli yaratıkları avla, ödül al.',lore:'Dünyanın geçmişini anlatır, yan görev verebilir.',ally:'Yanına yoldaş olarak katılabilir.',side:'Yan görevler veren gezgin.'};
+/* ---- Haritada üzerine gelince açıklama (NPC, nesne, yaratık...) ---- */
+const ROLED={shop:'Eşya, iksir ve binek alıp satar. Toplu satış burada.',smith:'Eşyalarını güçlendirir (basma), mücevher takar, tamir eder.',craft:'Simya, tarifle eşya üretimi ve mücevhercilik. Tarif satar.',quest:'Bölgenin ana görevlerini verir.',rift:'Zindan ve Sonsuz Kule kapılarını açar.',bounty:'Ödül sözleşmeleri: belirli yaratıkları avla, ödül al.',lore:'Dünyanın geçmişini anlatır, yan görev verebilir.',ally:'Yanına yoldaş olarak katılabilir.',side:'Yan görevler veren gezgin.'};
 function mapTipHTML(o){const p=G.p,x=o.o;switch(o.t){
  case 'e':{const d=x.d,tags=[x.boss?'BOSS':'',d.fb?'Saha Bossu':'',d.rare?'Nadir':'',x.elite?'Elit':'',x.inv?'İstilacı':'',x.night?'Gece Avcısı':''].filter(Boolean);const kb=p.bes[x.type];const known=kb&&(kb.k>=1||kb.sc);
   return '<div class=ttl style="color:'+lvlCol(x.lvl)+'">'+esc((x.aff?affName(x.aff)+' ':'')+d.n)+'</div><div class=tsub>Sv '+x.lvl+(tags.length?' · '+tags.join(' · '):'')+'</div>'+(known&&d.weak&&d.weak.length?'<div class=trow><span>Zayıf</span><b>'+d.weak.map(e=>elName(e)).join(', ')+'</b></div>':'')+(kb?'<div class=trow><span>Avlanan</span><b>'+kb.k+'</b></div>':'')+'<p class=mt>Tıkla: savaşa gir'+(x.lvl>=p.lvl+5?' — <span class=dn>çok güçlü!</span>':'')+'</p>'}
@@ -459,10 +437,10 @@ Object.assign(NTK.rcpM,{ic:'✎'});
 Object.assign(NTK.gather,{ic:'⚒'});
 // savaş karolarına element ve hedef türü etiketi
 {const _sm6=showMenu;showMenu=function(mode){_sm6.apply(this,arguments);const bt=G.bt,u=bt&&bt.pending&&bt.pending.u;if(!u||mode==='items')return;$('btCmd').querySelectorAll('.tile[data-bact^="sk:"]').forEach(b=>{const s=u.skills[+b.dataset.bact.slice(3)];if(!s)return;b.insertAdjacentHTML('beforeend','<i class="tel">'+(s.pow?ELIC[s.el||'phys']||'':s.heal?pxi('heart'):pxi('shield'))+'</i><i class="ttg">'+(s.tgt==='all'?'ALAN':s.tgt==='one'?'TEK':s.tgt==='self'?'KENDİ':'TAKIM')+'</i>')})}}
-/* ---------- v5.4: piksel ölçeği (çerçeve kalınlığı tam piksel olsun) ---------- */
+/* ---- piksel ölçeği (çerçeve kalınlığı tam piksel olsun) ---- */
 (function(){const set=()=>{const u=document.getElementById('ui');if(!u)return;const fs=parseFloat(getComputedStyle(u).fontSize)||14;document.documentElement.style.setProperty('--px',Math.max(2,Math.round(fs/7))+'px')};
  window.addEventListener('resize',set);setTimeout(set,50);setInterval(set,2000)})();
-/* ---------- v5.5: bildirimler — üst ortada tek tek gelen piksel şerit ---------- */
+/* ---- bildirimler — üst ortada tek tek gelen piksel şerit ---- */
 const NQ=[];
 let nBusy=0;
 function notify(kind,t,s){const imp=['rare','boss','gob','inv','epic','fish','lvl','ach'].includes(kind);
@@ -475,7 +453,7 @@ function nNext(){if(!NQ.length){nBusy=0;return}nBusy=1;if(document.querySelector
  d.innerHTML='<i class="tl"></i><div class="np"><i class="ni">'+K.ic+'</i><div class="nt">'+(K.l?'<em>'+K.l+'</em>':'')+'<b>'+esc(String(t||'').replace(/^[★◉✦⚖☾☀☠⚔🐟]\s*/,''))+'</b>'+(s?'<small>'+esc(s)+'</small>':'')+'</div></div><i class="tr"></i>';
  ui.appendChild(d);paintIcons&&paintIcons(d);
  const life=(imp?3400:2300)*(NQ.length?.7:1);setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();nNext()},300)},life)}
-/* ---------- v5.6: Karakter paneli yeniden: düzenli yuvalar, sade önizleme, para birimleri, satış yok ---------- */
+/* ---- Karakter paneli yeniden: düzenli yuvalar, sade önizleme, para birimleri, satış yok ---- */
 const CURD={'Güçlendirme Taşı':['mat_stone','Eşyaları demircide güçlendirmek (+1…+15) ve mücevher yuvası açmak için kullanılır. Yaratıklardan, sandıklardan ve görevlerden düşer.'],
  'Şans Tozu':['mat_dust','Güçlendirmede başarı şansını %10 artırır.'],'Koruma Tılsımı':['mat_charm','Başarısız güçlendirmede eşyanın kademe kaybetmesini önler.']};
 {const _ri=renderInv;renderInv=function(){_ri.apply(this,arguments);try{const p=G.p;
@@ -494,14 +472,14 @@ async function drawPreview(){const p=G.p;await refreshPlayerSprite();const cv=$(
  drawChar(c,p.ch,'walk',2,0,W/2,H-30,2.7,{})}
 /* HUD: taş göstergesi kaldırıldı (envanterde), puan rozeti */
 {const _ru=updHUD;if(typeof _ru==='function')updHUD=function(){_ru.apply(this,arguments);try{const pm=$('pmats');if(pm)pm.hidden=true;const b=$('ptsb'),p=G.p;if(b&&p){b.textContent='';b.dataset.tx='<div class=ttl>'+p.pts+' nitelik puanı</div><p>Güç, Çeviklik, Zeka ve Dayanıklılık arasında paylaştır.</p>';b.dataset.act='inv'}}catch(e){}}}
-/* ---------- v5.6: savaş kartı alt satırı düzenli (element · hasar ······ hedef · maliyet) ---------- */
+/* ---- savaş kartı alt satırı düzenli (element · hasar ······ hedef · maliyet) ---- */
 {const _sm7=showMenu;showMenu=function(mode){_sm7.apply(this,arguments);try{$('btCmd').querySelectorAll('.tile').forEach(b=>{if(b.querySelector('.tb'))return;const tb=document.createElement('span');tb.className='tb';
  const L=document.createElement('span');L.className='tbl';['.tel','.te'].forEach(q=>{const e=b.querySelector(':scope>'+q);if(e)L.appendChild(e)});
  const R=document.createElement('span');R.className='tbr';['.ttg','.tc'].forEach(q=>{const e=b.querySelector(':scope>'+q);if(e)R.appendChild(e)});
  tb.appendChild(L);tb.appendChild(R);b.appendChild(tb)})}catch(e){}}}
 /* alt menü: açık pencereye karşılık gelen taş parlar */
-setInterval(()=>{try{const map={inv:'pInv',skills:'pSkills',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mdl').forEach(b=>{const id=map[b.dataset.act];b.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
-/* ---------------- 1) AYARLAR ---------------- */
+setInterval(()=>{try{const map={inv:'pInv',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mdl').forEach(b=>{const id=map[b.dataset.act];b.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
+/* ---- AYARLAR ---- */
 const SETD={music:AUD.vol.music,sfx:AUD.vol.sfx,mute:AUD.muted,zoom:1.25,ui:1,shake:1,helm:1,intro:1,wfx:1,dmgn:1};
 let SET=Object.assign({},SETD);
 try{Object.assign(SET,JSON.parse(localStorage.getItem('eld_settings')||'{}'))}catch(e){}
@@ -521,15 +499,15 @@ function setHTML(){const r=(id,l,min,max,st,v,fmt)=>'<div class="srow"><span>'+l
 function openSettings(){let p=$('pSet');if(!p){p=document.createElement('div');p.id='pSet';p.className='panel';$('ui').appendChild(p)}
  p.innerHTML='<h3>Ayarlar<button class="xbtn" data-act="close:pSet">✕</button></h3><div class="sbody">'+setHTML()+'</div>';p.classList.add('open');
  p.querySelectorAll('input[data-set]').forEach(i=>i.oninput=()=>{SET[i.dataset.set]=+i.value;const b=$('sv_'+i.dataset.set);if(b)b.textContent=i.dataset.set==='zoom'?(+i.value).toFixed(2)+'×':Math.round(i.value*100)+'%';setApply();setSave()})}
-/* ---------------- 5) EYLEM YÖNLENDİRME ---------------- */
+/* ---- EYLEM YÖNLENDİRME ---- */
 {const _ri2=renderInv;renderInv=function(){_ri2.apply(this,arguments);try{const pl=$('potline');if(pl&&!pl.querySelector('[data-act="ward"]'))pl.insertAdjacentHTML('beforeend','<button class="btn sm" data-act="ward">Gardırop</button>')}catch(e){}}}
-/* ---------------- 3) GÖRÜNÜMLER EŞYALARLA GELİR (gardırop parayla değil, bulunarak açılır) ---------------- */
+/* ---- GÖRÜNÜMLER EŞYALARLA GELİR (gardırop parayla değil, bulunarak açılır) ---- */
 // kask göster/gizle: envanterdeki kask yuvasının köşesinde
 {const _ri=renderInv;renderInv=function(){const r=_ri.apply(this,arguments);try{const p=G.p;document.querySelectorAll('#pInv .eqs').forEach(e=>{const c=e.querySelector('[data-act="selq:helm"]');if(!c||e.querySelector('.helmeye'))return;
   e.style.position='relative';e.insertAdjacentHTML('beforeend','<button class="helmeye'+(p.showHelm===false?' off':'')+'" data-act="helmtog3" data-tx="'+(p.showHelm===false?'Kask gizli · göstermek için tıkla':'Kask görünür · gizlemek için tıkla')+'">'+(p.showHelm===false?'<svg viewBox="0 0 16 16"><path d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 14L14 2" stroke="currentColor" stroke-width="1.8"/></svg>':'<svg viewBox="0 0 16 16"><path d="M1 8s3-5 7-5 7 5 7 5-3 5-7 5-7-5-7-5z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.3" fill="currentColor"/></svg>')+'</button>')})}catch(e){}return r}}
-/* ---------------- 7) MARANGOZLUK: odunun kendi atölyesi ---------------- */
+/* ---- MARANGOZLUK: odunun kendi atölyesi ---- */
 {const _ri=renderInv;renderInv=function(){const r=_ri.apply(this,arguments);try{document.querySelectorAll('#bag .mrow').forEach(e=>{const n=(e.querySelector('span')||{}).textContent;if(MATUSE[n]&&!e.dataset.tx)e.dataset.tx=n+' — '+MATUSE[n]})}catch(e){}return r}}
-/* ---------------- 10) YETENEK İKONLARI: elle boyanmış büyü ikonları ---------------- */
+/* ---- elle boyanmış büyü ikonları (pi:) ---- */
 {const _pi=paintIco;paintIco=function(cn,key){if(key&&key.startsWith('pi:')){const n=key.slice(3),c=cn.getContext('2d');c.clearRect(0,0,cn.width,cn.height);
   if(!piDraw(c,n,cn.width,cn.height)){delete cn.dataset.p;const im=piImg(n);const re=()=>{paintIcons($('ui'))};im.addEventListener('load',re,{once:true});im.addEventListener('error',()=>{piImg(n.replace(/-\d$/,'-1')).addEventListener('load',re,{once:true})},{once:true})}return}
  return _pi.apply(this,arguments)}}
@@ -537,10 +515,10 @@ function openSettings(){let p=$('pSet');if(!p){p=document.createElement('div');p
 {const _n=notify;notify=function(kind,t,s){try{if(G.scene==='play'){const S={rare:['k2:rare',.55],gob:['k2:gob',.6],merch:['k2:bag',.6],shrine:['k:holy2',.55],boss:['k:roar2',.6]}[kind];
   if(S){sfx(S[0],S[1]);setTimeout(()=>sfx('k2:event',.45),350)}}}catch(e){}return _n.apply(this,arguments)}}
 NTK.look={ic:'✦',c:'#e0a8ff',l:'GARDIROP'};
-/* ---------------- 17) BÖLGE ATMOSFERLERİ: ortam sesi, müzik, element ve durum etkileri ---------------- */
+/* ---- BÖLGE ATMOSFERLERİ: ortam sesi, müzik, element ve durum etkileri ---- */
 // arayüz: bölge kutusunda atmosfer
 {const _u=updHUD;updHUD=function(){const r=_u.apply(this,arguments);try{const z=$('zlv');if(z&&G.Z){let e=$('zatm');if(!e){e=document.createElement('div');e.id='zatm';z.parentNode.appendChild(e)}const A=atmo(),tx=A.n+' — '+atmoTxt();if(e.dataset.k!==tx){e.dataset.k=tx;e.textContent='◈ '+A.n;e.dataset.tx='Bölge atmosferi: '+tx}}}catch(e){}return r}}
-/* ---------------- 22) HUD: saat minimapin üstünde, minimap yakınlaştırma, açıklamalı düğmeler, yeni görev paneli ---------------- */
+/* ---- HUD: saat minimapin üstünde, minimap yakınlaştırma, açıklamalı düğmeler, yeni görev paneli ---- */
 function hudSetup(){const tr=$('tr'),ck=$('clock'),ring=tr&&tr.querySelector('.mmring');if(!tr||!ring)return;
  if(ck&&ck.parentNode!==tr||ck&&ck.nextElementSibling!==ring)tr.insertBefore(ck,ring);
  if(!ring.querySelector('.mmz')){ring.insertAdjacentHTML('beforeend','<div class="mmz"><button data-act="mmz:-1" data-tx="Yakınlaştır">+</button><button data-act="mmz:1" data-tx="Uzaklaştır">−</button></div>');
@@ -556,11 +534,11 @@ function renderTracker(){try{syncCol()}catch(e){}if(!G.p)return;const p=G.p,allQ
   h+='<div class="trq'+(ok?' done':'')+'" data-act="quest"><i class="qk">'+(ok?'✓':QKIND[q.kind]||'◆')+'</i><div class="qb"><b>'+q.t+'</b><span>'+(ok?'Görevi veren kişiye dön':qShort(id))+'</span><div class="qbar"><i style="width:'+(k*100)+'%"></i><em>'+Math.min(s.n,q.n)+' / '+q.n+'</em></div></div></div>'}
  $('tracker').innerHTML=h}
 // alt menü: gruplanmış, ikonlu, kısayol rozetli
-const HUDM3=[['inv','Karakter','C','c_plate_iron'],['skills','Yetenekler','K','tome2'],['team','Takım','T','s_crusader'],'|',['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],'|',['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
+const HUDM3=[['inv','Karakter','C','c_plate_iron'],['team','Takım','T','s_crusader'],'|',['quest','Görevler','L','mat_scroll'],['map','Harita','M','mat_map'],['bes','Yaratıklar','B','mat_horn'],['ach','Başarımlar','J','h_crown_gold'],'|',['recall','Kampa Dön','H','orb_purple'],['menu','Menü','Esc','ring_gold']];
 function barSetup(){const b=$('bar');if(!b||b._v63)return;b._v63=1;b._v2=1;b.className='mnubar3';
  b.innerHTML=HUDM3.map(m=>m==='|'?'<span class="msep"></span>':'<button class="mb3'+(m[0]==='recall'?' rc':'')+'" data-act="'+m[0]+'" data-tx="'+m[1]+' ('+m[2]+')"><span class="mi">'+icoFill(m[3])+'</span><b>'+m[1]+'</b><em>'+m[2]+'</em></button>').join('')}
-setInterval(()=>{try{barSetup();const map={inv:'pInv',skills:'pSkills',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mb3').forEach(x=>{const id=map[x.dataset.act];x.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
-/* ---------------- 24) BÖLGE HARİTASI: pusula gülü ve lejant ---------------- */
+setInterval(()=>{try{barSetup();const map={inv:'pInv',team:'pTeam',quest:'pQuest',map:'pMap',bes:'pBes',ach:'pAch',menu:'pMenu'};document.querySelectorAll('#bar .mb3').forEach(x=>{const id=map[x.dataset.act];x.classList.toggle('on',!!(id&&$(id)&&$(id).classList.contains('open')))})}catch(e){}},300);
+/* ---- BÖLGE HARİTASI: pusula gülü ve lejant ---- */
 {const _dz=drawZoneMap;drawZoneMap=function(){const r=_dz.apply(this,arguments);try{const cv=$('zmap'),c=cv.getContext('2d'),W2=cv.width,H2=cv.height;
  // pusula
  const x=W2-58,y=58;c.save();c.translate(x,y);c.fillStyle='rgba(10,8,6,.55)';c.beginPath();c.arc(0,0,40,0,TAU);c.fill();c.strokeStyle='#c9a24b';c.lineWidth=1.5;c.beginPath();c.arc(0,0,34,0,TAU);c.stroke();
@@ -570,7 +548,7 @@ setInterval(()=>{try{barSetup();const map={inv:'pInv',skills:'pSkills',team:'pTe
  const L=[['#ffd04a','●','Kamp'],['#ffe27a','!','Görev'],['#e8c070','▣','Sandık'],['#9ad0ff','◆','Bulmaca'],['#7ac8ff','≈','Balık'],['#ff6a5a','☠','Boss'],['#c9a24b','➜','Geçit']];
  const lx=14,ly=H2-14-L.length*16;c.fillStyle='rgba(10,8,6,.72)';c.fillRect(lx-6,ly-16,104,L.length*16+12);c.strokeStyle='#6a5228';c.strokeRect(lx-6.5,ly-16.5,104,L.length*16+12);
  c.font='12px "Alegreya Sans",sans-serif';c.textAlign='left';L.forEach(([col,ic,n],i)=>{c.fillStyle=col;c.fillText(ic,lx,ly+i*16);c.fillStyle='#e8dcc0';c.fillText(n,lx+18,ly+i*16)})}catch(e){}return r}}
-/* ---------------- 31) TAKIM / YOLDAŞLAR: canlı karakterler, diziliş sahnesi ---------------- */
+/* ---- TAKIM / YOLDAŞLAR: canlı karakterler, diziliş sahnesi ---- */
 const TSP={};
 function allySp(id){if(TSP[id])return TSP[id].sp;const A=ALLY[id];TSP[id]={sp:null};preloadLook(A.look).then(()=>Promise.all(lookVids(A.look).map(v=>IMG[LPCSHEET(v)]&&IMG[LPCSHEET(v)].p))).then(()=>{TSP[id].sp=charSprite(A.look)}).catch(()=>{});return null}
 const ROLEIC={'Şifacı':'✚','Kalkan':'⛨','Tank':'⛨','Büyücü':'✦','Okçu':'➶','Suikastçı':'⚔','Savaşçı':'⚔','Destek':'❖'};
@@ -600,7 +578,7 @@ setInterval(()=>{const P=$('pTeam');if(!P||!P.classList.contains('open'))return;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(48,100,26,7,0,0,TAU);c.fill();
   const sp=cv.dataset.hero?(G.p.ch):allySp(cv.dataset.ally2);if(!sp)return;const hover=cv.closest(':hover');const anim=hover?'walk':'walk',fr=hover?1+Math.floor(t*9+i)%8:0;
   const bob=hover?0:Math.round(Math.sin(t*2+i)*1);drawChar(c,sp,anim,2,fr,48,104+bob,1.6,{})})},70);
-/* ---------------- 34) ENVANTER: anatomik yuvalar, boş yuva silüetleri, dayanıklılık çubukları ---------------- */
+/* ---- ENVANTER: anatomik yuvalar, boş yuva silüetleri, dayanıklılık çubukları ---- */
 const SLSIL={helm:'M5 11V7a5 5 0 0 1 10 0v4h-2V8H7v3z',amulet:'M4 3l6 7 6-7M10 10v2m-2 2a2 2 0 1 0 4 0a2 2 0 1 0-4 0',chest:'M5 3h3l2 2 2-2h3l3 4-3 2v8H5V9L2 7z',gloves:'M6 17V9l-2-3 2-1 2 3V3h2v5V2h2v6V3h2v8l2-2 1 2-3 6z',
  legs:'M5 2h10v6l-2 10h-3l-0-8-0 8H7L5 8z',boots:'M5 2h5v10l6 3v3H4v-4z',ring:'M10 5a5 5 0 1 0 0.01 0M10 8a2 2 0 1 0 .01 0',weapon:'M15 2l3 0 0 3-9 9 2 2-2 2-2-2-3 3-1-1 3-3-2-2 2-2 2 2z',offhand:'M10 2l7 3v5c0 5-4 7-7 8-3-1-7-3-7-8V5z'};
 const silSVG=s=>'<svg viewBox="0 0 20 20" class="sil"><path d="'+SLSIL[s]+'"/></svg>';
@@ -617,9 +595,9 @@ function eqSlotHTML(p,s){const it=p.eq[s];let h='<div class="eq2'+(it?' has r'+i
   const hs=document.querySelector('#eqL .eq2[data-slot="helm"]');if(hs&&!hs.querySelector('.helmeye'))hs.insertAdjacentHTML('beforeend','<button class="helmeye'+(p.showHelm===false?' off':'')+'" data-act="helmtog3" data-tx="'+(p.showHelm===false?'Kask gizli · göstermek için tıkla':'Kask görünür · gizlemek için tıkla')+'">'+(p.showHelm===false?'◌':'◉')+'</button>')
  }catch(e){}return r}}
 setInterval(()=>{if(AMB2.name==='birds'||AMB2.name==='crickets'){AMB2.cyc=((AMB2.cyc||0)+1)%60;AMB2.gate=AMB2.cyc<22?1:AMB2.cyc<26?(26-AMB2.cyc)/4:AMB2.cyc>56?(AMB2.cyc-56)/4:0}else AMB2.gate=null},1000);
-/* ---------- 8) YENİ DÜNYA OLAYLARI ---------- */
+/* ---- YENİ DÜNYA OLAYLARI ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o.t==='v'&&o.o&&EVN[o.o.k]){const E=EVN[o.o.k];return '<div class=ttl style="color:'+E[1]+'">'+E[0]+'</div><p>'+E[2]+'</p><p class=mt>Tıkla: etkileş · '+Math.ceil(o.o.t)+' sn sonra kaybolur</p>'}return _mt.apply(this,arguments)}}
-/* ---------- 3) MALZEME AÇIKLAMALARI ---------- */
+/* ---- MALZEME AÇIKLAMALARI ---- */
 {const _ri=renderInv;renderInv=function(){const r=_ri.apply(this,arguments);try{const p=G.p;
  if((G.invTab||'bag')!=='bag'){document.querySelectorAll('#bag .mrow').forEach(e=>{const sp=e.querySelector('span');if(!sp||e.querySelector('.mdesc'))return;const k=sp.textContent,D=matDesc(k);
   sp.innerHTML='<b>'+esc(k)+'</b><small class="mdesc">'+D.d+(D.src?' <i>Düşüren: '+esc(D.src)+'</i>':'')+(D.use?' <i>Kullanım: '+esc(D.use)+'</i>':'')+'</small>';e.removeAttribute('data-tx')})}
@@ -631,7 +609,7 @@ setInterval(()=>{if(AMB2.name==='birds'||AMB2.name==='crickets'){AMB2.cyc=((AMB2
  // yemekler
  if(pl&&p.food){const fk=Object.keys(p.food).filter(k=>p.food[k]>0);if(fk.length&&!pl.querySelector('.pl-food'))pl.insertAdjacentHTML('beforeend','<div class="pl-food">'+fk.map(k=>'<button class="cur food" data-act="eat:'+esc(k)+'" data-tx="'+txa('<div class=ttl>'+k+'</div><p>'+foodDesc(k)+'</p><p class=mt>Tıkla: ye</p>')+'">🍲<b>'+p.food[k]+'</b></button>').join('')+'</div>')}
 }catch(e){console.warn(e)}return r}}
-/* ---------- 6) ETKİ PANELİ (harita + savaş) ---------- */
+/* ---- ETKİ PANELİ (harita + savaş) ---- */
 const STD={burn:'Her tur canının bir kısmını yakar.',poison:'Her tur zehir hasarı alır.',bleed:'Her tur kan kaybeder.',freeze:'Donmuş: sırasını kaçırır.',stun:'Sersem: sırasını kaçırır.',sleep:'Uyuyor: vurulana kadar hareket edemez.',blind:'Kör: saldırıları sık ıskalar.',
  atkup:'Saldırı gücü artar.',atkdn:'Saldırı gücü düşer.',defup:'Savunma artar, daha az hasar alır.',defdn:'Savunma düşer, daha çok hasar alır.',regen:'Her tur can yeniler.',haste:'Hız artar, sıra daha sık gelir.',slow:'Hız düşer, sıra geç gelir.',
  evade:'Saldırılardan kaçınma şansı artar.',taunt:'Düşmanlar bu birime saldırmak zorunda.',shield:'Gelen hasarın bir kısmını emer.',focus:'Sonraki yetenek daha güçlü.',critup:'Kritik vuruş şansı artar.',aoeup:'Alan hasarı artar.',pen:'Düşman zırhının bir kısmını yok sayar.',wet:'Islak: şimşekten fazla hasar alır, kolay donar.'};
@@ -655,7 +633,7 @@ setInterval(()=>{try{if(!G.p||!$('hud'))return;let e=$('buffbar');if(!e){e=docum
   s+='<div class="bbu"><b>'+esc(u.name)+'</b><div class="bbl">'+(ks.length?ks.map(k=>'<span class="bst'+(BADST.includes(k)?' bad':'')+'" style="--bc:'+ST[k].c+'" data-tx="'+txa('<div class=ttl style="color:'+ST[k].c+'">'+ST[k].n+'</div><p>'+(STD[k]||'')+'</p><div class=tft><span>Kalan: '+u.st[k]+' tur</span></div>')+'">'+ST[k].n+' <em>'+u.st[k]+'</em></span>').join(''):'<span class="mt">—</span>')+'</div></div>'}
  const M=mapBuffList().filter(x=>x.ic!=='🐎');if(M.length)s+='<div class="bbu"><b>Ortam</b><div class="bbl">'+M.map(x=>'<span class="bst" style="--bc:'+x.c+'" data-tx="'+txa('<div class=ttl>'+x.ic+' '+esc(x.n)+'</div><p>'+esc(x.v)+'</p><div class=tft><span>'+esc(x.src)+'</span></div>')+'">'+x.ic+' '+esc(x.n)+'</span>').join('')+'</div></div>';
  if(b._h!==s){b._h=s;b.innerHTML=s}b.hidden=false}catch(e){}},400);
-/* ---------- 8) SAVAŞ ÜST ÇUBUĞU ve SIRA PORTRELERİ ---------- */
+/* ---- SAVAŞ ÜST ÇUBUĞU ve SIRA PORTRELERİ ---- */
 setInterval(()=>{try{if(!G.bt)return;const s=$('spdBtn'),a=$('autoBtn'),n=document.querySelector('#btTop .sndBtn');
  if(s){const h='<i>⏩</i>×'+(G.speed||1);if(s._h!==h){s._h=h;s.innerHTML=h;s.dataset.tx='Savaş hızı (tıkla: ×1 / ×2 / ×3)';s.classList.toggle('on',(G.speed||1)>1)}}
  if(a){const h='<i>⚙</i>Oto '+(G.auto?'Açık':'Kapalı');if(a._h!==h){a._h=h;a.innerHTML=h;a.dataset.tx='Otomatik savaş: yapay zekâ senin yerine seçer'}}
@@ -664,29 +642,29 @@ setInterval(()=>{try{if(!G.bt)return;const s=$('spdBtn'),a=$('autoBtn'),n=docume
 function ordPortrait(cv,u){const c=cv.getContext('2d'),W=cv.width;c.clearRect(0,0,W,W);c.imageSmoothingEnabled=false;
  if(u.side==='p'){const f=charFaceCanvas(u.ch,W);if(f)c.drawImage(f,0,0);return}
  const h1=Math.max(10,monH(u.d,1)),sc=Math.min(1.3,(W*.6)/h1);c.save();c.beginPath();c.arc(W/2,W/2,W/2,0,TAU);c.clip();drawMon(c,u.d,W/2,W/2+h1*sc*.48,sc,-1,{t:0});c.restore()}
-/* ---------- 12) SANDIKLAR: keşfedilir, kilit açma becerisi, deneme hakkı, ödüle göre zorluk ---------- */
+/* ---- SANDIKLAR: keşfedilir, kilit açma becerisi, deneme hakkı, ödüle göre zorluk ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o.t==='c'&&o.o){const c=o.o,t=chTier(c),T=CHT[t];return '<div class=ttl style="color:'+T[1]+'">'+T[0]+'</div><div class=trow><span>Kilit zorluğu</span><b>'+'◆'.repeat(t+1)+'◇'.repeat(4-t)+'</b></div><div class=trow><span>Deneme hakkı</span><b>'+chTries(c)+' / 3</b></div><div class=trow><span>Kilit Açma</span><b>Sv '+profGet('lock').lv+'</b></div><p class=mt>Tıkla: kilidi aç. Ne kadar değerliyse o kadar zor.</p>'}return _mt.apply(this,arguments)}}
 /* ---- dünya bulmacaları: mangallar ve parçalar ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o.t==='v'&&o.o&&(o.o.k==='pzt'||o.o.k==='pzf'))return o.o.k==='pzt'?'<div class=ttl style="color:#ffb070">Sönmüş Mangal</div><p>Mühürdeki dizeye göre doğru sırada yak.</p><p class=mt>Tıkla: yak</p>':'<div class=ttl style="color:#9fe8c8">Rün Parçası</div><p class=mt>Tıkla: al</p>';return _mt.apply(this,arguments)}}
-/* ---------- 2) GÖREV PANELİ: küçült / büyüt ---------- */
+/* ---- GÖREV PANELİ: küçült / büyüt ---- */
 {const _rt=renderTracker;renderTracker=function(){const r=_rt.apply(this,arguments);try{const t=$('tracker');if(!t)return r;const p=G.p;const min=p&&p.trMin;t.classList.toggle('trmin',!!min);
  let b=t.querySelector('.trtog');if(!b){t.insertAdjacentHTML('afterbegin','<button class="trtog" data-act="trtog"></button>');b=t.querySelector('.trtog')}b.textContent=min?'▸':'▾';b.dataset.tx=min?'Görevleri göster':'Görevleri küçült'}catch(e){}return r}}
-/* ---------- 7) KASABA HAYATI: halk, muhafızlar, hayvanlar ---------- */
+/* ---- KASABA HAYATI: halk, muhafızlar, hayvanlar ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o.t==='v'&&o.o){const e=o.o;if(e.k==='folk')return '<div class=ttl>'+e.n+'</div><p class=mt>Tıkla: konuş</p>';if(e.k==='animal')return '<div class=ttl>'+({cow:'İnek',sheep:'Koyun',pig:'Domuz',chicken:'Tavuk',llama:'Lama'}[e.a])+'</div>';if(e.k==='carv')return '<div class=ttl>Kervan</div><p>Mal: %'+Math.round(G.car?G.car.hp:0)+'</p>'}return _mt.apply(this,arguments)}}
-/* ---------- 6) BÖLGE BOSSU VE SAHA BOSSLARI TEK SEFER, yerlerinde anıt ---------- */
+/* ---- BÖLGE BOSSU VE SAHA BOSSLARI TEK SEFER, yerlerinde anıt ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o.t==='v'&&o.o&&o.o.k==='mon9')return '<div class=ttl style="color:#f0dca8">Zafer Anıtı</div><p>'+o.o.n+' burada yenildi. Bir daha geri dönmeyecek.</p>';return _mt.apply(this,arguments)}}
-/* ---------- 4) ONAY PENCERESİ (yanlışlıkla satın almayı önler) ---------- */
+/* ---- ONAY PENCERESİ (yanlışlıkla satın almayı önler) ---- */
 function askConfirm(html,yes){let d=$('cf14');if(!d){d=document.createElement('div');d.id='cf14';$('ui').appendChild(d)}
  d.innerHTML='<div class="cfbox"><div class="cft">Emin misin?</div><div class="cfm">'+html+'</div><div class="cfb"><button class="btn ghost" data-cf="0">Vazgeç</button><button class="btn gold" data-cf="1">Onayla</button></div></div>';d.classList.add('open');
  d.onclick=e=>{const b=e.target.closest('[data-cf]');if(!b&&e.target!==d)return;e.stopPropagation();d.classList.remove('open');if(b&&b.dataset.cf==='1')yes()};blip(400)}
 function confirmTwice(){return true}
-/* ---------- 11) KERVAN: rastgele harita olayı ---------- */
+/* ---- KERVAN: rastgele harita olayı ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o&&o.t==='v'&&o.o&&o.o.k==='carv'&&G.car){const C=G.car;return '<div class=ttl>Kervan</div><div class=trow><span>Yol</span><b>'+C.from+' → '+C.to+'</b></div><div class=trow><span>Mal</span><b>%'+Math.round(C.hp)+'</b></div><p class=mt>'+(C.mv?'Kendi yolunda ilerliyor.':'Haydutlar etrafını sardı.')+'</p>'}return _mt.apply(this,arguments)}}
-/* ---------- 1) GEREKSİZ HARİTA SÜSLERİ: yarım variller, sandıklar, kütükler kalkar; mantarlar toplanabilir ---------- */
+/* ---- GEREKSİZ HARİTA SÜSLERİ: yarım variller, sandıklar, kütükler kalkar; mantarlar toplanabilir ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o&&o.t==='v'&&o.o&&o.o.k==='mush'){const M=MUSH[o.o.mk];return '<div class=ttl style="color:'+M[1]+'">'+M[0]+'</div><p class=mt>Tıkla: topla</p>'}return _mt.apply(this,arguments)}}
-/* ---------- 2) MESLEK KADEMELERİ: bölgeye göre bakır → yıldız demiri; kademe için meslek seviyesi gerekir ---------- */
+/* ---- MESLEK KADEMELERİ: bölgeye göre bakır → yıldız demiri; kademe için meslek seviyesi gerekir ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){const h=_mt.apply(this,arguments);try{if(o&&o.t==='n'&&o.o){const n=o.o,need=TIERREQ[(n.tier||1)-1]||1,P=profGet(n.k);return h+'<div class=trow><span>Gerekli</span><b style="color:'+(P.lv>=need?'#7be07b':'#ff7a6a')+'">'+(PROFN[n.k]||'')+' '+need+'</b></div>'}}catch(e){}return h}}
-/* ---------- girişler ---------- */
+/* ---- girişler ---- */
 {const _mt=mapTipHTML;mapTipHTML=function(o){if(o&&o.t==='v'&&o.o&&o.o.k==='dgent'){const e=o.o,cd=dgCdLeft(e.id),dn=(G.p.dgDone||{})[e.id]||0;return '<div class=ttl style="color:#ffb070">⛫ '+e.name+' '+DGROMAN[e.tier]+'</div><div class=trow><span>Seviye</span><b>'+e.lv+'</b></div><div class=trow><span>Zorluk</span><b>'+['Zor','Çok zor','Ölümcül'][e.tier]+'</b></div><div class=trow><span>Temizlendi</span><b>'+dn+' kez</b></div><p>Odalar, tuzaklar, mühürlü kapılar ve en dipte bir zindan efendisi.</p><p class=mt>'+(cd?'Yeniden açılmasına '+Math.ceil(cd/60000)+' dk':'Tıkla: içeri gir')+'</p>'}return _mt.apply(this,arguments)}}
-/* ==== Eldoria 7.4.1: tek tarz piksel ikonlar (7Soul, CC0) — yetenek, ağaç, eşya, iksir, malzeme ==== */
+/* ================= tek tarz piksel ikonlar (7Soul, CC0) ================= */
 {const _pi=paintIco;paintIco=function(cn,key){try{const n=r7(key);if(n&&ic7Draw(cn,n))return}catch(e){}return _pi.apply(this,arguments)}}

@@ -44,7 +44,7 @@ const RIDDLES=[
 ];
 function pzDiff(zi){return Math.min(5,1+Math.floor(zi/4))}
 function pzReward(d){return{gold:Math.round((30+G.Z.lv[1]*16)*d*(1+d*.15)),stone:ri(d,d*2),item:Math.random()<.3+d*.13?Math.min(4,1+Math.floor((d+1)/2)+(Math.random()<.25)):0,kr:d>=2&&Math.random()<.15+d*.12?(d>=5?2:1):0,dust:d>=4&&Math.random()<.5?1:0}}
-/* --- durum --- */
+/* ---- durum ---- */
 function openPuzzle(pz){if(G.p.puz&&G.p.puz[pz.id]){toast('Bu mühür zaten çözüldü.');return}
  const d=pz.d;let S={pz,type:pz.type,d,moves:0};
  if(pz.type==='lights'){const n=d>=4?5:d>=2?4:3;S.n=n;S.g=Array(n*n).fill(1);const k=Math.floor(n*n*.6)+d*2;for(let i=0;i<k;i++)pzLight(S,ri(0,n*n-1));if(S.g.every(x=>x))pzLight(S,0)}
@@ -107,7 +107,7 @@ function renderPuzzle(){const S=G.pz,B=$('puzBody');if(!S||!B)return;const T=PZT
  h+='<div class="pzfoot"><span class="mt">Hamle: '+(S.moves||0)+'</span><button class="btn sm ghost" data-pz="reset">Yeniden Karıştır</button></div>';
  B.innerHTML=h}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-pz]');if(!el||el.disabled)return;e.stopPropagation();pzAct(el.dataset.pz)},true);
-/* --- yeni bulmaca yardımcıları --- */
+/* ---- yeni bulmaca yardımcıları ---- */
 const PZRN=['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ'],PZFC=['#e0504a','#4a9ae0','#5ac060','#e8c040','#a868e0','#ff8ad0'];
 function pzPipesGen(S){const d=S.d,n=d>=5?6:d>=3?5:4;S.n=n;const N=n*n,vis=new Uint8Array(N);let path=null,steps=0;
  const dfs=(i,acc)=>{if(path||steps++>20000)return;acc.push(i);vis[i]=1;if(i===N-1){if(acc.length>=n*1.6)path=acc.slice()}else{const nb=pzNb(i,n).sort(()=>Math.random()-.5);for(const j of nb)if(!vis[j]&&!path)dfs(j,acc)}vis[i]=0;acc.pop()};
@@ -139,7 +139,7 @@ function pzSeqGen(d){const GN=[
 function pzFlood(g,n,col){const old=g[0];if(old===col)return;const st=[0],seen=new Uint8Array(n*n);seen[0]=1;while(st.length){const i=st.pop();g[i]=col;for(const j of pzNb(i,n))if(!seen[j]&&g[j]===old){seen[j]=1;st.push(j)}}}
 function pzFloodGreedy(g,n,k){let m=0;const size=gg=>{const c=gg[0],st=[0],seen=new Uint8Array(n*n);seen[0]=1;let s=0;while(st.length){const i=st.pop();s++;for(const j of pzNb(i,n))if(!seen[j]&&gg[j]===c){seen[j]=1;st.push(j)}}return s};
  while(!g.every(x=>x===g[0])&&m<200){let best=-1,bc=0;for(let c=0;c<k;c++){if(c===g[0])continue;const t=g.slice();pzFlood(t,n,c);const z=size(t);if(z>best){best=z;bc=c}}pzFlood(g,n,bc);m++}return m}
-/* ---------------- 11) BULMACA ODASI: mühür çözülürken arkada dönen rün çemberi ---------------- */
+/* ---- BULMACA ODASI: mühür çözülürken arkada dönen rün çemberi ---- */
 let PZBG=null;
 function pzBgOn(){const P=$('pPuz');if(!P)return;let el=$('pzbg');if(!el){el=document.createElement('canvas');el.id='pzbg';el.width=640;el.height=360;$('ui').insertBefore(el,$('ui').firstChild)}
  const S=G.pz||{},T=PZT[S.type]||{c:'#c89cff'};PZBG={t:0,c:T.c,em:[]};el.classList.add('on');document.body.classList.add('pzmode');
@@ -164,7 +164,7 @@ function pzBgDraw(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,B=PZBG;
  g=c.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,'+(.75+pulse*.1)+')');c.fillStyle=g;c.fillRect(0,0,W,H)}
 function hexA(h,a){const n=parseInt(h.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')'}
 {const _op=openPuzzle;openPuzzle=function(pz){const r=_op.apply(this,arguments);setTimeout(()=>{if($('pPuz').classList.contains('open')){pzBgOn();const P=$('pPuz');P.style.setProperty('--pzc',(PZT[(G.pz||pz).type]||{}).c||'#c89cff')}},30);return r}}
-/* ==== Eldoria 7.1: yeni bulmacalar (taş itme, karanlık labirent, kayan taşlar, sönmüş mangallar, kayıp rün parçaları) ==== */
+/* ================= yeni bulmacalar (taş itme, karanlık labirent, kayan taşlar, sönmüş mangallar, kayıp rün parçaları) ================= */
 Object.assign(PZT,{
  push:{n:'Taş Yolu',d:'Kayaları it, hepsini parlayan basınç taşlarına yerleştir; kapı açılınca çıkışa yürü. Ok tuşları / WASD ya da yön düğmeleri. Kayayı çekemezsin, köşeye sıkıştırırsan baştan başla.',c:'#d8b070'},
  maze:{n:'Karanlık Labirent',d:'Mühürün içindeki karanlık geçitlerde yolunu bul. Sadece çevreni görebilirsin. Ok tuşları / WASD.',c:'#8aa8ff'},
@@ -247,7 +247,7 @@ document.addEventListener('keydown',e=>{const S=G.pz;if(!S||S.won||!$('pPuz')||!
  if(S.type==='push')pushMove(S,m[0],m[1]);else mazeMove(S,m[0],m[1])},true);
 // üst olay listesinde bulmaca nesneleri görünmesin
 setInterval(()=>{try{if(G.events&&G.events.some(e=>e.pzo&&e.t<1e11))G.events.forEach(e=>{if(e.pzo)e.t=1e12})}catch(e){}},5000);
-/* ---------- 7) TAŞ YOLU: yeniden (tuval çizimi, kayma yok, çıkış her zaman ulaşılabilir) ---------- */
+/* ---- TAŞ YOLU: yeniden (tuval çizimi, kayma yok, çıkış her zaman ulaşılabilir) ---- */
 function pushGen(d){const W=[7,8,9,9,10][d-1],H=[6,7,7,8,8][d-1],K=[1,2,2,3,3][d-1];
  for(let tr=0;tr<400;tr++){const g=[];for(let y=0;y<H;y++){const r=[];for(let x=0;x<W;x++)r.push(x===0||y===0||x===W-1||y===H-1||(Math.random()<.1)?1:0);g.push(r)}
   const ex=[];for(let x=2;x<W-2;x++)if(!g[H-2][x])ex.push(x);if(!ex.length)continue;const exX=ex[Math.floor(Math.random()*ex.length)],E=[exX,H-1],F=[exX,H-2];
@@ -280,7 +280,7 @@ function pushDraw(){const S=G.pz,cv=$('pushcv');if(!S||S.type!=='push'||!cv)retu
  ents.push({y:py,f:()=>{const X=px*cs+cs/2,Y=py*cs+20+cs*.95;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(X,Y-2,cs*.22,cs*.08,0,0,6.283);c.fill();if(G.p&&G.p.ch)drawChar(c,G.p.ch,'walk',L.dir,k<1?1+Math.floor(k*8):0,X,Y,cs/64,{})}});
  ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());requestAnimationFrame(pushDraw)}
 {const _rp=renderPuzzle;renderPuzzle=function(){const r=_rp.apply(this,arguments);if(G.pz&&G.pz.type==='push'&&$('pushcv')&&!$('pushcv')._on){$('pushcv')._on=1;requestAnimationFrame(pushDraw)}return r}}
-/* ---------- 5) MÜHÜR SUNAKLARI: kaide, yüzen rün kristali, rün taşları, mangallar ---------- */
+/* ---- MÜHÜR SUNAKLARI: kaide, yüzen rün kristali, rün taşları, mangallar ---- */
 const dais=()=>pxCanvas('dais14',46,18,(P,R)=>{const L='#b4ac9c',M='#8a8376',D='#5c564e',K='#221f1b';for(let y=0;y<18;y++)for(let x=0;x<46;x++){const dx=(x-23)/23,dy=(y-7)/7;if(dx*dx+dy*dy<=1)P(x,y,dx*dx+dy*dy>.82?K:y<5?L:M)}R(2,8,42,6,D);R(1,10,44,5,K);R(2,10,42,3,D);for(let x=5;x<42;x+=7)R(x,10,1,4,K);for(let y=0;y<9;y++)for(let x=0;x<46;x++){const dx=(x-23)/23,dy=(y-7)/7;if(dx*dx+dy*dy<=.82)P(x,y,(x+y)%9===0?D:y<4?L:M)}});
 const runeStone=()=>pxCanvas('rst14',8,14,(P,R)=>{R(1,1,6,13,'#221f1b');R(2,2,4,11,'#7e776b');R(2,2,4,2,'#a8a090');R(5,4,1,8,'#5c564e')});
 function crystal(c,x,y,col,t){const h=Math.sin(t*2)*5;c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y+h,40,col+'77');c.restore();c.save();c.translate(Math.round(x),Math.round(y+h));c.fillStyle='#14101a';c.beginPath();c.moveTo(0,-20);c.lineTo(10,0);c.lineTo(0,20);c.lineTo(-10,0);c.closePath();c.fill();c.fillStyle=col;c.beginPath();c.moveTo(0,-17);c.lineTo(8,0);c.lineTo(0,17);c.lineTo(-8,0);c.closePath();c.fill();c.fillStyle='rgba(255,255,255,.65)';c.beginPath();c.moveTo(0,-15);c.lineTo(4,-2);c.lineTo(0,0);c.lineTo(-3,-2);c.closePath();c.fill();c.restore()}

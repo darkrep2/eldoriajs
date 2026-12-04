@@ -1,4 +1,4 @@
-/* ---------- 4) ZİNDAN & SONSUZ KULE ---------- */
+/* ---- ZİNDAN & SONSUZ KULE ---- */
 const RMODS={hp:{n:'Dayanıklı Düşmanlar',d:'Düşmanlar +%35 can'},atk:{n:'Vahşi Düşmanlar',d:'Düşmanlar +%25 saldırı'},spd:{n:'Çevik Düşmanlar',d:'Düşmanlar daha hızlı'},
  elite:{n:'Elit Akını',d:'Tüm düşmanlar elit'},shieldall:{n:'Kalkan Duvarı',d:'Tüm düşmanlar kalkanlı'},res:{n:'Element Kalkanı',d:'Düşmanlar rastgele bir elemente dirençli'},
  gold:{n:'Altın Damar',d:'Bu katta %60 fazla altın'},gems:{n:'Mücevher Damarı',d:'Bu katta mücevher düşme şansı yüksek'}};
@@ -49,12 +49,12 @@ const done=R.floor>=R.max;R.res=(
  if(done)G.rift.over=1;openNpc(riftNpc());saveGame()}
 function riftEnd(died){const R=G.rift;if(!R)return;G.rift=null;toast((R.kind==='dg'?'Zindan':'Sonsuz Kule')+(died?' — yenildin. ':' — çıktın. ')+'Kazanç: '+fmtN(R.gold)+' altın, '+R.items.length+' eşya'+(R.kind==='tw'?' · ulaşılan kat '+R.floor:''),true);checkAch();saveGame()}
 function riftAct(v,v2){if(v==='dg'){if(G.p.lvl<dgLv()||(G.p.dgCD&&G.p.dgCD[G.zi]>Date.now()))return;riftStart('dg')}else if(v==='tw'){if(G.p.lvl<TOWER_LV)return;riftStart('tw',v2?+v2-1:0)}else if(v==='next'){G.rift.res=null;closeAll();riftNext()}else if(v==='leave'){closeAll();riftEnd(false)}}
-/* ==== Eldoria 7.4: KEŞFEDİLEBİLİR ZİNDANLAR — her bölgede 2-3 giriş; odalar, kapılar, tuzaklar, mühür bulmacaları, boss ==== */
+/* ================= KEŞFEDİLEBİLİR ZİNDANLAR — her bölgede 2-3 giriş; odalar, kapılar, tuzaklar, mühür bulmacaları, boss ================= */
 const DGT=48,DGN=['Unutulmuş Mahzen','Kemik Çukuru','Gölge Lağımı','Batık Tapınak','Kara Maden','Örümcek Yuvası','Yankı Mağarası','Mühürlü Kripta','Kızıl Kuyu','Taş Labirent','Sessiz Katakomp','Kayıp Hazine Odası'];
 const DGROMAN=['I','II','III'];
 function dgRng(s){let a=s>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dgPal(th){return /volcano|dragon/.test(th)?{f:['#3a3230','#332b29','#42383a'],m:'#1c1716',w:['#5a4440','#46342f','#2c201d'],t:'#120c0b',acc:'#ff5a2a'}:/snow|sky|crystal/.test(th)?{f:['#5e6a76','#54606c','#687480'],m:'#2c343c',w:['#8a98a6','#6e7c8a','#4a5664'],t:'#141a20',acc:'#9fe0ff'}:/desert|canyon/.test(th)?{f:['#8a7452','#7c6848','#94805c'],m:'#4a3c28',w:['#b0966a','#927a52','#6a563a'],t:'#1e170e',acc:'#ffd27a'}:/shadow|void|cursed/.test(th)?{f:['#4a4250','#423a48','#544a5a'],m:'#221c28',w:['#6a5e74','#544a5e','#3a3242'],t:'#0e0a12',acc:'#c08aff'}:/cave/.test(th)?{f:['#5c4c3e','#544536','#665446'],m:'#2c221a',w:['#7a6450','#62503e','#44362a'],t:'#140f0b',acc:'#ffb060'}:{f:['#5a5650','#504c46','#64605a'],m:'#2c2925',w:['#7a746a','#625c52','#46413a'],t:'#141210',acc:'#ffc070'}}
-/* ---------- girişler ---------- */
+/* ---- girişler ---- */
 function dgEntrances(){const W=G.W,zi=G.zi,R=dgRng(zi*9173+77),n=zi===0?2:3,L=[];for(let t=0;t<4000&&L.length<n;t++){const x=500+R()*(WZ.w-1000),y=400+R()*(WZ.h-800);
  if(blockedAt(x,y,40)||blockedAt(x-60,y,20)||blockedAt(x+60,y,20)||W.segD(x,y)<90||W.segD(x,y)>700)continue;if(Math.hypot(x-W.camp.x,y-W.camp.y)<W.camp.r+900)continue;if((W.towns||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+500))continue;
  if(Math.hypot(x-W.boss.x,y-W.boss.y)<800||L.some(q=>Math.hypot(q.x-x,q.y-y)<1800)||(W.puz||[]).some(q=>Math.hypot(q.x-x,q.y-y)<400))continue;
@@ -65,7 +65,7 @@ const caveMouth=th=>pxCanvas('cave14'+th,44,30,(P,R)=>{const C=dgPal(th);const r
  for(let y=10;y<30;y++)for(let x=13;x<31;x++){const dx=(x-22)/9,dy=(y-30)/19;if(dx*dx+dy*dy<1)P(x,y,dx*dx+dy*dy>.8?'#0e0a08':'#050403')}
  R(12,11,2,19,'#4a3018');R(30,11,2,19,'#4a3018');R(12,10,20,2,'#5e3c1e');R(12,10,20,1,'#7a5228');for(const x of [16,22,27])P(x,13,'#2a1a0c')});
 function dgCdLeft(id){const c=(G.p.dgCd||{})[id]||0;return Math.max(0,c-Date.now())}
-/* ---------- üretim ---------- */
+/* ---- üretim ---- */
 function dgGen(E,att){const R=dgRng(E.id.split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)+((G.p.dgDone||{})[E.id]||0)*101+(att||0)*7919),W=64,H=48,g=[];for(let y=0;y<H;y++)g.push(new Uint8Array(W));
  const TY=[['start','mon','plates','seal','mon','boss'],['start','mon','plates','mon','seal','rest','mon','boss'],['start','mon','plates','mon','chest','seal','mon','rest','key','boss']][E.tier];
  const rooms=[];let tries=0,fails=0;while(rooms.length<TY.length&&tries++<6000){const w=TY[rooms.length]==='boss'?13:7+Math.floor(R()*4),h=TY[rooms.length]==='boss'?10:6+Math.floor(R()*3);let x,y;
@@ -98,7 +98,7 @@ function dgGen(E,att){const R=dgRng(E.id.split('').reduce((a,c)=>a*31+c.charCode
   const r=rooms[i],cells=[];for(let x=r.x-1;x<=r.x+r.w;x++)for(let y=r.y-1;y<=r.y+r.h;y++){const edge=x===r.x-1||x===r.x+r.w||y===r.y-1||y===r.y+r.h;if(!edge||x<0||y<0||x>=W||y>=H)continue;if(g[y][x]===2)cells.push([x,y])}
   gates.push({room:i,need,prev:i-1,cells,open:false})}
  return {W,H,g,rooms,objs,mons,gates,E,pal:dgPal((G.Z&&G.Z.theme)||'meadow'),start:[(rooms[0].x+2.5)*DGT,(rooms[0].y+rooms[0].h/2+.5)*DGT]}}
-/* ---------- çizim önbelleği ---------- */
+/* ---- çizim önbelleği ---- */
 function dgBake(D){const P=D.pal,cv=document.createElement('canvas');cv.width=D.W*DGT;cv.height=D.H*DGT;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const R=dgRng(7);
  const tile=(k,f)=>pxCanvas('dgt_'+P.t+k,16,16,f);
  const fl=[0,1,2].map(v=>tile('f'+v,(Pp,Rr)=>{Rr(0,0,16,16,P.m);const st=[[0,0,8,8],[8,0,8,8],[0,8,8,8],[8,8,8,8]];st.forEach(([x,y,w,h],i)=>{const col=P.f[(i+v)%3];Rr(x+1,y+1,w-1,h-1,col);Rr(x+1,y+1,w-1,1,P.f[(i+v+1)%3]);Rr(x+1,y+1,1,h-1,P.f[(i+v+1)%3]);Rr(x+1,y+h-1,w-1,1,P.m);if((i+v)%3===1){Pp(x+3,y+4,P.m);Pp(x+4,y+5,P.m)}if((i*3+v)%4===0)Pp(x+5,y+3,P.f[(i+v+2)%3])})}));
@@ -109,7 +109,7 @@ function dgBake(D){const P=D.pal,cv=document.createElement('canvas');cv.width=D.
  // köşe gölgeleri
  c.fillStyle='rgba(0,0,0,.28)';for(let y=1;y<D.H;y++)for(let x=0;x<D.W;x++)if(D.g[y][x]&&!D.g[y-1][x])c.fillRect(x*DGT,y*DGT,DGT,10);
  return cv}
-/* ---------- giriş / çıkış ---------- */
+/* ---- giriş / çıkış ---- */
 let DG=null;
 function dgEnter(E){if(G.bt||DG)return;let D=null;for(let k=0;k<8&&!D;k++)D=dgGen(E,k);if(!D){toast('Zindan kapısı açılmadı, biraz sonra yeniden dene.');return}
  closeAll();D.img=dgBake(D);D.px=D.start[0];D.py=D.start[1];D.path=[];D.t=0;D.safe=1.5;D.dir=2;D.mv=false;D.got={gold:0,items:[]};D.key=0;D.runId='dgpz'+Date.now();
@@ -122,7 +122,7 @@ function dgInfo(){const D=DG;if(!D)return;const n=D.rooms.length,cl=D.rooms.filt
 {const _um=updMap;updMap=function(){if(DG)return;return _um.apply(this,arguments)}}
 {const _rs=respawn;respawn=function(){if(DG)dgClose('Zindanda yenildin. Kapının önünde kendine geldin.');return _rs.apply(this,arguments)}}
 {const _eb=endBattle;endBattle=async function(r){if(DG&&DG.th0){G.Z.theme=DG.th0;DG.th0=null}if(DG&&DG.fight){const m=DG.fight;DG.fight=null;if(r==='win'){m.alive=false;if(m.boss)setTimeout(()=>dgBossDown(DG),400);dgInfo()}else if(r==='flee'){m.stun=4;DG.safe=3;m.x=m.hx;m.y=m.hy}}return _eb.apply(this,arguments)}}
-/* ---------- mantık ---------- */
+/* ---- mantık ---- */
 const dgWalk=(D,tx,ty)=>{if(tx<0||ty<0||tx>=D.W||ty>=D.H||!D.g[ty][tx])return false;for(const gt of D.gates)if(!gt.open&&gt.cells.some(c=>c[0]===tx&&c[1]===ty))return false;if(D.objs.some(o=>o.solid&&o.tx===tx&&o.ty===ty))return false;return true};
 function dgPath(D,fx,fy,tx,ty,adj){const k=(x,y)=>y*D.W+x,prev=new Map(),q=[[fx,fy]];prev.set(k(fx,fy),null);let end=null;
  while(q.length){const [x,y]=q.shift();if((x===tx&&y===ty)||(adj&&Math.abs(x-tx)+Math.abs(y-ty)===1)){end=[x,y];break}for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(prev.has(k(X,Y)))continue;if(!dgWalk(D,X,Y)&&!(X===tx&&Y===ty&&!adj))continue;prev.set(k(X,Y),[x,y]);q.push([X,Y])}if(prev.size>4000)break}
@@ -168,7 +168,7 @@ function dgBossDown(D){if(!D)return;const p=G.p,r=D.rooms[D.rooms.length-1],cx=r
  p.dgCd=p.dgCd||{};p.dgCd[D.E.id]=Date.now()+25*60*1000;p.dgDone=p.dgDone||{};const first=!p.dgDone[D.E.id];p.dgDone[D.E.id]=(p.dgDone[D.E.id]||0)+1;
  if(first){const it=genItem(D.E.lv+2,4,undefined,p.cls);giveItem(it);feed('<b style="color:#ffae3a">İlk temizlik ödülü:</b> <span style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</span>',1)}
  banner('⛫ Zindan Temizlendi',D.E.name+' '+DGROMAN[D.E.tier]);sfx('fanfare-short',.5);dgInfo();saveGame()}
-/* ---------- girdi ---------- */
+/* ---- girdi ---- */
 function dgWire(el){const cv=el.querySelector('#dgcv');
  cv.addEventListener('mousedown',e=>{const D=DG;if(!D||e.button!==0)return;const r=cv.getBoundingClientRect(),z=cv._z||1,wx=(e.clientX-r.left)*cv.width/r.width/z+D.cx,wy=(e.clientY-r.top)*cv.height/r.height/z+D.cy;
   const m=D.mons.find(m=>m.alive&&Math.hypot(m.x-wx,m.y-30-wy)<44);if(m){D.tgt=null;D.path=dgPath(D,Math.floor(D.px/DGT),Math.floor(D.py/DGT),Math.floor(m.x/DGT),Math.floor(m.y/DGT),true)||[];D.chase=m;if(Math.hypot(m.x-D.px,m.y-D.py)<110)dgFight(D,m,'player');return}
@@ -180,7 +180,7 @@ function dgWire(el){const cv=el.querySelector('#dgcv');
  const KM={w:'w',arrowup:'w',s:'s',arrowdown:'s',a:'a',arrowleft:'a',d:'d',arrowright:'d'};
  window.addEventListener('keydown',e=>{if(!DG)return;const k=KM[e.key.toLowerCase()];if(k&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){(DG.keys=DG.keys||{})[k]=1;e.stopPropagation()}},true);
  window.addEventListener('keyup',e=>{if(!DG)return;const k=KM[e.key.toLowerCase()];if(k&&DG.keys)DG.keys[k]=0},true)}
-/* ---------- çizim ---------- */
+/* ---- çizim ---- */
 function dgDraw(D){const cv=$('dgcv');if(!cv)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
  const z=1.25,vw=W/z,vh=H/z;D.cx=Math.max(0,Math.min(D.W*DGT-vw,D.px-vw/2));D.cy=Math.max(0,Math.min(D.H*DGT-vh,D.py-vh/2));
  c.setTransform(1,0,0,1,0,0);c.fillStyle='#050403';c.fillRect(0,0,W,H);c.setTransform(z,0,0,z,-D.cx*z,-D.cy*z);

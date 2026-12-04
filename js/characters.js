@@ -1,23 +1,26 @@
-/* ================= Sınıflar, alt sınıflar, yetenekler ================= */
+/* ================= Sınıflar ================= */
 const CLS={
  warrior:{name:'Savaşçı',res:'Öfke',col:'#c0503f',primary:'str',base:{str:10,agi:5,int:3,vit:10},hp:150,mp:55,atk:10,spd:9,style:'melee',arm:'heavy',wpn:['sword','axe','mace'],off:'shield',
-  desc:'Ön safta dövüşen zırhlı kılıç ustası. Ağır darbeler, sersemletme ve takım güçlendirmeleri.',limit:{n:'Kahraman Darbesi',tgt:'all',pow:3.6,el:'holy',anim:'melee'}},
+  desc:'Ön safta dövüşen zırhlı kılıç ustası. Ağır darbeler, sersemletme ve takım güçlendirmeleri.'},
  mage:{name:'Büyücü',res:'Mana',col:'#4f7fe0',primary:'int',base:{str:3,agi:5,int:12,vit:6},hp:105,mp:110,atk:9,spd:10,style:'cast',arm:'cloth',wpn:['wand'],off:'orb',
-  desc:'Elementleri yöneten büyücü. Alan hasarı, zayıflık avı ve düşman kontrolü.',limit:{n:'Elementlerin Fırtınası',tgt:'all',pow:1.6,hits:3,el:'rand',anim:'cast'}},
+  desc:'Elementleri yöneten büyücü. Alan hasarı, zayıflık avı ve düşman kontrolü.'},
  ranger:{name:'Okçu',res:'Odak',col:'#4fa85a',primary:'agi',base:{str:4,agi:12,int:4,vit:7},hp:120,mp:75,atk:9,spd:13,style:'shoot',arm:'light',wpn:['bow'],off:'quiver',
-  desc:'Hızlı ve ölümcül avcı. Kritik vuruşlar, zehir, körlük ve ok yağmurları.',limit:{n:'Yıldız Yağmuru',tgt:'all',pow:3.3,el:'holy',anim:'shoot'}},
+  desc:'Hızlı ve ölümcül avcı. Kritik vuruşlar, zehir, körlük ve ok yağmurları.'},
  rogue:{name:'Suikastçı',res:'Enerji',col:'#8a5ad0',primary:'agi',base:{str:5,agi:12,int:3,vit:7},hp:112,mp:70,atk:10,spd:15,style:'melee',arm:'dark',wpn:['dagger'],off:'kama',
-  desc:'Gölgelerden vuran hançer ustası. Çok vuruşlu kombolar, zehir ve kaçınma.',limit:{n:'Bin Bıçak',tgt:'all',pow:1.0,hits:5,rand:1,el:'dark',anim:'melee'}},
+  desc:'Gölgelerden vuran hançer ustası. Çok vuruşlu kombolar, zehir ve kaçınma.'},
  cleric:{name:'Rahip',res:'İnanç',col:'#e8d070',primary:'int',base:{str:5,agi:4,int:11,vit:9},hp:130,mp:100,atk:11,spd:9,style:'cast',arm:'holy',wpn:['scepter'],off:'shield',
-  desc:'Işığın hizmetkârı. Takımı iyileştirir, diriltir ve kutsal hasarla ölümsüzleri yakar.',limit:{n:'Cennetin Kapısı',tgt:'allies',heal:2.5,cure:1,anim:'cast'}},
+  desc:'Işığın hizmetkârı. Takımı iyileştirir, diriltir ve kutsal hasarla ölümsüzleri yakar.'},
  lancer:{name:'Mızrakçı',res:'Kararlılık',col:'#d08a3a',primary:'str',base:{str:11,agi:7,int:3,vit:9},hp:140,mp:60,atk:10,spd:11,style:'thrust',arm:'heavy',wpn:['spear'],off:'shield',
-  desc:'Uzun mızrağıyla saflar delen savaşçı. Delici darbeler, hücumlar ve savunma kırma.',limit:{n:'Ejder Hücumu',tgt:'all',pow:3.4,el:'fire',anim:'thrust'}},
+  desc:'Uzun mızrağıyla saflar delen savaşçı. Delici darbeler, hücumlar ve savunma kırma.'},
  druid:{name:'Druid',res:'Doğa',col:'#6ab04a',primary:'int',base:{str:5,agi:6,int:11,vit:8},hp:125,mp:100,atk:11,spd:10,style:'cast',arm:'nature',wpn:['staff'],off:'totem',
-  desc:'Doğanın sesi. Toprak ve fırtına büyüleri, yenilenme ve düşmanı sarmalayan kökler.',limit:{n:'Dünya Ağacının Öfkesi',tgt:'all',pow:3.0,el:'earth',anim:'cast'}},
+  desc:'Doğanın sesi. Toprak ve fırtına büyüleri, yenilenme ve düşmanı sarmalayan kökler.'},
  monk:{name:'Keşiş',res:'Ki',col:'#e09a50',primary:'agi',base:{str:8,agi:11,int:3,vit:8},hp:125,mp:65,atk:10,spd:14,style:'melee',arm:'monk',wpn:['fist'],off:'beads',
-  desc:'Bedenini silaha çeviren dövüşçü. Hızlı yumruk zincirleri, sersemletme ve iç enerji.',limit:{n:'Yüz Yumruk',tgt:'one',pow:.6,hits:8,anim:'melee'}}
+  desc:'Bedenini silaha çeviren dövüşçü. Hızlı yumruk zincirleri, sersemletme ve iç enerji.'},
+ bloodknight:{name:'Kan Şövalyesi',res:'Kan',col:'#a8243a',primary:'str',base:{str:11,agi:5,int:4,vit:9},hp:145,mp:60,atk:11,spd:9,style:'melee',arm:'heavy',wpn:['sword','axe'],off:'shield',
+  desc:'Kendi kanını silaha çeviren karanlık şövalye. Can emme, lanet ve düşmanı içten çökerten darbeler.'},
+ shaman:{name:'Şaman',res:'Ruh',col:'#38a8a0',primary:'int',base:{str:5,agi:6,int:11,vit:8},hp:125,mp:105,atk:11,spd:10,style:'cast',arm:'nature',wpn:['staff'],off:'totem',
+  desc:'Ataların ruhlarıyla konuşan şaman. Şimşek ve ateş ayinleri, ruh totemleri ve takımı ayakta tutan şifalar.'}
 };
-const mpRef=(cls,L)=>{const C=CLS[cls],ig=C.primary==='int'?2:1;return C.mp+(C.base.int+(L-1)*ig)*3.5+(L-1)*4};
 const S=(id,n,lv,cost,tgt,o)=>Object.assign({id,n,lv,cost,tgt,el:'phys',pow:0},o||{});
 /* ---- Yoldaşlar ---- */
 const ALLY={
@@ -75,8 +78,6 @@ const SUMMON={
 };
 const HAIRS=['plain','messy1','long','ponytail','spiked','bob'];
 const HAIRN={plain:'Düz',messy1:'Dağınık',long:'Uzun',ponytail:'At Kuyruğu',spiked:'Dikenli',bob:'Kısa Kesim'};
-const HAIRC=['darkbrown','blonde','black','redhead','platinum'];
-const HAIRCN={darkbrown:'Kahverengi',blonde:'Sarı',black:'Siyah',redhead:'Kızıl',platinum:'Platin'};
 const SKINS=['light','amber','olive','bronze','brown','black'];
 const EYES=['blue','brown','green','gray'];
 /* ---- Yıldız Sunağı: yoldaş çağırma (gacha) ---- */
@@ -188,12 +189,10 @@ function recalc(p){
  p.crit=Math.min(75,5+E.agi*.25+g.crit);p.critd=50+g.critd;
  p.spd=C.spd+E.agi*.25+g.spd;p.life=Math.min(25,g.life);p.eva=Math.min(35,g.eva);p.regen=g.regen;p.xpB=g.xp;p.goldB=g.gold;
  if(p.buff){const b=p.buff;if(b.k==='atk')p.atk=Math.round(p.atk*(1+b.v));else if(b.k==='def')p.def=Math.round(p.def*(1+b.v));else if(b.k==='xp')p.xpB+=b.v*100;else if(b.k==='gold')p.goldB+=b.v*100}
- const pv={};for(const id of Object.keys(p.ps||{})){const s=PSX[id];if(!s||s.lv>p.lvl)continue;for(const k in s.fx){if(k==='el'){pv.el=pv.el||{};for(const e in s.fx.el)pv.el[e]=(pv.el[e]||0)+s.fx.el[e]}else pv[k]=(pv[k]||0)+s.fx[k]}}if(typeof talPv==='function')talPv(p,pv);p.pv=pv;
+ const pv={};gearPassives(p,pv);p.pv=pv;
  if(pv.atkP)p.atk=Math.round(p.atk*(1+pv.atkP));if(pv.defP)p.def=Math.round(p.def*(1+pv.defP));if(pv.hpP)p.maxHp=Math.round(p.maxHp*(1+pv.hpP));if(pv.mpP)p.maxMp=Math.round(p.maxMp*(1+pv.mpP));
  if(pv.crit)p.crit+=pv.crit;if(pv.critd)p.critd+=pv.critd;if(pv.spd)p.spd+=pv.spd;if(pv.eva)p.eva+=pv.eva;if(pv.life)p.life+=pv.life;
  for(const k in SETS){const n=setCount(p,k);if(n>=2)applyBonus(p,SETS[k].b2);if(n>=4)applyBonus(p,SETS[k].b4)}
- const SB=p.sub&&SUB[p.sub];if(SB){const P=SB.pas,aw=p.awk?1.5:1;if(P.atk)p.atk=Math.round(p.atk*(1+P.atk*aw));if(P.def)p.def=Math.round(p.def*(1+P.def*aw));if(P.hp)p.maxHp=Math.round(p.maxHp*(1+P.hp*aw));if(P.mp)p.maxMp=Math.round(p.maxMp*(1+P.mp*aw));
-  if(P.crit)p.crit+=P.crit*aw;if(P.critd)p.critd+=P.critd*aw;if(P.life)p.life+=P.life*aw;if(P.eva)p.eva+=P.eva*aw;if(P.spd)p.spd+=P.spd*aw}
  p.attEl=p.eq.weapon&&p.eq.weapon.el||'phys';
  p.eres={};for(const k in p.eq){const it=p.eq[k];if(it&&it.el&&k!=='weapon')p.eres[it.el]=(p.eres[it.el]||0)+1}
  if(p.hp>p.maxHp)p.hp=p.maxHp;if(p.mp>p.maxMp)p.mp=p.maxMp;
@@ -204,16 +203,16 @@ function allySlots(p){return p.lvl>=55?3:p.lvl>=30?2:1}
 function newPlayer(cls,name,look){
  const C=CLS[cls];
  const p={v:4,cls,name,look,lvl:1,xp:0,gold:50,base:{...C.base},pts:0,eq:{},bag:[],pot:{hp:5,mp:3,cure:2,rev:1,elixir:0},q:{},qdone:[],zone:0,x:0,y:0,hp:1,mp:1,
-  allies:{},team:[],summons:[],bes:{},opened:[],visited:[0],bossK:{},mats:{},rareK:{},wbK:{},limit:0,kills:0,battles:0,play:0,
-  face:2,walk:0,dest:null,target:null,pend:null,stuck:0,safeT:0,sk:{},load:[],ps:{},psl:[],sub:null,awk:false,cq:null,ach:{},rep:{},daily:null};
- const first=SK[cls].filter(s=>s.lv<=1);for(const s of first){p.sk[s.id]=1;p.load.push(s.id)}
+  allies:{},team:[],summons:[],bes:{},opened:[],visited:[0],bossK:{},mats:{},rareK:{},wbK:{},kills:0,battles:0,play:0,
+  face:2,walk:0,dest:null,target:null,pend:null,stuck:0,safeT:0,ach:{},rep:{},daily:null};
  p.eq.weapon=genItem(1,0,'weapon',cls);p.eq.chest=genItem(1,0,'chest',cls);p.eq.legs=genItem(1,0,'legs',cls);
  recalc(p);p.hp=p.maxHp;p.mp=p.maxMp;return p;
 }
 const SAVEKEY=s=>'eldoria_v4_s'+s;
-const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','limit','kills','battles','play','mats','rareK','wbK','sk','load','ps','psl','sub','awk','cq','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','tal','daily','invN','reacN','dailyN','skm','shards','vistas','fishN','fishLeg','mount','mounts','rcp'];
+// kayda yazılan oyuncu alanları
+const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','kills','battles','play','mats','rareK','wbK','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','daily','invN','reacN','dailyN','vistas','fishN','fishLeg','mount','mounts','rcp','tmog','wcol','wunl','showHelm','wseen','_ap62','rod','toolT','fbuf','dbuf','lockForce','shopDay','carDone','huntN','dgCd','dgDone'];
 function serialize(p){const o={};SAVEF.forEach(k=>o[k]=p[k]);o.ts=Date.now();return o}
-function loadSave(s){try{const t=localStorage.getItem(SAVEKEY(s));if(!t)return null;const o=JSON.parse(t);if(!o||!CLS[o.cls]||o.v!==4)return null;for(const k of ['mats','rareK','wbK','sk','ach','rep','ps'])o[k]=o[k]||{};o.load=o.load||[];o.psl=o.psl||[];return o}catch(e){return null}}
+function loadSave(s){try{const t=localStorage.getItem(SAVEKEY(s));if(!t)return null;const o=JSON.parse(t);if(!o||!CLS[o.cls]||o.v!==4)return null;for(const k of ['mats','rareK','wbK','ach','rep'])o[k]=o[k]||{};return o}catch(e){return null}}
 function restorePlayer(o){const p=newPlayer(o.cls,o.name,o.look);for(const k of SAVEF)if(o[k]!==undefined)p[k]=o[k];p.pot=Object.assign({hp:0,mp:0,cure:0,rev:0,elixir:0},o.pot);legUpgradeOld(p);recalc(p);p.hp=cl(o.hp||1,1,p.maxHp);p.mp=cl(o.mp||0,0,p.maxMp);return p}
 function saveGame(){try{if(!G.p||G.scene==='title'||G.scene==='boot'||G.testFast)return;localStorage.setItem(SAVEKEY(G.slot),JSON.stringify(serialize(G.p)))}catch(e){console.warn(e)}}
 /* ---- Düşman ölçekleme ---- */
@@ -276,10 +275,10 @@ function renderSlots(){
  if(CC.slot==null||CC.slot>=HSLOTS)CC.slot=0;
  let h='';
  for(let s=0;s<HSLOTS;s++){const o=slotMeta(s),sel=CC.slot===s;
-  if(o){const C=CLS[o.cls],SB=o.sub&&SUB[o.sub];
+  if(o){const C=CLS[o.cls];
    h+='<div class="hcard'+(sel?' sel':'')+'" data-act="ccslot:'+s+'" style="--cc:'+C.col+'">'+
     '<div class="hstage"><canvas class="hprev" data-slot="'+s+'" width="96" height="112"></canvas></div>'+
-    '<div class="hinfo"><b class="hn">'+esc(o.name)+'</b><span class="hcl" style="color:'+C.col+'">'+C.name+(SB?' · '+SB.n:'')+'</span>'+
+    '<div class="hinfo"><b class="hn">'+esc(o.name)+'</b><span class="hcl" style="color:'+C.col+'">'+C.name+'</span>'+
     '<span class="hl">Seviye <b>'+o.lvl+'</b></span><small>'+esc((ZONES[o.zone]||ZONES[0]).name)+'</small><small class="mt">'+playTxt(o.play)+' · '+agoTxt(o.ts)+'</small></div>'+
     '<button class="hdel" data-act="del:'+s+'" data-tx="Kahramanı sil">✕</button></div>'}
   else h+='<div class="hcard empty'+(sel?' sel':'')+'" data-act="ccslot:'+s+'"><div class="hstage"><span class="hplus"></span></div><div class="hinfo"><b class="hn">Boş Yuva</b><small class="mt">Yeni bir kahraman yarat</small></div></div>'}
@@ -289,7 +288,7 @@ function renderSlots(){
  act.innerHTML=o?'<button class="btn gold big" data-act="load:'+CC.slot+'">Oyna — '+esc(o.name)+'</button>':'<button class="btn gold big" data-act="newgame">Yeni Kahraman Yarat</button>';
  // önizlemeler
  for(let s=0;s<HSLOTS;s++){const o2=slotMeta(s);TSPR[s]=null;if(!o2)continue;
-  try{const L=heroLook({cls:o2.cls,look:o2.look,eq:o2.eq||{},sub:o2.sub});preloadLook(L).then(()=>{TSPR[s]=charSprite(L)})}catch(e){}}
+  try{const L=heroLook({cls:o2.cls,look:o2.look,eq:o2.eq||{}});preloadLook(L).then(()=>{TSPR[s]=charSprite(L)})}catch(e){}}
 }
 // başlangıç seçimi: son oynanan
 {const _tt=toTitle;toTitle=function(){try{saveGame()}catch(e){}try{$('toasts').innerHTML='';document.querySelectorAll('.ntr').forEach(e=>e.remove())}catch(e){}const lp=lastPlayed();CC.slot=lp>=0?lp:0;_tt.apply(this,arguments)}}
@@ -332,7 +331,7 @@ function drawTitleBg(c){
    v6.0: KAHRAMAN ATÖLYESİ — serbest renkler (oyunda boyama), 16 saç modeli,
    7 sakal, yüz ayrıntıları, elf kulağı, el ile döndürülen önizleme, animasyonlar
    ===================================================================== */
-/* ---- 1) çalışma anında boyama: taban sayfa gri tona çekilir, renkle çarpılır ---- */
+/* ---- çalışma anında boyama: taban sayfa gri tona çekilir, renkle çarpılır ---- */
 function hexOk(h){return typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h)}
 function tintVid(base,hex,br){if(!MAN.lpc[base]||!hexOk(hex))return base;const key='tint~'+base+'~'+hex.slice(1).toLowerCase()+'~'+br;if(MAN.lpc[key])return key;
  MAN.lpc[key]=Object.assign({},MAN.lpc[base],{f:key+'.png'});const cv=document.createElement('canvas');cv.complete=false;cv.naturalWidth=0;
@@ -344,7 +343,7 @@ const ORIGH=['plain','messy1','long','ponytail','spiked','bob'],ORIGC=['darkbrow
 const HCHEX={darkbrown:'#5f1f04',blonde:'#e0a43a',black:'#26292e',redhead:'#a02420',platinum:'#d8c896',auburn:'#924e1a',gray:'#8c8f98',white:'#ececf0',blue:'#36508c',green:'#346a3c',purple:'#6e3aa0',pink:'#cc5a8a'};
 const SKINHEX={light:'#f1c6a0',amber:'#e0a56a',olive:'#c49a6c',bronze:'#a5714a',brown:'#7a4a2e',black:'#4a2c1e'};
 const hexOf=(v,d)=>hexOk(v)?v:(HCHEX[v]||SKINHEX[v]||d||'#888888');
-/* ---- 2) görünüm katmanları ---- */
+/* ---- görünüm katmanları ---- */
 {const _lv0=lookVids;lookVids=function(L){if(L.head)return _lv0(L);
  const v=[],sk=L.skin||'light',sx=L.sex==='f'?'headf_':'headm_';
  if(hexOk(sk)){v.push(tintVid('body_light',sk,1.08),tintVid(sx+'light',sk,1.08))}else v.push('body_'+sk,sx+sk);
@@ -360,7 +359,7 @@ const DYEB=[[/^c_shirt_/,'c_shirt_gray',1.75],[/^c_tabard_/,'c_tabard_white',1],
 const DYEOLD={brown:'#7a4a28',black:'#2a2a30',gray:'#7a7e88',white:'#e8e8ee',maroon:'#6e1e26',red:'#b8302a',forest:'#2e6a34',teal:'#2a8a8a',navy:'#22305e',blue:'#3a5ab8',purple:'#6a3a9a',yellow:'#d8b030',lavender:'#a890d8',orange:'#d87a2a'};
 const dyeHex=d=>!d||d==='orig'||d==='none'?null:hexOk(d)?d:DYEOLD[d]||null;
 function dyeVid2(v,hex){if(!hex)return v;for(const [re,base,br] of DYEB)if(re.test(v))return tintVid(base,hex,br);return v}
-/* ---- 3) seçenek verileri ---- */
+/* ---- seçenek verileri ---- */
 const HSTY=[['plain','Düz'],['messy1','Dağınık'],['long','Uzun'],['ponytail','At Kuyruğu'],['spiked','Dikenli'],['bob','Kısa Kesim'],['buzz','Kazıma'],['mohawk','Mohikan'],
  ['bun','Tıraşlı Topuz'],['topknot','Tepe Topuzu'],['sidecut','Yan Tıraş'],['longmessy','Uzun Dağınık'],['wildlong','Asi Yele'],['ponymessy','Dağınık Kuyruk'],['puffy','Kabarık'],['bald','Kel']];
 HAIRS.length=0;
@@ -386,7 +385,7 @@ const CCI={};
 function ccLook(){const k=CC.cls;if(!CCI[k]){const w=genItem(1,0,'weapon',k,{wt:k==='warrior'?'sword':undefined}),c=genItem(1,0,'chest',k);c.vv=0;CCI[k]={weapon:w,chest:c}}
  return heroLook({cls:k,look:ccLookObj(),eq:{weapon:CCI[k].weapon,chest:CCI[k].chest}})}
 {const _np=newPlayer;newPlayer=function(cls){const p=_np.apply(this,arguments);try{if(CCI[cls]&&p.eq){p.eq.chest=CCI[cls].chest;p.eq.weapon=CCI[cls].weapon}}catch(e){}return p}}
-/* ---- 4) arayüz ---- */
+/* ---- arayüz ---- */
 const ANIMS=[['walk','Dur'],['walkp','Yürü'],['slash','Kılıç'],['thrust','Mızrak'],['spell','Büyü'],['shoot','Ok']];
 const CBG=[['Gece','#151b2b','#1f2740'],['Orman','#1d3324','#2a4a30'],['Zindan','#1e1e24','#2e2e36'],['Çöl','#4a3a24','#6a5434'],['Kar','#5a6478','#8a96aa']];
 const swatches=(act,pal,cur,extra)=>(extra||'')+pal.map(h=>'<button class="chip sw'+(cur&&cur.toLowerCase()===h?' sel':'')+'" data-act="'+act+':'+h+'" style="background:'+h+'"></button>').join('')+
@@ -454,7 +453,7 @@ function ccDraw(){const cv=$('ccPrev');if(!cv||$('creator').hidden||G.scene!=='t
  if(anim==='walk')fr=0;else if(anim==='walkp'){anim='walk';fr=Math.floor(G.t*9)%8+1}else{const A=ANIM[anim];fr=Math.floor(t*10)%(A.n+4);if(fr>=A.n)fr=0}
  drawChar(c,CCPREV,anim,CC.dir,fr,W/2,H-40,4.4,{})}
 setInterval(ccDraw,50);
-/* ---------------- 2) KASK + GARDIROP: görünüm katmanı ---------------- */
+/* ---- KASK + GARDIROP: görünüm katmanı ---- */
 const HELMX=/^x_hat_helmet_|^x_hat_hood|^x_hat_helmet_mail|^x_hat_visor/;
 const WSLOT={helm:'Başlık',hacc:'Başlık Süsü',chest:'Gövde',over:'Üstlük',shoulder:'Omuz',gloves:'Eller',belt:'Kemer',legs:'Bacak',boots:'Ayak',cape:'Pelerin',neck:'Boyun',weapon:'Silah',offhand:'Kalkan',back:'Sırt'};
 const WTYPES={helm:['hat','bandana','headcover'],hacc:['visor','accessory','hat_accessory','hat_trim'],chest:['clothes','armour','chainmail','dress'],over:['vest','jacket'],shoulder:['shoulders','bauldron'],
@@ -467,8 +466,7 @@ function weaponCat(k){if(/magic/.test(k))return 'cast';if(/ranged/.test(k))retur
 function wCollect(p){if(!p)return;p.wcol=p.wcol||{};for(const it of p.bag.concat(Object.values(p.eq||{}))){if(!it||!ITEMSLOT.includes(it.slot))continue;const v=visFor(it,p.look.sex);if(!v.length)continue;
  const sig=v.join('+');const L=p.wcol[it.slot]=p.wcol[it.slot]||[];if(!L.some(x=>x.s===sig))L.push({s:sig,vids:v,n:it.base||it.name})}}
 setInterval(()=>{try{if(G.scene==='play'&&G.p)wCollect(G.p)}catch(e){}},3000);
-if(!SAVEF.includes('tmog'))SAVEF.push('tmog','wcol','wunl','showHelm');
-/* ---------------- 3) GARDIROP PANELİ ---------------- */
+/* ---- GARDIROP PANELİ ---- */
 const WSETS=[
  ['Kuzey Akıncısı','#7a5a3a',{helm:'x_hat_helmet_barbarian_viking',chest:'x_torso_armour_leather',shoulder:'x_shoulders_pauldrons',legs:'x_legs_pantaloons',boots:'x_feet_boots_fold',cape:'x_cape_tattered',belt:'x_belt_leather'}],
  ['Lejyon Yüzbaşısı','#a83030',{helm:'x_hat_helmet_legion',hacc:'x_hat_accessory_plumage_legion',chest:'x_torso_armour_legion',shoulder:'x_shoulders_legion',legs:'x_legs_skirts_legion',boots:'x_feet_sandals',cape:'x_cape_solid'}],
@@ -545,7 +543,7 @@ const WACT={
  wset:v=>{const p=G.p,S=WSETS[+v];if(!S)return;const E=Object.entries(S[2]).filter(([s,k])=>p.wunl[k]);if(!E.length){toast('Bu setin hiçbir parçasını henüz bulmadın.');return}
   p.tmog=p.tmog||{};for(const [s,k] of E)p.tmog[s]={k,c:s==='cape'||s==='over'?S[1]:null,n:trName(k)};const miss=Object.keys(S[2]).length-E.length;toast(S[0]+(miss?' · '+miss+' parça eksik':' giyildi'));refreshPlayerSprite();openWard()}
 };
-/* ---------------- 4) AÇILIŞ SAHNESİ + ANA MENÜ ---------------- */
+/* ---- AÇILIŞ SAHNESİ + ANA MENÜ ---- */
 const INTRO=['Yıldızlar bir zamanlar bir yeminle bağlıydı.','Yemin bozuldu; karanlık, Eldoria\'nın kenarlarından içeri sızdı.','Şimdi bir kahraman bekleniyor…'];
 let introOn=false;
 function playIntro(done){if(introOn)return;introOn=true;const d=document.createElement('div');d.id='intro';d.innerHTML='<div class="il"></div><div class="ilogo">ELDORIA<small>Kadim Yeminin Efsanesi</small></div><div class="iskip">geçmek için tıkla</div>';$('ui').appendChild(d);
@@ -574,7 +572,7 @@ Object.assign(TITLE_ACTS,{
 TITLE_ACTS.back=()=>{$('creator').hidden=true;showTMenu()};
 // ilk açılış
 setTimeout(()=>{if(G.scene!=='title')return;showTMenu();if(+SET.intro&&!G.testFast&&!sessionStorage.getItem('eld_intro')){try{sessionStorage.setItem('eld_intro','1')}catch(e){}playIntro()}},300);
-/* ---------------- 6) KAHRAMAN ATÖLYESİ: indirilen katmanlar ---------------- */
+/* ---- KAHRAMAN ATÖLYESİ: indirilen katmanlar ---- */
 const TRW=[[/xlong/,'Çok Uzun'],[/long/,'Uzun'],[/short/,'Kısa'],[/messy|unkempt|bedhead/,'Dağınık'],[/ponytail/,'At Kuyruğu'],[/braid/,'Örgü'],[/topknot/,'Tepe Topuzu'],[/bun/,'Topuz'],[/curls?_large/,'Büyük Bukle'],[/curly|curls/,'Kıvırcık'],[/wavy/,'Dalgalı'],
  [/bangs/,'Kâküllü'],[/parted/,'Ayrık'],[/spiked/,'Dikenli'],[/buzzcut/,'Kazıma'],[/balding/,'Seyrek'],[/pigtails|bunches/,'Çift Kuyruk'],[/dreadlocks/,'Rasta'],[/twists/,'Burgu'],[/cornrows/,'Mısır Örgüsü'],[/natural/,'Doğal'],[/afro|jewfro/,'Afro'],
  [/mop/,'Paspas'],[/pixie/,'Peri'],[/page/,'Paj'],[/lob/,'Uzun Küt'],[/bob/,'Küt'],[/loose/,'Salık'],[/half_?up|halfmessy/,'Yarım Toplu'],[/high_and_tight/,'Asker'],[/flat_top/,'Düz Tepe'],[/hawk/,'Hawk'],[/cowlick/,'Perçem'],[/swoop/,'Savruk'],
@@ -647,7 +645,7 @@ if(HAS_DL){const _bc=buildCreator;buildCreator=function(){_bc.apply(this,argumen
 /* yeni pencereler genel kapatmaya da uysun; yaratma ekranında ana menü gizlensin */
 {const _ca=closeAll;closeAll=function(){_ca.apply(this,arguments);['pSet','pCred','pWard'].forEach(id=>{const P=$(id);if(P)P.classList.remove('open')})}}
 {const _ng=TITLE_ACTS.newgame;TITLE_ACTS.newgame=function(){const m=$('tmenu');if(m)m.hidden=true;return _ng.apply(this,arguments)}}
-/* ---------------- 4) KARAKTER YARATMA: seçime basınca liste yukarı zıplamasın ---------------- */
+/* ---- KARAKTER YARATMA: seçime basınca liste yukarı zıplamasın ---- */
 {const keyOf=(root,e)=>e.id?'#'+e.id:(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/)[0]:e.tagName)+':'+[...root.querySelectorAll(e.tagName)].indexOf(e);
  const snap=()=>{const r=$('creator');if(!r)return null;const o=[];r.querySelectorAll('*').forEach(e=>{if(e.scrollTop>0||e.scrollLeft>0)o.push([keyOf(r,e),e.tagName,e.scrollTop,e.scrollLeft])});return o};
  const rest=o=>{const r=$('creator');if(!r||!o)return;for(const [k,t,st,sl] of o){let e=null;if(k[0]==='#')e=r.querySelector(k);else{const i=+k.split(':').pop();e=r.querySelectorAll(t)[i]}if(e){e.scrollTop=st;e.scrollLeft=sl}}};

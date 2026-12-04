@@ -1,4 +1,4 @@
-/* ---------- 3) TOPLAMA & ZANAAT ---------- */
+/* ---- TOPLAMA & ZANAAT ---- */
 const NODEK={ore:{n:'Maden Damarı',ic:'⛏',prop:'rock_grey_tall',c:'#c8d8ff',mats:['Bakır Cevheri','Demir Cevheri','Mithril Cevheri','Adamantit Cevheri','Yıldız Demiri'],sk:'Madencilik'},
  herb:{n:'Şifalı Ot',ic:'✿',prop:'fern',c:'#7be07b',mats:['Gümüşyaprak','Kanotu','Ay Çiçeği','Ejder Otu','Ruh Çiçeği'],sk:'Bitkicilik'},
  wood:{n:'Kadim Ağaç Kütüğü',ic:'⚒',prop:'stump_big',c:'#e0b070',mats:['Meşe Kütüğü','Kara Çam','Gümüş Huş','Kadim Kök','Dünya Ağacı Dalı'],sk:'Oduncu'}};
@@ -47,15 +47,15 @@ function craftAct(k,v,v2){const p=G.p;
  else if(k==='forge'){const t=+v,ore=NODEK.ore.mats[t-1],wd=NODEK.wood.mats[t-1],P=profGet('smith');if((p.mats[ore]||0)<4||(p.mats[wd]||0)<2||p.gold<forgeCost(t)||P.lv<(t-1)*8)return;p.mats[ore]-=4;p.mats[wd]-=2;p.gold-=forgeCost(t);
   const sk=P.lv,w=[Math.max(0,20-sk),45-sk*.3,28+sk*.4,6+t*2+sk*.35,Math.max(0,(t-2)*1.5+sk*.08),t>=5?.5+sk*.02:0];const it=genItem(craftIlvl()+ri(0,1),rollW(w),v2,p.cls);it.name=(it.name.includes(',')?it.name.split(', ')[1]:'Usta İşi '+it.base);it.crafted=1;giveItem(it);profXp('smith',6+t*2,'Demircilik');dailyAdd('craft',1);sfx('mace');toast('Döküldü: <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>',true)}
  recalc(p);refreshUI();saveGame()}
-/* ---------- 4) BALIKÇILIK ---------- */
+/* ---- BALIKÇILIK ---- */
 const FISH=[['Gölet Sazanı',0,8],['Gümüş Alabalık',0,14],['Çamur Yayını',0,10],['Benekli Turna',1,30],['Mavi Levrek',1,26],['Ay Balığı',2,90],['Hayalet Somon',2,120],['Ejder Pulu Balık',3,400],['Kraliyet Mersini',3,520],['Altın Sazan',4,2500],['Kadim Leviathan Yavrusu',4,6000]];
 function fishSpawn(){G.fspots=[];const W=G.W;if(!W||!W.ponds||!['water','ice','swamp'].includes(W.T.wat))return;for(const pd of W.ponds){if(G.fspots.length>=5)break;for(let t=0;t<40;t++){const a=Math.random()*TAU,x=pd.x+Math.cos(a)*(pd.r+30),y=pd.y+Math.sin(a)*(pd.r*.7+26);if(!blockedAt(x,y,14)){G.fspots.push({x,y,px:pd.x+Math.cos(a)*(pd.r*.6),py:pd.y+Math.sin(a)*(pd.r*.45),cd:0});break}}}}
 const fishPrice=n=>{const f=FISH.find(x=>x[0]===n);return f?f[2]:0};
 function drawFishSpot(c,s){if(s.cd>0)return;const t=G.t;c.save();c.strokeStyle='rgba(200,240,255,.7)';c.lineWidth=1.5;for(let i=0;i<3;i++){const k=((t*.6+i/3)%1);c.globalAlpha=1-k;c.beginPath();c.ellipse(s.px,s.py,6+k*22,3+k*10,0,0,TAU);c.stroke()}c.restore();
  if(Math.hypot(G.p.x-s.x,G.p.y-s.y)<260){c.save();c.font='bold 12px "Alegreya Sans",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#000';c.strokeText('🎣 Balık Sürüsü',s.px,s.py-20);c.fillStyle='#bfe8ff';c.fillText('🎣 Balık Sürüsü',s.px,s.py-20);c.restore()}}
-/* ---------- 6) BİNEKLER ---------- */
+/* ---- BİNEKLER ---- */
 RCP.push(['f1','Balık Yahnisi','alch',3,{'Gölet Sazanı':2},20,p=>mapBuff('def',.12,1200,'Balık Yahnisi'),'20 dk: +%12 savunma'],['f2','Ay Balığı Çorbası','alch',12,{'Ay Balığı':1,'Gümüşyaprak':1},80,p=>mapBuff('xp',.25,1200,'Ay Balığı Çorbası'),'20 dk: +%25 TP'],['f3','Ejder Balığı Ziyafeti','alch',22,{'Ejder Pulu Balık':1,'Ejder Otu':1},300,p=>mapBuff('atk',.2,1500,'Ejder Ziyafeti'),'25 dk: +%20 saldırı']);
-/* ---------- MESLEK ANİMASYONLARI ---------- */
+/* ---- MESLEK ANİMASYONLARI ---- */
 const GATHER_ST={
  ore:{tool:'pick',swing:.62,hits:3,lab:'Kazılıyor',snd:['mace','club'],fx:'ore'},
  wood:{tool:'axe',swing:.66,hits:3,lab:'Kesiliyor',snd:['axe','club'],fx:'wood'},
@@ -81,7 +81,6 @@ function gatherFinish(n){const K=NODEK[n.k],P=profGet(n.k),name=K.mats[n.tier-1]
  txt(n.x,n.y-60,(bounty?'Bereketli! ':'')+'+'+q+' '+name,n.rich?'#9af0ff':K.c,bounty||n.rich?17:14);
  if(n.rich){n.rich=false;banner('Zengin Damar!','×3 ganimet'+extra);sfx('n/virix/Item2A',.45)}
  toast((bounty?'Bereketli! ':'')+'+'+q+' '+name+extra);profXp(n.k,(2+n.tier)*(n.rich?3:1),K.sk);dailyAdd('gather',1);p_saveSoon()}
-let nodeYield=gatherFinish;
 // zengin damar: bölgeye girince bazı kaynaklar parlar
 {const _sn=spawnNodes;spawnNodes=function(){_sn.apply(this,arguments);for(const n of (G.nodes||[]))if(Math.random()<.12)n.rich=true}}
 /* alet çizimi: pivot etrafında açı */
@@ -100,7 +99,7 @@ const SWING={ // açılar sürekli (360+ değerler: geriye doğru dönüş), son
  sickle:[[0,100,.1],[1,150,.2],[2,165,.12],[3,90,.06],[4,30,.06],[5,20,.18],[5,25,.14],[0,100,.14]]};
 const IMPACT={pick:.62,axe:.62,sickle:.5};
 function swingAt(tool,ph){const S=SWING[tool];let acc=0;for(let i=0;i<S.length;i++){const d=S[i][2];if(ph<acc+d||i===S.length-1){const k=Math.max(0,Math.min(1,(ph-acc)/d)),nx=i===S.length-1?S[i]:S[i+1],e=k*k*(3-2*k);return{f:S[i][0],ang:S[i][1]+(nx[1]-S[i][1])*e}}acc+=d}}
-/* ---------- BALIKÇILIK GÖRSELİ ---------- */
+/* ---- BALIKÇILIK GÖRSELİ ---- */
 function drawFishPlayer(c,p){const F=G.fish,s=F.sp,dir=s.px<p.x?1:3,R=dir===3?1:-1;const ch=bareChar(p.ch);drawShadow(c,p.x,p.y,13);
  drawChar(c,ch,'thrust',dir,2,p.x,p.y,1);
  const tug=F.tug>0?F.tug:0,rx=p.x+R*30,ry=p.y-52-tug*6;
@@ -116,14 +115,8 @@ function drawFly(c,dt){for(const f of G.fly){f.t+=dt;const k=Math.min(1,f.t/f.d)
   else{c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y,16,'rgba(255,230,160,.35)');c.restore();drawIcoAt(c,f.ico,x,y,22)}
   if(k>=1&&!f.done){f.done=1;ring(f.tx,f.ty+40,18,'#ffe38a',.3);blip(900)}}
  G.fly=G.fly.filter(f=>f.t<f.d+.05)}
-/* ---------- BALIKÇILIK MİNİ OYUNU v2: yumuşak hareket, okunabilir çalımlar, zorluk ---------- */
+/* ---- BALIKÇILIK MİNİ OYUNU v2: yumuşak hareket, okunabilir çalımlar, zorluk ---- */
 const FRAR=['Sıradan','Kaliteli','Nadir','Destansı','Efsanevi'],FCOL=['#e8e0d0','#7be07b','#6aaaff','#c07cff','#ffae3a'];
-function fishUpdate(){const F=G.fish;if(!F)return;const nd=$('fneedle'),zn=$('fzone'),fi=$('ffish');if(!nd)return;
- nd.style.left=(F.pos*100)+'%';zn.style.left=((F.zc-F.zone/2)*100)+'%';zn.style.width=(F.zone*100)+'%';fi.style.left=(F.zc*100)+'%';fi.style.transform='translate(-50%,-50%) scaleX('+(F.zt>F.zc?-1:1)+')';
- const inZ=Math.abs(F.pos-F.zc)<=F.zone/2;nd.classList.toggle('in',inZ);
- $('fprog').style.width=(Math.max(0,F.prog)*100)+'%';const tk=Math.max(0,1-F.t/F.tmax);$('ftime').style.width=(tk*100)+'%';$('ftime').classList.toggle('low',tk<.3);
- $('fmiss').innerHTML='Kaçırma: '+'<i class="fx'+'"></i>'.repeat(0)+Array.from({length:F.maxMiss},(_,i)=>'<em class="'+(i<F.miss?'on':'')+'">✕</em>').join('');
- const btn=$('fpull');if(btn)btn.classList.toggle('cool',F.cool>0)}
 function fishMsg(t,cls){const m=$('fmsg');if(!m)return;m.textContent=t;m.className='fmsg show '+(cls||'');clearTimeout(m._t);m._t=setTimeout(()=>{m.className='fmsg'},700)}
 function fishEnd(ok,msg){const F=G.fish;if(!F)return;G.fish=null;closeAll();const s=F.sp,p=G.p;
  if(!ok){s.cd=20;toast(msg);for(let i=0;i<6;i++)G.parts.push({x:s.px+rnd(-8,8),y:s.py,vx:rnd(-30,30),vy:rnd(-60,-20),life:.5,max:.5,col:'#cfefff',sz:2});return}
@@ -131,7 +124,7 @@ function fishEnd(ok,msg){const F=G.fish;if(!F)return;G.fish=null;closeAll();cons
  if(f[1]>=4){p.fishLeg=(p.fishLeg||0)+1;banner('🐟 '+f[0]+'!','EFSANEVİ BALIK!');sfx('fanfare-short')}
  toast('🐟 '+f[0]+' yakaladın! ('+FRAR[f[1]]+')',true);dailyAdd('gather',1);checkAch();saveGame();
  G.fly.push({ico:'mat_fish',fish:true,x:s.px,y:s.py,tx:p.x,ty:p.y-40,t:0,d:.8,arc:70});ring(s.px,s.py,26,'#bfe8ff',.5);txt(s.px,s.py-30,f[0],FCOL[f[1]],15)}
-/* ---------- 5) MESLEKLER: TARİF SİSTEMİ ---------- */
+/* ---- MESLEKLER: TARİF SİSTEMİ ---- */
 // Tarifle üretilen eşyalar: oyuncu seviyesi+3 eşya seviyesi (kuşanılabilir), nadirlik tabanı, garanti yuva, %10 güçlü statlar.
 const RTIER=[{n:'Bakır',r:1},{n:'Demir',r:2},{n:'Mithril',r:2},{n:'Adamantit',r:3},{n:'Yıldız',r:3}];
 const RSLOT={weapon:'Silah',offhand:'Yan El',helm:'Miğfer',chest:'Zırh',legs:'Pantolon',boots:'Çizme',gloves:'Eldiven',ring:'Yüzük',amulet:'Kolye'};
@@ -174,7 +167,7 @@ function rcpAct(k,v){const p=G.p;
   it.sock=Math.max(it.sock||0,Math.min(maxSock(it)+1,R.sock));it.gems=it.gems||[];it.crafted=1;it.name=(it.name.includes(',')?it.name.split(', ')[1]:'Usta İşi '+it.base);it.value=Math.round(it.value*1.2);
   giveItem(it);profXp(R.prof,8+R.t*4+(R.m?6:0),PROFN[R.prof]);dailyAdd('craft',1);sfx('mace');toast('Döküldü: <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>',true)}
  recalc(p);refreshUI();saveGame()}
-/* ---------------- 7) SES TASARIMI (Kenney CC0, OpenGameArt CC0/CC-BY/CC-BY-SA) ---------------- */
+/* ---- SES TASARIMI (Kenney CC0, OpenGameArt CC0/CC-BY/CC-BY-SA) ---- */
 // toplama sesleri: alet türüne göre
 {const _gi=gatherImpact;gatherImpact=function(g){const t=g.S&&g.S.tool;const keep=g.S.snd;g.S.snd=[t==='pick'?'k:mine1|mine2|mine3':t==='axe'?'k:chop1|chop2|chop3':'k:herb1|herb2',t==='pick'?'k:mine3':t==='axe'?'k:chop2':'k:herb2'];const r=_gi.apply(this,arguments);g.S.snd=keep;return r}}
 /* =====================================================================
@@ -182,8 +175,7 @@ function rcpAct(k,v){const p=G.p;
    meslek animasyonları, savaş sahneleri, yeni ses yönlendirmeleri
    ===================================================================== */
 
-/* ---------------- 1) BALIKÇILIK: basılı tut, yeşil çubuğu balığın üstünde tut ---------------- */
-const FMOV=['smooth','smooth','mixed','dart','sinker','floater'];
+/* ---- BALIKÇILIK: basılı tut, yeşil çubuğu balığın üstünde tut ---- */
 const FMOVTR={smooth:'Sakin',mixed:'Huysuz',dart:'Fırlayan',sinker:'Dibe Dalan',floater:'Yüzeyci'};
 function fishStart(sp){if(sp.cd>0){toast('Burada balık kalmadı, biraz bekle');return}
  const f=fishRoll(),rar=f[1],P=profGet('fish'),lv=P.lv;
@@ -257,7 +249,7 @@ function fishLoop(now){const F=G.fish;if(!F||!$('pFish').classList.contains('ope
 {const _fe=fishEnd;fishEnd=function(ok,msg){const F=G.fish;if(!F)return;const tr=F.tr&&F.tr.got;const rv=_fe(ok,msg);
  if(ok){sfx('k2:fcatch',.7);if(tr){const p=G.p,g=Math.round(15+p.lvl*6*(1+Math.random()));p.gold+=g;let s='+'+fmtN(g)+' altın';if(Math.random()<.4){addMat(F.f[0],1);s+=' · +1 '+F.f[0]}
    toast('Hazine sandığı: '+s,true)}}else sfx('k2:ffail',.6);return rv}}
-/* ---------------- 6) MESLEK ANİMASYONLARI: gerçek LPC aletleri, hazırlık-vuruş-duraklama ritmi ---------------- */
+/* ---- MESLEK ANİMASYONLARI: gerçek LPC aletleri, hazırlık-vuruş-duraklama ritmi ---- */
 const GTOOL={pick:'w_mace',axe:'w_waraxe',sickle:'w_dagger'};
 IMPACT.sickle=.62;
 function gatherSprite(p,tool){const ch=p.ch;if(!ch||!ch.L)return null;ch._gt=ch._gt||{};if(ch._gt[tool])return ch._gt[tool].ok?ch._gt[tool].sp:null;
@@ -288,8 +280,7 @@ function drawGatherPlayer(c,p){const g=G.gather,dir=G.gFace||3,ph=(g.t%g.sw)/g.s
   for(let i=0;i<(last?10:5);i++)G.parts.push({x:n.x+rnd(-8,8),y:n.y-14,vx:rnd(-90,90),vy:rnd(-150,-70),life:rnd(.5,.9),max:.9,col:pick(col),sz:n.k==='herb'?2:3});
   if(n.k==='ore'){for(let i=0;i<6;i++)G.parts.push({x:n.x+(G.p.x<n.x?-10:10),y:n.y-22,vx:rnd(-160,160),vy:rnd(-160,-20),life:.25,max:.25,col:'#fff8d0',sz:2,ng:1})}
   if(last){ring(n.x,n.y-8,22,NODEK[n.k].c,.35);if(n.k==='wood')sfx('k:chop3',.45)}}catch(e){}return r}}
-/* ---------------- 7) MARANGOZLUK: odunun kendi atölyesi ---------------- */
-if(!SAVEF.includes('rod'))SAVEF.push('rod','toolT');
+/* ---- MARANGOZLUK: odunun kendi atölyesi ---- */
 const WOODR=[];
 for(let t=1;t<=5;t++){const wd=NODEK.wood.mats[t-1];
  WOODR.push({id:'rod'+t,n:['Söğüt','Meşe','Huş','Kadim','Dünya Ağacı'][t-1]+' Oltası',t,lv:(t-1)*8,m:{[wd]:3+t*2},g:Math.round(40*t*t+20),d:'Kalıcı: yakalama çubuğu %'+(t*10)+' büyür, balık daha yavaş kaçar',ok:p=>(p.rod||0)<t,need:p=>(p.rod||0)>=t-1,fx:p=>{p.rod=t}});
@@ -314,7 +305,7 @@ const MATUSE={};
 NODEK.wood.mats.forEach((m,i)=>MATUSE[m]='Marangozluk (olta, alet sapları, kamp ateşi), tarifle eşya üretimi ve demircide eşya dökümünde kullanılır.');
 NODEK.ore.mats.forEach(m=>MATUSE[m]='Tarifle eşya üretimi, güçlendirme taşı, mücevher ve alet saplarında kullanılır.');
 NODEK.herb.mats.forEach(m=>MATUSE[m]='Simyada iksir yapımında ve mücevher tariflerinde kullanılır.');
-/* ---------------- 12) MİNİ OYUNLAR: kilit açma, örs, kazan ---------------- */
+/* ---- MİNİ OYUNLAR: kilit açma, örs, kazan ---- */
 // ortak panel
 function mgPanel(){let P=$('pMini');if(!P){P=document.createElement('div');P.id='pMini';P.className='panel';$('ui').appendChild(P)}return P}
 let MG=null;
@@ -369,13 +360,11 @@ let MGSKIP=false;
 try{MGSKIP=localStorage.getItem('eld_mgskip')==='1'}catch(e){}
 function craftQ(run){if(MGSKIP){run();return}const before=new Set(G.p.bag.map(i=>i.id));mgOpen('forge',{skip:'Hızlı üret'},res=>{run();const q=res&&res.ok?res.q:0;const neu=G.p.bag.filter(i=>!before.has(i.id));
  if(neu.length&&q>=.5){for(const it of neu){const up=q>=.95?2:1;it.enh=(it.enh||0)+up;it.name=(q>=.95?'Kusursuz ':'')+it.name}recalc(G.p);refreshUI();notify('epic',q>=.95?'Kusursuz Döküm!':'Sağlam Döküm','Eşya +'+(q>=.95?2:1)+' güçlendirmeyle çıktı')}})}
-/* ---------------- 26) SAVAŞA GİRİŞ: kamera itişi + kılıç çizgisi + piksel çözülme ---------------- */
+/* ---- SAVAŞA GİRİŞ: kamera itişi + kılıç çizgisi + piksel çözülme ---- */
 {const _ch=craftHTML;craftHTML=function(){const h=_ch.apply(this,arguments);return mgSkipHTML()+h}}
-/* ---------------- 29) AŞÇILIK: balık ve yaratık etinden yemekler ---------------- */
+/* ---- AŞÇILIK: balık ve yaratık etinden yemekler ---- */
 PROFN.cook='Aşçılık';
 const MEAT=['Av Eti','Yaban Bifteği','Canavar Eti','Ejder Eti','Kadim Yaratık Eti'];
-const MEATK=['beast','boar','bat','dragon','alien','troll','plant'];
-const fishBy=r=>FISH.filter(f=>f[1]===r).map(f=>f[0]);
 function fishHave(p,minR,maxR){let n=0;for(const f of FISH)if(f[1]>=minR&&f[1]<=(maxR==null?minR:maxR))n+=p.mats[f[0]]||0;return n}
 function fishTake(p,minR,maxR,n){const L=FISH.filter(f=>f[1]>=minR&&f[1]<=(maxR==null?minR:maxR)).sort((a,b)=>a[2]-b[2]);for(const f of L){while(n>0&&(p.mats[f[0]]||0)>0){p.mats[f[0]]--;n--}}}
 // [ad, seviye, malzemeler(et/ot), balık şartı [minNadirlik,maxNadirlik,adet], altın, etki, açıklama]
@@ -400,7 +389,7 @@ function cookHTML(){const p=G.p,P=profGet('cook');let h='<p class="mt">Balıkç�
 {const _ch=craftHTML;craftHTML=function(){const tab=G.crTab||'alch';let h=_ch.apply(this,arguments);
  h=h.replace('<div class="tabs">','<div class="tabs"><button class="tab'+(tab==='cook'?' on':'')+'" data-act="crtab:cook">🍲 Aşçılık</button>');
  if(tab==='cook'){const i=h.indexOf('<div class="profs">'),j=h.indexOf('</div>',i)+6;return h.slice(0,j)+cookHTML()}return h}}
-/* ---------- 4) YEMEKLER: pişir, taşı, istediğin an ye ---------- */
+/* ---- YEMEKLER: pişir, taşı, istediğin an ye ---- */
 COOKR.push(
  ['Gezgin Azığı',1,{'Av Eti':1},null,3,p=>{p.hp=Math.min(p.maxHp,p.hp+Math.round(p.maxHp*.5))},'Canının yarısını yeniler'],
  ['Mantar Çorbası',3,{'Gümüşyaprak':2},null,6,p=>{p.hp=p.maxHp;mapBuff('def',.08,600,'Mantar Çorbası')},'Canın dolar · 10 dk +%8 savunma'],
@@ -429,7 +418,7 @@ function foodKind(R){const s=R[6];return /saldırı/.test(s)?'atk':/savunma/.tes
 setInterval(()=>{try{const d=$('skdock');if(d&&G.p){const fk=G.p.food?Object.keys(G.p.food).filter(k=>G.p.food[k]>0):[];const key='F'+fk.map(k=>k+G.p.food[k]).join();if(d._fk!==key){d._k=null;buildBar()}}}catch(e){}},800);
 // cook kartlarındaki açıklama
 {const _ch=cookHTML;cookHTML=function(){return _ch.apply(this,arguments).replace('Yemekler süreli güç verir (aynı anda tek yemek/iksir etkisi).','Pişirdiğin yemekler çantana girer; haritada sağ alttaki yemek yuvasından ya da savaşta Eşyalar menüsünden istediğin an yiyebilirsin. (Haritada aynı anda tek yemek/iksir etkisi.)').replace(/>Pişir</g,'>Pişir (çantaya)<')}}
-/* ---------- 5) TARİFLER: daha çok başlangıç ve yeni tarifler ---------- */
+/* ---- TARİFLER: daha çok başlangıç ve yeni tarifler ---- */
 RCP.push(
  ['a10','Büyük Can İksiri ×5','alch',12,{'Ay Çiçeği':2,'Gümüşyaprak':2},60,p=>{p.pot.hp+=5},'5 Can İksiri'],
  ['a11','Mana Seli ×4','alch',14,{'Ay Çiçeği':1,'Kanotu':2},60,p=>{p.pot.mp+=4},'4 Mana İksiri'],
@@ -445,12 +434,12 @@ RCP.push(
  ['j5','Pürüzsüz Mücevher ×2','jewel',20,{'Mithril Cevheri':4,'Gümüş Huş':1},320,p=>{for(let i=0;i<2;i++){const t=pick(Object.keys(GEMT));addMat(gemName(t,2),1)}},'2 rastgele Pürüzsüz mücevher']);
 // başlangıçta tüm Bakır tarifleri bilinir
 setInterval(()=>{try{const p=G.p;if(p&&p.rcp&&!p._rc71){p._rc71=1;for(const s in RSLOT)p.rcp['r1_'+s]=1}}catch(e){}},900);
-/* ---------- 11) SAVAŞ BAŞLARKEN AÇIK OLAN HER ŞEY İPTAL ---------- */
+/* ---- SAVAŞ BAŞLARKEN AÇIK OLAN HER ŞEY İPTAL ---- */
 // toplama: aynı düğüme tekrar tıklamak baştan başlatmaz
 {const _ns=nodeStart;nodeStart=function(n){if(G.gather&&G.gather.n===n)return;return _ns.apply(this,arguments)}}
-/* ---------- 12) SANDIKLAR: keşfedilir, kilit açma becerisi, deneme hakkı, ödüle göre zorluk ---------- */
+/* ---- SANDIKLAR: keşfedilir, kilit açma becerisi, deneme hakkı, ödüle göre zorluk ---- */
 PROFN.lock='Kilit Açma';
-/* ---------- 13) YABANİ TOPLAMA: mantar, meyve, bal (aşçılık malzemeleri) ---------- */
+/* ---- YABANİ TOPLAMA: mantar, meyve, bal (aşçılık malzemeleri) ---- */
 NODEK.forage={n:'Yabani Ürün',ic:'❀',prop:'mush_red',c:'#e8a870',mats:['Orman Mantarı','Yaban Mersini','Yabani Sarımsak','Bal Peteği','Trüf Mantarı'],sk:'Toplayıcılık'};
 PROFN.forage='Toplayıcılık';
 GATHER_ST.forage=Object.assign({},GATHER_ST.herb,{lab:'Toplanıyor'});
@@ -473,13 +462,13 @@ COOKR.push(
  ['Trüflü Ejder Bifteği',40,{'Trüf Mantarı':2,'Ejder Eti':2},null,900,p=>mapBuff('atk',.35,1800,'Trüflü Ejder Bifteği'),'30 dk +%35 saldırı']);
 COOKR.sort((a,b)=>a[1]-b[1]);
 {const _md=matDesc;matDesc=function(k){if(NODEK.forage.mats.includes(k)){const r=_md(k);r.d='Yabani ürün. Haritadaki mantar, çalı ve kovanlardan toplanır (Toplayıcılık). Aşçılıkta yemek malzemesi.';r.src='';return r}return _md(k)}}
-/* ---------- 8) BALIK NOKTALARI: sadece gerçek su kenarında, yolda değil ---------- */
+/* ---- BALIK NOKTALARI: sadece gerçek su kenarında, yolda değil ---- */
 {const _fs=fishSpawn;fishSpawn=function(){_fs.apply(this,arguments);try{const W=G.W;if(!W||!W.wetAt||!G.fspots)return;
  G.fspots=G.fspots.filter(s=>W.wetAt(s.px,s.py)&&!W.wetAt(s.x,s.y)&&(!W.segD||W.segD(s.x,s.y)>60)&&(!W.segD||W.segD(s.px,s.py)>40));
  // eksikse kıyıdan yeni nokta ara
  for(const pd of (W.ponds||[])){if(G.fspots.length>=6)break;for(let t=0;t<80;t++){const a=Math.random()*TAU,rr=pd.r*(.6+Math.random()*.7),x=pd.x+Math.cos(a)*rr,y=pd.y+Math.sin(a)*rr*.75;
   if(W.wetAt(x,y))continue;const bx=x-Math.cos(a)*50,by=y-Math.sin(a)*40;if(!W.wetAt(bx,by)||blockedAt(x,y,14)||(W.segD&&W.segD(x,y)<60)||G.fspots.some(s=>Math.hypot(s.x-x,s.y-y)<300))continue;G.fspots.push({x,y,px:bx,py:by,cd:0});break}}}catch(e){console.warn(e)}}}
-/* ---------- 7) YEMEK + İÇECEK: iki ayrı yuva, birlikte çalışır; savaşta yenmez ---------- */
+/* ---- YEMEK + İÇECEK: iki ayrı yuva, birlikte çalışır; savaşta yenmez ---- */
 const DRK=[['Kanotu Çayı',1,{'Kanotu':2},6,'regen',.012,600,'10 dk: her saniye canın %1,2\'si yenilenir'],
  ['Yaban Mersini Şerbeti',4,{'Yaban Mersini':3},15,'xp',.1,900,'15 dk +%10 TP'],
  ['Bal Şerbeti',8,{'Bal Peteği':1,'Gümüşyaprak':1},30,'hp',.1,900,'15 dk +%10 azami can'],
@@ -506,8 +495,7 @@ function doCook(R,q){const p=G.p;for(const m in R[2])p.mats[m]-=R[2][m];if(R[3])
 {const _bb=buildBar;buildBar=function(){const r=_bb.apply(this,arguments);try{document.querySelectorAll('#skdock .fdrow .food').forEach(b=>{const k=(b.dataset.act||'').slice(4),R=foodR(k);if(R&&R[7]==='drink'){const i=b.querySelector('.fdi');if(i)i.textContent='🍺'}})}catch(e){}return r}}
 {const _ml=mapBuffList;mapBuffList=function(){const L=_ml.apply(this,arguments),p=G.p;if(!p)return L;
  for(const [s,ic,src] of [['fbuf','🍲','Yemek yuvası'],['dbuf','🍺','İçecek yuvası']]){const b=p[s];if(b)L.splice(1,0,{ic,c:s==='fbuf'?'#ffb36a':'#8fd0ff',n:b.n,v:(b.k==='crit'||b.k==='spd'?'+'+b.v:'+%'+Math.round(b.v*100))+' '+BUFN14[b.k],t:b.t,src})}return L}}
-if(!SAVEF.includes('fbuf'))SAVEF.push('fbuf','dbuf','lockForce','talBuy','shopDay','bossK','fbK','carDone');
-/* ---------- 8) MARANGOZLUK: yeni tarifler ---------- */
+/* ---- MARANGOZLUK: yeni tarifler ---- */
 {const WM=NODEK.wood.mats,OM=NODEK.ore.mats;
  WOODR.push({id:'keg',n:'Meşe Fıçısı',t:0,lv:6,m:{[WM[1]]:4},g:25,d:'İçecek tariflerinde kullanılır (bira, likör).',ok:()=>true,need:()=>true,fx:p=>{addMat('Meşe Fıçısı',1);toast('Meşe Fıçısı hazır')}},
   {id:'hive',n:'Arı Kovanı',t:0,lv:9,m:{[WM[0]]:5,'Gümüşyaprak':2},g:40,d:'Kovandan 2 Bal Peteği alırsın.',ok:()=>true,need:()=>true,fx:p=>{addMat('Bal Peteği',2);toast('+2 Bal Peteği')}},
@@ -518,9 +506,8 @@ if(!SAVEF.includes('fbuf'))SAVEF.push('fbuf','dbuf','lockForce','talBuy','shopDa
   WOODR.push({id:'shield'+t,n:['Söğüt','Meşe','Huş','Kadim','Dünya Ağacı'][t-1]+' Kalkanı',t,lv:lvl,m:{[wd]:6+t*2,[OM[t-1]]:2+t},g:Math.round(80*t*t+40),d:'Yan el eşyası üretir. Oduncu seviyen yükseldikçe nadir çıkma şansı artar.',ok:()=>true,need:()=>true,fx:p=>woodItem(t,'offhand')},
    {id:'bow'+t,n:['Söğüt','Meşe','Huş','Kadim','Dünya Ağacı'][t-1]+' Silah Sapı',t,lv:lvl+2,m:{[wd]:8+t*2,[OM[t-1]]:3+t},g:Math.round(110*t*t+60),d:'Sınıfına uygun bir silah üretir (yay, asa, mızrak ya da balta).',ok:()=>true,need:()=>true,fx:p=>woodItem(t,'weapon')})}}
 function woodItem(t,slot){const p=G.p,L=profGet('wood').lv,lv=Math.min(p.lvl+1,4+t*18),r=Math.random(),rar=r<.06+L*.004?3:r<.35+L*.01?2:1;const it=genItem(lv,rar,slot,p.cls);giveItem(it);toast('Üretildi: <span style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</span>',true)}
-/* ==== Eldoria 7.4: anıtlar, saha bossları, meslek kademeleri, mantarlar, mühür sunakları, sade harita ==== */
 
-/* ---------- 1) GEREKSİZ HARİTA SÜSLERİ: yarım variller, sandıklar, kütükler kalkar; mantarlar toplanabilir ---------- */
+/* ---- GEREKSİZ HARİTA SÜSLERİ: yarım variller, sandıklar, kütükler kalkar; mantarlar toplanabilir ---- */
 for(const k in THM){const T=THM[k];if(T.deco)T.deco=T.deco.filter(d=>!/^(barrel|crate|stump_s|mush_red|mush_brown)$/.test(d));T._mush=/forest|meadow|swamp|cave|cursed|coast|snow/.test(k)}
 const MUSH={mush_red:['Benekli Mantar','#e05a4a'],mush_brown:['Kahverengi Mantar','#b08050']};
 Object.assign(MAT,{'Benekli Mantar':{v:4},'Kahverengi Mantar':{v:3}});
@@ -534,10 +521,9 @@ COOKR.push(['Mantar Şiş',3,{'Kahverengi Mantar':3,'Av Eti':1},null,8,p=>mapBuf
 COOKR.sort((a,b)=>a[1]-b[1]);
 RCP.push(['m14a','Mantar Özütü ×2','alch',4,{'Benekli Mantar':2,'Gümüşyaprak':1},20,p=>{p.pot.mp+=2},'2 Kaynak İksiri'],
  ['m14b','Zehir Mantarı Yağı','alch',12,{'Benekli Mantar':4,'Kanotu':2},80,p=>mapBuff('atk',.12,900,'Zehir Mantarı Yağı'),'15 dk +%12 saldırı (iksir yuvası)']);
-/* ---------- 2) MESLEK KADEMELERİ: bölgeye göre bakır → yıldız demiri; kademe için meslek seviyesi gerekir ---------- */
+/* ---- MESLEK KADEMELERİ: bölgeye göre bakır → yıldız demiri; kademe için meslek seviyesi gerekir ---- */
 const TIERREQ=[1,10,20,30,40];
 {const _ns=nodeStart;nodeStart=function(n){const P=profGet(n.k),need=TIERREQ[(n.tier||1)-1]||1;if(P.lv<need){const K=NODEK[n.k];toast(K.mats[(n.tier||1)-1]+' için '+(PROFN[n.k]||K.sk)+' '+need+' gerekir (sende '+P.lv+').');sfx('miss-2',.3);return}return _ns.apply(this,arguments)}}
-{const _ny=nodeYield;nodeYield=function(n){const P=profGet(n.k),need=TIERREQ[(n.tier||1)-1]||1,over=P.lv-need;const _px=profXp;if(over>=15)profXp=function(k,v,l){return _px(k,v*.25,l)};try{return _ny.apply(this,arguments)}finally{profXp=_px}}}
 // balıkçılık: bölge kademesi nadir balığı belirler, nadir balık meslek seviyesi ister
 function fishRoll(){const P=profGet('fish'),zt=Math.min(4,Math.floor(G.zi/5)),w=[Math.max(8,60-zt*12),30+zt*2,8+zt*6+P.lv*.15,1+zt*2.2+P.lv*.05,.05+zt*.35+P.lv*.008];let r=rollW(w);
  const cap=P.lv>=30?4:P.lv>=18?3:P.lv>=8?2:1;r=Math.min(r,cap);const L=FISH.filter(f=>f[1]===r);return pick(L)}

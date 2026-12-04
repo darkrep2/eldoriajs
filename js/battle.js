@@ -5,7 +5,6 @@ function tween(o,k,to,ms,ease){if(G.testFast||!G.bt){o[k]=to;return Promise.reso
 const HEROPOS=[[470,490],[355,415],[360,560],[245,470]];
 const FOEPOS={1:[[930,480]],2:[[880,420],[910,540]],3:[[870,475],[1010,400],[1020,535]],4:[[860,415],[880,545],[1030,395],[1050,520]],5:[[850,470],[960,390],[975,535],[1095,450],[1120,560]],6:[[840,420],[850,555],[970,480],[1080,390],[1100,525],[1185,455]]};
 const FOESLOTS=[[1000,400],[860,430],[1010,535],[860,545],[1120,470],[780,490]];
-function heroSkills(p){return (p.load||[]).filter(id=>SKX[id]&&p.sk[id]&&SKX[id].lv<=p.lvl).map(id=>{const b=SKX[id],r=p.sk[id],m=skRankMul(r),o=Object.assign({},b,{rank:r});if(b.pow)o.pow=+(b.pow*m).toFixed(2);if(b.heal)o.heal=+(b.heal*m).toFixed(2);if(b.revive)o.revive=Math.min(1,b.revive*m);return o})}
 function mkHeroUnit(p){
  return{side:'p',isP:true,id:'p',name:p.name,lvl:p.lvl,maxHp:p.maxHp,hp:p.hp,maxMp:p.maxMp,mp:p.mp,atk:p.atk,def:p.def,spd:p.spd,crit:p.crit,critd:p.critd,attEl:p.attEl,life:p.life,eva:p.eva,regenF:p.regen,
   weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),pv:p.pv||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
@@ -45,7 +44,7 @@ async function startBattle(e,adv){if($('pPuz'))$('pPuz').classList.remove('open'
  heroes.forEach((u,i)=>placeUnit(u,HEROPOS[i][0],HEROPOS[i][1]));
  if(foes.length>=5&&!foes[0].boss)foes.forEach(f=>f.big=(f.big||1)*.78);
  const pos=foes[0].boss?[[1000,505],[840,410],[850,560],[1150,420]]:FOEPOS[Math.min(6,foes.length)].map(q=>[q[0]+rnd(-10,10),q[1]+rnd(-6,6)]);foes.forEach((u,i)=>{placeUnit(u,pos[i][0],pos[i][1]);const k=p.bes[u.type]||(p.bes[u.type]={k:0,sc:0});k.seen=1});
- G.bt={heroes,foes,all:heroes.concat(foes),round:0,adv,tw:[],fx:[],limit:p.limit||0,summonUsed:false,pending:null,targeting:null,msg:'',msgT:0,order:[],active:null,abort:false,
+ G.bt={heroes,foes,all:heroes.concat(foes),round:0,adv,tw:[],fx:[],summonUsed:false,pending:null,targeting:null,msg:'',msgT:0,order:[],active:null,abort:false,
   boss:foes.some(f=>f.boss),hover:null,flee:false,kills:[],intro:1,banner:null,summon:null,bg:e.bg||G.Z.theme,mapE:e};
  p.dest=null;p.target=null;p.pend=null;G.recall=null;G.mouse.hold=false;closeAll(true);
  // geçiş efekti
@@ -146,13 +145,11 @@ function applySt(t,spec,src){
  if(!spec.st||!t.alive)return;
  for(const [k,ch,dur] of spec.st){let c=ch*(1+((src&&src.pv&&src.pv.stCh)||0));if(t.boss&&BADST.includes(k))c*=.45;if(Math.random()<c){t.st[k]=Math.max(t.st[k]||0,dur||ST[k].d);popup(t,ST[k].n,ST[k].c,15)}}
 }
-const addLimit=v=>{const bt=G.bt;bt.limit=cl(bt.limit+v,0,100)};
 /* ---- Animasyon yardımcıları ---- */
 function setAnim(u,name,dur,loop){u.anim={name,t0:G.t,dur:dur/(G.speed||1),loop}}
 function fxAt(u,kind,s,dy){const fam=EFX[kind]||kind;if(!FXS[fam])return;G.bt&&G.bt.fx.push({k:'seq',fam,x:unitX(u),y:unitY(u)-(dy!=null?dy:unitH(u)*.45),t:0,dur:.55/(G.speed||1),s:(s||1)*(u.side==='e'?Math.max(1.4,u.sc*.8):1.6),add:kind!=='dark'&&kind!=='black'})}
 function fxXY(fam,x,y,s,dur,add){if(!G.bt||!FXS[fam])return;G.bt.fx.push({k:'seq',fam,x,y,t:0,dur:(dur||.55)/(G.speed||1),s:s||1.6,add})}
 function projFx(from,to,kind,dur){const bt=G.bt;if(!bt)return;bt.fx.push({k:'proj',fam:PROJ[kind]||PROJ.holy,x:unitX(from)+(from.side==='p'?40:-40),y:unitY(from)-unitH(from)*.55,tx:unitX(to),ty:unitY(to)-unitH(to)*.5,t:0,dur:(dur||.32)/(G.speed||1),kind,arc:kind==='stone'||kind==='mud'?60:0})}
-function trailFx(u,col){G.bt&&G.bt.fx.push({k:'trail',x:unitX(u)+60,y:unitY(u)-60,t:0,dur:.3,col})}
 function targetsOf(u,spec,picked){
  const bt=G.bt,foes=u.side==='p'?bt.foes:bt.heroes,friends=u.side==='p'?bt.heroes:bt.foes,af=foes.filter(f=>f.alive);
  switch(spec.tgt){
@@ -181,7 +178,6 @@ async function perform(u,act){
  let spec,label;
  if(act.kind==='attack'){spec={pow:1,el:u.attEl||'phys',tgt:'one',basic:1,hits:u.pv&&Math.random()<(u.pv.dbl||0)?2:1};label=null}
  else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec);u.mp-=Math.round((spec.cost||0)*(u.isP&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
- else if(act.kind==='limit'){spec=Object.assign({},heroLimit(G.p),{limit:1});label=spec.n;bt.limit=0;G.p.limit=0}
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
  else if(act.kind==='enemy'){spec=act.spec;label=spec.n;if(spec&&spec.fx===undefined&&typeof skRule==='function'){const R=skRule(spec);spec.fx=R?R.fx:0}}
  await doSpec(u,spec,label,act.target||act.targets);
@@ -200,7 +196,7 @@ async function doSpec(u,spec,label,picked){
  u.fireNow=false;
  const tg=targetsOf(u,spec,picked).filter(Boolean);if(!tg.length)return;
  const friendly=(spec.heal||spec.buff||spec.cure||spec.revive||spec.healAll||spec.scan)&&!spec.pow;
- const style=u.side==='p'?(spec.limit&&spec.anim?spec.anim:u.style):(spec.proj||spec.el!=='phys'&&spec.el?'cast':'melee');
+ const style=u.side==='p'?u.style:(spec.proj||spec.el!=='phys'&&spec.el?'cast':'melee');
  const el0=spec.el==='rand'?null:(spec.el||'phys');
  const cx=tg.reduce((s,t)=>s+unitX(t),0)/tg.length,cy=tg.reduce((s,t)=>s+unitY(t),0)/tg.length;
  // ---- hazırlık animasyonu ----
@@ -252,8 +248,8 @@ async function doSpec(u,spec,label,picked){
     if(u.side==='p'&&u.rar>=3&&melee)burst(unitX(t),unitY(t)-unitH(t)*.5,RAR[u.rar].c,14,220,.5,3);
     hitSound(u,t,el,spec,r);
     if(r.weak||r.crit)shake(r.weak?8:5);
-    if(t.side==='p'){setAnim(t,'hurt',.25,false);setTimeout(()=>{if(t.alive&&t.anim&&t.anim.name==='hurt')t.anim=null},260/(G.speed||1));addLimit(r.d/t.maxHp*22)}
-    else{addLimit(.7);t.kb=dir*16;tween(t,'kb',0,220)}
+    if(t.side==='p'){setAnim(t,'hurt',.25,false);setTimeout(()=>{if(t.alive&&t.anim&&t.anim.name==='hurt')t.anim=null},260/(G.speed||1))}
+    else{t.kb=dir*16;tween(t,'kb',0,220)}
     if(u.life&&u.side==='p')u.hp=Math.min(u.maxHp,u.hp+Math.round(r.d*u.life/100));
     if(spec.drain){const dv=Math.round(r.d*.4);u.hp=Math.min(u.maxHp,u.hp+dv);popup(u,'+'+dv,'#7be07b',15)}
     if(spec.steal&&t.side==='p'){const g=Math.min(G.p.gold,Math.round(5+u.lvl*2));if(g>0){G.p.gold-=g;popup(t,'-'+g+' altın','#f1cf62',15)}}
@@ -317,7 +313,6 @@ function autoChoose(u){
  const rev=avail.find(s=>s.revive);if(rev&&dead)return{kind:'skill',skill:rev,target:dead};
  const heal=avail.find(s=>s.heal&&(s.tgt==='ally'||s.tgt==='allies'));
  if(heal&&hurt&&hurt.hp/hurt.maxHp<.5)return{kind:'skill',skill:heal,target:hurt};
- if(u.isP&&bt.limit>=100)return{kind:'limit'};
  if(u.isP&&dead&&p.pot.rev>0)return{kind:'item',item:'rev',target:dead};
  if(u.isP&&hurt&&hurt.hp/hurt.maxHp<.3&&p.pot.hp>0)return{kind:'item',item:'hp',target:hurt};
  if(bt.foes.some(f=>f.alive&&f.charging)&&Math.random()<.5&&!avail.some(s=>s.buff&&s.buff.some(b=>b[0]==='shield')))return{kind:'guard'};
@@ -351,7 +346,7 @@ function pickTarget(u){const t=G.bt.targeting;if(!validTarget(u))return;const cb
 async function finish(r){
  const bt=G.bt;await wait(300);
  for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));ref.mp=h.mp}
- const p=G.p;p.limit=Math.floor(bt.limit);G.lastRound=bt.round;
+ G.lastRound=bt.round;
  await endBattle(r);
 }
 async function endBattle(r){
@@ -379,9 +374,6 @@ async function endBattle(r){
    if(!f.added){const gc=f.boss?1:f.d.fb?.6:f.d.rare?.45:f.d.evt?.8:f.elite?.12:.012;if(Math.random()<gc){const gn=dropGem(f.d.rare||f.d.evt||f.d.mimic?evLv(f.lvl):f.lvl);mats[gn]=(mats[gn]||0)+1}}
    if(f.d.rare)p.rareK[f.type]=(p.rareK[f.type]||0)+1;
    if(p.bounty&&p.bounty.zi===G.zi&&!f.added)for(const bb of p.bounty.list){if(bb.done)continue;if((bb.kind==='kill'&&bb.en.includes(f.type))||(bb.kind==='elite'&&f.elite)||(bb.kind==='rare'&&f.d.rare))bb.prog++}
-   if(p.cq&&p.cq.st==='kill'&&!f.added&&f.lvl>=28){p.cq.n++;if(p.cq.n>=25){p.cq.st='duel';toast('Sınıf Ustalığı: düello zamanı! Yetenek Ağacı > Uzmanlık dalına bak.')}}
-   if(f.type==='champ_'+p.cls){p.cq={st:'choose'};toast('Şampiyonu yendin! Yetenek Ağacı > Uzmanlık dalından yolunu seç.')}
-   if(f.type==='shadowtwin'){p.awk=true;p.cq=null;for(const s of SK[p.cls].filter(s=>s.group===p.sub+'_awk'))if(!p.sk[s.id]&&s.lv<=p.lvl){p.sk[s.id]=1}recalc(p);setTimeout(()=>{banner('UYANIŞ','Kanatların açıldı, gücün katlandı!');sfx('fanfare-short')},800)}
    if(f.d.wb){if(!p.wbK[f.type])gGrant(5,'dünya bossu');p.wbK[f.type]=1}
    if(f.boss){if(!p.bossK[G.zi])gGrant(G.zi<3?1:3,'ilk boss zaferi');else if(Math.random()<.08)gGrant(1,'boss');p.bossK[G.zi]=(p.bossK[G.zi]||0)+1}
   }
@@ -405,7 +397,7 @@ function respawn(){
  const bt=G.bt;if(bt)for(const g of bt.foes)if(g.map)g.map.cool=6;
  G.bt=null;G.scene='play';setBattleUI(false);startTrans(G.zi,null);saveGame();
 }
-/* ---------- 3) DÜŞMAN MEKANİKLERİ ---------- */
+/* ---- DÜŞMAN MEKANİKLERİ ---- */
 const MECH={
  shield:{n:'Kalkanlı',ic:'🛡',c:'#8ac8ff',d:'Canının %35\'i kadar kalkanla başlar. Kalkan kırılınca 1 tur sersemler.'},
  summoner:{n:'Çağırıcı',ic:'☄',c:'#c890ff',d:'Her 3 turda bir yardımcı çağırır. Önce onu öldür!'},
@@ -441,7 +433,7 @@ async function mechPhases(){const bt=G.bt;for(const f of bt.foes){if(!f.alive)co
     const mm=(f.d.mm&&f.d.mm.length?f.d.mm:G.Z.mons).slice(0,2);await doSpec(f,{n:'Sürü Çağrısı',call:mm,cnt:G.zi<3?1:2},'Sürü Çağrısı')}
    if(!f.ph3&&fr<=.3){f.ph3=1;f.atkMul=(f.atkMul||1)*1.2;f.spd+=4;bt.banner={s:'SON FAZ',t:1.8,col:'#ff2020',sub:f.d.n};setMsg('Son direniş! Boss her 3 turda bir Kıyamet Darbesi hazırlıyor.',3);if(!f.mech.includes('charger'))f.mech.push('charger');f.turnN=3;shake(14);sfx('hiss-big');fxAt(f,'black',2.4);await wait(1000)}}
   if(f.d.fb&&!f.ph2&&fr<=.5){f.ph2=1;f.atkMul=(f.atkMul||1)*1.3;bt.banner={s:'ÖFKE',t:1.4,col:'#ff8a30',sub:f.d.n.split(',')[0]};shake(8);await wait(700)}}}
-/* ---------- 5) ELEMENT TEPKİLERİ ---------- */
+/* ---- ELEMENT TEPKİLERİ ---- */
 const REAC={elec:{n:'ELEKTRİK ÇARPMASI',c:'#ffe24a'},freeze:{n:'DONMA',c:'#9ad8ff'},steam:{n:'BUHAR',c:'#e0e8ff'},firestorm:{n:'ALEV FIRTINASI',c:'#ff7a3a'},shatter:{n:'PARAMPARÇA',c:'#c8f0ff'},toxic:{n:'ZEHİRLİ PATLAMA',c:'#8aff6a'}};
 function reactMul(t,el){if(!t.st)return[1,null];
  if(t.st.wet&&el==='thun')return[1.8,'elec'];if(t.st.wet&&el==='ice'){delete t.st.wet;return[1.2,'freeze']}if(t.st.wet&&el==='fire'){delete t.st.wet;return[.85,'steam']}
@@ -455,12 +447,7 @@ async function reactAfter(u,t,r,reac){const bt=G.bt,R=REAC[reac];if(!R)return;po
  else if(reac==='toxic'){for(const o of others){o.st.poison=Math.max(o.st.poison||0,3);popup(o,'Zehir','#8aff6a',14)}}}
 function p_reacN(){const p=G.p;if(p)p.reacN=(p.reacN||0)+1}
 if(!ST.wet)ST.wet={n:'Islak',c:'#5aa0ff',d:4};
-/* ---------- 1) BEKLEME SÜRELERİ & UZMANLAŞMA ---------- */
-{const _hs=heroSkills;heroSkills=function(p){return _hs(p).map(o=>{const m=p.skm&&p.skm[o.id];skmApply(o,m);o.cd=Math.max(0,skBaseCd(SKX[o.id]||o)-(m&&m.a==='cd'?1:0));return o})}}
-/* ---------- 1) YETENEK AĞACI ---------- */
-// ustalık düğümü: ilgili aktif yetenek güçlenir; ağaç yeteneğinin kademesi oyuncu seviyesine göre gelir
-{const _hs=heroSkills;heroSkills=function(p){const L=_hs(p);for(const o of L){const b=SKX[o.id];if(!b||b.group!=='tal')continue;const m=Object.values(CTALN).find(n=>n.sk===o.id);const r=m?(p.tal[m.id]||0):0;if(r){const k=1+.12*r;if(o.pow)o.pow=+(o.pow*k).toFixed(2);if(o.heal)o.heal=+(o.heal*k).toFixed(2)}}return L}}
-/* ---------- 3) HAVA DURUMU ↔ SAVAŞ ---------- */
+/* ---- HAVA DURUMU ↔ SAVAŞ ---- */
 WX.clear.fx={fire:.1};
 // durum etkisi şansı çarpanları (+%) ve hava kaynaklı rastgele etkiler
 const WXST={clear:{burn:.2},rain:{burn:-.5,freeze:.15},storm:{stun:.35,burn:-.3},snow:{freeze:.35,slow:.25,burn:-.2},fog:{blind:.35,sleep:.2},sand:{blind:.25,slow:.15},ash:{burn:.35,poison:.15,freeze:-.4}};
@@ -480,42 +467,35 @@ function wxBattleLines(){const k=wxKey(),W=WX[k]||WX.clear,f=Object.assign({},W.
 // savaş menüsündeki yeteneklere hava rozeti
 function wxBadges(){const cmd=$('btCmd');if(!cmd||G.rift)return;cmd.querySelectorAll('.bsk[class*="el_"]:not([data-wx])').forEach(b=>{b.dataset.wx=1;const m=/el_(\w+)/.exec(b.className);if(!m)return;const v=wxMul(m[1]);if(Math.abs(v-1)<.01)return;const i=document.createElement('i');i.className='wxb '+(v>1?'up':'dn');i.textContent=(v>1?'▲':'▼')+Math.round(Math.abs(v-1)*100)+'%';i.title='Hava etkisi';b.appendChild(i)})}
 setInterval(()=>{try{if(G.bt){wxChipUpd();wxBadges()}}catch(e){}},250);
-/* ---------- 8) DENGE: 1-100 yayılım ---------- */
+/* ---- DENGE: 1-100 yayılım ---- */
 // zorluk rengi (WoW mantığı): kırmızı çok güçlü, turuncu güçlü, sarı denk, yeşil kolay, gri önemsiz
 function lvlCol(L){const p=G.p;if(!p)return'#f6ecd0';const d=L-p.lvl;return d>=5?'#ff4a3a':d>=3?'#ff9a2a':d>=-2?'#ffe14a':d>=-7?'#6fdc6f':'#9a9a9a'}
-// pasif yetenekler 1-100 arasına yayılır
-for(const id in PSX){const s=PSX[id];if(s.lv>1&&!s._sc){s._sc=1;s.lv=Math.min(95,Math.round(s.lv*1.75))}}
 // düşmanlar daha dayanıklı ve sert
 {const _fs=foeStats;foeStats=function(d,L,elite){const o=_fs.apply(this,arguments),k=Math.min(1,(L+2)/12);o.maxHp=Math.round(o.maxHp*(1+.2*k));o.atk=Math.round(o.atk*(1+(d.boss?.06:.2)*k));if(d.boss)o.maxHp=Math.round(o.maxHp*.92);return o}}
 // tecrübe kazancı azaltıldı
 {const _xf=xpFor;xpFor=function(){return Math.max(1,Math.round(_xf.apply(this,arguments)*.72))}}
-// yetenek maliyetleri: kaynak yönetimi önemli olsun (iksirlerin anlamı olsun)
-for(const id in SKX){const s=SKX[id];if(s.cost&&!s._cs){s._cs=1;s.cost=Math.round(s.cost*1.35)}}
-/* ---------- v5.4: temel saldırı – element ikonu + yetenek gibi açıklama ---------- */
+/* ---- temel saldırı: element ikonu ve açıklama ---- */
 function atkEl(u){return EL[u.attEl]?u.attEl:'phys'}
 function atkSub(u,be){const e=atkEl(u);return '<i class="aelx">'+pxi(e)+(be?' ≈'+fmtN(be.d):' '+EL[e].n)+'</i>'}
 function atkTip(u,be,t){const e=atkEl(u),ec=EL[e].c;
  const mk=be&&{weak:'<span class=up>Hedef bu elemente zayıf (×1.6)</span>',res:'<span class=dn>Hedef bu elemente dirençli (×0.5)</span>',imm:'<span class=dn>Hedef bu elemente bağışık</span>'}[be.mark]||'';
- return '<div class=ttl style="color:'+ec+'">Saldırı</div><div class=tsub>Tek hedef · temel vuruş</div><p>Kaynak harcamayan temel saldırı. İsabet edince öfke/limit kazandırır.</p>'+
+ return '<div class=ttl style="color:'+ec+'">Saldırı</div><div class=tsub>Tek hedef · temel vuruş</div><p>Kaynak harcamayan temel saldırı.</p>'+
   '<div class=trow><span>Hasar türü</span><b style="color:'+ec+'">'+elName(e)+'</b></div><div class=trow><span>Güç</span><b>×1</b></div>'+
   (be?'<div class=trow><span>Tahmini hasar</span><b class=gold>≈'+fmtN(be.d)+'</b></div>':'')+(mk?'<div>'+mk+'</div>':'')+'<div class=tft><span>Maliyet yok</span><span>Bekleme yok</span></div>'}
-/* ---------------- 8) ANİMASYON DOKUNUŞLARI ---------------- */
+/* ---- ANİMASYON DOKUNUŞLARI ---- */
 // kritik/zayıflık vuruşlarında ek darbe sesi
 {const _pp=popup;popup=function(u,t){const r=_pp.apply(this,arguments);try{if(G.bt&&/^KRİTİK|ZAYIF!/.test(String(t))){sfx('k:crit',.45);sfx('k2:sword',.5)}}catch(e){}return r}}
-/* ---------------- 9) YENİ BÜYÜ / VURUŞ EFEKTLERİ (fx2 atlası) ---------------- */
+/* ---- YENİ BÜYÜ / VURUŞ EFEKTLERİ (fx2 atlası) ---- */
 // kritik vuruşta büyük patlama + kısa duraklama hissi
 {const _pp=popup;popup=function(u,t){const r=_pp.apply(this,arguments);try{if(G.bt&&/^KRİTİK/.test(String(t)))fxXY('n_crit',unitX(u),unitY(u)-unitH(u)*.5,1.6,.5,1);
   else if(G.bt&&/^\d/.test(String(t))&&u.side==='e'&&Math.random()<.5)fxXY('n_blood',unitX(u)+rnd(-8,8),unitY(u)-unitH(u)*.55,1.4,.4,0)}catch(e){}return r}}
-/* ---------------- 10) YETENEK İKONLARI: elle boyanmış büyü ikonları ---------------- */
+/* ---- vuruş hissi ---- */
 // hasar alanda titreme, vuruşta çok kısa donma (darbe hissi)
 {const _pp=popup;popup=function(u,t){const r=_pp.apply(this,arguments);try{const bt=G.bt;if(bt&&/^(KRİTİK )?\d/.test(String(t))){u.hs=/^KRİTİK/.test(t)?.32:.2;bt.hstop=Math.max(bt.hstop||0,/^KRİTİK/.test(t)?.1:.05)}}catch(e){}return r}}
-/* ---------------- 15) VURUŞ SESLERİ: silah/element sesi + yaratığın kendi sesi ---------------- */
-// temel saldırı: silahın elementi görünür olsun
-{const _fa=fxAt;fxAt=function(u,kind,s,dy){return _fa.apply(this,arguments)}}
-/* ---------------- 17) BÖLGE ATMOSFERLERİ: ortam sesi, müzik, element ve durum etkileri ---------------- */
+/* ---- BÖLGE ATMOSFERLERİ: ortam sesi, müzik, element ve durum etkileri ---- */
 // durum şansı
 {const _as=applySt;applySt=function(t,spec,src){const A=atmo();if(spec&&spec.st&&!G.rift&&Object.keys(A.st).length){const s2=Object.assign({},spec,{st:spec.st.map(([k,ch,d])=>[k,Math.min(.95,ch*(A.st[k]||1)),d])});return _as.call(this,t,s2,src)}return _as.apply(this,arguments)}}
-/* ---------------- 28) BOSS SAVAŞLARI: daha sert, daha karanlık, daha gürültülü ---------------- */
+/* ---- BOSS SAVAŞLARI: daha sert, daha karanlık, daha gürültülü ---- */
 {const _nf=newFoe0;newFoe0=function(type,lvl,elite,added){const f=_nf.apply(this,arguments);if(f&&f.boss){f.maxHp=Math.round(f.maxHp*1.3);f.hp=f.maxHp;f.atk=Math.round(f.atk*1.1);f.def=Math.round(f.def*1.08)}return f}}
 // boss sesi ve sarsıntı
 {let bossAnn=null;setInterval(()=>{const bt=G.bt;if(!bt||!bt.boss){bossAnn=null;return}if(bossAnn!==bt){bossAnn=bt;setTimeout(()=>{sfx('c/single/troll_roars_0_1',.7);G.shake=Math.max(G.shake||0,10)},600)}},200)}
@@ -526,22 +506,17 @@ setInterval(()=>{const bt=G.bt,ui=$('bt');let el=$('bossbar');if(!bt||!bt.boss||
  if(!el){el=document.createElement('div');el.id='bossbar';el.innerHTML='<b></b><div class="bb"><i class="lag"></i><i class="hp"></i><span></span></div>';ui.appendChild(el)}
  const k=Math.max(0,b.hp/b.maxHp);el.querySelector('b').textContent='☠ '+b.name+' · Sv '+b.lvl;el.querySelector('.hp').style.width=(k*100)+'%';const lag=el.querySelector('.lag');lag.style.width=Math.max(k*100,parseFloat(lag.style.width||100)-1.2)+'%';
  el.querySelector('span').textContent=fmtN(Math.ceil(b.hp))+' / '+fmtN(b.maxHp);el.classList.toggle('enr',k<.5)},60);
-/* ---------- 3) PUAN, KADEME VE KAYIT MANTIĞI ---------- */
-// dal ustalığı çarpanı
-{const _hs=heroSkills;heroSkills=function(p){const L=_hs(p),M={};for(const id in p.tal||{}){const N=CTALN[id];if(N&&N.kind==='mas'&&N.cls===p.cls)M[N.b]=(M[N.b]||0)+p.tal[id]}
- for(const o of L){const b=SKX[o.id];const r=b&&M[b._b9];if(r){const k=1+.04*r;if(o.pow)o.pow=+(o.pow*k).toFixed(2);if(o.heal)o.heal=+(o.heal*k).toFixed(2)}}return L}}
-/* ---------- 11) SAVAŞ BAŞLARKEN AÇIK OLAN HER ŞEY İPTAL ---------- */
+/* ---- SAVAŞ BAŞLARKEN AÇIK OLAN HER ŞEY İPTAL ---- */
 {const _sb=startBattle;startBattle=async function(){try{
  if(G.gather){G.gather=null}
  const mp=$('pMini');if(mp&&mp.classList.contains('open')){if(typeof MG!=='undefined'&&MG){MG.over=true;MG=null}mp.classList.remove('open')}
  if(G.fish){try{G.fish=null;$('pFish')&&$('pFish').classList.remove('open')}catch(e){}}
  if(G.pz&&!G.pz.won){G.pz=null}
  if(G.openNpc)G.openNpc=null;closeAll(true)}catch(e){console.warn(e)}return _sb.apply(this,arguments)}}
-/* ==== Eldoria 7.3: denge, zorluk, ölüm cezası, bosslar ==== */
 
-/* ---------- 1) TECRÜBE: yaratıklardan daha az ---------- */
+/* ---- TECRÜBE: yaratıklardan daha az ---- */
 {const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.8:.55)))}}
-/* ---------- 3) ZORLUK ---------- */
+/* ---- ZORLUK ---- */
 {const _nf=newFoe0;newFoe0=function(type,lvl,elite,added){const f=_nf.apply(this,arguments);if(!f)return f;const z=G.zi||0,hm=z<1?1.15:z<4?1.35:1.5,am=z<1?1.05:z<4?1.18:1.28;
  f.maxHp=Math.round(f.maxHp*hm);f.hp=f.maxHp;f.atk=Math.round(f.atk*am);f.def=Math.round(f.def*(z<2?1.05:1.15));if(elite){f.crit+=6}if(z>=3&&!f.boss)f.crit+=4;return f}}
 // alışma: aynı yeteneği art arda kullanınca düşman o saldırıya alışır (hasar azalır), başka yeteneğe geçince unutur
@@ -550,7 +525,7 @@ setInterval(()=>{const bt=G.bt,ui=$('bt');let el=$('bossbar');if(!bt||!bt.boss||
  for(const k in t._ad)if(k!==key)t._ad[k]=Math.max(0,t._ad[k]-1);t._ad[key]=c+1}}catch(e){}return r}}
 // öfke: elit ve bosslar canı %40'ın altına inince güçlenir
 {const _et=endTurn;endTurn=function(u){const r=_et.apply(this,arguments);try{const bt=G.bt;if(bt)for(const f of bt.foes)if(f.alive&&!f._rage&&(f.elite||f.boss||(f.d&&f.d.fb))&&f.hp<f.maxHp*.4){f._rage=1;addBuff(f,'atkup',3);addBuff(f,'haste',2);popup(f,'ÖFKELENDİ!','#ff6a4a',20);try{sfx('hiss-big',.4)}catch(e){}}}catch(e){}return r}}
-/* ---------- 4) ÖLÜM CEZASI ---------- */
+/* ---- ÖLÜM CEZASI ---- */
 {
   const WOW_TIERS = [30, 60, 180, 360, 600, 900, 1200];
 
@@ -622,5 +597,5 @@ setInterval(()=>{const bt=G.bt,ui=$('bt');let el=$('bossbar');if(!bt||!bt.boss||
     return L;
   };
 }
-/* ---------- 3) SAHA BOSSLARI: anıt yok, duyuru var; daha zor; kalıcı "Av Şanı" ödülü ---------- */
+/* ---- SAHA BOSSLARI: anıt yok, duyuru var; daha zor; kalıcı "Av Şanı" ödülü ---- */
 {const _nf=newFoe0;newFoe0=function(type){const f=_nf.apply(this,arguments);try{const d=EN[type];if(f&&d&&d.fb&&!d.dg){f.maxHp=Math.round(f.maxHp*1.55);f.hp=f.maxHp;f.atk=Math.round(f.atk*1.22);f.def=Math.round(f.def*1.2);f.spd=(f.spd||10)+2;f.crit=(f.crit||5)+5}}catch(e){}return f}}

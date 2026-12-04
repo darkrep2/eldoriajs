@@ -20,13 +20,12 @@ function renderQuest(){
 /* ---- Başarımlar ---- */
 const ACH=[
  ['z6','Gezgin',p=>p.visited.length>=6,'6 bölgeye ayak bas'],['z16','Kâşif',p=>p.visited.length>=16,'16 bölgeye ayak bas'],['zall','Haritacı',p=>p.visited.length>=ZONES.length,'Tüm bölgeleri gez'],
- ['sk12','Öğrenci',p=>Object.keys(p.sk).length>=12,'12 yetenek öğren'],['sk30','Bilge',p=>Object.keys(p.sk).length>=30,'30 yetenek öğren'],
  ['g1','İlk Çağrı',p=>(p.gpulls||0)>=1,'Yıldız Sunağı\'nda çağırma yap'],['g5s','Efsane Çağıran',p=>Object.keys(p.allies).some(id=>ALLY[id].rar>=5),'Bir 5★ yoldaş kazan'],['g6s','Tanrıların Gözdesi',p=>Object.keys(p.allies).some(id=>ALLY[id].rar>=6),'Bir 6★ yoldaş kazan'],['gasc','Yükseliş',p=>Object.values(p.allies).some(a=>(a.asc||0)>=5),'Bir yoldaşı ✦5\'e yükselt'],['g20','Kalabalık Ordu',p=>Object.keys(p.allies).length>=20,'20 farklı yoldaş topla'],
  ['pz1','Mühür Kırıcı',p=>Object.keys(p.puz||{}).length>=1,'Bir Kadim Mühür çöz'],['pz10','Bilmece Ustası',p=>Object.keys(p.puz||{}).length>=10,'10 Kadim Mühür çöz'],['pz30','Kadim Bilge',p=>Object.keys(p.puz||{}).length>=30,'30 Kadim Mühür çöz'],
  ['dg1','Zindan Kaşifi',p=>(p.dgN||0)>=1,'Bir zindanı tamamla'],['dg10','Zindan Efendisi',p=>(p.dgN||0)>=10,'10 zindan tamamla'],['tw10','Kule Tırmanıcısı',p=>(p.towerBest||0)>=10,'Sonsuz Kule\'de 10. kata ulaş'],['tw25','Bulutların Üstü',p=>(p.towerBest||0)>=25,'Sonsuz Kule\'de 25. kata ulaş'],['tw50','Kulenin Efendisi',p=>(p.towerBest||0)>=50,'Sonsuz Kule\'de 50. kata ulaş'],
  ['leg1','Efsane Taşıyıcı',p=>Object.keys(p.lfx||{}).length>=1,'Efsanevi etkili bir eşya kuşan'],['leg3','Efsaneler Ordusu',p=>Object.keys(p.lfx||{}).length>=3,'3 farklı efsanevi etkiyi aynı anda kuşan'],
  ['cr10','Zanaatkâr',p=>Object.values(p.prof||{}).some(x=>x.lv>=10),'Bir zanaatta 10. seviyeye ulaş'],['cr30','Usta Zanaatkâr',p=>Object.values(p.prof||{}).some(x=>x.lv>=30),'Bir zanaatta 30. seviyeye ulaş'],['inv1','Savunucu',p=>(p.invN||0)>=1,'Bir istilayı püskürt'],['inv10','Bölgenin Kalkanı',p=>(p.invN||0)>=10,'10 istilayı püskürt'],
- ['reac50','Element Ustası',p=>(p.reacN||0)>=50,'50 element tepkisi tetikle'],['tal25','Ağacın Kökü',p=>talSpent(p)>=25,'Yetenek ağacına 25 puan harca'],['dly7','Sadık Kahraman',p=>(p.dailyN||0)>=7,'7 gün tüm günlük görevleri bitir'],
+ ['reac50','Element Ustası',p=>(p.reacN||0)>=50,'50 element tepkisi tetikle'],['dly7','Sadık Kahraman',p=>(p.dailyN||0)>=7,'7 gün tüm günlük görevleri bitir'],
  ['vs10','Manzara Avcısı',p=>Object.keys(p.vistas||{}).length>=10,'10 manzara noktası keşfet'],
  ['fish1','Oltacı',p=>(p.fishN||0)>=1,'İlk balığını tut'],['fishL','Efsanevi Av',p=>(p.fishLeg||0)>=1,'Efsanevi bir balık tut'],['mnt','Yolların Efendisi',p=>(p.mounts||[]).length>=1,'Bir binek edin'],['ms100','Avcı Ustası',p=>mTotal(p)>=100,'100 Av Ustalığı yıldızı topla'],
  ['rich','Zengin',p=>p.gold>=100000,'Aynı anda 100.000 altına sahip ol'],['bty','Kelle Avcısı',p=>(p.btyN||0)>=25,'25 ödül sözleşmesi tamamla'],
@@ -36,9 +35,9 @@ const ACH=[
  ['wb','Gizemin Peşinde',p=>Object.keys(p.wbK).length>=1,'Gizli bir dünya bossu yen'],['wb4','Dünya Kıyıcı',p=>Object.keys(p.wbK).length>=4,'Tüm gizli bossları yen'],
  ['e10','Usta Demirci',p=>SLOTS.some(s=>p.eq[s]&&p.eq[s].enh>=10),'Bir eşyayı +10 yap'],['e15','Efsane Ocağı',p=>SLOTS.some(s=>p.eq[s]&&p.eq[s].enh>=15),'Bir eşyayı +15 yap'],
  ['leg','Efsane Taşıyıcı',p=>maxRarity(p)>=4,'Efsanevi bir eşya kuşan'],['myt','Mitik',p=>maxRarity(p)>=5,'Mitik bir eşya kuşan'],['set','Takım Ruhu',p=>Object.keys(SETS).some(k=>setCount(p,k)>=4),'Bir seti tamamla'],
- ['sub','Yolunu Bulan',p=>!!p.sub,'Alt sınıf seç'],['awk','Uyanmış',p=>!!p.awk,'Uyanışa ulaş'],['q50','Yardımsever',p=>p.qdone.length>=50,'50 görev tamamla'],['q150','Halkın Kahramanı',p=>p.qdone.length>=150,'150 görev tamamla'],
+ ['q50','Yardımsever',p=>p.qdone.length>=50,'50 görev tamamla'],['q150','Halkın Kahramanı',p=>p.qdone.length>=150,'150 görev tamamla'],
  ['lv50','Yarı Yol',p=>p.lvl>=50,'Seviye 50'],['lv100','Ölümsüz Efsane',p=>p.lvl>=100,'Seviye 100'],['allies','Kardeşlik',p=>Object.keys(p.allies).length>=6,'6 yoldaş topla']];
-const ACHR={sh24:[4,'Gökyüzü Taç Mücevheri'],vs10:[3,'Gezginin Dürbünü'],fishL:[4,'Efsanevi Olta'],ms100:[4,'Avcı Ustasının Pelerini'],cr30:[3,'Usta Zanaatkârın Önlüğü'],inv10:[4,'Bölge Kalkanı'],reac50:[3,'Element Ustasının Yüzüğü'],dly7:[3,'Sadakat Nişanı'],dg1:[2,'Zindan Fenerinin Halkası'],dg10:[4,'Zindan Efendisinin Zırhı'],tw10:[3,'Kule Tırmanıcısının Çizmesi'],tw25:[4,'Bulut Yürüyücüsünün Pelerini'],tw50:[5,'Kulenin Mührü'],leg3:[3,'Efsane Avcısının Gözü'],pz1:[1,'Mühürcünün Yüzüğü'],pz10:[3,'Bilmece Ustasının Tacı'],pz30:[4,'Kadim Bilgenin Gözü'],g1:[1,'Çağırıcının Yüzüğü'],g5s:[3,'Yıldız Tozu Pelerini'],g20:[3,'Komutanın Sancağı'],gasc:[4,'Yükselişin Tacı'],g6s:[4,'Tanrısal Lütuf'],z6:[1,'Yolcunun Çizmesi'],sk12:[1,'Çırağın Defteri'],z16:[3,'Kâşifin Pusulası'],sk30:[3,'Bilgenin Mührü'],rich:[3,'Altın Kral Yüzüğü'],bty:[3,'Kelle Avcısının Nişanı'],zall:[4,'Haritacının Gözü'],k100:[1,'Avcının Mührü'],b1:[1,'İlk Zaferin Nişanı'],r1:[2,'Nadir Avcının Tılsımı'],sub:[2,'Yol Bulanın Pelerini'],lv50:[3,'Yarı Yolun Yemini'],k1000:[3,'Katliamcının Dişi'],b8:[3,'Fatihin Tacı'],q50:[3,'Halkın Minneti'],e10:[3,'Örsün Gururu'],leg:[3,'Efsane Arayıcısı'],set:[3,'Birliğin Halkası'],allies:[3,'Kardeşlik Yemini'],wb:[4,'Gizemin Anahtarı'],r10:[4,'Koleksiyoncunun Gözü'],k5000:[4,'Bin Ölümün Efendisi'],q150:[4,'Kahramanın Mirası'],awk:[4,'Uyanışın Kanadı'],e15:[4,'Efsane Ocağının Közü'],myt:[4,'Mitik Yankı'],lv100:[5,'Ölümsüzün Yemini'],wb4:[5,'Dünya Kıyıcının Hükmü'],b24:[5,'Eldoria\'nın Kurtarıcısı']};
+const ACHR={vs10:[3,'Gezginin Dürbünü'],fishL:[4,'Efsanevi Olta'],ms100:[4,'Avcı Ustasının Pelerini'],cr30:[3,'Usta Zanaatkârın Önlüğü'],inv10:[4,'Bölge Kalkanı'],reac50:[3,'Element Ustasının Yüzüğü'],dly7:[3,'Sadakat Nişanı'],dg1:[2,'Zindan Fenerinin Halkası'],dg10:[4,'Zindan Efendisinin Zırhı'],tw10:[3,'Kule Tırmanıcısının Çizmesi'],tw25:[4,'Bulut Yürüyücüsünün Pelerini'],tw50:[5,'Kulenin Mührü'],leg3:[3,'Efsane Avcısının Gözü'],pz1:[1,'Mühürcünün Yüzüğü'],pz10:[3,'Bilmece Ustasının Tacı'],pz30:[4,'Kadim Bilgenin Gözü'],g1:[1,'Çağırıcının Yüzüğü'],g5s:[3,'Yıldız Tozu Pelerini'],g20:[3,'Komutanın Sancağı'],gasc:[4,'Yükselişin Tacı'],g6s:[4,'Tanrısal Lütuf'],z6:[1,'Yolcunun Çizmesi'],sk12:[1,'Çırağın Defteri'],z16:[3,'Kâşifin Pusulası'],sk30:[3,'Bilgenin Mührü'],rich:[3,'Altın Kral Yüzüğü'],bty:[3,'Kelle Avcısının Nişanı'],zall:[4,'Haritacının Gözü'],k100:[1,'Avcının Mührü'],b1:[1,'İlk Zaferin Nişanı'],r1:[2,'Nadir Avcının Tılsımı'],sub:[2,'Yol Bulanın Pelerini'],lv50:[3,'Yarı Yolun Yemini'],k1000:[3,'Katliamcının Dişi'],b8:[3,'Fatihin Tacı'],q50:[3,'Halkın Minneti'],e10:[3,'Örsün Gururu'],leg:[3,'Efsane Arayıcısı'],set:[3,'Birliğin Halkası'],allies:[3,'Kardeşlik Yemini'],wb:[4,'Gizemin Anahtarı'],r10:[4,'Koleksiyoncunun Gözü'],k5000:[4,'Bin Ölümün Efendisi'],q150:[4,'Kahramanın Mirası'],awk:[4,'Uyanışın Kanadı'],e15:[4,'Efsane Ocağının Közü'],myt:[4,'Mitik Yankı'],lv100:[5,'Ölümsüzün Yemini'],wb4:[5,'Dünya Kıyıcının Hükmü'],b24:[5,'Eldoria\'nın Kurtarıcısı']};
 function checkAch(){const p=G.p;if(!p)return;for(const [id,n,f,d] of ACH)if(!p.ach[id]&&f(p)){p.ach[id]=Date.now();sfx('fanfare-ach',.7);banner('★ '+n,'Başarım kazanıldı!');feed('<b class="rare">Başarım:</b> '+n+' — '+d,1);p.gold+=50+p.lvl*20;if(ACHR[id]&&ACHR[id][0]>=3)gGrant(ACHR[id][0]-2,'zor başarım');
  const R=ACHR[id];if(R){const it=genItem(p.lvl+1,R[0],pick(SLOTS),p.cls,{name:R[1]});it.unique=1;it.st.xp=(it.st.xp||0)+R[0]*2;giveItem(it);feed('Başarım ödülü: <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>',1)}}}
 function refreshUI(){syncCol();
@@ -49,7 +48,6 @@ function refreshUI(){syncCol();
  if($('pWorld').classList.contains('open'))renderWorld();
  if($('pBes').classList.contains('open'))renderBes();
  if($('pTeam').classList.contains('open'))renderTeam();
- if($('pSkills').classList.contains('open'))renderSkills();
  if($('pAch').classList.contains('open'))renderAch();
  if($('pMap').classList.contains('open'))renderMap();
  buildBar();
@@ -65,20 +63,20 @@ function genBounties(){const p=G.p,Z=G.Z,L=[],ms=Z.mons;
  if(Math.random()<.5)L.push(mk('rare',{n:1,tok:8,t:'Efsane Avı: bölgenin nadir yaratığı'}));
  p.bounty={zi:G.zi,list:L,t:Date.now()}}
 const BOUNTYSHOP=[['stone','Güçlendirme Taşı ×3',2],['dust','Şans Tozu',5],['charm','Koruma Tılsımı',12],['elixir','Kutsal Su',6],['epic','Destansı Sınıf Eşyası',25],['leg','Efsanevi Sınıf Eşyası',80]];
-/* ---------- 6) GÜNLÜK GÖREVLER ---------- */
+/* ---- GÜNLÜK GÖREVLER ---- */
 const DAILYP=[['kill','Yaratık avı: 30 yaratık yen',30],['elite','Elit avcısı: 3 elit yen',3],['gather','Toplayıcı: 10 kez toplama yap',10],['craft','Zanaatkâr: 3 şey üret',3],['puz','Bilge: 1 Kadim Mühür çöz',1],['rift','Kapı yolcusu: zindan/kulede 3 kat temizle',3],['inv','Savunucu: 1 istilayı püskürt',1],['reac','Element ustası: 10 element tepkisi',10],['night','Gece avcısı: gece 8 yaratık yen',8]];
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dailyEnsure(){const p=G.p;if(!p)return;if(p.daily&&p.daily.day===todayKey())return;const pool=DAILYP.slice().sort(()=>Math.random()-.5).filter(d=>d[0]!=='inv'||p.lvl>=5).slice(0,3);p.daily={day:todayKey(),list:pool.map(d=>({k:d[0],t:d[1],n:d[2],prog:0,done:0})),all:0}}
 function dailyAdd(k,n){const p=G.p;if(!p)return;dailyEnsure();for(const d of p.daily.list)if(d.k===k&&!d.done){d.prog=Math.min(d.n,d.prog+n);if(d.prog>=d.n){d.done=1;const g=Math.round(80+p.lvl*p.lvl*1.5);p.gold+=g;addMat('Şeref Nişanı',2);toast('Günlük görev tamam: '+d.t+' (+'+fmtN(g)+' altın, +2 Şeref Nişanı)',true);sfx('fanfare-short',.5)}}
  if(!p.daily.all&&p.daily.list.every(d=>d.done)){p.daily.all=1;gGrant(2,'tüm günlük görevler');banner('Günlük görevler tamam!','+2 Yıldız Kristali');p.dailyN=(p.dailyN||0)+1}}
 function dailyHTML(){const p=G.p;dailyEnsure();return '<div class="daily"><h5>Günlük Görevler <small class="mt">(her gün yenilenir · hepsine +2 Yıldız Kristali)</small></h5>'+p.daily.list.map(d=>'<div class="dq'+(d.done?' ok':'')+'"><b>'+(d.done?'✔ ':'')+d.t+'</b><span>'+d.prog+' / '+d.n+'</span><i style="width:'+Math.round(d.prog/d.n*100)+'%"></i></div>').join('')+'</div>'}
-/* ---------- 5) AV USTALIĞI ---------- */
+/* ---- AV USTALIĞI ---- */
 const MSTEP=[10,50,150];
 const mStars=k=>{const b=G.p.bes[k];const n=b?b.k:0;return MSTEP.filter(x=>n>=x).length};
 function mTotal(p){let s=0;for(const k in (p.bes||{})){const n=p.bes[k].k||0;s+=MSTEP.filter(x=>n>=x).length}return s}
 const mBonus=p=>Math.min(.2,mTotal(p)*.0015);
 {const _r=recalc;recalc=function(p){_r(p);const b=mBonus(p);if(b>0){p.atk=Math.round(p.atk*(1+b));p.goldB=(p.goldB||0)+b*150}}}
-/* ---------------- 5) ÖDÜL PANOSU & ŞEREF NİŞANI TAKASI (yeni arayüz) ---------------- */
+/* ---- ÖDÜL PANOSU & ŞEREF NİŞANI TAKASI (yeni arayüz) ---- */
 BOUNTYSHOP.push(['look','Görünüm Sandığı',15]);
 const BSDESC={stone:'Eşya güçlendirmede kullanılır',dust:'Güçlendirme başarı şansı +%10',charm:'+7 üstü basmada eşyanın düşmesini engeller',elixir:'Savaşta takımı tamamen yeniler',
  epic:'Sınıfına uygun destansı eşya',leg:'Sınıfına uygun efsanevi eşya',look:'Gardıroba bulunmamış bir görünüm ekler'};
@@ -98,7 +96,7 @@ function bountyHTML(){const p=G.p;if(!p.bounty||p.bounty.zi!==G.zi||Date.now()-p
  for(const [k,n,c] of BOUNTYSHOP){const ic=BSICO[k]?icoHTML(matIcon(BSICO[k]),40):k==='elixir'?icoHTML(POTICON.elixir,40):k==='look'?'<i class="bsi look">✦</i>':icoHTML('ring_gold',40);const can=tok>=c;
   h+='<button class="bscard r'+(k==='leg'?5:k==='epic'?3:k==='look'?4:1)+(can?'':' no')+'" data-act="btok:'+k+'"><span class="bsic">'+ic+'</span><b>'+n+'</b><small>'+(BSDESC[k]||'')+'</small><span class="bcost">'+icoHTML(matIcon('Şeref Nişanı'),16)+c+'</span></button>'}
  return h+'</div>'}
-/* ---------------- 30) YARATIK REHBERİ: bölge bölge ---------------- */
+/* ---- YARATIK REHBERİ: bölge bölge ---- */
 function besZoneList(zi){const Z=ZONES[zi];const L=[];const add=(k,tag)=>{if(EN[k]&&!L.some(x=>x[0]===k))L.push([k,tag])};
  Z.mons.forEach(k=>add(k,''));(Z.rare||[]).forEach(k=>add(k,'rare'));(Z.fbs||[]).forEach(f=>add(f.key,'fb'));add(Z.boss,'boss');(NGPOOL[Z.theme]||[]).forEach(t=>add('ng_'+t,'night'));return L}
 function renderBes(){const p=G.p;p.bes=p.bes||{};const zi=G.besZ!=null?G.besZ:G.zi;const seenN=k=>p.bes[k]&&(p.bes[k].seen||p.bes[k].k);
@@ -114,7 +112,7 @@ function renderBes(){const p=G.p;p.bes=p.bes||{};const zi=G.besZ!=null?G.besZ:G.
   h+='</div>'}
  $('besBody').innerHTML=h+'</div></div>';
  $$('#besBody canvas[data-bes2]').forEach(cn=>{const d=EN[cn.dataset.bes2],g=cn.getContext('2d'),seen=seenN(cn.dataset.bes2);monPre(d).then(()=>{const s=Math.min(1.6,80/Math.max(monH(d,1),monW(d,1)));g.clearRect(0,0,96,96);drawMon(g,d,48,90,s,-1,{t:0});if(!seen){g.save();g.globalCompositeOperation='source-atop';g.fillStyle='#0a0c14';g.fillRect(0,0,96,96);g.restore()}}).catch(()=>{})})}
-/* ---------------- 32) BAŞARIMLAR: kategoriler ve madalyalar ---------------- */
+/* ---- BAŞARIMLAR: kategoriler ve madalyalar ---- */
 const ACHC=[['all','Tümü'],['kesif','Keşif',/^(z\d|zall|vs10|mnt)/],['savas','Savaş',/^(k\d|b\d|b24|r\d|wb|inv|reac|ms100|bty)/],['gelisim','Gelişim',/^(sk\d|lv|sub|awk|tal|e1|leg|myt|set|rich)/],['yoldas','Yoldaşlar',/^(g\d|g5s|g6s|gasc|g20|allies)/],['zanaat','Zanaat ve Macera',/^(cr|fish|pz|dg|tw|dly|q\d)/]];
 function renderAch(){const p=G.p,cat=G.achCat||'all',got=Object.keys(p.ach).length,tot=ACH.length,pct=Math.round(got/tot*100);
  const inCat=(id,c)=>c==='all'||(ACHC.find(x=>x[0]===c)[2]||/./).test(id);
@@ -123,7 +121,7 @@ function renderAch(){const p=G.p,cat=G.achCat||'all',got=Object.keys(p.ach).leng
  const L=ACH.filter(a=>inCat(a[0],cat)).sort((a,b)=>(!!p.ach[b[0]])-(!!p.ach[a[0]]));
  for(const [id,n,f,d] of L){const g=p.ach[id],R=ACHR[id];h+='<div class="ac2'+(g?' got':'')+'"'+(R?' style="--rc:'+RAR[R[0]].c+'"':'')+'><i class="medal">'+(g?'★':'☆')+'</i><div><b>'+n+'</b><small>'+d+'</small>'+(R?'<small class="rw">Ödül: '+R[1]+'</small>':'')+(g?'<small class="dt">'+new Date(g).toLocaleDateString('tr-TR')+'</small>':'')+'</div></div>'}
  $('achBody').innerHTML=h+'</div>'}
-/* ---------- 6) GÖREV YENİLEMESİ ---------- */
+/* ---- GÖREV YENİLEMESİ ---- */
 // tecrübe düşük, görev sayısı yüksek: hızlı geçiş yerine bölgeyi yaşamak
 for(const id in QS){const q=QS[id];if(q._x9)continue;q._x9=1;q.xpf=+(q.xpf*(q.boss?.6:.45)).toFixed(3)}
 const QEV={elite:'Elit yaratık yen',night:'Gece vakti yaratık yen',puz:'Bölgede bir mühür bulmacası çöz',gather:'Maden, ağaç, ot ya da balık topla',craft:'Zanaat ile bir şey üret',cook:'Ocakta yemek pişir',fish:'Bu bölgede balık tut',vista:'Manzara noktası keşfet',reac:'Savaşta element tepkimesi oluştur'};
@@ -150,7 +148,7 @@ function qEv(k,n){const p=G.p;if(!p||!p.q)return;let ch=0;for(const id in p.q){c
 {const _da=dailyAdd;dailyAdd=function(k,n){const r=_da.apply(this,arguments);if(k!=='gather'||!G.fish)qEv(k,n);return r}}
 {const _fe=fishEnd;fishEnd=function(ok){const r=_fe.apply(this,arguments);if(ok){qEv('fish',1);qEv('gather',1)}return r}}
 {const _et=exploreTick;exploreTick=function(){const p=G.p,b=p&&p.vistas?Object.keys(p.vistas).length:0;const r=_et.apply(this,arguments);if(p&&p.vistas&&Object.keys(p.vistas).length>b)qEv('vista',1);return r}}
-/* ---------- 7) ARANAN CANAVARLAR (panoda kalıcı nadir av sözleşmeleri) ---------- */
+/* ---- ARANAN CANAVARLAR (panoda kalıcı nadir av sözleşmeleri) ---- */
 {const _gb=genBounties;genBounties=function(){const r=_gb.apply(this,arguments);const p=G.p;if(p.bounty)p.bounty.list=p.bounty.list.filter(b=>b.kind!=='rare');return r}}
 function wantedRew(k){const Z=G.Z,lv=Z.lv[1];return {g:Math.round((120+lv*55)*3),tok:10+Math.floor(lv/10),xp:Math.round(need(Math.max(1,G.p.lvl))*.12)}}
 function wantedHTML(){const p=G.p,Z=G.Z;if(!Z.rare||!Z.rare.length)return '';p.wanted=p.wanted||{};
@@ -160,14 +158,14 @@ function wantedHTML(){const p=G.p,Z=G.Z;if(!Z.rare||!Z.rare.length)return '';p.w
    (done?'<span class="ok">✓ Ödül alındı</span>':got?'<button class="btn sm gold" data-act="wanted:'+k+'">Ödülü Al</button>':'<span class="mt">Aranıyor</span>')+'</div>'}
  return h+'</div></div>'}
 {const _bh=bountyHTML;bountyHTML=function(){const h=_bh.apply(this,arguments);return (G.bTab||'ctr')==='ctr'?h+wantedHTML():h}}
-/* ---------- 6) KERVANLAR ---------- */
+/* ---- KERVANLAR ---- */
 QEV.caravan='Bir kervanı köye ulaştır';
-/* ---------- 6) ÖDÜL PANOSU: daha çok sözleşme ve takas ---------- */
+/* ---- ÖDÜL PANOSU: daha çok sözleşme ve takas ---- */
 {const _gb=genBounties;genBounties=function(){_gb.apply(this,arguments);try{const p=G.p,Z=G.Z,ms=Z.mons,L=p.bounty.list;const mk=(kind,o)=>Object.assign({id:'b'+Math.random().toString(36).slice(2,7),kind,prog:0},o);
  const a=pick(ms),c=pick(ms);L.push(mk('kill',{en:[a],n:ri(30,40),tok:5,t:'Büyük Av: '+EN[a].n}));L.push(mk('kill',{en:ms.slice(),n:ri(45,60),tok:7,t:'Bölge Temizliği: her türden yaratık'}));
  const cm=ms.filter(x=>EN[x].mat);if(cm.length){const d=pick(cm);L.push(mk('col',{mat:EN[d].mat[0],en:[d],n:ri(10,14),tok:5,t:'Büyük Sipariş: '+EN[d].mat[0]}))}
  L.push(mk('elite',{n:ri(5,7),tok:9,t:'Elit Avcısı: güçlü yaratıkları avla'}));if(!L.some(b=>b.kind==='rare'))L.push(mk('rare',{n:1,tok:10,t:'Efsane Avı: bölgenin nadir yaratığı'}))}catch(e){}}}
-BOUNTYSHOP.push(['gem','Rastgele Mücevher',8],['pick3','Usta Maymuncuk ×3',4],['xpscroll','Bilgelik Parşömeni',10],['set','Setli Destansı Eşya',45],['talent','Kadim Bilgi (+1 yetenek puanı)',60]);
-Object.assign(BSDESC,{gem:'Bölge seviyesinde rastgele bir mücevher',pick3:'Kilit açarken +1 maymuncuk hakkı verir',xpscroll:'30 dk +%25 tecrübe (iksir yuvası)',set:'Sınıfına uygun, bölge seviyesinde destansı eşya',talent:'Kalıcı +1 yetenek puanı (en fazla 5 kez)',look:'Rastgele bir görünüm kilidi'});
-/* ---------- 11) KERVAN: rastgele harita olayı ---------- */
+BOUNTYSHOP.push(['gem','Rastgele Mücevher',8],['pick3','Usta Maymuncuk ×3',4],['xpscroll','Bilgelik Parşömeni',10],['set','Setli Destansı Eşya',45]);
+Object.assign(BSDESC,{gem:'Bölge seviyesinde rastgele bir mücevher',pick3:'Kilit açarken +1 maymuncuk hakkı verir',xpscroll:'30 dk +%25 tecrübe (iksir yuvası)',set:'Sınıfına uygun, bölge seviyesinde destansı eşya',look:'Rastgele bir görünüm kilidi'});
+/* ---- KERVAN: rastgele harita olayı ---- */
 QEV.caravan='Bir kervanı koruyup hedefine ulaştır';

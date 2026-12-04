@@ -57,7 +57,6 @@ const ARM={
 const JEW={ring:[['Bakır Halka','ringS_black'],['Gümüş Yüzük','ringS_white'],['Mühür Yüzüğü','ring_black'],['Yakut Yüzük','ring_red'],['Safir Yüzük','ring_blue'],['Ejder Yüzüğü','ring_green'],['Yıldız Yüzüğü','ring_purple']],
  amulet:[['İp Tılsım','n_cross_bronze_green'],['Kemik Kolye','n_star_brass_blue'],['Taş Tılsım','n_gem_green'],['Gümüş Haç','n_cross_gold_blue'],['Kehribar Kolye','n_star_gold_yellow'],['Yakut Kolye','n_gem_red'],['Yıldız Kolyesi','n_star_gold_purple']]};
 const ELADJ={fire:'Alevli',ice:'Buzlu',thun:'Şimşekli',earth:'Taşkıran',wind:'Rüzgârlı',holy:'Kutsal',dark:'Karanlık'};
-const ADJ=['Sağlam','Keskin','Usta İşi','Parlak','Kraliyet','Kadim','Lejyon','Muhafız'];
 /* seviyeye göre ad kademesi: düşük seviyede sade, yükseldikçe görkemli */
 const ADJT=[['Sağlam','Dayanıklı','Özenli','Cilalı','Sıkı'],['Usta İşi','Parlak','Lejyon','Muhafız','Gümüş Kakmalı'],['Şövalye','Soylu','Rünlü','Kraliyet','Mühürlü'],['Kadim','Efsunlu','Göksel','Ejderkanı','Yıldız Dövmesi']];
 const EPICTM=['Yeminin','Şafağın','Ayın','Gölgelerin','Fırtınanın','Buzulun','Alevin','Işığın','Avcının','Bekçinin','Gezginin','Kurdun'];
@@ -92,7 +91,6 @@ const SETS={
 const SETSLOT=['helm','chest','legs','boots'];
 /* ---- Yardımcılar ---- */
 const AFF={str:v=>1+v*.5,agi:v=>1+v*.5,int:v=>1+v*.5,vit:v=>1+v*.5,crit:v=>1.5+v*.06,critd:v=>5+v*.25,hp:v=>8+v*6,mp:v=>5+v*2.5,atk:v=>2+v*1.2,def:v=>3+v*1.1,spd:v=>1+v/12,life:v=>.8+v*.03,eva:v=>1+v*.04,regen:v=>2+v*1.2,xp:v=>2+v*.08,gold:v=>3+v*.12};
-function rollRar(minR,bonus){const w=RAR.map((r,i)=>i<minR?0:r.w*(i>=2?1+bonus:1));let s=w.reduce((a,b)=>a+b,0),x=Math.random()*s;for(let i=0;i<w.length;i++){x-=w[i];if(x<=0)return i}return minR}
 // görsel kademe: seviye + nadirlik. Her 9 seviyede bir yeni görünüm, nadir eşyalar bir adım önde.
 const vtier=(ilvl,rar)=>cl(Math.floor((ilvl+2)/9)+(rar>=2?1:0)+(rar>=4?1:0),0,6);
 const wtypes=cls=>CLS[cls].wpn;
@@ -174,9 +172,7 @@ function heroLook(p){
  if(!p.eq.legs)L.vis.push('l_pants_brown');if(!p.eq.boots)L.vis.push('f_shoes_brown');
  let cape=null;const ch=p.eq.chest;if(ch&&ch.rar>=3)cape=CAPEC[ch.rar];
  for(const k in SETS)if(setCount(p,k)>=4)cape=SETS[k].look;
- const SB=p.sub&&SUB[p.sub];if(SB){for(const v of SB.look)if(v.startsWith('cape_'))cape=cape||v;else L.vis.push(v)}
  if(cape)L.vis.unshift(cape);
- if(p.awk&&SB)L.vis.unshift(SB.wings);
  L.hideHair=!!(p.eq.helm&&visFor(p.eq.helm,p.look.sex).some(v=>/h_(mail|kettle|barbuta|armet|greathelm|horned)/.test(v)));
  return L;
 }
@@ -207,9 +203,8 @@ const rollW=w=>{let s=w.reduce((a,b)=>a+b,0),x=Math.random()*s;for(let i=0;i<w.l
 // ağırlıklar: [Sıradan, Seyrek, Nadir, Destansı, Efsanevi, Mitik]
 const DROPT={norm:[68,25,6,.9,.1,0],elite:[0,55,35,9,1,0],rare:[0,0,55,37,7.5,.5],fb:[0,0,30,52,16,2],boss:[0,0,35,47,15,3],gob:[0,0,20,55,22,3],mimic:[0,50,40,9,1,0],wb:[0,0,0,30,60,10]};
 function applyBonus(p,b){for(const k in b){const v=b[k];if(k==='atk')p.atk=Math.round(p.atk*(1+v));else if(k==='def')p.def=Math.round(p.def*(1+v));else if(k==='hp')p.maxHp=Math.round(p.maxHp*(1+v));else if(k==='mp')p.maxMp=Math.round(p.maxMp*(1+v));else if(k==='crit')p.crit+=v;else if(k==='critd')p.critd+=v;else if(k==='life')p.life+=v;else if(k==='eva')p.eva+=v;else if(k==='spd')p.spd+=v}}
-/* ==== Eldoria 4.2: efsanevi etkiler, mücevherler, düşman mekanikleri, zindan & kule ==== */
 
-/* ---------- 1) EFSANEVİ ETKİLER ---------- */
+/* ---- EFSANEVİ ETKİLER ---- */
 const LEGFX={
  echo:{n:'Yankı',d:v=>'Yeteneklerin %'+Math.round(v*100)+' ihtimalle bedavaya bir kez daha tetiklenir.',v:.2},
  twin:{n:'İkiz Fırtına',d:v=>'Alan hasarı yetenekleri ikinci kez %'+Math.round(v*100)+' güçle vurur.',v:.5},
@@ -230,7 +225,7 @@ const LEGFX={
 };
 const LEGK=Object.keys(LEGFX);
 function legLine(it){const L=LEGFX[it.uq];if(!L)return '';return '<div class="tleg"><b>✦ '+L.n+'</b> — '+L.d(legVal(it))+'</div>'}
-/* ---------- 2) MÜCEVHERLER ---------- */
+/* ---- MÜCEVHERLER ---- */
 const GEMT={yakut:{n:'Yakut',c:'#ff4a5a',k:'atk',b:2.2},ametist:{n:'Ametist',c:'#b070ff',k:'def',b:2.2},topaz:{n:'Topaz',c:'#ffc24a',k:'hp',b:14},safir:{n:'Safir',c:'#4a8aff',k:'mp',b:8},zumrut:{n:'Zümrüt',c:'#3ad070',k:'crit',b:.9,flat:1},elmas:{n:'Elmas',c:'#e8f4ff',k:'critd',b:4,flat:1},opal:{n:'Opal',c:'#ff9ae0',k:'spd',b:.7,flat:1}};
 const GEMQ=['','Kırık','Pürüzsüz','Kusursuz','Kraliyet'];
 const gemName=(t,q)=>GEMQ[q]+' '+GEMT[t].n;
@@ -263,7 +258,6 @@ function gemAutoFill(){const p=G.p;let n=0;const pool=()=>Object.keys(p.mats).fi
   // aynı eşyada aynı türü tekrar etmemeye çalış, mümkünse farklı statlar
   const have=new Set((it.gems||[]).filter(Boolean).map(g=>g[0]));const P=pool();const k=P.find(x=>!have.has(gemParse(x)[0]))||P[0];if(!k)return n;it.gems=it.gems||[];it.gems[i]=gemParse(k);p.mats[k]--;n++}}return n}
 const gemMergeCost=q=>[0,60,400,2500][q];
-const gemOutCost=it=>0;
 // eşyadaki mücevherleri çantaya geri koyar; isim listesini döndürür
 function stripGems(it){const out=[];if(!it||!it.gems)return out;it.gems.forEach((g,i)=>{if(g){const n=gemName(g[0],g[1]);addMat(n,1);out.push(n);it.gems[i]=null}});return out}
 function gemNote(list){if(list.length)toast('◆ '+list.length+' mücevher çantana geri döndü',true)}
@@ -278,7 +272,7 @@ function gemAct(k,v,v2){const p=G.p;
  else if(k==='gemmergeall'){let n=0,last='',guard=0;for(;guard<200;guard++){const ks=[...new Set(Object.keys(p.mats).filter(x=>gemParse(x)&&p.mats[x]>0).concat(Object.keys(gemSlots())))].sort((x,y)=>gemParse(x)[1]-gemParse(y)[1]);let did=false;for(const x of ks){const r=gemMergeOne(x,true);if(r){n++;last=r;did=true;break}}if(!did)break}if(n){sfx('mace');toast(n+' birleştirme yapıldı · son: '+last,true)}else toast('Birleştirilecek mücevher yok (ya da altın yetmiyor)')}
  else if(k==='sockadd'){const it=findItem(v);if(!it||(it.sock||0)>=maxSock(it))return;const c=sockCost(it);if(p.gold<c||(p.mats['Güçlendirme Taşı']||0)<3)return;p.gold-=c;p.mats['Güçlendirme Taşı']-=3;it.sock=(it.sock||0)+1;it.gems=it.gems||[];sfx('mace');toast('Yeni yuva açıldı: '+it.name)}
  recalc(p);refreshUI();saveGame()}
-/* ---------- 9) KADİM SETLER (6 parça, sınıfsız, seviye bandlı) ---------- */
+/* ---- KADİM SETLER (6 parça, sınıfsız, seviye bandlı) ---- */
 const CSETS={
  gezgin:{n:'Yeşil Gezgin',lv:[8,20],c:'#5fe0a0',b:[[2,{hpP:.08},'Can +%8'],[4,{atkP:.06},'Saldırı +%6'],[6,{regen:.012,spd:2},'Her tur canın %1.2\'si yenilenir, hız +2']]},
  kurt:{n:'Kurt Avcısı',lv:[18,32],c:'#e0c070',b:[[2,{crit:4},'Kritik şansı +%4'],[4,{critd:15},'Kritik hasarı +%15'],[6,{first:.25,atkP:.08},'İlk hamle +%25 hasar, saldırı +%8']]},
@@ -288,21 +282,19 @@ const CSETS={
  ejder:{n:'Ejder Kanı',lv:[58,72],c:'#ff7a3a',b:[[2,{el_fire:.15},'Ateş hasarı +%15'],[4,{atkP:.1},'Saldırı +%10'],[6,{boss:.15,pierce:.1},'Bosslara +%15, savunma delme +%10']]},
  kutsal:{n:'Kutsal Muhafız',lv:[68,82],c:'#fff2b0',b:[[2,{heal:.15},'İyileştirme +%15'],[4,{hpP:.15,defP:.1},'Can +%15, savunma +%10'],[6,{regen:.015,pot:.3},'Yenilenme +%1.5, iksirler +%30']]},
  kiyamet:{n:'Kıyamet Habercisi',lv:[80,100],c:'#ff4d6d',b:[[2,{atkP:.1},'Saldırı +%10'],[4,{critd:25,crit:6},'Kritik +%6, kritik hasarı +%25'],[6,{exP:.15,el_fire:.08,el_ice:.08,el_thun:.08,el_dark:.08,el_holy:.08,el_earth:.08,el_wind:.08},'İnfaz +%15, tüm element hasarı +%8']]}};
-const CSETSLOT={weapon:'Kılıcı',helm:'Tacı',chest:'Zırhı',legs:'Dizlikleri',boots:'Çizmeleri',gloves:'Eldivenleri'};
-function csetFor(L){const ks=Object.keys(CSETS);return ks.find(k=>L>=CSETS[k].lv[0]&&L<=CSETS[k].lv[1])||(L<8?null:ks[ks.length-1])}
-function makeCSetItem(key,L){const S=CSETS[key],p=G.p,slot=pick(Object.keys(CSETSLOT));const it=genItem(cl(L,S.lv[0],S.lv[1]+3),3,slot,p.cls);it.cset=key;it.name=S.n+' '+(slot==='weapon'?nounOf(it):(nounOf(it)||CSETSLOT[slot]));return it}
 function csetCount(p){const o={};for(const s of SLOTS){const it=p.eq[s];if(it&&it.cset)o[it.cset]=(o[it.cset]||0)+1}return o}
-{const _tp=talPv;talPv=function(p,pv){_tp.apply(this,arguments);const C=csetCount(p);for(const k in C){const S=CSETS[k];if(!S)continue;for(const [n,fx] of S.b)if(C[k]>=n)for(const x in fx){if(x.startsWith('el_')){pv.el=pv.el||{};const e=x.slice(3);pv.el[e]=(pv.el[e]||0)+fx[x]}else pv[x]=(pv[x]||0)+fx[x]}}}}
+// kadim set bonusları: oyuncunun pasif değerlerine (p.pv) eklenir — recalc çağırır
+function gearPassives(p,pv){const C=csetCount(p);for(const k in C){const S=CSETS[k];if(!S)continue;for(const [n,fx] of S.b)if(C[k]>=n)for(const x in fx){if(x.startsWith('el_')){pv.el=pv.el||{};const e=x.slice(3);pv.el[e]=(pv.el[e]||0)+fx[x]}else pv[x]=(pv[x]||0)+fx[x]}}}
 {const _it=itemTipHTML;itemTipHTML=function(it){let h=_it(it);if(it&&it.cset&&CSETS[it.cset]){const S=CSETS[it.cset],n=csetCount(G.p)[it.cset]||0;
   const add='<div class="setbox" style="--sc:'+S.c+'"><b>✦ '+S.n+' Kadim Seti <small>('+n+'/6 kuşanılı)</small></b>'+S.b.map(([k,fx,d])=>'<div class="'+(n>=k?'on':'')+'">('+k+') '+d+'</div>').join('')+'</div>';const h2=h.replace(/<\/div>\s*$/,add+'</div>');h=h2===h?h+add:h2}return h}}
-/* ---- 2) görünüm katmanları ---- */
+/* ---- görünüm katmanları ---- */
 {const _hl0=heroLook;heroLook=function(p){const L=_hl0(p),lk=p.look||{};
  Object.assign(L,{beard:lk.beard,bc:lk.bc,face:lk.face,ears:lk.ears});if(lk.hair==='bald')L.hair=null;
  const d=lk.dye||{},T=dyeHex(d.top),Lg=dyeHex(d.legs),Ft=dyeHex(d.feet);
  L.vis=L.vis.map(v=>/^(c_|sh_mantal|h_hood)/.test(v)?dyeVid2(v,T):/^l_pants/.test(v)?dyeVid2(v,Lg):/^f_(boots|shoes)/.test(v)?dyeVid2(v,Ft):v);
  const cp=dyeHex(lk.cape);if(cp){L.vis=L.vis.filter(v=>!/^cape_/.test(v));L.vis.unshift(tintVid('cape_white',cp,1))}
  return L}}
-/* ---------------- 2) KASK + GARDIROP: görünüm katmanı ---------------- */
+/* ---- KASK + GARDIROP: görünüm katmanı ---- */
 {const _hl1=heroLook;heroLook=function(p){const L=_hl1(p),T=p.tmog||{},sex=p.look&&p.look.sex;
  // eşyaya bağlı yuvalar
  for(const s of ITEMSLOT){const o=T[s];if(!o)continue;const orig=visFor(p.eq&&p.eq[s],sex);L.vis=L.vis.filter(v=>!orig.includes(v)&&!orig.some(x=>v.indexOf('~'+x+'~')>=0));
@@ -318,7 +310,7 @@ function csetCount(p){const o={};for(const s of SLOTS){const it=p.eq[s];if(it&&i
  else if(T.helm&&!T.helm.hide&&T.helm.k)L.hideHair=false;
  if(T.helm&&T.helm.hide)L.hideHair=false;
  return L}}
-/* ---------------- 6) KAHRAMAN ATÖLYESİ: indirilen katmanlar ---------------- */
+/* ---- KAHRAMAN ATÖLYESİ: indirilen katmanlar ---- */
 // heroLook: temel kıyafet modelleri (eşya yokken) + sırt/kemer/boyun
 {const _hl2=heroLook;heroLook=function(p){const L=_hl2(p),lk=p.look||{},B=lk.base||{},d=lk.dye||{};
  Object.assign(L,{nose:lk.nose,brows:lk.brows,horns:lk.horns,hornc:lk.hornc,back:lk.back,backc:lk.backc,glasses:lk.glasses,wrinkles:lk.wrinkles,ears2:lk.ears2});
@@ -332,7 +324,7 @@ function csetCount(p){const o={};for(const s of SLOTS){const it=p.eq[s];if(it&&i
  if(B.belt&&!T.belt)L.vis.push(xTint(B.belt,B.beltc));
  if(B.neck&&!T.neck)L.vis.push(xTint(B.neck,B.neckc));
  return L}}
-/* ---------------- 3) GÖRÜNÜMLER EŞYALARLA GELİR (gardırop parayla değil, bulunarak açılır) ---------------- */
+/* ---- GÖRÜNÜMLER EŞYALARLA GELİR (gardırop parayla değil, bulunarak açılır) ---- */
 const APWT={sword:/weapon_sword_(arming|longsw|glowsword|scimitar|katana|rapier)/,dagger:/weapon_sword_dagger/,axe:/weapon_blunt_waraxe/,mace:/weapon_blunt_(mace|flail)/,spear:/weapon_polearm_(spear|longspear|halberd|trident|dragonspear)/,
  bow:/weapon_ranged_/,wand:/weapon_magic_(wand|simple|s$|diamond|loop|crystal)/,staff:/weapon_magic_(gnarled|loop|diamond|crystal)|weapon_polearm_cane/,scepter:/weapon_blunt_mace|weapon_magic_simple/,kama:/weapon_polearm_scythe/};
 function apPool(it){if(!HAS_DL)return[];const all=Object.keys(LPCDL),A=ARMT[it.cls]||'light';
@@ -352,12 +344,10 @@ function giveAp(it){if(!it||it.ap!==undefined||!ITEMSLOT.includes(it.slot))retur
  it.ap=pool[hashS((it.base||it.name||'')+it.slot)%pool.length]}
 {const _gi=genItem;genItem=function(){const it=_gi.apply(this,arguments);try{giveAp(it)}catch(e){}return it}}
 {const _vf=visFor;visFor=function(it,sex){if(it&&it.ap&&MAN.lpc[it.ap])return [it.ap];return _vf(it,sex)}}
-if(!SAVEF.includes('wseen'))SAVEF.push('wseen');
 {const _wc=wCollect;wCollect=function(p){_wc(p);if(!p)return;p.wunl=p.wunl||{};p.wseen=p.wseen||{};
  for(const it of p.bag.concat(Object.values(p.eq||{}))){if(it&&it.ap&&!p.wunl[it.ap]){p.wunl[it.ap]=1;if(G.scene==='play'&&typeof notify==='function')notify('look','Yeni görünüm: '+trName(it.ap),'Gardıroba eklendi')}}}}
 // sahip olunan eski eşyalara da görünüm ver (bir kez)
-{const _lg=typeof loadGame==='function'?loadGame:null;setInterval(()=>{const p=G.p;if(!p||p._ap62)return;p._ap62=1;p.wunl=p.wunl||{};for(const it of p.bag.concat(Object.values(p.eq||{})))if(it&&it.ap===undefined&&it.rar>=1){giveAp(it);if(it.ap)p.wunl[it.ap]=1}},2000)}
-if(!SAVEF.includes('_ap62'))SAVEF.push('_ap62');
+{setInterval(()=>{const p=G.p;if(!p||p._ap62)return;p._ap62=1;p.wunl=p.wunl||{};for(const it of p.bag.concat(Object.values(p.eq||{})))if(it&&it.ap===undefined&&it.rar>=1){giveAp(it);if(it.ap)p.wunl[it.ap]=1}},2000)}
 // kanat & kuyruk: yalnızca tüccardan, pahalı
 const WINGP=k=>{const t=(LPCDL[k]||{}).t;return t==='wings'?(/feathered|lunar|monarch/.test(k)?40000:/pixie|dragonfly/.test(k)?25000:18000):9000};
 WCOST=function(k){return WINGP(k)};
@@ -371,7 +361,7 @@ async function paintWings(){const p=G.p;for(const cv of document.querySelectorAl
 // seviye gerekliliği: belirgin şerit
 {const _ic=itemCell;itemCell=function(it,act,extra){let h=_ic.apply(this,arguments);if(it&&G.p&&G.p.lvl<it.req)h=h.replace(/<i class="lv">Sv\d+<\/i>/,'<i class="lvreq">Sv '+it.req+'</i>').replace('class="cell ','class="cell toolow ');return h}}
 {const _ik=itemIconKey;itemIconKey=function(it){if(it&&it.ap){const a=it.ap;it.ap=null;try{return _ik(it)}finally{it.ap=a}}return _ik(it)}}
-/* ---------------- 19) DEMİRCİ: örs başında güçlendirme sahnesi ---------------- */
+/* ---- DEMİRCİ: örs başında güçlendirme sahnesi ---- */
 let ENHA=null;
  // animasyon durumu
 function enhList(p){return SLOTS.map(s=>p.eq[s]).filter(Boolean).concat(p.bag.filter(it=>it.rar>=1))}
@@ -402,7 +392,7 @@ function enhCanvas(){const cv=$('enhcv');if(!cv)return;const c=cv.getContext('2d
 setInterval(()=>{if($('enhcv'))enhCanvas()},33);
 function enhSparks(n,col){const A=ENHA;if(!A)return;for(let i=0;i<n;i++)A.sp.push({x:150+rnd(-10,10),y:118,vx:rnd(-140,140),vy:rnd(-220,-60),l:rnd(.3,.7),c:pick(col),s:rnd(1,3)|0})}
 {const _s=sfx;sfx=function(){if(G._muteSfx)return;return _s.apply(this,arguments)}}
-/* ---------------- 20) MÜCEVHER ATÖLYESİ: yeni tasarım, ses ve parıltı ---------------- */
+/* ---- MÜCEVHER ATÖLYESİ: yeni tasarım, ses ve parıltı ---- */
 const pgem=(t,q,sz)=>'<i class="pgem q'+q+'" style="--gc:'+GEMT[t].c+';font-size:'+(sz||1)+'em"><b></b></i>';
 function gemHTML(){const p=G.p,sel=G.gemSel,EQ=gemSlots();
  const names=[...new Set(Object.keys(p.mats).filter(k=>gemParse(k)&&p.mats[k]>0).concat(Object.keys(EQ)))].sort((x,y)=>{const a=gemParse(x),b=gemParse(y);return GEMPREF.indexOf(a[0])-GEMPREF.indexOf(b[0])||b[1]-a[1]});
@@ -423,9 +413,8 @@ function gemHTML(){const p=G.p,sel=G.gemSel,EQ=gemSlots();
   h+='<div class="gcard'+(sel&&n>0?' can':'')+'" data-gk="'+k+'"'+(sel&&n>0?' data-act="gemput:'+k+'"':'')+'>'+pgem(t,q,1.9)+'<b style="color:'+GEMT[t].c+'">'+k+'</b><small>+'+gemVal(t,q,p.lvl)+(GEMT[t].flat?'%':'')+' '+STN[GEMT[t].k]+'</small><span class="gcnt">×'+n+(e?' <i>+'+e+' takılı</i>':'')+'</span>'+
    (q<4?'<div class="gm3">'+[0,1,2].map(i=>'<span class="'+(i<tot?'on':'')+'"></span>').join('')+'</div>'+(tot>=3?'<button class="btn sm" data-act="gemmerge:'+k+'"'+(p.gold<gemMergeCost(q)?' disabled':'')+'>Birleştir · '+fmtN(gemMergeCost(q))+'</button>':''):'<small class="gmax">En yüksek kalite</small>')+'</div>'}
  return h+'</div></div></div>'}
-/* ==== Eldoria 7.1: denge, envanter, yemekler, etki paneli ==== */
 
-/* ---------- 1) NADİRLİK VE EFSANEVİ ETKİ DENGESİ ---------- */
+/* ---- NADİRLİK VE EFSANEVİ ETKİ DENGESİ ---- */
 // Efsanevi ve mitik eşyalar gerçekten nadir; düşük seviyede hiç düşmez
 RAR[3].w=2.2;
 RAR[4].w=.3;
@@ -452,7 +441,7 @@ function legVal(it){const L=LEGFX[it.uq];if(!L)return 0;if(L.v>=1&&(it.uq==='pho
 {const _r=recalc;recalc=function(p){const r=_r.apply(this,arguments);if(p&&p.lfx)for(const k in p.lfx)if(LEGCAP[k]!=null)p.lfx[k]=Math.min(p.lfx[k],LEGCAP[k]);return r}}
 // düşük seviye eşyada güçlü ek özellik yok: can çalma / tecrübe / altın sadece Sv 15+
 {const _g=genItem;genItem=function(){const it=_g.apply(this,arguments);try{if(it.ilvl<15&&it.st)for(const k of ['life','xp','gold'])delete it.st[k]}catch(e){}return it}}
-/* ---------- 3) MALZEME AÇIKLAMALARI ---------- */
+/* ---- MALZEME AÇIKLAMALARI ---- */
 function matUses(k){const U=[];
  for(const r of RCP)if(r[4]&&r[4][k])U.push(r[1]);
  for(const id in RCPS){const R=RCPS[id];try{if(rcpMats(R)[k]&&!U.includes('Eşya tarifleri'))U.push('Eşya tarifleri')}catch(e){}}
@@ -471,10 +460,10 @@ function matDesc(k){let d='',src='';
  else if(NODEK.wood.mats.includes(k))d='Kereste. Kadim ağaç kütüklerinden kesilir (Odunculuk). Marangozlukta olta/alet, demircilikte silah sapı olur.';
  else{const S=matSrc(k);if(S.length){d='Yaratık ganimeti. Görevlerde ve Ödül Panosu siparişlerinde istenir; tüccarda satılır.';src=S.slice(0,3).join(', ')}else d='Değerli bir malzeme. Tüccara satılabilir.'}
  const U=matUses(k);return {d,src,use:U.slice(0,5).join(', ')+(U.length>5?' …':'')}}
-/* ---------- 10) GÜÇLENDİRME: her basamak bir öncekinden daha değerli ---------- */
+/* ---- GÜÇLENDİRME: her basamak bir öncekinden daha değerli ---- */
 const ENHSTEP=[0,.04,.04,.04,.06,.06,.06,.09,.09,.09,.13,.13,.13,.18,.18,.18];
 function enhMul(it){const e=Math.min(15,it.enh||0);let m=1;for(let i=1;i<=e;i++)m+=ENHSTEP[i];return m}
-/* ---------- 2) GANİMET: iyi eşya çok nadir, bosslar cömert ---------- */
+/* ---- GANİMET: iyi eşya çok nadir, bosslar cömert ---- */
 Object.assign(DROPT,{norm:[80,18,1.9,.1,0,0],elite:[18,62,18,1.9,.1,0],rare:[0,35,52,12,1,0],fb:[0,0,40,48,11,1],boss:[0,0,0,62,33,5],gob:[0,40,48,11,1,0],mimic:[0,60,35,5,0,0],wb:[0,0,0,45,45,10]});
 function rollDrops(f){const p=G.p,L=f.lvl,out=[],g=(t,b)=>genItem(L+(b||0)+ri(-1,1),rollW(DROPT[t]),undefined,p.cls,{anyCls:true});
  if(f.added){if(Math.random()<.02)out.push(g('norm'));return out}
@@ -490,9 +479,9 @@ function rollDrops(f){const p=G.p,L=f.lvl,out=[],g=(t,b)=>genItem(L+(b||0)+ri(-1
  return out}
 // v7.0 ek ganimet katmanlarını kıs (nadir yaratık ve olay)
 DROPT.rareX=[0,0,55,40,5,0];
-/* ---------- 12) YETENEK AĞACI: daha çok düğüm, piksel simgeler, dal bazlı sıfırlama ---------- */
+/* ---- yeni sınıfların zırh türü ---- */
 Object.assign(ARMT,{bloodknight:'heavy',shaman:'cloth'});
-/* ---------- iksirler ve malzemeler ---------- */
+/* ---- iksirler ve malzemeler ---- */
 Object.assign(POTICON,{hp:'7:P_Red01',mp:'7:P_Blue01',cure:'7:P_Green01',rev:'7:P_Yellow01',elixir:'7:P_White01'});
 {const _mi=matIcon;matIcon=function(n){const s=String(n||'');try{
  const ores=NODEK.ore.mats,herbs=NODEK.herb.mats,woods=NODEK.wood.mats,fr=(NODEK.forage||{}).mats||[];let i;
@@ -503,7 +492,7 @@ Object.assign(POTICON,{hp:'7:P_Red01',mp:'7:P_Blue01',cure:'7:P_Green01',rev:'7:
   [/Et|Biftek/,'I_C_RawMeat'],[/Balık|Alabalık|Levrek|Sazan|Somon|Turna/,'I_C_RawFish'],[/Kürk|Post|Kılı|Yün/,'I_WolfFur'],[/Diş|Pençe/,'I_Fang'],[/Boynuz|Kemik|Kafatası/,'I_Bone'],[/Tüy/,'I_Feather01'],[/Kanat/,'I_BatWing'],[/Göz/,'I_Eye'],[/Kabuk/,'I_SolidShell'],[/Dokunaç/,'I_Tentacle'],[/İpek|Kumaş|Ağ/,'I_Fabric'],[/Parşömen|Sayfa/,'I_Scroll'],[/Mürekkep/,'I_Ink'],
   [/Reçine|Öz|Özsu|Zehir|Kan/,'I_Bottle01'],[/Kömür|Kül/,'I_Coal'],[/Külçe|Demir|Çelik/,'I_SilverBar'],[/Altın/,'I_GoldBar'],[/Kristal|Parça|Rün/,'I_Crystal02'],[/Yaprak|Ot|Çiçek|Kök/,'I_Leaf'],[/Tohum|Fındık/,'I_C_Nut'],[/Ekmek/,'I_C_Bread'],[/Su/,'I_Water']];
  for(const [re,k] of M)if(re.test(s))return '7:'+k}catch(e){}const r=_mi.apply(this,arguments);const m=r7(r);return m?'7:'+m:r}}
-/* ---------- eşyalar: tür ve kademeye göre ---------- */
+/* ---- eşyalar: tür ve kademeye göre ---- */
 {const _ik=itemIconKey;itemIconKey=function(it){try{const lv=Math.max(0,Math.min(1,((it.req||1)-1)/90)),seed=it.id||it.name,cl=ARMT[it.cls]||'light';let b=null;
  if(it.slot==='weapon'){b=WT7[it.wt]||'W_Sword';if(it.rar>=4&&IC7['W_Gold_'+b.slice(2)]!=null)return '7:W_Gold_'+b.slice(2);if(it.wt==='wand'&&IC7N.W_Book&&it.cls==='mage'&&h7(seed)%3===0)b='W_Book'}
  else if(it.slot==='offhand'){b=OT7[it.ot||(CLS[it.cls]||{}).off]||'E_Metal';if(b==='E_Metal'&&lv<.2)b='E_Wood';if(b==='E_Metal'&&it.rar>=4)b='E_Gold'}
