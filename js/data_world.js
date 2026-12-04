@@ -468,22 +468,19 @@ ZT.push({ord:23,name:'Hiçlik Sınırı',theme:'void',lv:[0,0],music:'revelation
  npcs:[{id:'n23a',role:'quest',hi:'Burası dünyanın son kıyısı. Ötesi... düşünmek bile istemiyorum.'},{id:'n23b',role:'shop',hi:'Başka dünyalardan mallar.'},{id:'n23c',role:'smith',hi:'Yıldız tozu metali kutsar.'},{id:'n23d',role:'side',hi:'Gerçeklik burada ince. Dikkatli bas.'},{id:'n23e',role:'lore',hi:'Xal\'atath kapının bekçisi. Kapıyı kim açtı, bilinmez.'}]});
 ZT.sort((a,b)=>a.ord-b.ord);
 // seviye aralıkları: 24 bölge, 1-100
-const ZONE_LEVELS=[
- [1,10],[10,15],[15,19],[19,23],[23,27],[27,31],
- [31,35],[35,39],[39,43],[43,47],[47,51],[51,55],
- [55,59],[59,63],[63,67],[67,71],[71,75],[75,79],
- [79,83],[83,87],[87,91],[91,95],[95,98],[98,100]
-];
-ZT.forEach((z,i)=>{z.lv=ZONE_LEVELS[i]||[98,100]});
+ZT.forEach((z,i)=>{z.lv=[Math.max(1,Math.round(1+i*99/ZT.length)),Math.round(1+(i+1)*99/ZT.length)]});
 /* ---- NPC isimleri: oyunlara yakışır fantastik isimler ---- */
 const NPCN=['Aldric Vossmere','Brannoc Ironbeard','Thessaly Amberglow','Orin Kestrelwood','Maelis Duskwarden','Gorrim Stonefist','Elowen Thornbriar','Corvin Ashgrave','Isolde Winterhall','Harrek Blackforge','Seraphel Lightvale','Tobias Goldhand','Ysolde Fernwhisper','Durgan Rockspine','Lyra Moonbrook','Fenwick Brightquill','Rurik Stormhammer','Nimue Silverlake','Cedric Ravenholt','Aveline Dawnspire','Bjorn Frostbeard','Kaelen Swiftarrow','Morwen Shadowmere','Theron Ironvale','Ilsa Emberheart','Grimwald Oakenshield','Petra Coppervein','Edric Wolfsbane','Saria Nightbloom','Valen Highmoor','Hilda Anvilborn','Dorian Grayhollow','Ophelia Starwind','Ragnar Hammerfall','Marisol Sunreach','Alaric Thornwood','Brienne Stonewatch','Caspian Tidecaller','Freya Snowmantle','Lucan Cinderfall','Mira Wildroot','Osric Blackwater','Rowena Ashdown','Sigurd Ironhelm','Talia Windrider','Ulric Grimstone','Vesna Frostpetal','Wystan Goldleaf','Yorick Bonechant','Zara Sandstrider','Anselm Brightforge','Bram Mosshollow','Calla Dewmere','Desmond Hawkridge','Ebba Runecarver','Faelan Greenmantle','Gwendolyn Rosethorn','Halvard Steelbreaker','Ingrid Coldharbor','Jareth Nightingale','Keira Flamewhisper','Leoric Dunmore','Magnus Rockhewer','Nessa Brightwater','Oswin Tallowmere','Perrin Quickfoot','Quilla Starfall','Roderick Valemont','Sabine Gloomwood','Tristan Dawnshield','Una Mistwalker','Varric Stoneheart','Wren Larkspur','Xander Vale','Ysabel Thornfield','Zoltan Darkmoor','Agnar Frostfang','Belisa Sunflower','Cormac Ironwood','Delphine Seashell','Eirik Wavebreaker','Fiora Silkweaver','Garrick Mudtoe','Helka Rimeheart','Ivor Saltbeard','Jessamy Pale','Korvin Ashenfell','Liesel Brightwind','Malachi Grave','Nadia Sandsong','Odo Blackmantle','Pia Redcap','Quentin Hollowell','Rhea Stormbloom','Sven Bearhide','Tamsin Wildeheart','Ulla Snowdrift','Vidar Grimfrost','Willa Fenmoor','Yannick Coldwell','Zelda Moonshadow','Ansgar Bloodaxe','Brynja Skald','Caelum Starforge','Dagny Ironrose','Eldric Mournvale','Fianna Glade','Gunnar Steelfist','Hesper Twilight','Ivanna Coldsteel','Jorund Earthshaker','Kassia Dawnfire','Lothar Grimward','Mabel Honeydew','Nils Driftwood','Oona Mirewater','Piotr Stonehammer','Riona Swiftwind','Soren Duskblade'];
 let NI=0;ZT.forEach(z=>z.npcs.forEach(n=>{if(n.role==='ally')return;n.n=NPCN[NI++%NPCN.length]}));
+const TRN=['Vaelric','Sorcha','Thalion','Brunhild','Kael\'thas','Orlaith','Gideon','Ysmera','Halvar','Isembard','Rhoswen','Torvin','Elspeth','Darian','Morrigaine','Aurik','Sylvane','Garrow','Liora','Baldric','Nerys','Cassian','Elowyn','Ozric'];
 const BTN=['Kaptan Hargrave','Varda Bloodmark','Osric Bounty','Selene Markwright','Garron Ledger','Tessa Grimseal'];
 const CFN=['Hilda Anvilheart','Bram Rootwise','Ysra Vellmoor','Torben Ashcroft','Mirela Hammerglen','Kaelin Orewright'];
 ZT.forEach((z,i)=>z.npcs.push({id:'crf'+i,n:CFN[i%CFN.length],role:'craft',hi:'Cevher, ot ve odun getir; iksir, taş, mücevher ve eşya yapalım.'}));
 const RFN=['Ithriel Gatewarden','Morvaine Riftwatch','Kestrel Oldmoor','Sorrin Stoneseal','Aldra Thresholde','Veyl Towerhand'];
 ZT.forEach((z,i)=>z.npcs.push({id:'rft'+i,n:RFN[i%RFN.length],role:'rift',hi:'Kadim kapılar yalnız cesurlara açılır. Zindanlar mı, yoksa sonu olmayan Kule mi?'}));
 ZT.forEach((z,i)=>z.npcs.push({id:'bty'+i,n:BTN[i%BTN.length],role:'bounty',hi:'Ödül panosunda her zaman iş var. Kan dökülür, altın akar.'}));
+// v7: yetenek eğitmeni kaldırıldı
+//ZT.forEach((z,i)=>z.npcs.push({id:'trn'+i,n:TRN[i%TRN.length],role:'trainer',hi:'Güç satın alınmaz, öğrenilir. Ama öğretmenin de bir bedeli var.'}));
 /* ---- Gizli dünya bossları (bölgede saklı, çok güçlü, garanti efsanevi düşürür) ---- */
 const WORLDBOSS=[
  {zn:'Kurtini Ormanı',key:M('wb_silvaran',{n:'Silvaran, Kadim Orman Ruhu',b:'deer',hf:'hue-rotate(80deg) saturate(1.5) brightness(1.4)',sc:1.8,boss:1,wb:1,hp:9,atk:1.4,def:1.3,spd:17,xp:12,g:12,weak:['fire'],res:['earth'],a:[B1,A.charge('Kadim Boynuz'),A.storm('Orman Gazabı','earth',['slow',.5,3]),A.heal('Ormanın Nefesi')],sig:{slot:'ring',name:'Silvaran\'ın Yaprağı',el:'earth'}}),lv:16},
@@ -511,7 +508,7 @@ ZONES.forEach((Z,zi)=>{const n=zi>=6?4:3,base=Z.mons.slice().sort(()=>fbR()-.5).
    a:(b.a||[]).concat([ab('Hükmün Darbesi',1.25,{tgt:'all',w:1}),ab('Ezici Vuruş',2.1,{w:1,st:[['stun',.25,1]]})])});
   delete d.rare;if(b.L)d.cf=flt;else d.hf=(b.hf?b.hf+' ':'')+flt;
   EN[key]=d;Z.fbs.push({key,lv:Math.min(Z.lv[1]+1,Z.lv[0]+Math.round((k+1)*(Z.lv[1]-Z.lv[0]+2)/n))})})});
-const LASTZ=ZONES.length-1;ZONES.forEach((Zn,zi)=>{EN[Zn.boss].hp=zi===LASTZ?8:4.5+zi*.15;Zn.bossLv=Zn.lv[1]+1+(zi===LASTZ?2:0)});
+const LASTZ=ZONES.length-1;ZONES.forEach((Zn,zi)=>{EN[Zn.boss].hp=zi===LASTZ?17:6.5+zi*.42;Zn.bossLv=Zn.lv[1]+1+(zi===LASTZ?2:0)});
 WORLDBOSS.forEach(w=>{w.z=ZONES.findIndex(z=>z.name===w.zn);w.lv=ZONES[w.z].lv[1]+6});
 const QS={};
 const nm=k=>EN[k].n.split(',')[0];

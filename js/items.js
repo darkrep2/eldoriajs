@@ -4,7 +4,7 @@ const SLOTS=['weapon','offhand','helm','chest','legs','boots','gloves','ring','a
 const SLOTN={weapon:'Silah',offhand:'Yan El',helm:'Başlık',chest:'Göğüs',legs:'Bacak',boots:'Çizme',gloves:'Eldiven',ring:'Yüzük',amulet:'Kolye'};
 const STN={atk:'Saldırı',def:'Savunma',hp:'Can',mp:'Kaynak',str:'Güç',agi:'Çeviklik',int:'Zeka',vit:'Dayanıklılık',crit:'Kritik Şansı',critd:'Kritik Hasarı',spd:'Hız',life:'Can Çalma',eva:'Kaçınma',regen:'Tur Başı Yenilenme',xp:'Tecrübe Bonusu',gold:'Altın Bonusu'};
 const PCT={crit:1,critd:1,life:1,eva:1,xp:1,gold:1};
-const ARMT={warrior:'heavy',lancer:'heavy',cleric:'heavy',ranger:'light',rogue:'light',monk:'light',mage:'cloth',druid:'cloth',bloodknight:'heavy',shaman:'cloth'};
+const ARMT={warrior:'heavy',lancer:'heavy',cleric:'heavy',ranger:'light',rogue:'light',monk:'light',mage:'cloth',druid:'cloth'};
 const ARMN={heavy:'Ağır Zırh',light:'Hafif Zırh',cloth:'Kumaş'};
 const CLSK=Object.keys(CLS);
 /* ---- Silahlar: [ad, görsel] kademe 0-6 ---- */
@@ -151,12 +151,12 @@ const enhCost=it=>Math.round(it.value*.4*Math.pow(it.enh+1,1.3));
 const enhStones=it=>1+Math.floor(it.enh/3);
 const enhGlow=e=>e>=15?'#ff4d6d':e>=12?'#ff9a2e':e>=9?'#b86cff':e>=7?'#4f9cf5':null;
 const broken=it=>it.dur!=null&&it.dur<=0;
-const repairCost=it=>Math.max(1,Math.round(((it.mdur-it.dur)/Math.max(1,it.mdur))*it.value*.48*(1+it.rar*.06)));
+const repairCost=it=>Math.round((it.mdur-it.dur)*(2+it.ilvl*.5)*(1+it.rar*.35));
 function itemStats(it){const o={},k=enhMul(it);if(broken(it))return o;for(const a in it.st){o[a]=PCT[a]||a==='crit'?+(it.st[a]*(a==='crit'?1:k)).toFixed(1):Math.round(it.st[a]*k)}return o}
 function itemScore(it){if(!it)return 0;const s=itemStats(it);return (s.atk||0)*3+(s.def||0)*1.3+(s.hp||0)*.25+(s.mp||0)*.12+((s.str||0)+(s.agi||0)+(s.int||0)+(s.vit||0))*2+(s.crit||0)*3+(s.critd||0)*1+(s.spd||0)*4+(s.life||0)*6+(s.eva||0)*4+(s.regen||0)*.4+(s.xp||0)+(s.gold||0)*.5+(it.el?8:0)}
 const canUse=(it,p)=>!it.cls||it.cls===p.cls||((it.slot==='ring'||it.slot==='amulet'));
 const fmt=(k,v)=>'+'+(Math.round(v*10)/10)+(PCT[k]||k==='crit'?'%':'')+' '+STN[k];
-const sellPrice=it=>Math.max(1,Math.round(it.value*.30));
+const sellPrice=it=>Math.max(1,Math.round(it.value*.35));
 function setCount(p,k){return SETSLOT.filter(s=>p.eq[s]&&p.eq[s].set===k&&!broken(p.eq[s])).length}
 function sigItem(key,cls){const d=EN[key],s=d.sig,ZB=ZONES.find(z=>z.boss===key),lv=ZB?ZB.bossLv:(d.wb?(WORLDBOSS.find(w=>w.key===key)||{lv:50}).lv:50);const it=genItem(lv+2,d.wb?5:4,s.slot,cls,{name:s.name,el:s.el});it.unique=1;return it}
 /* ---- Görünüş ---- */
@@ -176,9 +176,9 @@ function heroLook(p){
  if(!p.eq.legs)L.vis.push('l_pants_brown');if(!p.eq.boots)L.vis.push('f_shoes_brown');
  let cape=null;const ch=p.eq.chest;if(ch&&ch.rar>=3)cape=CAPEC[ch.rar];
  for(const k in SETS)if(setCount(p,k)>=4)cape=SETS[k].look;
-
+ const SB=p.sub&&SUB[p.sub];if(SB){for(const v of SB.look)if(v.startsWith('cape_'))cape=cape||v;else L.vis.push(v)}
  if(cape)L.vis.unshift(cape);
-
+ if(p.awk&&SB)L.vis.unshift(SB.wings);
  L.hideHair=!!(p.eq.helm&&visFor(p.eq.helm,p.look.sex).some(v=>/h_(mail|kettle|barbuta|armet|greathelm|horned)/.test(v)));
  return L;
 }
