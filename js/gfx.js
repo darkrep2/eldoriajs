@@ -1,4 +1,3 @@
-'use strict';
 /* ================= Grafik: yükleme, atlaslar, LPC birleştirici ================= */
 const IMG={};
 function loadImg(src){if(IMG[src])return IMG[src].p;const im=new Image();const p=new Promise(res=>{im.onload=()=>res(im);im.onerror=()=>{console.warn('yüklenemedi',src);res(im)}});im.src=src;IMG[src]={im,p};return p}
@@ -117,13 +116,62 @@ function drawChar(c,ch,anim,dir,frame,x,y,s,o){
 }
 // Portre için yüz kırpması (karakter seçimi / kartlar)
 function charFaceCanvas(ch,size){const a=charAnim(ch,'walk',2);if(!a)return null;const cv=mk(size,size),c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(a.cv,64+14,64+4,36,36,0,0,size,size);return cv}
-/* ---- Eşya ve yetenek ikonları ---- */
-function skillIcon(s,style){
- if(s.ic)return s.ic;if(s.scan)return 'attacks/gaze';if(s.revive)return 'attacks/lightbeam';if(s.heal)return 'attacks/druidstaff';
- if(s.buff&&!s.pow)return s.buff[0][0]==='taunt'?'attacks/heater-shield':s.buff[0][0]==='evade'?'attacks/tekko':'attacks/staff-elven-star';
- if(s.st&&s.st[0][0]==='poison')return 'attacks/dagger-thrown-poison-human';
- const E={fire:style==='melee'?'attacks/sword-flaming':style==='shoot'?'attacks/bow-elven-magic':'attacks/fireball',ice:'attacks/iceball',thun:'attacks/lightning',earth:'attacks/crush-wose',wind:'attacks/sand-storm',holy:style==='melee'?'attacks/sword-holy':'attacks/lightbeam',dark:style==='melee'?'attacks/warblade-red':'attacks/dark-missile'};
- if(E[s.el])return E[s.el];
- if(s.tgt==='all')return style==='shoot'?'attacks/bow-elven':style==='cast'?'attacks/magic-missile':'attacks/greatsword-orcish';
- return style==='shoot'?'attacks/bow':style==='cast'?'attacks/magic-missile':s.hits>1?'attacks/blade-curved':'attacks/sword-steel';
-}
+/* ==== Eldoria 4.5: meslek animasyonları, görünür binekler, balıkçılık görseli, zengin damarlar, altın patlaması ==== */
+
+/* ---------- yardımcılar ---------- */
+function drawIcoAt(c,key,x,y,sz,alpha){let r=WI[key],src='assets/w/icons.png',pix=true;if(!r){r=MAN.icons[key];src='assets/icons.png';pix=false}if(!r)return;const I=img(src);if(!I||!I.complete||!I.naturalWidth)return;
+ const s=Math.min(sz/r[2],sz/r[3]);c.save();if(alpha!=null)c.globalAlpha*=alpha;c.imageSmoothingEnabled=!pix;c.drawImage(I,r[0],r[1],r[2],r[3],x-r[2]*s/2,y-r[3]*s/2,r[2]*s,r[3]*s);c.restore()}
+const WEAPON_RX=/^(w_|m_|b_|sp_|sh_)/;
+function bareChar(ch){if(!ch||!ch.L)return ch;if(ch._bare)return ch._bare;const L=Object.assign({},ch.L,{vis:(ch.L.vis||[]).filter(v=>v&&!WEAPON_RX.test(v))});return ch._bare=charSprite(L)}
+function pt(x,y,vx,vy,life,col,sz,ng){G.parts.push({x,y,vx,vy,life,max:life,col,sz:sz||3,ng:ng?1:0})}
+G.fly=G.fly||[];
+/* =====================================================================
+   Eldoria v6.1 — ayarlar, açılış sahnesi + ana menü, kask göster/gizle,
+   gardırop (transmog), indirilen LPC katmanlarıyla zengin kahraman atölyesi
+   ===================================================================== */
+const HAS_DL=typeof LPCDL!=='undefined';
+const DLC=HAS_DL?LPCDL:{};
+const dlOf=t=>Object.keys(DLC).filter(k=>(Array.isArray(t)?t:[t]).includes(DLC[k].t));
+/* ---------------- 10) YETENEK İKONLARI: elle boyanmış büyü ikonları ---------------- */
+const PI={fire:['fireball-red','explosion-orange','beam-orange','lighting-fire','wild-orange','explosion-red','needles-fire'],
+ ice:['ice-blue','ice-sky','ice-jade','beam-sky','needles-sky','fog-blue'],thun:['lightning-blue','lightning-orange','lighting-royal','lighting-sky','lightning-magenta','lightning-jade'],
+ earth:['rock-orange','rock-plain','vines-plain','leaf-orange','rock-acid','vines-jade'],wind:['wind-sky','wind-blue','air-burst-sky','wind-grasp-air','air-burst-air','wind-grasp-sky'],
+ holy:['light-sky','light-royal','beam-royal','enchant-royal','light-air-fire','runes-orange'],dark:['evil-eye-red','horror-red','horror-eerie','beam-eerie','rip-magenta','explosion-magenta','wind-grasp-eerie'],
+ melee:['slice-orange','slice-sky','slice-spirit','rip-jade','rip-sky','slice-acid'],shoot:['needles-royal','needles-blue','fire-arrows-sky','needles-acid','fire-arrows-royal'],
+ cast:['beam-blue','runes-blue','enchant-blue','runes-royal','beam-magenta'],heal:['heal-jade','heal-sky','heal-royal'],revive:['light-air-fire'],scan:['evil-eye-eerie'],
+ taunt:['protect-red','protect-orange','shielding-fire'],evade:['haste-sky','haste-royal','haste-fire'],buff:['enchant-orange','enchant-jade','protect-royal','shielding-spirit','enchant-sky','protect-blue'],
+ poison:['needles-acid','fog-acid','horror-acid','wild-acid'],aoe:{fire:['explosion-orange','explosion-red'],ice:['fog-blue','ice-sky'],thun:['lightning-orange','lighting-sky'],dark:['explosion-magenta','fog-magenta'],holy:['runes-orange','light-royal'],earth:['wild-orange','rock-sky'],wind:['fog-air','air-burst-sky']}};
+const PIHAS=new Set();
+function piPick(L,id){const h=hashS(String(id||''));const base=L[h%L.length];const v=1+((h>>>8)%3);const k=base+'-'+v;return k}
+const PIIMG={};
+function piImg(n){if(!PIIMG[n]){const im=new Image();PIIMG[n]=im;im.onerror=()=>{im._bad=1};im.src='assets/icons/pi/'+n+'.png'}return PIIMG[n]}
+function piDraw(c,n,W,H){let im=piImg(n);if(im._bad){im=piImg(n.replace(/-\d$/,'-1'))}if(!im.complete||!im.naturalWidth)return false;
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';const pad=Math.round(W*.04);c.drawImage(im,pad,pad,W-pad*2,H-pad*2);
+ // ince çerçeve: koyu kenar + üst ışık
+ c.strokeStyle='rgba(0,0,0,.85)';c.lineWidth=Math.max(2,W*.04);c.strokeRect(pad,pad,W-pad*2,H-pad*2);return true}
+{const _ic=iconCanvas;iconCanvas=function(key,size){if(key&&key.startsWith('pi:')){const k=key+'@'+size;if(ICONC[k])return ICONC[k];const cv=mk(size,size);if(piDraw(cv.getContext('2d'),key.slice(3),size,size))ICONC[k]=cv;return cv}return _ic.apply(this,arguments)}}
+/* ==== Eldoria 7.4.1: tek tarz piksel ikonlar (7Soul, CC0) — yetenek, ağaç, eşya, iksir, malzeme ==== */
+const IC7IMG=new Image();
+IC7IMG.src='assets/ui/ic7.png';
+IC7IMG.onload=()=>{try{document.querySelectorAll('canvas[data-ico]').forEach(c=>{delete c.dataset.p});paintIcons($('ui'))}catch(e){}};
+const IC7N={};
+for(const k in IC7){const m=k.match(/^(.*?)(\d+)$/);const b=m?m[1]:k;(IC7N[b]=IC7N[b]||[]).push(k)}
+for(const b in IC7N)IC7N[b].sort();
+const h7=s=>{let h=7;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
+// taban adından (ör. 'S_Fire') bir ikon seç: n verilirse kademe, yoksa tohumla
+function ic7(base,seed,lv){const L=IC7N[base];if(!L)return null;if(lv!=null)return L[Math.max(0,Math.min(L.length-1,Math.round(lv*(L.length-1))))];return L[h7(seed)%L.length]}
+function ic7Draw(cn,name){const i=IC7[name];if(i==null)return false;const c=cn.getContext('2d'),W=cn.width,H=cn.height;c.clearRect(0,0,W,H);if(!IC7IMG.complete||!IC7IMG.naturalWidth){delete cn.dataset.p;return true}
+ c.imageSmoothingEnabled=false;const s=Math.floor(Math.min(W,H)/IC7T)||1,d=IC7T*s,ox=Math.floor((W-d)/2),oy=Math.floor((H-d)/2);c.drawImage(IC7IMG,(i%IC7C)*IC7T,Math.floor(i/IC7C)*IC7T,IC7T,IC7T,ox,oy,d,d);return true}
+// eski anahtarları (LPC eşya / el yapımı) aynı tarza çevir
+function r7(key){if(!key)return null;const k=String(key);if(k.startsWith('7:'))return k.slice(2);
+ const tier=/gold|crown/.test(k)?1:/silver|lavender|purple/.test(k)?.8:/steel|blue/.test(k)?.6:/iron|medium/.test(k)?.35:/dark|black|red/.test(k)?.7:.15;
+ const R=[[/^w_dagger|^dagger/,'W_Dagger'],[/^w_(waraxe)|axe/,'W_Axe'],[/^w_mace|^m_s_|mace/,'W_Mace'],[/^w_|sword|saber/,'W_Sword'],[/^b_|bow/,'W_Bow'],[/^sp_|spear|halberd|trident/,'W_Spear'],[/^m_(gnarled|loop|diamond|crystal)|staff|wand/,'W_Staff'],[/^fist_|^g_|^br_/,'W_Fist'],
+  [/^h_(wizard|hood|feather)/,'C_Hat'],[/^h_/,'C_Elm'],[/^c_(plate|legion|chain)/,'A_Armor'],[/^c_/,'A_Clothing'],[/^l_plate/,'A_Armour'],[/^l_/,'A_Clothing'],[/^f_/,'A_Shoes'],[/^s_wood|^sh_leather/,'E_Wood'],[/^s_|^sh_/,'E_Metal'],
+  [/^ring_/,'Ac_Ring'],[/^orb_/,'I_Crystal'],[/^n_cross/,'Ac_Medal'],[/^n_star/,'Ac_Medal'],[/^n_gem/,'Ac_Necklace'],[/^beads/,'Ac_Necklace'],[/^tome/,'W_Book'],[/^quiver/,'W_Throw'],[/^totem/,'E_Bones'],
+  [/^pot_hp/,'P_Red'],[/^pot_mp/,'P_Blue'],[/^pot_cure/,'P_Green'],[/^pot_rev/,'P_Yellow'],[/^pot_elixir|^pot_vial/,'P_White'],[/^mat_orb/,'I_Crystal'],[/^mat_stone/,'I_Rock'],[/^mat_silk/,'I_Fabric'],[/^mat_fur/,'I_WolfFur'],[/^mat_bone/,'I_Bone'],[/^mat_horn/,'I_Fang'],[/^mat_feather/,'I_Feather'],[/^mat_scroll/,'I_Scroll'],[/^mat_map/,'I_Map'],[/^mat_leaf/,'I_Leaf'],[/^mat_mush/,'I_C_Mushroom'],[/^mat_apple/,'I_C_Cherry']];
+ for(const [re,b] of R)if(re.test(k)){if(b==='W_Sword'&&/gold/.test(k)&&IC7.W_Gold_Sword!=null)return 'W_Gold_Sword';if(b==='Ac_Ring')return /gold|red|purple/.test(k)?'Ac_Ring01':'Ac_Ring02';if(b==='Ac_Medal')return ic7(b,k);if(/^P_/.test(b))return IC7N[b]?IC7N[b][0]:null;return ic7(b,k,b.startsWith('I_')?null:tier)}
+ return null}
+/* ---------- eşyalar: tür ve kademeye göre ---------- */
+const WT7={sword:'W_Sword',axe:'W_Axe',mace:'W_Mace',scepter:'W_Mace',wand:'W_Staff',staff:'W_Staff',bow:'W_Bow',dagger:'W_Dagger',spear:'W_Spear',fist:'W_Fist'};
+const OT7={shield:'E_Metal',orb:'I_Crystal',quiver:'W_Throw',kama:'W_Dagger',totem:'E_Bones',beads:'Ac_Necklace'};
+{const _da=drawIcoAt;drawIcoAt=function(c,key,x,y,sz,alpha){const n=r7(key),i=n!=null?IC7[n]:null;if(i==null||!IC7IMG.complete)return _da.apply(this,arguments);c.save();if(alpha!=null)c.globalAlpha*=alpha;c.imageSmoothingEnabled=false;c.drawImage(IC7IMG,(i%IC7C)*IC7T,Math.floor(i/IC7C)*IC7T,IC7T,IC7T,Math.round(x-sz/2),Math.round(y-sz/2),sz,sz);c.restore()}}

@@ -1,9 +1,59 @@
+/* ---------- 4) ZİNDAN & SONSUZ KULE ---------- */
+const RMODS={hp:{n:'Dayanıklı Düşmanlar',d:'Düşmanlar +%35 can'},atk:{n:'Vahşi Düşmanlar',d:'Düşmanlar +%25 saldırı'},spd:{n:'Çevik Düşmanlar',d:'Düşmanlar daha hızlı'},
+ elite:{n:'Elit Akını',d:'Tüm düşmanlar elit'},shieldall:{n:'Kalkan Duvarı',d:'Tüm düşmanlar kalkanlı'},res:{n:'Element Kalkanı',d:'Düşmanlar rastgele bir elemente dirençli'},
+ gold:{n:'Altın Damar',d:'Bu katta %60 fazla altın'},gems:{n:'Mücevher Damarı',d:'Bu katta mücevher düşme şansı yüksek'}};
+const TOWER_LV=30;
+const dgLv=()=>G.Z.lv[1];
+ // zindan: bölgenin en yüksek seviyesine ulaşınca açılır
+const RIFT_XP={dg:.5,tw:.3},RIFT_GOLD={dg:.5,tw:.35};
+function riftNpc(){return G.npcs.find(n=>n.role==='rift')||{n:'Kapı Bekçisi',role:'rift',hi:'Kapılar seni bekliyor.'}}
+function riftBody(){return G.rift&&G.rift.res?G.rift.res:riftHTML()}
+function riftHTML(){const p=G.p,zi=G.zi,Z=G.Z,cd=(p.dgCD&&p.dgCD[zi]||0)-Date.now(),tb=p.towerBest||0;
+ let h='<div class="riftc"><div class="rcard dg"><h4>⚔ '+Z.name+' Zindanı</h4><p class="mt">5 kat. Her katta bölgenin en güçlü yaratıkları, son katta <b>Zindan Lordu</b>. Katlar arasında canın sadece %15 yenilenir. Tecrübe ve altın normal avlanmadan azdır; asıl ödül son kattaki <b>Zindan Lordu sandığı</b> (1 Nadir+ eşya)'+(p.dgClr&&p.dgClr[zi]?'':' + ilk temizlemede <b>Yıldız Kristali</b>')+'.</p>';
+ h+='<p>Düşman seviyesi: <b>'+(Z.lv[1]+1)+'–'+(Z.lv[1]+3)+'</b></p>'+(p.lvl<dgLv()?'<button class="btn" disabled>Sv '+dgLv()+'\'te açılır</button>':cd>0?'<button class="btn" disabled>Yeniden açılma: '+Math.ceil(cd/60000)+' dk</button>':'<button class="btn gold" data-act="rift:dg">Zindana Gir</button>')+'</div>';
+ h+='<div class="rcard tw"><h4>♜ Sonsuz Kule</h4><p class="mt">Sonu olmayan kule. Her kat daha zor ve rastgele <b>değiştiriciler</b> getirir. Her 5 katta bir Kule Muhafızı, her 10 katta bir Kule Lordu. Ölünce ya da çıkınca o ana kadarki ödüller senin. Tecrübe ve altın azdır; kule bir <b>meydan okuma</b>dır — rekorunu geçtikçe ödül alırsın. Katlar arasında can %10 yenilenir.</p><p>Rekorun: <b>'+tb+'. kat</b></p>'+
+  (p.lvl<TOWER_LV?'<button class="btn" disabled>Sv '+TOWER_LV+'\'te açılır</button>':'<button class="btn gold" data-act="rift:tw">Kuleye Gir (1. kat)</button>'+(tb>=10?'<button class="btn" data-act="rift:tw:'+(Math.floor(tb/10)*10)+'">'+(Math.floor(tb/10)*10)+'. kattan başla</button>':''))+'</div></div>';
+ return h}
+function riftStart(kind,startF){const p=G.p;G.rift={kind,zi:G.zi,floor:(startF||0),max:kind==='dg'?5:9999,gold:0,items:[],mats:{},mods:[],kills:0};closeAll();riftNext()}
+function riftMods(f){if(G.rift.kind==='dg')return f===5?['hp']:f>=3?[pick(['hp','atk','res'])]:[];const n=f<2?0:f<10?1:f<25?2:3,ks=Object.keys(RMODS),o=[];while(o.length<n){const k=pick(ks);if(!o.includes(k))o.push(k)}return o}
+function riftNext(){const R=G.rift,p=G.p;R.floor++;R.mods=riftMods(R.floor);const f=R.floor,Z=G.Z;
+ let lv,types,boss=null;
+ if(R.kind==='dg'){lv=Z.lv[1]+2+Math.floor(f/2);types=Z.mons;if(f===5)boss=(Z.fbs&&Z.fbs.length?Z.fbs[Z.fbs.length-1].key:Z.mons[0])}
+ else{lv=Math.max(TOWER_LV,p.lvl)+Math.floor(f*.8);const zz=ZONES[Math.min(ZONES.length-1,Math.floor((lv-1)/(99/ZONES.length)))];Z._tw=zz;types=zz.mons;if(f%10===0)boss=zz.boss;else if(f%5===0)boss=(zz.fbs&&zz.fbs.length?pick(zz.fbs).key:zz.mons[0])}
+ const n=boss?2:Math.min(6,(R.kind==='dg'?3:2)+Math.floor(f/(R.kind==='dg'?2:6))+(Math.random()<.4?1:0));
+ const grp=[];if(boss)grp.push({type:boss,lvl:lv+2,elite:false,rboss:1});
+ for(let i=grp.length;i<n+(boss?0:0);i++)grp.push({type:pick(types),lvl:lv+ri(-1,1),elite:R.mods.includes('elite')||Math.random()<(R.kind==='dg'?.25:.15+f*.01)});
+ if(boss)for(let i=0;i<2;i++)grp.push({type:pick(types),lvl:lv,elite:false});
+ R.grp=grp;R.lv=lv;
+ riftIntro()}
+function riftIntro(){const R=G.rift;const t=R.kind==='dg'?G.Z.name+' Zindanı':'Sonsuz Kule';
+ banner(t+' — '+R.floor+'. Kat',R.mods.length?R.mods.map(m=>RMODS[m].n).join(' · '):(R.grp[0].rboss?'Kat Bekçisi!':'Savaşa hazırlan'));
+ setTimeout(()=>{if(!G.rift||G.scene!=='play')return;const g0=R.grp[0],e=makeMapEnemy(g0.type,G.p.x+80,G.p.y,g0.lvl,g0.elite);e.rift=1;e.custom=R.grp;e.duel=1;e.bg=R.kind==='dg'?'cave':'void';startBattle(e,'player')},G.testFast?10:1400)}
+function riftApplyMods(foes){const R=G.rift;if(!R)return;const els=['fire','ice','thun','earth','wind','holy','dark'];const re=pick(els);
+ for(const f of foes){if(R.mods.includes('hp')){f.maxHp=f.hp=Math.round(f.maxHp*1.35)}if(R.mods.includes('atk'))f.atk=Math.round(f.atk*1.25);if(R.mods.includes('spd'))f.spd+=6;if(R.mods.includes('res')){f.weak=f.weak.filter(x=>x!==re);if(!f.res.includes(re))f.res=f.res.concat(re)}
+  if(R.kind==='tw'){const sc=1.15+R.floor*.045;f.maxHp=f.hp=Math.round(f.maxHp*sc);f.atk=Math.round(f.atk*(1.08+R.floor*.025));f.def=Math.round(f.def*(1+R.floor*.01))}
+  else{f.maxHp=f.hp=Math.round(f.maxHp*1.25);f.atk=Math.round(f.atk*1.12)}}}
+function riftReward(){const R=G.rift,p=G.p,f=R.floor,L=R.lv;dailyAdd('rift',1);let g=Math.round((15+L*5)*(1+f*.04)*(R.mods.includes('gold')?1.6:1));R.gold+=g;p.gold+=g;const out=['+'+fmtN(g)+' altın'];
+ const gc=R.mods.includes('gems')?.8:R.kind==='dg'?.25:.12+f*.003;if(Math.random()<gc){const n=dropGem(L+f,'kat ödülü');R.mats[n]=(R.mats[n]||0)+1;out.push(n)}
+ if(Math.random()<.25){addMat('Güçlendirme Taşı',1);out.push('Güçlendirme Taşı')}
+ if(R.grp[0].rboss){const n=(R.kind==='dg'&&f===5)||(R.kind==='tw'&&f%10===0)?1:(Math.random()<.4?1:0);for(let i=0;i<n;i++){const it=genItem(L,rollW(R.kind==='dg'?[0,10,55,30,5,0]:f%10===0?[0,0,40,45,14,1]:[0,35,45,18,2,0]),undefined,p.cls,{anyCls:1});giveItem(it);R.items.push(it);out.push('<span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>')}
+  addMat('Güçlendirme Taşı',ri(1,2))}
+ if(R.kind==='dg'&&f===5){p.dgClr=p.dgClr||{};if(!p.dgClr[R.zi]){p.dgClr[R.zi]=1;gGrant(1,'zindan ilk temizlik');out.push('Yıldız Kristali')}p.dgCD=p.dgCD||{};p.dgCD[R.zi]=Date.now()+45*60000;p.dgN=(p.dgN||0)+1}
+ if(R.kind==='tw'&&f>(p.towerBest||0)){p.towerBest=f;if(f%10===0){gGrant(1,'kule rekoru '+f);out.push('Yıldız Kristali')}}
+ return out}
+function riftAfterWin(){const R=G.rift,p=G.p;const rw=riftReward();R.last=rw;
+ const hr=R.kind==='tw'?.1:.15;p.hp=Math.round(Math.min(p.maxHp,p.hp+p.maxHp*hr));for(const id in p.allies){const a=p.allies[id],s=allyStats(id,p.lvl);a.hp=Math.round(Math.min(s.maxHp,Math.max(1,a.hp)+s.maxHp*hr))}
+const done=R.floor>=R.max;R.res=(
+  '<div class="riftres"><h4>'+R.floor+'. kat temizlendi!</h4><p>'+rw.join(' · ')+'</p><p class="mt">Toplam: '+fmtN(R.gold)+' altın · '+R.items.length+' eşya'+(Object.keys(R.mats).length?' · '+Object.keys(R.mats).length+' çeşit mücevher':'')+'</p><p>Can: '+p.hp+' / '+p.maxHp+'</p>'+
+  (done?'<p class="ok"><b>Zindan tamamlandı!</b></p><button class="btn gold" data-act="rift:leave">Çık</button>':'<p class="mt">Sonraki kat: '+(R.floor+1)+'</p><button class="btn gold" data-act="rift:next">Devam Et</button> <button class="btn" data-act="rift:leave">Ödüllerle Çık</button>')+'</div>');
+ if(done)G.rift.over=1;openNpc(riftNpc());saveGame()}
+function riftEnd(died){const R=G.rift;if(!R)return;G.rift=null;toast((R.kind==='dg'?'Zindan':'Sonsuz Kule')+(died?' — yenildin. ':' — çıktın. ')+'Kazanç: '+fmtN(R.gold)+' altın, '+R.items.length+' eşya'+(R.kind==='tw'?' · ulaşılan kat '+R.floor:''),true);checkAch();saveGame()}
+function riftAct(v,v2){if(v==='dg'){if(G.p.lvl<dgLv()||(G.p.dgCD&&G.p.dgCD[G.zi]>Date.now()))return;riftStart('dg')}else if(v==='tw'){if(G.p.lvl<TOWER_LV)return;riftStart('tw',v2?+v2-1:0)}else if(v==='next'){G.rift.res=null;closeAll();riftNext()}else if(v==='leave'){closeAll();riftEnd(false)}}
 /* ==== Eldoria 7.4: KEŞFEDİLEBİLİR ZİNDANLAR — her bölgede 2-3 giriş; odalar, kapılar, tuzaklar, mühür bulmacaları, boss ==== */
 const DGT=48,DGN=['Unutulmuş Mahzen','Kemik Çukuru','Gölge Lağımı','Batık Tapınak','Kara Maden','Örümcek Yuvası','Yankı Mağarası','Mühürlü Kripta','Kızıl Kuyu','Taş Labirent','Sessiz Katakomp','Kayıp Hazine Odası'];
 const DGROMAN=['I','II','III'];
 function dgRng(s){let a=s>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dgPal(th){return /volcano|dragon/.test(th)?{f:['#3a3230','#332b29','#42383a'],m:'#1c1716',w:['#5a4440','#46342f','#2c201d'],t:'#120c0b',acc:'#ff5a2a'}:/snow|sky|crystal/.test(th)?{f:['#5e6a76','#54606c','#687480'],m:'#2c343c',w:['#8a98a6','#6e7c8a','#4a5664'],t:'#141a20',acc:'#9fe0ff'}:/desert|canyon/.test(th)?{f:['#8a7452','#7c6848','#94805c'],m:'#4a3c28',w:['#b0966a','#927a52','#6a563a'],t:'#1e170e',acc:'#ffd27a'}:/shadow|void|cursed/.test(th)?{f:['#4a4250','#423a48','#544a5a'],m:'#221c28',w:['#6a5e74','#544a5e','#3a3242'],t:'#0e0a12',acc:'#c08aff'}:/cave/.test(th)?{f:['#5c4c3e','#544536','#665446'],m:'#2c221a',w:['#7a6450','#62503e','#44362a'],t:'#140f0b',acc:'#ffb060'}:{f:['#5a5650','#504c46','#64605a'],m:'#2c2925',w:['#7a746a','#625c52','#46413a'],t:'#141210',acc:'#ffc070'}}
-
 /* ---------- girişler ---------- */
 function dgEntrances(){const W=G.W,zi=G.zi,R=dgRng(zi*9173+77),n=zi===0?2:3,L=[];for(let t=0;t<4000&&L.length<n;t++){const x=500+R()*(WZ.w-1000),y=400+R()*(WZ.h-800);
  if(blockedAt(x,y,40)||blockedAt(x-60,y,20)||blockedAt(x+60,y,20)||W.segD(x,y)<90||W.segD(x,y)>700)continue;if(Math.hypot(x-W.camp.x,y-W.camp.y)<W.camp.r+900)continue;if((W.towns||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+500))continue;
@@ -15,15 +65,6 @@ const caveMouth=th=>pxCanvas('cave14'+th,44,30,(P,R)=>{const C=dgPal(th);const r
  for(let y=10;y<30;y++)for(let x=13;x<31;x++){const dx=(x-22)/9,dy=(y-30)/19;if(dx*dx+dy*dy<1)P(x,y,dx*dx+dy*dy>.8?'#0e0a08':'#050403')}
  R(12,11,2,19,'#4a3018');R(30,11,2,19,'#4a3018');R(12,10,20,2,'#5e3c1e');R(12,10,20,1,'#7a5228');for(const x of [16,22,27])P(x,13,'#2a1a0c')});
 function dgCdLeft(id){const c=(G.p.dgCd||{})[id]||0;return Math.max(0,c-Date.now())}
-{const _de=drawEvent;drawEvent=function(c,ev,hv){if(ev.k!=='dgent')return _de.apply(this,arguments);const th=(G.Z&&G.Z.theme)||'meadow',im=caveMouth(th),x=ev.x,y=ev.y,t=G.t;
- drawShadow(c,x,y,70);c.save();c.imageSmoothingEnabled=false;c.drawImage(im,Math.round(x-66),Math.round(y-90),132,90);c.restore();
- const cd=dgCdLeft(ev.id);if(!cd){for(const dx of [-48,48])drawFlame(c,x+dx,y-58,1,t+dx)}
- c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y-30,hv?70:50,cd?'rgba(120,120,140,.15)':'rgba(255,140,60,.18)');c.restore();
- if(hv||Math.hypot(G.p.x-x,G.p.y-y)<420)label(c,'⛫ '+ev.name+' '+DGROMAN[ev.tier]+' · Sv '+ev.lv+(cd?' · mühürlü':''),x,y-104,cd?'#9a9080':'#ffb070',12)}}
-{const _mt=mapTipHTML;mapTipHTML=function(o){if(o&&o.t==='v'&&o.o&&o.o.k==='dgent'){const e=o.o,cd=dgCdLeft(e.id),dn=(G.p.dgDone||{})[e.id]||0;return '<div class=ttl style="color:#ffb070">⛫ '+e.name+' '+DGROMAN[e.tier]+'</div><div class=trow><span>Seviye</span><b>'+e.lv+'</b></div><div class=trow><span>Zorluk</span><b>'+['Zor','Çok zor','Ölümcül'][e.tier]+'</b></div><div class=trow><span>Temizlendi</span><b>'+dn+' kez</b></div><p>Odalar, tuzaklar, mühürlü kapılar ve en dipte bir zindan efendisi.</p><p class=mt>'+(cd?'Yeniden açılmasına '+Math.ceil(cd/60000)+' dk':'Tıkla: içeri gir')+'</p>'}return _mt.apply(this,arguments)}}
-{const _ue=useEvent;useEvent=function(ev){if(ev.k!=='dgent')return _ue.apply(this,arguments);const cd=dgCdLeft(ev.id);if(cd){toast('Giriş mühürlü. '+Math.ceil(cd/60000)+' dk sonra yeniden açılır.');return}
- askConfirm('<b>'+ev.name+' '+DGROMAN[ev.tier]+'</b> · Sv '+ev.lv+'<br><small>İçeride tuzaklar ve güçlü yaratıklar var. Çıkarsan ilerlemen kaybolur.</small>',()=>dgEnter(ev))}}
-
 /* ---------- üretim ---------- */
 function dgGen(E,att){const R=dgRng(E.id.split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)+((G.p.dgDone||{})[E.id]||0)*101+(att||0)*7919),W=64,H=48,g=[];for(let y=0;y<H;y++)g.push(new Uint8Array(W));
  const TY=[['start','mon','plates','seal','mon','boss'],['start','mon','plates','mon','seal','rest','mon','boss'],['start','mon','plates','mon','chest','seal','mon','rest','key','boss']][E.tier];
@@ -57,7 +98,6 @@ function dgGen(E,att){const R=dgRng(E.id.split('').reduce((a,c)=>a*31+c.charCode
   const r=rooms[i],cells=[];for(let x=r.x-1;x<=r.x+r.w;x++)for(let y=r.y-1;y<=r.y+r.h;y++){const edge=x===r.x-1||x===r.x+r.w||y===r.y-1||y===r.y+r.h;if(!edge||x<0||y<0||x>=W||y>=H)continue;if(g[y][x]===2)cells.push([x,y])}
   gates.push({room:i,need,prev:i-1,cells,open:false})}
  return {W,H,g,rooms,objs,mons,gates,E,pal:dgPal((G.Z&&G.Z.theme)||'meadow'),start:[(rooms[0].x+2.5)*DGT,(rooms[0].y+rooms[0].h/2+.5)*DGT]}}
-
 /* ---------- çizim önbelleği ---------- */
 function dgBake(D){const P=D.pal,cv=document.createElement('canvas');cv.width=D.W*DGT;cv.height=D.H*DGT;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const R=dgRng(7);
  const tile=(k,f)=>pxCanvas('dgt_'+P.t+k,16,16,f);
@@ -69,7 +109,6 @@ function dgBake(D){const P=D.pal,cv=document.createElement('canvas');cv.width=D.
  // köşe gölgeleri
  c.fillStyle='rgba(0,0,0,.28)';for(let y=1;y<D.H;y++)for(let x=0;x<D.W;x++)if(D.g[y][x]&&!D.g[y-1][x])c.fillRect(x*DGT,y*DGT,DGT,10);
  return cv}
-
 /* ---------- giriş / çıkış ---------- */
 let DG=null;
 function dgEnter(E){if(G.bt||DG)return;let D=null;for(let k=0;k<8&&!D;k++)D=dgGen(E,k);if(!D){toast('Zindan kapısı açılmadı, biraz sonra yeniden dene.');return}
@@ -83,7 +122,6 @@ function dgInfo(){const D=DG;if(!D)return;const n=D.rooms.length,cl=D.rooms.filt
 {const _um=updMap;updMap=function(){if(DG)return;return _um.apply(this,arguments)}}
 {const _rs=respawn;respawn=function(){if(DG)dgClose('Zindanda yenildin. Kapının önünde kendine geldin.');return _rs.apply(this,arguments)}}
 {const _eb=endBattle;endBattle=async function(r){if(DG&&DG.th0){G.Z.theme=DG.th0;DG.th0=null}if(DG&&DG.fight){const m=DG.fight;DG.fight=null;if(r==='win'){m.alive=false;if(m.boss)setTimeout(()=>dgBossDown(DG),400);dgInfo()}else if(r==='flee'){m.stun=4;DG.safe=3;m.x=m.hx;m.y=m.hy}}return _eb.apply(this,arguments)}}
-
 /* ---------- mantık ---------- */
 const dgWalk=(D,tx,ty)=>{if(tx<0||ty<0||tx>=D.W||ty>=D.H||!D.g[ty][tx])return false;for(const gt of D.gates)if(!gt.open&&gt.cells.some(c=>c[0]===tx&&c[1]===ty))return false;if(D.objs.some(o=>o.solid&&o.tx===tx&&o.ty===ty))return false;return true};
 function dgPath(D,fx,fy,tx,ty,adj){const k=(x,y)=>y*D.W+x,prev=new Map(),q=[[fx,fy]];prev.set(k(fx,fy),null);let end=null;
@@ -130,7 +168,6 @@ function dgBossDown(D){if(!D)return;const p=G.p,r=D.rooms[D.rooms.length-1],cx=r
  p.dgCd=p.dgCd||{};p.dgCd[D.E.id]=Date.now()+25*60*1000;p.dgDone=p.dgDone||{};const first=!p.dgDone[D.E.id];p.dgDone[D.E.id]=(p.dgDone[D.E.id]||0)+1;
  if(first){const it=genItem(D.E.lv+2,4,undefined,p.cls);giveItem(it);feed('<b style="color:#ffae3a">İlk temizlik ödülü:</b> <span style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</span>',1)}
  banner('⛫ Zindan Temizlendi',D.E.name+' '+DGROMAN[D.E.tier]);sfx('fanfare-short',.5);dgInfo();saveGame()}
-
 /* ---------- girdi ---------- */
 function dgWire(el){const cv=el.querySelector('#dgcv');
  cv.addEventListener('mousedown',e=>{const D=DG;if(!D||e.button!==0)return;const r=cv.getBoundingClientRect(),z=cv._z||1,wx=(e.clientX-r.left)*cv.width/r.width/z+D.cx,wy=(e.clientY-r.top)*cv.height/r.height/z+D.cy;
@@ -143,7 +180,6 @@ function dgWire(el){const cv=el.querySelector('#dgcv');
  const KM={w:'w',arrowup:'w',s:'s',arrowdown:'s',a:'a',arrowleft:'a',d:'d',arrowright:'d'};
  window.addEventListener('keydown',e=>{if(!DG)return;const k=KM[e.key.toLowerCase()];if(k&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){(DG.keys=DG.keys||{})[k]=1;e.stopPropagation()}},true);
  window.addEventListener('keyup',e=>{if(!DG)return;const k=KM[e.key.toLowerCase()];if(k&&DG.keys)DG.keys[k]=0},true)}
-
 /* ---------- çizim ---------- */
 function dgDraw(D){const cv=$('dgcv');if(!cv)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
  const z=1.25,vw=W/z,vh=H/z;D.cx=Math.max(0,Math.min(D.W*DGT-vw,D.px-vw/2));D.cy=Math.max(0,Math.min(D.H*DGT-vh,D.py-vh/2));

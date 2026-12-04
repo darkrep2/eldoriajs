@@ -1,3 +1,162 @@
+/* ---- NPC ---- */
+const ROLEN={craft:'Zanaatkâr',rift:'Kadim Kapılar',bounty:'Ödül Panosu',quest:'Görev Veren',shop:'Tüccar',smith:'Demirci',side:'Gezgin',lore:'Bilge',ally:'Yoldaş Adayı',trainer:'Yetenek Ustası'};
+function renderNpc(){
+ const n=G.openNpc,p=G.p,B=$('npcBody');if(!n)return;
+ $('npcName').innerHTML=n.n+' <small class="mt">'+(ROLEN[n.role]||'')+'</small>';{const pc=$('npcPor'),g=pc.getContext('2d');g.clearRect(0,0,pc.width,pc.height);const f=n.ch&&charFaceCanvas(n.ch,pc.width);if(f)g.drawImage(f,0,0)}
+ let h='<p class="say">“'+n.hi+'”</p>';
+ if(n.quests||n.role==='ally'){
+  let any=false;
+  if(n.role==='ally'&&p.allies[n.ally])h+='<p class="ok">'+n.n+' artık yoldaşın. Takım ekranından savaşa alabilirsin.</p>';
+  (n.quests||[]).forEach(id=>{const q=QS[id],s=p.q[id];
+   if(s){any=true;h+=qCard(id,'<button class="btn sm" data-act="turn:'+id+'"'+(qReady(id)?'':' disabled')+'>Görevi Teslim Et</button>')}
+   else if(qAvail(id)){any=true;h+=qCard(id,'<button class="btn sm" data-act="acc:'+id+'">Görevi Kabul Et</button>')}
+   else if(!p.qdone.includes(id)&&(!q.pre||p.qdone.includes(q.pre))&&p.lvl<q.min){any=true;h+='<div class="qcard lock"><h6>🔒 '+q.t+'</h6><p class="mt">“Bu iş için henüz hazır değilsin. <b>Seviye '+q.min+'</b> ol, sonra gel.”</p></div>'}
+  });
+  if(!any&&!(n.role==='ally'&&p.allies[n.ally]))h+='<p class="mt">'+(n.quests&&n.quests.every(id=>p.qdone.includes(id))?'Bu bölgede benim için yapacağın bir şey kalmadı. Yolun açık olsun.':'Önceki işlerini bitir, sonra tekrar gel.')+'</p>';
+ }
+ if(n.role==='shop')h+=shopHTML();
+ else if(n.role==='smith')h+=smithHTML();
+ else if(n.role==='trainer')h+=trainerHTML();
+ else if(n.role==='bounty')h+=bountyHTML();
+ else if(n.role==='rift')h+=riftBody();
+ else if(n.role==='craft')h+=craftHTML();
+ B.innerHTML=h;
+}
+function potPrice(k){const pp=12+G.Z.lv[0]*5;return {hp:pp,mp:pp,cure:Math.round(pp*.8),rev:pp*5,elixir:pp*30}[k]}
+function shopHTML(){
+ const p=G.p,T={al:'Satın Al',sat:'Eşya Sat',mal:'Malzeme Sat',bin:'🐎 Binekler'};let h='<div class="tabs">'+Object.keys(T).map(t=>'<button class="tab'+((G.shopTab||'al')===t?' on':'')+'" data-act="shoptab:'+t+'">'+T[t]+'</button>').join('')+'</div>';
+ const tab=G.shopTab||'al';
+ if(tab==='al'){
+  h+='<div class="shoplist">';['hp','mp','cure','rev','elixir'].forEach(k=>{const pr=potPrice(k);h+='<div class="shoprow">'+icoHTML(POTICON[k],32)+'<div class="sn"><b>'+POTN[k]+'</b><small class="mt">Sende: '+p.pot[k]+'</small></div><button class="btn sm" data-act="buyp:'+k+':'+pr+'"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+'</button></div>'});
+  G.shop.forEach((it,i)=>{h+='<div class="shoprow">'+itemCell(it,'x')+'<div class="sn"><b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</b><small class="mt">Sv '+it.req+' · '+SLOTN[it.slot]+'</small></div><button class="btn sm" data-act="buy:'+i+'"'+(p.gold<it.price?' disabled':'')+'>'+fmtN(it.price)+'</button></div>'});
+  const rr=(12+G.Z.lv[0]*5)*4;h+='</div><div class="shopfoot"><button class="btn sm ghost" data-act="reroll"'+(p.gold<rr?' disabled':'')+'>Yeni mallar getir ('+fmtN(rr)+')</button></div>';
+ }else if(tab==='bin'){h+=mountHTML();
+ }else if(tab==='sat'){
+  const S=G.sellSel=G.sellSel||new Set();for(const id of [...S])if(!p.bag.find(x=>x.id===id))S.delete(id);
+  let sum=0;p.bag.forEach(it=>{if(S.has(it.id))sum+=sellPrice(it)});
+  h+='<div class="sellq"><span class="mt">Hızlı seç:</span>'+[['r0','Sıradan'],['r1','≤ Kaliteli'],['r2','≤ Nadir'],['cls','Başka sınıf'],['worse','Kuşandığımdan kötü'],['all','Tümü'],['none','Temizle']].map(q=>'<button class="chipb" data-act="sselq:'+q[0]+'">'+q[1]+'</button>').join('')+'</div>';
+  h+='<div class="shoplist sellist">';if(!p.bag.length)h+='<p class="mt">Çantan boş.</p>';
+  p.bag.forEach(it=>{const on=S.has(it.id);h+='<div class="shoprow selr'+(on?' on':'')+'" data-act="ssel:'+it.id+'"><i class="chk"></i>'+itemCell(it,'ssel:'+it.id)+'<div class="sn"><b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+(it.enh?' +'+it.enh:'')+'</b><small class="mt">'+RAR[it.rar].n+' · '+SLOTN[it.slot]+(canUse(it,p)?'':' · başka sınıf')+'</small></div><b class="gold">+'+fmtN(sellPrice(it))+'</b></div>'});
+  h+='</div><div class="shopfoot sellbar"><span>Seçili: <b>'+S.size+'</b> eşya · <b class="gold">+'+fmtN(sum)+' altın</b></span><button class="btn gold" data-act="sselgo"'+(S.size?'':' disabled')+'>Seçilenleri Sat</button></div>';
+ }else{const ks=Object.keys(p.mats).filter(k=>p.mats[k]>0&&!/Güçlendirme|Tılsım|Şans|Yıldız Kristali|Şeref Nişanı/.test(k)&&!(typeof gemParse==='function'&&gemParse(k)));
+  const M=G.matSel=G.matSel||new Set();for(const k of [...M])if(!ks.includes(k))M.delete(k);let sum=0;M.forEach(k=>sum+=matPrice(k)*p.mats[k]);
+  h+='<div class="sellq"><span class="mt">Hızlı seç:</span>'+[['fish','Balıklar'],['drop','Yaratık ganimeti'],['all','Tümü'],['none','Temizle']].map(q=>'<button class="chipb" data-act="mselq:'+q[0]+'">'+q[1]+'</button>').join('')+'</div>';
+  h+='<div class="shoplist sellist">';if(!ks.length)h+='<p class="mt">Satılık malzemen yok.</p>';
+  ks.forEach(k=>{const v=matPrice(k),on=M.has(k);h+='<div class="shoprow selr'+(on?' on':'')+'" data-act="msel:'+k+'"><i class="chk"></i>'+icoHTML(matIcon(k),28)+'<div class="sn"><b>'+k+'</b><small class="mt">×'+p.mats[k]+' · tanesi '+v+'</small></div><b class="gold">+'+fmtN(v*p.mats[k])+'</b></div>'});
+  h+='</div><div class="shopfoot sellbar"><span>Seçili: <b>'+M.size+'</b> tür · <b class="gold">+'+fmtN(sum)+' altın</b></span><button class="btn gold" data-act="mselgo"'+(M.size?'':' disabled')+'>Seçilenleri Sat</button></div><p class="mt small">Not: Mücevherler ve basma malzemeleri burada listelenmez, yanlışlıkla satılmaz.</p>'}
+ return h;
+}
+function sellSelAct(k,v){const p=G.p,S=G.sellSel=G.sellSel||new Set(),M=G.matSel=G.matSel||new Set();
+ if(k==='ssel'){S.has(v)?S.delete(v):S.add(v);blip(500)}
+ else if(k==='sselq'){const safe=it=>{if(it.enh||it.unique||it.rar>3)return false;const d=upDelta(it);return !(canUse(it,p)&&d!=null&&d>0)};
+  if(v==='none')S.clear();else p.bag.forEach(it=>{let ok=false;if(v==='all')ok=true;else if(v==='r0')ok=it.rar===0;else if(v==='r1')ok=it.rar<=1;else if(v==='r2')ok=it.rar<=2;else if(v==='cls')ok=!canUse(it,p);else if(v==='worse'){const d=upDelta(it);ok=canUse(it,p)&&d!=null&&d<=0}if(ok&&(v==='all'||safe(it)))S.add(it.id)})}
+ else if(k==='sselgo'){let g=0,n=0,gl=[];p.bag=p.bag.filter(it=>{if(S.has(it.id)){g+=sellPrice(it);n++;gl.push(...stripGems(it));return false}return true});gemNote(gl);S.clear();G.selItem=null;if(n){p.gold+=g;sfx('gold');goldBurst&&goldBurst(g);toast(n+' eşya satıldı · +'+fmtN(g)+' altın');saveGame()}}
+ else if(k==='msel'){M.has(v)?M.delete(v):M.add(v);blip(500)}
+ else if(k==='mselq'){if(v==='none')M.clear();else Object.keys(p.mats).forEach(m=>{if(!(p.mats[m]>0)||/Güçlendirme|Tılsım|Şans|Yıldız Kristali|Şeref Nişanı/.test(m)||(typeof gemParse==='function'&&gemParse(m)))return;const fish=fishPrice(m)>0;if(v==='all'||(v==='fish'&&fish)||(v==='drop'&&!fish&&!(typeof NODEK!=='undefined'&&JSON.stringify(NODEK).includes(m))))M.add(m)})}
+ else if(k==='mselgo'){let g=0,n=0;M.forEach(m=>{const c=p.mats[m]||0;if(c){g+=matPrice(m)*c;n+=c;p.mats[m]=0}});M.clear();if(n){p.gold+=g;sfx('gold');goldBurst&&goldBurst(g);toast(n+' malzeme satıldı · +'+fmtN(g)+' altın');saveGame()}}
+ refreshUI()}
+const matPrice=k=>fishPrice(k)||Math.round(((MAT[k]&&MAT[k].v)||2)*6);
+function smithHTML(){
+ const p=G.p,stones=p.mats['Güçlendirme Taşı']||0,charm=p.mats['Koruma Tılsımı']||0,dust=p.mats['Şans Tozu']||0;
+ let h='<div class="tabs">'+['bas','muc','tamir','mal'].map(t=>'<button class="tab'+((G.smithTab||'bas')===t?' on':'')+'" data-act="smithtab:'+t+'">'+{bas:'Basma (+15)',muc:'◆ Mücevher',tamir:'Tamir',mal:'Malzeme Al'}[t]+'</button>').join('')+'</div>';
+ const tab=G.smithTab||'bas';
+ if(tab==='bas'){
+  h+='<p class="mt">Her basma +7% (+10\'dan sonra +10%) güç verir. +7 ve üstünde başarısızlık eşyayı 1 kademe düşürür, <b>Koruma Tılsımı</b> bunu engeller. <b>Şans Tozu</b> +%10 şans.</p>';
+  h+='<div class="smat">'+icoHTML('mat_orb',22)+' Güçlendirme Taşı ×'+stones+' · '+icoHTML('n_cross_gold_red',22)+' Koruma Tılsımı ×'+charm+' · '+icoHTML('mat_silk',22)+' Şans Tozu ×'+dust+'</div>';
+  h+='<label class="chk"><input type="checkbox" data-act="enhopt:prot"'+(G.enhProt?' checked':'')+'> Tılsım kullan</label> <label class="chk"><input type="checkbox" data-act="enhopt:dust"'+(G.enhDust?' checked':'')+'> Toz kullan</label><div class="shoplist">';
+  SLOTS.map(s=>p.eq[s]).filter(Boolean).concat(p.bag.filter(it=>it.rar>=1)).forEach(it=>{const c=enhCost(it),ns=enhStones(it),ch=enhChance(it,G.enhDust&&dust>0),mx=it.enh>=ENHMAX;
+   h+='<div class="shoprow">'+itemCell(it,'x')+'<div class="sn"><b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+(it.enh?' +'+it.enh:'')+'</b><small class="mt">'+(mx?'Azami seviye':'Şans %'+Math.round(ch*100)+' · '+ns+' taş'+(it.enh>=7?' · <span class="dn">düşebilir</span>':''))+'</small></div><button class="btn sm" data-act="enh:'+it.id+'"'+(mx||p.gold<c||stones<ns?' disabled':'')+'>'+(mx?'MAKS':fmtN(c))+'</button></div>'});
+  h+='</div>';
+ }else if(tab==='muc'){h+=gemHTML()
+ }else if(tab==='tamir'){
+  const all=SLOTS.map(s=>p.eq[s]).filter(it=>it&&it.dur<it.mdur);const tot=all.reduce((a,it)=>a+repairCost(it),0);
+  h+='<p class="mt">Eşyalar her savaşta aşınır, yenilgide çok daha fazla. Kırık eşya hiçbir değer vermez.</p><div class="shoplist">';
+  if(!all.length)h+='<p class="ok">Tüm kuşandıkların sağlam.</p>';
+  all.forEach(it=>{h+='<div class="shoprow">'+itemCell(it,'x')+'<div class="sn"><b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</b><small class="'+(broken(it)?'dn':'mt')+'">'+it.dur+' / '+it.mdur+'</small></div><button class="btn sm" data-act="repair:'+it.id+'"'+(p.gold<repairCost(it)?' disabled':'')+'>'+fmtN(repairCost(it))+'</button></div>'});
+  h+='</div>'+(all.length?'<button class="btn" data-act="repairall"'+(p.gold<tot?' disabled':'')+'>Hepsini Tamir Et ('+fmtN(tot)+')</button>':'');
+ }else{const lv=G.Z.lv[0];const M=[['Güçlendirme Taşı',60+lv*14],['Şans Tozu',150+lv*30],['Koruma Tılsımı',600+lv*120]];h+='<div class="shoplist">';
+  M.forEach(([k,pr])=>{h+='<div class="shoprow">'+icoHTML(matIcon(k),28)+'<div class="sn"><b>'+k+'</b><small class="mt">Sende ×'+(p.mats[k]||0)+'</small></div><button class="btn sm" data-act="buymat:'+k+':'+pr+'"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+'</button></div>'});h+='</div><p class="mt">Taşlar yaratıklardan da düşer (elit ve bosslardan daha sık).</p>'}
+ return h;
+}
+/* ---- Yetenek Ustası ve sınıf görevleri ---- */
+function openNpc(n){if(!n)return;if(n.role==='shop'&&n.id&&G.shopEvt){genShop();G.shopEvt=false}G.openNpc=n;closeAll(true);G.openNpc=n;$('pNpc').classList.add('open');renderNpc();blip(500)}
+/* ---------------- 3) GÖRÜNÜMLER EŞYALARLA GELİR (gardırop parayla değil, bulunarak açılır) ---------------- */
+// tüccar: Kanatlar ve Kuyruklar sekmesi
+{const _sh=shopHTML;shopHTML=function(){let h=_sh.apply(this,arguments);if(!HAS_DL)return h;
+ h=h.replace('</div>','<button class="tab'+(G.shopTab==='kanat'?' on':'')+'" data-act="shoptab:kanat">Kanatlar</button></div>');
+ if(G.shopTab!=='kanat')return h;const p=G.p;h=h.slice(0,h.indexOf('</div>')+6);
+ h+='<div class="shoplist wingshop">'+dlOf(['wings','tail']).map(k=>{const own=(p.wunl||{})[k],pr=WINGP(k);
+  return '<div class="shoprow"><canvas class="wingprev" data-k="'+k+'" width="72" height="72"></canvas><div class="sn"><b style="color:'+(/wings/.test(k)?'#c9a0ff':'#e8c070')+'">'+esc(trName(k))+'</b><small class="mt">'+(/wings/.test(k)?'Kanat':'Kuyruk')+' · yalnızca görünüm</small></div>'+
+  (own?'<span class="mt">Sahipsin</span>':'<button class="btn sm" data-act="buywing:'+k+'"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+' altın</button>')+'</div>'}).join('')+'</div>';
+ setTimeout(paintWings,30);return h}}
+/* ---------------- 19) DEMİRCİ: örs başında güçlendirme sahnesi ---------------- */
+{const _sh=smithHTML;smithHTML=function(){const tab=G.smithTab||'bas';let h=_sh.apply(this,arguments);if(tab!=='bas')return h;const i=h.indexOf('</div>')+6;return h.slice(0,i)+enhStageHTML(G.p)}}
+/* ---------- 2) ÇANTA KAPASİTESİ ---------- */
+const BAG0=10,BAGMAXC=60;
+function bagMax(p){p=p||G.p;if(!p)return BAG0;if(p.bagMax==null)p.bagMax=p.bag&&p.bag.length>BAG0?Math.min(BAGMAXC,Math.ceil(p.bag.length/5)*5+5):BAG0;return p.bagMax}
+const bagUpPrice=p=>Math.round(400*Math.pow(1.55,(bagMax(p)-BAG0)/5));
+{const _sh=shopHTML;shopHTML=function(){let h=_sh.apply(this,arguments);try{const p=G.p;if((G.shopTab||'al')==='al'){const m=bagMax(p),pr=bagUpPrice(p);
+ const row='<div class="bagup"><div class="bgi">🎒</div><div class="sn"><b>Çanta Genişletme</b><small class="mt">Kapasite '+m+' → '+Math.min(BAGMAXC,m+5)+' yuva · en fazla '+BAGMAXC+'</small></div>'+(m>=BAGMAXC?'<span class="ok">En büyük çanta</span>':'<button class="btn sm gold" data-act="bagup"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+' altın</button>')+'</div>';
+ h=h.replace('<div class="shoplist">',row+'<div class="shoplist">')}}catch(e){}return h}}
+/* ---------- 3) KASABA ATLASI ---------- */
+for(const k in TOWNP){const r=TOWNP[k];WA.props[k]=[r[0],r[1],r[2],r[3],r[4],null,'assets/w/town.png']}
+{const _dp=drawProp;drawProp=function(c,key,x,y,s,alpha){const r=WA.props[key];if(!r||!r[6])return _dp.apply(this,arguments);const im=img(r[6]);if(!im)return;s=s||1;const w=r[2]*s,h=r[3]*s;
+ if(alpha!=null){c.save();c.globalAlpha*=alpha}c.drawImage(im,r[0],r[1],r[2],r[3],Math.round(x-w/2),Math.round(y-h*r[4]),w,h);if(alpha!=null)c.restore()}}
+/* ---------- 4) ŞEHİR VE KÖY YERLEŞİMİ ---------- */
+const CITYN=['Kasabası','Şehri','Krallığı'],VILN=['Değirmenköy','Söğütlü','Kuzuluk','Taşpınar','Ardıçlı','Yelkovan','Karaağaç','Gümüşdere','Ilıcak','Kırlangıç','Meşelik','Ballıca','Sazlıdere','Ulupınar','Kayabaşı','Dutluk','Akçakavak','Çamlıbel','Yazlık','Börkçü','Elmalı','Çınarlı','Kuyucak','Altınova','Bozdoğan','Yeşilyurt','Tilkili','Pınarbaşı','Koyunlu','Tepeköy'];
+const ELDN=['Yaşlı Hamit','Muhtar Sevim','Dede Korkut','Nine Fadime','Muhtar İlyas','Yaşlı Selim','Ana Gülbahar','Muhtar Tahir'];
+const INNN=['Hancı Rıza','Hancı Peri','Hancı Bekir','Hancı Leyla'],VSHN=['Seyyar Tüccar Ali','Tüccar Melek','Tüccar Osman','Tüccar Nazlı'];
+// ---- KÖYLER ----
+// köy görevleri: muhtarlara
+ZONES.forEach((Zn,zi)=>{const nv=zi===0?2:3,L=[];for(const id of ['q'+zi+'_x1','q'+zi+'_x2','q'+zi+'_x3','q'+zi+'_x5','q'+zi+'_x7','q'+zi+'_s3'])if(QS[id])L.push(id);
+ Zn.vq=Array.from({length:nv},()=>[]);L.forEach((id,i)=>{const vi=i%nv,eid='el'+zi+'_'+vi;Zn.vq[vi].push(id);const old=Zn.npcs.find(n=>n.id===QS[id].npc);if(old&&old.quests)old.quests=old.quests.filter(x=>x!==id);QS[id].npc=eid})});
+Object.assign(ROLEN,{elder:'Köy Muhtarı',inn:'Hancı',caravan:'Kervanbaşı'});
+Object.assign(ROLED,{elder:'Köyün muhtarı. Köye özgü görevler verir.',inn:'Dinlen: can ve kaynak dolar, bir süre tecrübe bonusu.',caravan:'Kervan koruma görevleri verir: kervanı köye sağ salim ulaştır.'});
+/* ---------- 5) HAN ve KERVANBAŞI PANELLERİ ---------- */
+const restCost=()=>Math.round(10+G.Z.lv[1]*6);
+{const _rn=renderNpc;renderNpc=function(){const r=_rn.apply(this,arguments);try{const n=G.openNpc,B=$('npcBody');if(!n||!B)return r;
+ if(n.role==='inn'){const c=restCost(),p=G.p;B.insertAdjacentHTML('beforeend','<div class="qcard"><h6>🛏 Handa Dinlen</h6><p>Canın ve kaynağın tamamen dolar. Sıcak yemek ve rahat yatak: 10 dakika <b>+%15 tecrübe</b>.</p><button class="btn sm gold" data-act="rest"'+(p.gold<c?' disabled':'')+'>Dinlen · '+fmtN(c)+' altın</button></div>')}
+ if(n.role==='caravan')B.insertAdjacentHTML('beforeend',caravanHTML())}catch(e){console.warn(e)}return r}}
+/* ---------- 6) KERVANLAR ---------- */
+function roadPath(fromI,toI){const W=G.W;if(!W||!W.edges)return null;const adj={};W.edges.forEach((e,k)=>{(adj[e[0]]=adj[e[0]]||[]).push([e[1],k,0]);(adj[e[1]]=adj[e[1]]||[]).push([e[0],k,1])});
+ const prev={},q=[fromI];prev[fromI]=null;while(q.length){const n=q.shift();if(n===toI)break;for(const [m,k,rev] of (adj[n]||[]))if(!(m in prev)){prev[m]=[n,k,rev];q.push(m)}}
+ if(!(toI in prev))return null;const segs=[];let n=toI;while(prev[n]){const [pn,k,rev]=prev[n];let pts=W.routes[k].slice();if(rev)pts.reverse();segs.unshift(pts);n=pn}
+ const out=[];segs.forEach(s=>s.forEach(pt=>{const l=out[out.length-1];if(!l||Math.hypot(l.x-pt.x,l.y-pt.y)>4)out.push({x:pt.x,y:pt.y})}));return out}
+const vilIdx=v=>G.W.regions.findIndex(r=>r.vil===v);
+function carReward(v){const lv=G.Z.lv[1],d=Math.hypot(v.x-G.W.camp.x,v.y-G.W.camp.y);return {g:Math.round((40+lv*22)*(1+d/2500)),tok:3+Math.floor(lv/15),xp:Math.round(need(G.p.lvl)*.1)}}
+function caravanStart(i){const W=G.W,v=W.towns[i];if(!v||G.car)return;const path=roadPath(0,vilIdx(v));if(!path||path.length<2){toast('Bu köye giden yol bulunamadı.');return}
+ G.car={v,vi:i,path,seg:0,x:path[0].x,y:path[0].y,hp:100,amb:[.33,.68],done:0,dist:0,total:path.reduce((a,p,k)=>k?a+Math.hypot(p.x-path[k-1].x,p.y-path[k-1].y):0,0),face:1,wait:0};
+ closeAll();banner('🐎 Kervan Yola Çıktı',v.name+' köyüne eşlik et');sfx('k2:lvl',.4);feed('<b style="color:#e8c48a">🐎 Kervan:</b> '+v.name+' yolunda. Yanında kal!',1)}
+setInterval(()=>{try{caravanTick(.1)}catch(e){console.warn(e)}},100);
+(async()=>{try{const L={sex:'m',skin:'bronze',hair:'plain',hc:'black',eyes:'brown',vis:['c_chain','l_pants_gray','f_boots_black','h_mail_steel','sp_spear_iron']};await preloadLook(L);G._carGuard=charSprite(L)}catch(e){}})();
+// kervan quest: kervanbaşından
+ZONES.forEach((Zn,zi)=>{addQ('q'+zi+'_car',{z:zi,npc:'cv'+zi,pre:0,t:'Kervan Yolu',tx:'İlk kervanımı köylerden birine ulaştır. Pusulara dikkat et.',kind:'ev',ev:'caravan',n:1,en:[],min:Zn.lv[0],lv:Zn.lv[0]+1,xpf:.2,gf:1.5,item:1,_x9:1})});
+/* ---------- 7) KASABA HAYATI: halk, muhafızlar, hayvanlar ---------- */
+const FOLKV=[['c_shirt_white','l_pants_brown','f_shoes_brown'],['c_shirt_forest','l_pants_navy','f_shoes_black'],['c_tabard_yellow','l_pants_brown','f_boots_brown'],['c_shirt_maroon','l_pants_black','f_shoes_brown'],['c_robe_brown','f_shoes_brown'],['c_shirt_navy','l_pants_gray','f_boots_black','h_feather_maroon'],['c_tabard_white','l_pants_navy','f_boots_brown'],['c_leather_brown','l_pants_brown','f_boots_brown']];
+const GUARDV=['c_chain','c_tabard_white','l_pants_gray','f_boots_black','h_mail_steel','sp_spear_iron'];
+const FOLKN=['Kasabalı','Çiftçi','Zanaatkâr','Tüccar Çırağı','Gezgin','Değirmenci','Çoban','Fırıncı','Balıkçı','Dokumacı'];
+const FOLKSAY=['Güzel bir gün, değil mi?','Yollara dikkat et, kurtlar yine azdı.','Pazarda taze ekmek var!','Şehir her geçen yıl büyüyor.','Muhtarla konuştun mu?','Kervanlar geç kaldı bu hafta...','Geceleri dışarı çıkma, tuhaf şeyler dolaşıyor.','Han\'ın çorbası meşhurdur.','Demirci yine sabaha kadar çekiç salladı.','Kahramanlar eskiden çok olurdu.'];
+const FOLKP={};
+async function folkPool(){const tier=(G.W&&G.W.camp.tier)||0,key='t'+tier;if(FOLKP[key])return FOLKP[key];const L=[];
+ for(let i=0;i<6;i++){const sex=i%3===1?'f':'m',l={sex,skin:pick(['light','bronze','olive','brown']),hair:pick(['plain','messy1','long','ponytail','bob']),hc:pick(['darkbrown','blonde','black','redhead']),eyes:'brown',vis:FOLKV[(i+tier*2)%FOLKV.length].slice()};try{await preloadLook(l);L.push(charSprite(l))}catch(e){}}
+ const g={sex:'m',skin:'light',hair:'plain',hc:'black',eyes:'brown',vis:GUARDV.slice()};try{await preloadLook(g);L.guard=charSprite(g)}catch(e){}
+ return FOLKP[key]=L}
+const ANIMK={cow:.55,sheep:.42,pig:.42,chicken:1,llama:.55};
+async function townLife(){const W=G.W;if(!W)return;G.events=(G.events||[]).filter(e=>!(e.k==='folk'||e.k==='animal'||e.k==='carv'));const pool=await folkPool();if(!pool.length)return;const tier=W.camp.tier||0;
+ const add=(x,y,home,hr,o)=>G.events.push(Object.assign({k:'folk',pzo:1,t:1e12,x,y,hx:home.x,hy:home.y,hr,tx:x,ty:y,wait:Math.random()*3,dir:2,ch:pick(pool),n:pick(FOLKN),say:pick(FOLKSAY)},o||{}));
+ const nc=[6,12,18][tier];for(let i=0;i<nc;i++){const a=Math.random()*6.283,d=Math.random()*W.camp.r*.7;add(W.camp.x+Math.cos(a)*d,W.camp.y+Math.sin(a)*d*.8,W.camp,W.camp.r*.75)}
+ if(tier>=1&&pool.guard){const wr=W.camp.r+80;for(const [x,y,dir] of [[W.camp.x-wr+40,W.camp.y+60,3],[W.camp.x+wr-40,W.camp.y+60,1],[W.camp.x-40,W.camp.y+(wr*.82)+20,2],[W.camp.x+40,W.camp.y+(wr*.82)+20,2]])G.events.push({k:'folk',pzo:1,t:1e12,x,y,hx:x,hy:y,hr:0,tx:x,ty:y,wait:1e9,dir,ch:pool.guard,n:'Şehir Muhafızı',say:'Şehir güvende. Sorun çıkarma, gezgin.',guard:1})}
+ for(const v of (W.towns||[])){for(let i=0;i<3;i++){const a=Math.random()*6.283;add(v.x+Math.cos(a)*90,v.y+Math.sin(a)*60,v,v.r*.8)}
+  const kinds=['cow','sheep','chicken','pig','chicken'].concat(G.Z.theme==='snow'||G.Z.theme==='sky'?['llama']:[]);const na=4+Math.floor(Math.random()*4);
+  for(let i=0;i<na;i++){const a=Math.random()*6.283,d=180+Math.random()*160,x=v.x+Math.cos(a)*d,y=v.y+Math.sin(a)*d*.75;if(blockedAt(x,y,12))continue;G.events.push({k:'animal',pzo:1,t:1e12,a:pick(kinds),x,y,hx:x,hy:y,hr:90,tx:x,ty:y,wait:Math.random()*4,dir:2})}}
+ if(G.car)G.events.push({k:'carv',pzo:1,t:1e12,x:G.car.x,y:G.car.y})}
+function lifeTick(dt){if(!G.events||G.bt)return;for(const e of G.events){if(e.k==='carv'){if(G.car){e.x=G.car.x;e.y=G.car.y}continue}if(e.k!=='folk'&&e.k!=='animal')continue;
+ if(e.wait>0){e.wait-=dt;e.mv=false;continue}const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy);
+ if(d<4){e.mv=false;e.wait=e.k==='animal'?2+Math.random()*5:1+Math.random()*4;const a=Math.random()*6.283,rr=Math.random()*e.hr;e.tx=e.hx+Math.cos(a)*rr;e.ty=e.hy+Math.sin(a)*rr*.75;continue}
+ const sp=(e.k==='animal'?(e.a==='chicken'?40:28):55)*dt,nx=e.x+dx/d*sp,ny=e.y+dy/d*sp;if(blockedAt(nx,ny,8)){e.tx=e.x;e.ty=e.y;e.wait=.5;continue}e.x=nx;e.y=ny;e.mv=true;e.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?0:2)}
+ if(G.car&&!G.events.some(e=>e.k==='carv'))G.events.push({k:'carv',pzo:1,t:1e12,x:G.car.x,y:G.car.y});if(!G.car)G.events=G.events.filter(e=>e.k!=='carv')}
+let _lt=performance.now();
+setInterval(()=>{const n=performance.now(),dt=Math.min(.2,(n-_lt)/1000);_lt=n;try{lifeTick(dt)}catch(e){}},50);
 /* ==== Eldoria 7.3 (2/2): isimler, yeni şehir/köy planları, dükkân ayrımı, yemek+içecek, kilit ustası, kervan olayı ==== */
 
 /* ---------- 1) İSİMLER: düzgün fantastik isimler ---------- */
@@ -12,8 +171,8 @@ const nm14=i=>FN14[i%FN14.length]+' '+LN14[(i*7+3)%LN14.length];
  ELDN.splice(0,ELDN.length,...Array.from({length:12},(_,i)=>nm14(400+i*3)));INNN.splice(0,INNN.length,...Array.from({length:8},(_,i)=>nm14(460+i*5)));VSHN.splice(0,VSHN.length,...Array.from({length:8},(_,i)=>nm14(520+i*7)))}
 Object.assign(ROLEN,{shop:'Erzak ve Binek Tüccarı',gear:'Silah ve Zırh Tüccarı',lockm:'Kilit Ustası'});
 Object.assign(ROLED,{shop:'İksir, taş, çanta genişletme, binek ve kanat satar; eşya ve malzeme alır.',gear:'Her gün değişen silah, zırh ve takı satar; eşya ve malzeme alır.',lockm:'Kilit Açma dersleri verir, usta maymuncuk satar ve "zorla açma" tekniğini öğretir.'});
-NPCLOOK.gear=NPCLOOK.smith;NPCLOOK.lockm=[['c_leather_black','l_pants_black','f_boots_black','h_hood_black'],['c_leather_brown','l_pants_brown','f_boots_brown','h_hood_brown']];
-
+NPCLOOK.gear=NPCLOOK.smith;
+NPCLOOK.lockm=[['c_leather_black','l_pants_black','f_boots_black','h_hood_black'],['c_leather_brown','l_pants_brown','f_boots_brown','h_hood_brown']];
 /* ---------- 2) PROSEDÜREL SUR / ÇİT KAPLAMALARI ---------- */
 const W14C={};
 function w14Pal(th){return /desert|canyon/.test(th)?['#e8d2a0','#c9a66b','#a3824e','#6d5432','#3e2e1a']:/volcano|shadow|void|dragon|cursed/.test(th)?['#8a8290','#6a6372','#4e4856','#34303a','#1c1a20']:/snow|sky|crystal/.test(th)?['#e6ecf2','#bcc6d0','#97a2ae','#66707c','#363c44']:['#d0cbbd','#aaa598','#858175','#5c5951','#2e2c28']}
@@ -37,7 +196,6 @@ function w14Gen(th){const P=w14Pal(th),mk=(w,h,f)=>{const c=document.createEleme
 for(const [k,w,h] of [['w14_h',64,64],['w14_v',32,48],['w14_t',56,104],['w14_f',64,30],['w14_fv',14,34]])WA.props[k]=[0,0,w,h,1,null,'@'];
 {const _dp=drawProp;drawProp=function(c,key,x,y,s,alpha){const r=WA.props[key];if(!r||r[6]!=='@')return _dp.apply(this,arguments);const th=(G.Z&&G.Z.theme)||'meadow';if(W14C._th!==th)w14Gen(th);const im=W14C[key];if(!im)return;s=s||1;const w=r[2]*s,h=r[3]*s;
  if(alpha!=null){c.save();c.globalAlpha*=alpha}c.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);if(alpha!=null)c.restore()}}
-
 /* ---------- 3) ŞEHİR ve KÖY PLANLARI ---------- */
 function townPlan(c){const t=c.tier||0,r=c.r,A=r+60,B=Math.round((r+60)*.74),pr=170+t*30,cx=c.x,cy=c.y,ST=[];
  const H=(y,x0,x1,w)=>ST.push([x0,y-w/2,x1,y+w/2]),V=(x,y0,y1,w)=>ST.push([x-w/2,y0,x+w/2,y1]);
@@ -52,8 +210,7 @@ function townGround(x,y,camp,vils){const P=camp._p||(camp._p=townPlan(camp));
  if(Math.hypot(x-camp.x,y-camp.y)<P.pr)return true;for(const q of P.ST)if(x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])return true;
  for(const v of vils){if(Math.abs(x-v.x)>600||Math.abs(y-v.y)>500)continue;const V=v._p||(v._p=vilPlan(v));for(const q of V.ST)if(x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])return true;for(const q of V.C)if(Math.hypot(x-q[0],y-q[1])<q[2])return true}
  return false}
-
-buildTowns=function(o){const {camp,villages,obs,lights,gdeco,T,R,zi,Zn,segD}=o,tier=camp.tier||0,cx=camp.x,cy=camp.y,r=camp.r;
+function buildTowns(o){const {camp,villages,obs,lights,gdeco,T,R,zi,Zn,segD}=o,tier=camp.tier||0,cx=camp.x,cy=camp.y,r=camp.r;
  const P0=camp._p||(camp._p=townPlan(camp)),{A,B,pr,ST}=P0;const rects=[],npcPos={},bd0=T.bld||'timber';
  for(let i=gdeco.length-1;i>=0;i--){const q=gdeco[i];if(!/tree|pine|bush|oak|cn_|palm|birch|willow|spruce/.test(q[0]))continue;if(((q[1]-cx)/(A+110))**2+((q[2]-cy)/(B+110))**2<1||villages.some(v=>Math.hypot(q[1]-v.x,(q[2]-v.y)*1.2)<520))gdeco.splice(i,1)}
  for(let i=obs.length-1;i>=0;i--){const q=obs[i];if(q.way||q.k==='runegate')continue;if(((q.x-cx)/(A+110))**2+((q.y-cy)/(B+110))**2<1||villages.some(v=>Math.hypot(q.x-v.x,(q.y-v.y)*1.2)<520))obs.splice(i,1)}
@@ -135,22 +292,7 @@ buildTowns=function(o){const {camp,villages,obs,lights,gdeco,T,R,zi,Zn,segD}=o,t
  if(Zn.vq&&Zn.vq.length>villages.length&&vnpcs.length){for(let i=villages.length;i<Zn.vq.length;i++)vnpcs[0].quests=vnpcs[0].quests.concat(Zn.vq[i]);for(const id of vnpcs[0].quests)QS[id].npc=vnpcs[0].id}
  const P={},seen={};for(const n of Zn.npcs){if(npcPos[n.role]&&!seen[n.role]){P[n.id]=npcPos[n.role];seen[n.role]=1}}for(const k in npcPos)if(/^(el|in|vs|cv)\d/.test(k))P[k]=npcPos[k];
  Zn._npcPos=P;Zn._vnpcs=vnpcs;camp.name=Zn.name.split(' ')[0]+' '+CITYN[tier];
- return way};
-
-/* ---------- 4) ONAY PENCERESİ (yanlışlıkla satın almayı önler) ---------- */
-function askConfirm(html,yes){let d=$('cf14');if(!d){d=document.createElement('div');d.id='cf14';$('ui').appendChild(d)}
- d.innerHTML='<div class="cfbox"><div class="cft">Emin misin?</div><div class="cfm">'+html+'</div><div class="cfb"><button class="btn ghost" data-cf="0">Vazgeç</button><button class="btn gold" data-cf="1">Onayla</button></div></div>';d.classList.add('open');
- d.onclick=e=>{const b=e.target.closest('[data-cf]');if(!b&&e.target!==d)return;e.stopPropagation();d.classList.remove('open');if(b&&b.dataset.cf==='1')yes()};blip(400)}
-confirmTwice=function(){return true};
-{const CF={buy:v=>{const it=G.shop&&G.shop[+v];return it&&('<b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</b> · '+fmtN(it.price)+' altın')},
-  btok:v=>{const it=BOUNTYSHOP.find(x=>x[0]===v);return it&&('<b>'+it[1]+'</b> · '+it[2]+' Şeref Nişanı')},
-  mountbuy:v=>{const m=MOUNTS.find(x=>x[0]===v);return m&&('<b>'+m[1]+'</b> · '+fmtN(m[3])+' altın')},
-  buywing:v=>'<b>'+esc(trName(v))+'</b> · '+fmtN(WINGP(v))+' altın',bagup:()=>'<b>Çanta Genişletme</b> · '+fmtN(bagUpPrice(G.p))+' altın',
-  buy14:v=>{const it=SHOP14.find(x=>x[0]===v);return it&&('<b>'+it[1]+'</b> · '+fmtN(sh14Price(it))+' altın')},lkbuy:v=>{const it=LKM.find(x=>x[0]===v);return it&&('<b>'+it[1]+'</b> · '+fmtN(lkPrice(it))+' altın')}};
- const _a=act;act=function(a){const s=String(a),i=s.indexOf(':'),k=i<0?s:s.slice(0,i),v=i<0?'':s.slice(i+1);
-  if(CF[k]&&!G._cfOK){const m=CF[k](v.split(':')[0]);if(m){askConfirm(m,()=>{G._cfOK=1;try{act(a)}finally{G._cfOK=0}});return}}
-  return _a.apply(this,arguments)}}
-
+ return way}
 /* ---------- 5) İKİ TÜCCAR: erzak/binek (sabit mal) + silah/zırh (dönen mal) ---------- */
 const SHOP14=[['stone','Güçlendirme Taşı',lv=>60+lv*14,'mat_orb','Eşya basmada kullanılır.'],['dust','Şans Tozu',lv=>150+lv*30,'mat_silk','Basma başarı şansı +%10.'],['charm','Koruma Tılsımı',lv=>600+lv*120,'n_cross_gold_red','+7 üstü basmada eşyanın düşmesini engeller.'],
  ['pwis','Bilgelik İksiri',lv=>80+lv*20,'tome','10 dk +%15 tecrübe (iksir yuvası).'],['pluck','Talih İksiri',lv=>80+lv*20,'ring_gold','10 dk +%25 altın (iksir yuvası).'],['pstr','Güç İksiri',lv=>110+lv*24,'orb_red','10 dk +%10 saldırı (iksir yuvası).'],['pskin','Taşderi İksiri',lv=>110+lv*24,'s_roundsilver','10 dk +%12 savunma (iksir yuvası).']];
@@ -176,107 +318,25 @@ function wingRows(kind){const p=G.p;const L=dlOf(['wings','tail']).filter(k=>kin
  h+='</div>';if(!vil){h+='<h5>Demirci Malzemeleri</h5><div class="shoplist">';for(const it of SHOP14.filter(x=>SHMAT[x[0]])){const pr=sh14Price(it);h+='<div class="shoprow">'+icoHTML(it[3],28)+'<div class="sn"><b>'+it[1]+'</b><small class="mt">'+it[4]+' Sende ×'+(p.mats[SHMAT[it[0]]]||0)+'</small></div><button class="btn sm" data-act="buy14:'+it[0]+'"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+'</button></div>'}h+='</div>';
   const m=bagMax(p),pr=bagUpPrice(p);h+='<h5>Çanta</h5><div class="bagup"><div class="bgi">🎒</div><div class="sn"><b>Çanta Genişletme</b><small class="mt">Kapasite '+m+' → '+Math.min(BAGMAXC,m+5)+' yuva · en fazla '+BAGMAXC+'</small></div>'+(m>=BAGMAXC?'<span class="ok">En büyük çanta</span>':'<button class="btn sm gold" data-act="bagup"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+' altın</button>')+'</div>'}
  return h}}
-{const _a=act;act=function(a){const s=String(a);if(s.startsWith('buy14:')){const p=G.p,k=s.slice(6),it=SHOP14.find(x=>x[0]===k);if(!it)return;const pr=sh14Price(it);if(p.gold<pr){toast('Yeterli altının yok');return}p.gold-=pr;
-  if(SHMAT[k])addMat(SHMAT[k],1);else{const P=SHPOT[k];mapBuff(P[0],P[1],600,P[2])}sfx('gold',.5);refreshUI();saveGame();return}
- if(s==='mselq:junk'){const p=G.p,M=G.matSel=G.matSel||new Set();const forge=JSON.stringify([NODEK.ore.mats,NODEK.wood.mats]),qs=JSON.stringify(Object.keys(p.q||{}).map(id=>QS[id]));
-  Object.keys(p.mats).forEach(m=>{if(!(p.mats[m]>0)||/Güçlendirme|Tılsım|Şans|Yıldız Kristali|Şeref Nişanı|Maymuncuk/.test(m)||(typeof gemParse==='function'&&gemParse(m)))return;if(fishPrice(m)>0||forge.includes('"'+m+'"')||qs.includes(m))return;if(matUses(m).length)return;M.add(m)});blip(500);refreshUI();return}
- return _a.apply(this,arguments)}}
-genShop=function(){const Zn=G.Z,p=G.p,lv=cl(p.lvl,Zn.lv[0],Zn.lv[1]+3);G.shop=[];const sl=['weapon','offhand','helm','chest','legs','boots','gloves','ring','amulet','weapon','chest','ring'];
- for(let i=0;i<12;i++){const r=Math.random(),it=genItem(lv+ri(-1,1),r<.35?0:r<.8?1:r<.97?2:3,sl[i],p.cls);it.price=Math.round(it.value*(it.rar>=3?9:6));G.shop.push(it)}};
+function genShop(){const Zn=G.Z,p=G.p,lv=cl(p.lvl,Zn.lv[0],Zn.lv[1]+3);G.shop=[];const sl=['weapon','offhand','helm','chest','legs','boots','gloves','ring','amulet','weapon','chest','ring'];
+ for(let i=0;i<12;i++){const r=Math.random(),it=genItem(lv+ri(-1,1),r<.35?0:r<.8?1:r<.97?2:3,sl[i],p.cls);it.price=Math.round(it.value*(it.rar>=3?9:6));G.shop.push(it)}}
 // günlük yenilenen raflar
 setInterval(()=>{try{const p=G.p;if(!p||!G.Z)return;const d=Math.floor(Date.now()/864e5);if(p.shopDay!==d){p.shopDay=d;genShop()}}catch(e){}},5000);
 {const _rn=renderNpc;renderNpc=function(){const n=G.openNpc;if(n&&n.role==='gear'){const B=$('npcBody');_rn.apply(this,arguments);B.innerHTML='<p class="say">“'+n.hi+'”</p>'+shopHTML();return}
  if(n&&n.role==='lockm'){_rn.apply(this,arguments);$('npcBody').innerHTML='<p class="say">“'+n.hi+'”</p>'+lockmHTML();return}return _rn.apply(this,arguments)}}
 // demirciden "Malzeme Al" kaldırıldı (taşlar tüccarda)
 {const _sm=smithHTML;smithHTML=function(){if(G.smithTab==='mal')G.smithTab='bas';return _sm.apply(this,arguments).replace(/<button class="tab[^"]*" data-act="smithtab:mal">[^<]*<\/button>/,'')}}
-
-/* ---------- 6) ÖDÜL PANOSU: daha çok sözleşme ve takas ---------- */
-{const _gb=genBounties;genBounties=function(){_gb.apply(this,arguments);try{const p=G.p,Z=G.Z,ms=Z.mons,L=p.bounty.list;const mk=(kind,o)=>Object.assign({id:'b'+Math.random().toString(36).slice(2,7),kind,prog:0},o);
- const a=pick(ms),c=pick(ms);L.push(mk('kill',{en:[a],n:ri(30,40),tok:5,t:'Büyük Av: '+EN[a].n}));L.push(mk('kill',{en:ms.slice(),n:ri(45,60),tok:7,t:'Bölge Temizliği: her türden yaratık'}));
- const cm=ms.filter(x=>EN[x].mat);if(cm.length){const d=pick(cm);L.push(mk('col',{mat:EN[d].mat[0],en:[d],n:ri(10,14),tok:5,t:'Büyük Sipariş: '+EN[d].mat[0]}))}
- L.push(mk('elite',{n:ri(5,7),tok:9,t:'Elit Avcısı: güçlü yaratıkları avla'}));if(!L.some(b=>b.kind==='rare'))L.push(mk('rare',{n:1,tok:10,t:'Efsane Avı: bölgenin nadir yaratığı'}))}catch(e){}}}
-BOUNTYSHOP.push(['gem','Rastgele Mücevher',8],['pick3','Usta Maymuncuk ×3',4],['xpscroll','Bilgelik Parşömeni',10],['set','Setli Destansı Eşya',45],['talent','Kadim Bilgi (+1 yetenek puanı)',60]);
-Object.assign(BSDESC,{gem:'Bölge seviyesinde rastgele bir mücevher',pick3:'Kilit açarken +1 maymuncuk hakkı verir',xpscroll:'30 dk +%25 tecrübe (iksir yuvası)',set:'Sınıfına uygun, bölge seviyesinde destansı eşya',talent:'Kalıcı +1 yetenek puanı (en fazla 5 kez)',look:'Rastgele bir görünüm kilidi'});
-{const _a=act;act=function(a){const s=String(a);if(s.startsWith('btok:')){const v=s.slice(5),p=G.p,it=BOUNTYSHOP.find(x=>x[0]===v);if(it&&['gem','pick3','xpscroll','set','talent'].includes(v)){const tok=p.mats['Şeref Nişanı']||0;if(tok<it[2]){toast('Yeterli nişanın yok');return}
-  if(v==='talent'&&(p.talBuy||0)>=5){toast('Kadim Bilgi en fazla 5 kez alınabilir');return}p.mats['Şeref Nişanı']-=it[2];
-  if(v==='gem')toast('Takas: '+dropGem(G.Z.lv[1]),true);else if(v==='pick3')addMat('Usta Maymuncuk',3);else if(v==='xpscroll')mapBuff('xp',.25,1800,'Bilgelik Parşömeni');
-  else if(v==='set'){const x=genItem(G.Z.lv[1]+1,3,undefined,p.cls);giveItem(x);toast('Takas: <span style="color:'+RAR[x.rar].c+'">'+esc(x.name)+'</span>',true)}else{p.talBuy=(p.talBuy||0)+1;p.talB=(p.talB||0)+1;toast('Kadim Bilgi: +1 yetenek puanı',true)}
-  sfx('gold');refreshUI();saveGame();return}}return _a.apply(this,arguments)}}
-
-/* ---------- 7) YEMEK + İÇECEK: iki ayrı yuva, birlikte çalışır; savaşta yenmez ---------- */
-const DRK=[['Kanotu Çayı',1,{'Kanotu':2},6,'regen',.012,600,'10 dk: her saniye canın %1,2\'si yenilenir'],
- ['Yaban Mersini Şerbeti',4,{'Yaban Mersini':3},15,'xp',.1,900,'15 dk +%10 TP'],
- ['Bal Şerbeti',8,{'Bal Peteği':1,'Gümüşyaprak':1},30,'hp',.1,900,'15 dk +%10 azami can'],
- ['Meşe Fıçısı Birası',12,{'Meşe Fıçısı':1,'Ay Çiçeği':1},50,'crit',6,1200,'20 dk +6 kritik şansı'],
- ['Sarımsaklı Tonik',16,{'Yabani Sarımsak':2,'Kanotu':2},70,'def',.1,1200,'20 dk +%10 savunma'],
- ['Kartal Gözü Demlemesi',20,{'Ay Çiçeği':2,'Yaban Mersini':2},110,'spd',3,1200,'20 dk +3 hız (savaşta erken davranırsın)'],
- ['Ejder Otu Likörü',24,{'Ejder Otu':2,'Meşe Fıçısı':1},180,'atk',.12,1500,'25 dk +%12 saldırı'],
- ['Altın Bal Likörü',30,{'Bal Peteği':3,'Meşe Fıçısı':1},300,'gold',.25,1500,'25 dk +%25 altın'],
- ['Ruh Çiçeği İksiri',40,{'Ruh Çiçeği':2,'Trüf Mantarı':1},700,'xp',.25,1800,'30 dk +%25 TP']];
-for(const d of DRK)COOKR.push([d[0],d[1],d[2],null,d[3],p=>slotSet('d',d[4],d[5],d[6],d[0]),'🍺 İçecek · '+d[7],'drink']);
-COOKR.sort((a,b)=>a[1]-b[1]);
-const BUFN14={atk:'saldırı',def:'savunma',xp:'tecrübe',gold:'altın',hp:'azami can',crit:'kritik',spd:'hız',regen:'can yenilenmesi'};
-function slotSet(sl,k,v,t,n){const p=G.p;p[sl==='d'?'dbuf':'fbuf']={k,v,t,n};recalc(p);banner(n,Math.round(t/60)+' dakika etkin')}
-{const _mb=mapBuff;mapBuff=function(k,v,t,n){if(G._eatSl){slotSet(G._eatSl,k,v,t,n);return}return _mb.apply(this,arguments)}}
-{const _rc=recalc;recalc=function(p){const r=_rc.apply(this,arguments);try{for(const b of [p.fbuf,p.dbuf]){if(!b)continue;const v=b.v;
- if(b.k==='atk')p.atk=Math.round(p.atk*(1+v));else if(b.k==='def')p.def=Math.round(p.def*(1+v));else if(b.k==='xp')p.xpB+=v*100;else if(b.k==='gold')p.goldB+=v*100;else if(b.k==='hp'){p.maxHp=Math.round(p.maxHp*(1+v))}else if(b.k==='crit')p.crit+=v;else if(b.k==='spd')p.spd+=v}}catch(e){}return r}}
-setInterval(()=>{try{const p=G.p;if(!p||G.scene!=='play'||G.bt)return;let ch=0;for(const s of ['fbuf','dbuf']){const b=p[s];if(!b)continue;b.t-=1;if(b.k==='regen'&&p.hp<p.maxHp){p.hp=Math.min(p.maxHp,p.hp+Math.max(1,Math.round(p.maxHp*b.v)));ch=1}if(b.t<=0){p[s]=null;recalc(p);toast(b.n+' etkisi geçti');ch=1}}if(ch)updHUD()}catch(e){}},1000);
-foodDesc=function(k){const R=foodR(k);return R?R[6]+(R[7]==='drink'?'':' · Yemek yuvası'):''};
-eatFood=function(k){const p=G.p,R=foodR(k);if(!R||!p.food||!(p.food[k]>0))return;if(G.bt){toast('Savaşta yemek yenmez; savaştan önce ye ve iç.');return}
- const sl=R[7]==='drink'?'d':'f',old=p[sl==='d'?'dbuf':'fbuf'];p.food[k]--;G._eatSl=sl;try{R[5](p)}finally{G._eatSl=null}sfx(sl==='d'?'k:bubble':'k:bubble',.4);if(old&&old.n!==k)toast(old.n+' etkisinin yerini '+k+' aldı');recalc(p);refreshUI();saveGame()};
-doCook=function(R,q){const p=G.p;for(const m in R[2])p.mats[m]-=R[2][m];if(R[3])fishTake(p,R[3][0],R[3][1],R[3][2]);p.gold-=R[4];profXp('cook',4+R[1]/3,'Aşçılık');dailyAdd('craft',1);try{qEv('cook',1)}catch(e){}
- const n=q>=.8?2:1;p.food=p.food||{};p.food[R[0]]=(p.food[R[0]]||0)+n;sfx('n/fsl/Inventory_Open_00',.5);setTimeout(()=>sfx('k:bubble',.5),200);toast((R[7]==='drink'?'🍺 ':'🍲 ')+R[0]+' ×'+n+(n>1?' · kusursuz, iki porsiyon':''),true);refreshUI();saveGame()};
-{const _sm=showMenu;showMenu=function(){const r=_sm.apply(this,arguments);try{$('btCmd').querySelectorAll('.tile.food').forEach(e=>e.remove())}catch(e){}return r}}
-{const _bb=buildBar;buildBar=function(){const r=_bb.apply(this,arguments);try{document.querySelectorAll('#skdock .fdrow .food').forEach(b=>{const k=(b.dataset.act||'').slice(4),R=foodR(k);if(R&&R[7]==='drink'){const i=b.querySelector('.fdi');if(i)i.textContent='🍺'}})}catch(e){}return r}}
-{const _ml=mapBuffList;mapBuffList=function(){const L=_ml.apply(this,arguments),p=G.p;if(!p)return L;
- for(const [s,ic,src] of [['fbuf','🍲','Yemek yuvası'],['dbuf','🍺','İçecek yuvası']]){const b=p[s];if(b)L.splice(1,0,{ic,c:s==='fbuf'?'#ffb36a':'#8fd0ff',n:b.n,v:(b.k==='crit'||b.k==='spd'?'+'+b.v:'+%'+Math.round(b.v*100))+' '+BUFN14[b.k],t:b.t,src})}return L}}
-if(!SAVEF.includes('fbuf'))SAVEF.push('fbuf','dbuf','lockForce','talBuy','shopDay','bossK','fbK','carDone');
-
-/* ---------- 8) MARANGOZLUK: yeni tarifler ---------- */
-{const WM=NODEK.wood.mats,OM=NODEK.ore.mats;
- WOODR.push({id:'keg',n:'Meşe Fıçısı',t:0,lv:6,m:{[WM[1]]:4},g:25,d:'İçecek tariflerinde kullanılır (bira, likör).',ok:()=>true,need:()=>true,fx:p=>{addMat('Meşe Fıçısı',1);toast('Meşe Fıçısı hazır')}},
-  {id:'hive',n:'Arı Kovanı',t:0,lv:9,m:{[WM[0]]:5,'Gümüşyaprak':2},g:40,d:'Kovandan 2 Bal Peteği alırsın.',ok:()=>true,need:()=>true,fx:p=>{addMat('Bal Peteği',2);toast('+2 Bal Peteği')}},
-  {id:'picks',n:'Usta Maymuncuk ×2',t:0,lv:5,m:{[WM[0]]:2,[OM[0]]:2},g:30,d:'Kilit açarken +1 maymuncuk hakkı (biri her açışta harcanır).',ok:()=>true,need:()=>true,fx:p=>{addMat('Usta Maymuncuk',2);toast('+2 Usta Maymuncuk')}},
-  {id:'wtotem',n:'Savaş Totemi',t:0,lv:16,m:{[WM[2]]:4,[OM[1]]:2},g:160,d:'15 dk +%16 saldırı (iksir yuvası).',ok:()=>true,need:()=>true,fx:p=>mapBuff('atk',.16,900,'Savaş Totemi')},
-  {id:'gtotem',n:'Koruyucu Totem',t:0,lv:20,m:{[WM[2]]:5,'Ay Çiçeği':2},g:200,d:'15 dk +%18 savunma (iksir yuvası).',ok:()=>true,need:()=>true,fx:p=>mapBuff('def',.18,900,'Koruyucu Totem')});
- for(let t=1;t<=5;t++){const wd=WM[t-1],lvl=(t-1)*8+4;
-  WOODR.push({id:'shield'+t,n:['Söğüt','Meşe','Huş','Kadim','Dünya Ağacı'][t-1]+' Kalkanı',t,lv:lvl,m:{[wd]:6+t*2,[OM[t-1]]:2+t},g:Math.round(80*t*t+40),d:'Yan el eşyası üretir. Oduncu seviyen yükseldikçe nadir çıkma şansı artar.',ok:()=>true,need:()=>true,fx:p=>woodItem(t,'offhand')},
-   {id:'bow'+t,n:['Söğüt','Meşe','Huş','Kadim','Dünya Ağacı'][t-1]+' Silah Sapı',t,lv:lvl+2,m:{[wd]:8+t*2,[OM[t-1]]:3+t},g:Math.round(110*t*t+60),d:'Sınıfına uygun bir silah üretir (yay, asa, mızrak ya da balta).',ok:()=>true,need:()=>true,fx:p=>woodItem(t,'weapon')})}}
-function woodItem(t,slot){const p=G.p,L=profGet('wood').lv,lv=Math.min(p.lvl+1,4+t*18),r=Math.random(),rar=r<.06+L*.004?3:r<.35+L*.01?2:1;const it=genItem(lv,rar,slot,p.cls);giveItem(it);toast('Üretildi: <span style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</span>',true)}
-
 /* ---------- 9) KİLİT USTASI, ZORLA AÇMA, USTA MAYMUNCUK ---------- */
 const LKM=[['lesson','Kilit Dersi',null,'Kilit Açma bir seviye artar (en fazla 25. seviyeye kadar ders verilir).'],['pick','Usta Maymuncuk ×3',null,'Her kilit denemesinde +1 maymuncuk hakkı.'],['force','Zorla Açma Tekniği',null,'Sandık minioyununa "Zorla Aç" düğmesi eklenir: şansa bağlı, bir deneme hakkı harcar, ödül biraz azalır.']];
 const lkPrice=it=>{const L=profGet('lock').lv;return it[0]==='lesson'?Math.round(40*Math.pow(L,1.55)):it[0]==='pick'?Math.round(45+G.Z.lv[0]*6):2500};
 function lockmHTML(){const p=G.p,P=profGet('lock');let h='<div class="lkhead"><b>Kilit Açma</b> seviye '+P.lv+' <i style="--w:'+Math.round(P.xp/(P.lv*12)*100)+'%"></i><span>Usta Maymuncuk ×'+(p.mats['Usta Maymuncuk']||0)+'</span></div><div class="shoplist">';
  for(const it of LKM){const pr=lkPrice(it),own=it[0]==='force'&&p.lockForce,cap=it[0]==='lesson'&&P.lv>=25;h+='<div class="shoprow">'+icoHTML({lesson:'tome2',pick:'w_dagger',force:'g_iron'}[it[0]],30)+'<div class="sn"><b>'+it[1]+'</b><small class="mt">'+it[3]+'</small></div>'+(own?'<span class="ok">Öğrenildi</span>':cap?'<span class="mt">Gerisi pratikle gelir</span>':'<button class="btn sm" data-act="lkbuy:'+it[0]+'"'+(p.gold<pr?' disabled':'')+'>'+fmtN(pr)+'</button>')+'</div>'}
  return h+'</div><p class="mt small">Sandıklar haritada gizlidir, yaklaşınca belirir. Her sandıkta 3 deneme hakkın var; hepsi biterse sandık parçalanır.</p>'}
-{const _a=act;act=function(a){const s=String(a);if(s.startsWith('lkbuy:')){const p=G.p,k=s.slice(6),it=LKM.find(x=>x[0]===k);if(!it)return;const pr=lkPrice(it),P=profGet('lock');if(p.gold<pr)return;
-  if(k==='lesson'){if(P.lv>=25)return;P.lv++;P.xp=0;toast('Kilit Açma seviye '+P.lv,true)}else if(k==='pick')addMat('Usta Maymuncuk',3);else{if(p.lockForce)return;p.lockForce=1;toast('Zorla Açma tekniğini öğrendin',true)}
-  p.gold-=pr;sfx('gold',.5);refreshUI();saveGame();return}
- if(s==='chforce'){if(typeof MG==='undefined'||!MG||MG.mode!=='lock'||MG.over)return;const c=G._chC,t=c?chTier(c):1,L=profGet('lock').lv,ch=Math.max(.06,Math.min(.8,.3+L*.018-t*.09));
-  if(Math.random()<ch){sfx('k:door',.6);mgEnd({ok:true,q:0,forced:1})}else{sfx('k:fail',.5);mgEnd({ok:false})}return}
- return _a.apply(this,arguments)}}
-{const _oc=openChest;openChest=function(c){const p=G.p;if(!c||p.opened.includes(c.id)||c.mimic||G._chestBypass)return _oc.apply(this,arguments);G._chC=c;const r=_oc.apply(this,arguments);
- try{if(typeof MG!=='undefined'&&MG&&MG.mode==='lock'){if((p.mats['Usta Maymuncuk']||0)>0){p.mats['Usta Maymuncuk']--;MG.picks++;feed('Usta Maymuncuk kullanıldı (+1 hak)',1)}
-  const f=document.querySelector('#pMini .mgf');if(f&&p.lockForce){const t=chTier(c),L=profGet('lock').lv,ch=Math.max(.06,Math.min(.8,.3+L*.018-t*.09));f.insertAdjacentHTML('beforeend','<button class="btn sm red" data-act="chforce">Zorla Aç · %'+Math.round(ch*100)+'</button>')}}}catch(e){}return r}}
-chReward=function(c,q){const p=G.p,t=chTier(c),lv=G.Z.lv[1],g=Math.round((10+lv*5)*[1,1.6,2.6,4,6][t]*(1+(q||0)*.3));p.gold+=g;let m='+'+fmtN(g)+' altın';
+function chReward(c,q){const p=G.p,t=chTier(c),lv=G.Z.lv[1],g=Math.round((10+lv*5)*[1,1.6,2.6,4,6][t]*(1+(q||0)*.3));p.gold+=g;let m='+'+fmtN(g)+' altın';
  if(Math.random()<[.1,.3,.65,1,1][t]){const it=genItem(evLv(lv),Math.max(1,t-(Math.random()<.5?1:0)),undefined,p.cls);giveItem(it);m+=', <span style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</span>'}
- if(t>=3){m+=', '+dropGem(lv)}if(t>=4){addMat('Şans Tozu',1);m+=', Şans Tozu'}return m};
-
-/* ---------- 10) GERÇEK ATLAR (LPC Horse) — binek ve kervan ---------- */
-const HZ={};{const L=['brown_w','brown_g','black_w','black_g','gray_w','gray_g','white_w','white_g','gold_w','gold_g','cart_w','cart2_w'];
- for(const k of L){const im=new Image();im.onload=()=>{HZ['hz_'+k]=im};im.src='assets/w/horse/'+k+'.png';WA.beasts['hz_'+k]={fw:128,fh:128,n:6,foot:92,nat:'r',lr:0}}}
-{const _bs=beastStrip;beastStrip=function(b){if(String(b).startsWith('hz_'))return HZ[b]||null;return _bs.apply(this,arguments)}}
-Object.assign(MOUNTV,{h_brown:{b:'hz_brown_w',n:'Doru At',sc:1.05,back:42},h_gray:{b:'hz_gray_w',n:'Kır At',sc:1.08,back:42},h_black:{b:'hz_black_g',n:'Yağız Küheylan',sc:1.12,back:42},
- h_white:{b:'hz_white_g',n:'Akkır Savaş Atı',sc:1.15,back:42,armor:'#8a2a22'},h_gold:{b:'hz_gold_g',n:'Altın Yeleli Küheylan',sc:1.18,back:42,aura:'#ffe08a',armor:'#c9a24b'}});
-MOUNTS.push(['h_brown','Doru At',5,900,.22,'#a0603a'],['h_gray','Kır At',16,7500,.38,'#b8b8c0'],['h_black','Yağız Küheylan',32,48000,.6,'#5a5a6a'],['h_white','Akkır Savaş Atı',46,140000,.72,'#f0f0f0'],['h_gold','Altın Yeleli Küheylan',70,750000,.92,'#ffd060']);
-// fiyat/seviye/hız dengesi: seviye arttıkça hız ve fiyat düzenli artar
-{const BAL={mule:[3,500,.16],pony:[8,1800,.26],hog:[12,4200,.33],horse:[22,14000,.46],elk:[28,30000,.54],wolf:[38,70000,.64],bear:[52,190000,.76],griffon:[62,420000,.84],drake:[85,1600000,1]};
- for(const m of MOUNTS){const b=BAL[m[0]];if(b){m[2]=b[0];m[3]=b[1];m[4]=b[2]}}MOUNTS.sort((a,b)=>a[2]-b[2])}
-WA.beasts.hz_cart_w.n=6;
-
+ if(t>=3){m+=', '+dropGem(lv)}if(t>=4){addMat('Şans Tozu',1);m+=', Şans Tozu'}return m}
 /* ---------- 11) KERVAN: rastgele harita olayı ---------- */
-caravanTick=function(){};
+function caravanTick(){}
 const carNodes=()=>{const W=G.W;const L=[0];(W.towns||[]).forEach(v=>{const i=vilIdx(v);if(i>=0)L.push(i)});return L};
 const nodeName=i=>{const W=G.W,r=W.regions[i];return i===0?W.camp.name:r&&r.vil?r.vil.name:'?'};
 function carSpawn(){const W=G.W;if(!W||!W.edges||G.car)return;const L=carNodes();if(L.length<2)return;const a=pick(L);let b=pick(L.filter(x=>x!==a));const path=roadPath(a,b);if(!path||path.length<2)return;
@@ -298,8 +358,7 @@ function carTick(dt){if(G.scene!=='play'||G.bt||!G.W||G.trans)return;const p=G.p
    banner('🐎 Kervan Ulaştı',C.to);toast('Kervanbaşı teşekkür etti: '+m,true);sfx('k2:win',.45);try{qEv('caravan',1)}catch(e){}saveGame()}
   else feed('🐎 Kervan '+C.to+' köyüne ulaştı.',1);G.car=null}}
 setInterval(()=>{try{carTick(.1)}catch(e){console.warn(e)}},100);
-{const _ez=enterZone;enterZone=async function(){G.car=null;G.carT=null;return _ez.apply(this,arguments)}}
-drawCaravan=function(c,C){const t=G.t,f=C.face<0?-1:1,mv=C.mv;const fi=mv?Math.floor(t*9)%6:0;
+function drawCaravan(c,C){const t=G.t,f=C.face<0?-1:1,mv=C.mv;const fi=mv?Math.floor(t*9)%6:0;
  const horse=(k,x,y,o)=>{const im=HZ[k];if(!im)return;c.save();c.translate(Math.round(x),Math.round(y-92));if(f<0)c.scale(-1,1);c.drawImage(im,((fi+o)%6)*128,0,128,128,-64,0,128,128);c.restore()};
  drawShadow(c,C.x,C.y,46);drawShadow(c,C.x+f*92,C.y-8,26);drawShadow(c,C.x+f*100,C.y+8,26);
  horse('hz_cart2_w',C.x+f*96,C.y-10,3);
@@ -308,35 +367,7 @@ drawCaravan=function(c,C){const t=G.t,f=C.face<0?-1:1,mv=C.mv;const fi=mv?Math.f
  horse('hz_cart_w',C.x+f*104,C.y+6,0);
  const ch=G._carGuard;if(ch)[[-80,14],[-40,30]].forEach(([dx,dy],i)=>drawChar(c,ch,'walk',f<0?1:3,mv?1+Math.floor(t*9+i*3)%8:0,C.x+dx*f,C.y+dy,1));
  c.save();c.fillStyle='rgba(0,0,0,.6)';c.fillRect(C.x-40,C.y-128,80,7);c.fillStyle=C.hp>50?'#7be07b':C.hp>25?'#ffd04a':'#ff6a5a';c.fillRect(C.x-39,C.y-127,78*Math.max(0,C.hp)/100,5);c.restore();
- label(c,'Kervan'+(mv?'':' · pusuda!'),C.x,C.y-136,mv?'#e8c48a':'#ff8a6a',11)};
-{const _mt=mapTipHTML;mapTipHTML=function(o){if(o&&o.t==='v'&&o.o&&o.o.k==='carv'&&G.car){const C=G.car;return '<div class=ttl>Kervan</div><div class=trow><span>Yol</span><b>'+C.from+' → '+C.to+'</b></div><div class=trow><span>Mal</span><b>%'+Math.round(C.hp)+'</b></div><p class=mt>'+(C.mv?'Kendi yolunda ilerliyor.':'Haydutlar etrafını sardı.')+'</p>'}return _mt.apply(this,arguments)}}
-caravanHTML=function(){const C=G.car;let h='<div class="qcard"><h6>🐎 Kervan Yolları</h6><p class="mt">Kervanlar şehirle köyler arasında kendi başlarına yol alır. Yolda pusuya düşen bir kervanı korur, kervan da hedefine varırsa kervanbaşı ödülünü verir. Kervanın malı sıfırlanırsa kervan yağmalanır.</p>';
- h+=C?'<p class="ok">Şu an yolda bir kervan var: '+C.from+' → '+C.to+' · mal %'+Math.round(C.hp)+(C.mv?'':' · <span class="dn">pusuda</span>')+'</p>':'<p class="mt">Yolda kervan yok. Yeni kervan '+Math.max(1,Math.ceil((G.carT||60)/60))+' dk içinde çıkar.</p>';return h+'</div>'};
+ label(c,'Kervan'+(mv?'':' · pusuda!'),C.x,C.y-136,mv?'#e8c48a':'#ff8a6a',11)}
+function caravanHTML(){const C=G.car;let h='<div class="qcard"><h6>🐎 Kervan Yolları</h6><p class="mt">Kervanlar şehirle köyler arasında kendi başlarına yol alır. Yolda pusuya düşen bir kervanı korur, kervan da hedefine varırsa kervanbaşı ödülünü verir. Kervanın malı sıfırlanırsa kervan yağmalanır.</p>';
+ h+=C?'<p class="ok">Şu an yolda bir kervan var: '+C.from+' → '+C.to+' · mal %'+Math.round(C.hp)+(C.mv?'':' · <span class="dn">pusuda</span>')+'</p>':'<p class="mt">Yolda kervan yok. Yeni kervan '+Math.max(1,Math.ceil((G.carT||60)/60))+' dk içinde çıkar.</p>';return h+'</div>'}
 ZONES.forEach((Zn,zi)=>{const q=QS['q'+zi+'_car'];if(q)q.tx='Yolda pusuya düşen bir kervanı koru ve hedefine ulaşmasını sağla.'});
-QEV.caravan='Bir kervanı koruyup hedefine ulaştır';
-
-/* ---------- 12) YETENEK AĞACI: daha çok düğüm, piksel simgeler, dal bazlı sıfırlama ---------- */
-{const OFF=['a','cr','cd','pi','ex','fi','bo','lo'],DEF=['hp','df','th','ct','rg','ev','po','li'],SUP=['mp','mt','he','st','dt','sp','ki','rg'];
- const NM={a:'Keskin Ustalık',cr:'Ölümcül Göz',cd:'Yıkıcı Vuruş',pi:'Zırh Delen',ex:'Son Darbe',fi:'Yıldırım Açılış',bo:'Dev Avcısı',lo:'Son Nefes',hp:'Demir Beden',df:'Sarsılmaz',th:'Dikenli Kabuk',ct:'Misilleme',rg:'Yenilenen Beden',ev:'Rüzgâr Adımı',po:'Simyacı Eli',li:'Kan Bağı',mp:'Taşan Kaynak',mt:'Sakin Akış',he:'Şifacı Dokunuş',st:'Lanet Eli',dt:'Çürüten Yara',sp:'Hız Tutkusu',ki:'Av Hırsı'};
- const LVX=[10,26,38,52,64,76,88];
- for(const cls in T9){const brs=T9[cls];brs.forEach((B,bi)=>{const base=B.k==='gen'?SUP:B.sub?OFF:[OFF,OFF,DEF][bi%3]||OFF;const sh=(bi*3+cls.length)%base.length;
-  const L=B.sub?[44,60,74]:LVX;L.forEach((lv,i)=>{const tp=base[(sh+i)%base.length];const n=t9Pas(cls,B.k,30+i,[tp,NM[tp]||'Gizli Bilgi'],lv,i%3===2?2:3,B.sub?1.4:1.2);n.b=B.k;n.cls=cls;n.tier=tierOf(n.lv);B.nodes.push(n)});
-  if(!B.sub)B.nodes.push({id:'t9k_'+cls+'_'+B.k,kind:'mas',n:'Büyük Usta · '+B.n,lv:90,max:2,fx:{},d:'Dalın zirvesi: bu daldaki aktif yetenekler +%4 güçlü (kademe başına).',rune:'★',b:B.k,cls,tier:tierOf(90)});
-  const tiers=[...new Set(B.nodes.map(n=>n.tier))].sort((a,b)=>a-b);B.nodes.forEach(n=>{n.pos=tiers.indexOf(n.tier);n.req=BRQ[Math.min(BRQ.length-1,n.pos)];CTALN[n.id]=n});
-  B.nodes.sort((a,b)=>a.tier-b.tier||(a.kind==='act'?0:1)-(b.kind==='act'?0:1)||a.lv-b.lv);B.tiers=tiers})}}
-// pikselli simgeler (runik harfler yerine)
-const RUNE2T={};for(const k in RUNE)RUNE2T[RUNE[k]]=k;
-const T9IC={a:'w_longsword',cr:'b_recurve_red',cd:'w_waraxe',fi:'quiver_red',pi:'w_dagger',ex:'w_scythe',li:'orb_red',bo:'h_crown_gold',hp:'pot_hp',df:'s_kitegray',ev:'f_boots_forest',th:'mat_horn',ct:'s_roundsilver',rg:'mat_leaf',po:'pot_vial',lo:'m_s_red',mp:'pot_mp',mt:'orb_blue',he:'n_cross_gold_red',st:'totem_black',dt:'mat_mush',sp:'f_boots_brown',ki:'mat_bone'};
-t9Ico=function(N,sz){if(N.act)return icoHTML(skillIcon(SKX[N.act],CLS[G.p.cls].style),sz);if(N.kind==='mas')return icoHTML(N.id.startsWith('t9k_')?'h_crown_gold':'n_star_gold_purple',sz);if(N.kind==='key')return icoHTML('ring_gold',sz);
- const t=RUNE2T[N.rune];if(t&&PIXI[t]!=null)return '<span class="t9px" style="font-size:'+Math.round(sz*.8)+'px">'+pxi(t)+'</span>';const k=T9IC[t];return k?icoHTML(k,sz):'<span class="t9r">'+(N.rune||'◆')+'</span>'};
-// dal bazlı sıfırlama: yalnız seçili dal, maliyet o dala harcanan puanla orantılı
-const brSpent=(p,b)=>{let s=0;for(const id in p.tal||{}){const N=CTALN[id];if(N&&N.cls===p.cls&&N.b===b&&!t9Free(p,id))s+=p.tal[id]}return s};
-const brResetCost=(p,b)=>{const s=brSpent(p,b);return s?Math.max(50,Math.round(talResetCost()*s/Math.max(10,talPts(p)))):0};
-{const _th=talHTML;talHTML=function(){let h=_th.apply(this,arguments);try{const p=G.p,bk=G.t9b,B=(T9[p.cls]||[]).find(b=>b.k===bk),c=brResetCost(p,bk);
- h=h.replace(/<button class="btn sm ghost" data-act="talreset"[^>]*>[^<]*<\/button>/,'<button class="btn sm ghost" data-act="talrb:'+bk+'"'+(c?'':' disabled')+' data-tx="Yalnızca '+(B?B.n:'')+' dalındaki puanları geri verir">'+(B?B.n:'Dal')+' dalını sıfırla · '+fmtN(c)+' altın</button>')}catch(e){}return h}}
-{const _a=act;act=function(a){const s=String(a);if(s.startsWith('talrb:')){const p=G.p,bk=s.slice(6),c=brResetCost(p,bk);if(!c)return;if(p.gold<c){toast('Yeterli altının yok');return}
-  askConfirm('<b>'+((T9[p.cls].find(b=>b.k===bk)||{}).n||'')+'</b> dalı sıfırlanacak · '+fmtN(c)+' altın',()=>{p.gold-=c;for(const id in p.tal){if(t9Free(p,id))continue;const N=CTALN[id];if(!N||N.b!==bk||N.cls!==p.cls)continue;if(N.act){delete p.sk[N.act];p.load=p.load.filter(x=>x!==N.act)}if(N.ps){delete p.ps[N.ps];p.psl=(p.psl||[]).filter(x=>x!==N.ps)}delete p.tal[id]}
-   if(!p.load.length){const f=Object.keys(p.sk)[0];if(f)p.load.push(f)}toast('Dal sıfırlandı, puanlar geri verildi');recalc(p);refreshUI();saveGame()});return}return _a.apply(this,arguments)}}
-// ağaç içinde kaydırma: sayfa değil ağaç kayar
-document.addEventListener('wheel',e=>{const t=e.target.closest&&e.target.closest('.t9tree,.t9side');if(!t)return;const max=t.scrollHeight-t.clientHeight;if(max<=0)return;e.preventDefault();e.stopPropagation();t.scrollTop=Math.max(0,Math.min(max,t.scrollTop+e.deltaY))},{passive:false,capture:true});
-Object.assign(ARMT,{bloodknight:'heavy',shaman:'cloth'});

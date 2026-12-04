@@ -1,4 +1,3 @@
-'use strict';
 /* ================= Oyun eylemleri ================= */
 function syncCol(){const p=G.p;if(!p)return;for(const id in p.q){const q=QS[id];if(q&&q.kind==='col')p.q[id].n=Math.min(q.n,p.mats[q.mat]||0)}
  if(p.bounty)for(const b of p.bounty.list)if(b.kind==='col'&&!b.done)b.prog=Math.min(b.n,p.mats[b.mat]||0)}
@@ -38,8 +37,6 @@ function enhance(id){
 }
 function addStat(k,n){const p=G.p;n=Math.min(n||1,p.pts);if(n<=0)return;p.pts-=n;p.base[k]+=n;recalc(p);blip(700);refreshUI();saveGame()}
 function warp(zi){const p=G.p;if(!nearWay()){toast('Sadece Işınlanma Kapısı\'nın yanından ışınlanabilirsin');return}if(!p.visited.includes(zi))return;closeAll(true);startTrans(zi,null);sfx('magic-faeriefire')}
-function learnSkill(id){const p=G.p,s=SKX[id];if(!s)return;const r=p.sk[id]||0;if(r>=SKRANK)return;if(p.lvl<s.lv+r*4){toast('Seviye '+(s.lv+r*4)+' gerekli');return}const pr=skPrice(s,r);if(p.gold<pr){toast('Yeterli altının yok');return}
- p.gold-=pr;p.sk[id]=r+1;if(!r&&p.load.length<loadSlots(p))p.load.push(id);sfx('magic-holy-1',.6);toast(r?s.n+' kademe '+(r+1)+'!':'Yeni yetenek: '+s.n);refreshUI();saveGame()}
 function learnPs(id){const p=G.p,s=PSX[id];if(!s||p.ps[id])return;if(p.lvl<s.lv){toast('Seviye '+s.lv+' gerekli');return}const pr=psPrice(s);if(p.gold<pr){toast('Yeterli altının yok');return}p.gold-=pr;p.ps[id]=1;if(p.psl.length<psSlots(p))p.psl.push(id);recalc(p);sfx('magic-holy-1',.6);toast('Yeni pasif: '+s.n);refreshUI();saveGame()}
 function togglePs(id){const p=G.p,i=p.psl.indexOf(id);if(i>=0)p.psl.splice(i,1);else{if(!p.ps[id])return;if(p.psl.length>=psSlots(p)){toast('Pasif yuvaların dolu');return}p.psl.push(id)}recalc(p);blip(600);refreshUI();saveGame()}
 function toggleLoad(id){const p=G.p;const i=p.load.indexOf(id);if(i>=0)p.load.splice(i,1);else{if(!p.sk[id])return;if(p.load.length>=loadSlots(p)){toast('Tüm yetenek yuvaları dolu, önce birini çıkar');return}p.load.push(id)}blip(600);refreshUI();saveGame()}
@@ -170,49 +167,6 @@ window.addEventListener('keydown',e=>{
  const map={z:()=>usePotMap('hp'),x:()=>usePotMap('mp'),v:()=>usePotMap('cure'),k:()=>togglePanel('pSkills'),j:()=>togglePanel('pAch'),i:()=>togglePanel('pInv'),c:()=>togglePanel('pInv'),l:()=>togglePanel('pQuest'),m:()=>togglePanel('pMap'),b:()=>togglePanel('pBes'),t:()=>togglePanel('pTeam'),h:()=>act('recall'),' ':()=>{if(G.fish){e.preventDefault();if(document.activeElement)document.activeElement.blur();fishPull()}},r:()=>{if(p0().mount)rideToggle()}};
  if(map[k])map[k]();
 });
-/* ================= Başlık ekranı / karakter yaratma ================= */
-const CC={cls:'warrior',sex:'m',skin:'light',hair:'messy1',hc:'darkbrown',eyes:'blue',slot:0};
-function ccLook(){const p={cls:CC.cls,look:ccLookObj(),eq:{}};p.eq.weapon=genItem(1,0,'weapon',CC.cls,{wt:CC.cls==='warrior'?'sword':undefined});p.eq.chest=genItem(1,0,'chest',CC.cls);return heroLook(p)}
-let CCPREV=null;
-async function ccRefresh(){
- const L=ccLook();await preloadLook(L);CCPREV=charSprite(L);
- $$('[data-act^="cc"]').forEach(b=>{const [k,v]=b.dataset.act.split(':');const f=k.slice(2);b.classList.toggle('sel',CC[f]===v)});
- $('ccDesc').textContent=CLS[CC.cls].desc;
-}
-function renderSlots(){
- let h='';for(let s=0;s<3;s++){const o=loadSave(s);h+='<div class="slotc'+(CC.slot===s?' sel':'')+'" data-act="ccslot:'+s+'"><b>Kayıt '+(s+1)+'</b>'+(o?'<span>'+o.name+' · '+CLS[o.cls].name+' Sv '+o.lvl+'</span><small>'+ZONES[o.zone].name+'</small><div><button class="btn sm" data-act="load:'+s+'">Devam Et</button><button class="btn sm ghost" data-act="del:'+s+'">Sil</button></div>':'<span class="mt">Boş</span>')+'</div>'}
- $('slots').innerHTML=h;
-}
-const TITLE_ACTS={
- cccls:v=>{CC.cls=v;ccRefresh()},ccsex:v=>{CC.sex=v;ccRefresh()},ccskin:v=>{CC.skin=v;ccRefresh()},cchair:v=>{CC.hair=v;ccRefresh()},cchc:v=>{CC.hc=v;ccRefresh()},cceyes:v=>{CC.eyes=v;ccRefresh()},
- ccslot:v=>{CC.slot=+v;renderSlots()},
- start:()=>{const o=loadSave(CC.slot);if(o&&!$('pStart')._confirm){$('pStart')._confirm=1;toast('Bu kayıt yuvası dolu. Üzerine yazmak için tekrar "Maceraya Başla"ya bas.');return}$('pStart')._confirm=0;startGame(null)},
- load:v=>{CC.slot=+v;startGame(+v)},
- del:v=>{if($('slots')._del!==v){$('slots')._del=v;toast('Silmek için tekrar "Sil"e bas');return}try{localStorage.removeItem(SAVEKEY(+v))}catch(e){}$('slots')._del=null;renderSlots()},
- newgame:()=>{$('titleMain').hidden=true;$('creator').hidden=false;ccRefresh()},
- back:()=>{$('titleMain').hidden=false;$('creator').hidden=true}
-};
-function buildCreator(){
- const row=(k,list,names)=>list.map(v=>'<button class="chip" data-act="cc'+k+':'+v+'">'+(names?names[v]||v:v)+'</button>').join('');
- $('ccCls').innerHTML=Object.keys(CLS).map(k=>'<button class="chip big" data-act="cccls:'+k+'" style="--cc:'+CLS[k].col+'">'+CLS[k].name+'</button>').join('');
- $('ccSex').innerHTML=row('sex',['m','f'],{m:'Erkek',f:'Kadın'});
- $('ccSkin').innerHTML=SKINS.map(v=>'<button class="chip sw" data-act="ccskin:'+v+'" style="background:'+({light:'#f1c6a0',amber:'#e0a56a',olive:'#c49a6c',bronze:'#a5714a',brown:'#7a4a2e',black:'#4a2c1e'}[v])+'"></button>').join('');
- $('ccHair').innerHTML=row('hair',HAIRS,HAIRN);$('ccHc').innerHTML=row('hc',HAIRC,HAIRCN);$('ccEyes').innerHTML=row('eyes',EYES,{blue:'Mavi',brown:'Kahve',green:'Yeşil',gray:'Gri'});
-}
-function toTitle(){
- G.scene='title';G.bt=null;G.p=null;closeAll();setBattleUI(false);MAPUI.forEach(id=>$(id).hidden=true);$('pStart').classList.add('open');$('titleMain').hidden=false;$('creator').hidden=true;renderSlots();music('main_menu');
-}
-async function startGame(slot){
- let p;
- if(slot!=null){const o=loadSave(slot);if(!o){toast('Kayıt bulunamadı');return}p=restorePlayer(o);G.slot=slot}
- else{p=newPlayer(CC.cls,(($('pName')&&$('pName').value)||CC.name||'').trim().slice(0,16)||'Kahraman',ccLookObj());recalc(p);G.slot=CC.slot}
- G.p=p;G.won=p.qdone.includes('q'+(ZONES.length-1)+'_m6');G.wonShown=G.won;G.scene='loading';G.selItem=null;G.bt=null;G.trans=null;G.mouse.hold=false;
- closeAll();$('pStart').classList.remove('open');$('pVic').classList.remove('open');$('pDead').classList.remove('open');setBattleUI(false);MAPUI.forEach(id=>$(id).hidden=false);
- buildBar();
- await enterZone(cl(p.zone,0,ZONES.length-1),slot!=null?p.x:null,slot!=null?p.y:null);
- G.scene='play';
- if(slot==null){setTimeout(()=>{if(G.scene==='play')toast(ZONES[0].name+"'ye hoş geldin, "+esc(G.p.name)+'.')},800);setTimeout(()=>{if(G.scene==='play')toast(ZONES[0].npcs[0].n+' seni bekliyor.')},3800)}
-}
 /* ================= Döngü ================= */
 let last=0;
 function frame(ts){
@@ -239,3 +193,155 @@ window.addEventListener('resize',fit);
  requestAnimationFrame(frame);
 })();
 window.__eld={CLS,G,startGame,act,startBattle,EN,ZONES,QS,SK,ALLY,newFoe,autoChoose,enterZone,addXp,genItem,recalc,allyStats,giveItem,turnQ,acceptQ,calcHit,foeStats,need,REF,equip,refreshPlayerSprite,CC};
+/* ---- otomatik kayıt: pencere kapanırken, arka plana geçerken ve düzenli aralıkla ---- */
+addEventListener('beforeunload',()=>{try{saveGame()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{saveGame()}catch(e){}});
+setInterval(()=>{try{if(G.scene==='play')saveGame()}catch(e){}},30000);
+/* ---------------- 5) EYLEM YÖNLENDİRME ---------------- */
+{const _act=act;act=function(a){const [k,v]=String(a).split(':');
+ if(k==='settings'){openSettings();return}
+ if(k==='close'&&['pSet','pCred','pWard'].includes(v)){const P=$(v);if(P)P.classList.remove('open');return}
+ if(k==='settog'){if(v==='mute'){setMuted(!AUD.muted);SET.mute=AUD.muted}else if(v==='wfx'){_act('wfx')}else{SET[v]=+SET[v]?0:1;if(v==='helm'&&G.p)refreshPlayerSprite()}setSave();setApply();openSettings();return}
+ if(k==='fullscr'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}setTimeout(openSettings,300);return}
+ if(k==='ward'){openWard();return}
+ if(WACT[k]&&G.scene==='play'){WACT[k](v);return}
+ return _act.apply(this,arguments)}}
+// Esc menüsüne ve karakter paneline düğmeler
+{const m=$('pMenu');if(m){const col=m.querySelector('.col');if(col)col.insertAdjacentHTML('afterbegin','<button class="btn" data-act="settings">Ayarlar</button>');const hl=m.querySelector('.help');if(hl)hl.remove();const vs=m.querySelector('.vols');if(vs)vs.remove()}}
+{const _a2=act;act=function(a){if(a==='helmtog2'){G.p.showHelm=G.p.showHelm===false?true:false;refreshPlayerSprite();renderInv();return}return _a2.apply(this,arguments)}}
+/* ---------------- 7) SES TASARIMI (Kenney CC0, OpenGameArt CC0/CC-BY/CC-BY-SA) ---------------- */
+// eylem sesleri
+{const _a3=act;act=function(a){const k=String(a).split(':')[0];
+ if(k==='equip')sfx('k:equip1|equip2|equip3',.6);else if(k==='unequip')sfx('k:unequip',.6);
+ else if(/^gem(in|put|all|merge)/.test(k))sfx('k:gem|gem2',.6);
+ return _a3.apply(this,arguments)}}
+/* ---------------- 3) GÖRÜNÜMLER EŞYALARLA GELİR (gardırop parayla değil, bulunarak açılır) ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='buywing'){const p=G.p,pr=WINGP(v);if(p.gold<pr){toast('Yeterli altının yok.');return}if(!confirmTwice('buywing'+v,'Satın almak için tekrar tıkla ('+fmtN(pr)+' altın)'))return;
+  p.gold-=pr;p.wunl=p.wunl||{};p.wunl[v]=1;p.tmog=p.tmog||{};p.tmog.back={k:v,c:null,n:trName(v)};sfx('k2:gold',.7);notify('epic',trName(v),'Gardıroba eklendi ve giyildi');refreshPlayerSprite();updHUD();refreshUI();return}
+ if(k==='helmtog3'){const p=G.p;p.showHelm=p.showHelm===false?true:false;refreshPlayerSprite();renderInv();return}
+ return _a.apply(this,arguments)}}
+/* ---------------- 5) ÖDÜL PANOSU & ŞEREF NİŞANI TAKASI (yeni arayüz) ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='btab'){G.bTab=v;refreshUI();return}
+ if(k==='btok'&&v==='look'){const p=G.p;if((p.mats['Şeref Nişanı']||0)<15)return;const before=Object.keys(p.wunl||{}).length;dropLook(1,'Nişan takası');if(Object.keys(p.wunl||{}).length>before){p.mats['Şeref Nişanı']-=15}else toast('Açılacak görünüm kalmadı.');refreshUI();saveGame();return}
+ return _a.apply(this,arguments)}}
+/* ---------------- 7) MARANGOZLUK: odunun kendi atölyesi ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='woodc'){const p=G.p,R=WOODR.find(x=>x.id===v),P=profGet('wood');if(!R||P.lv<R.lv||p.gold<R.g)return;for(const m in R.m)if((p.mats[m]||0)<R.m[m])return;
+  for(const m in R.m)p.mats[m]-=R.m[m];p.gold-=R.g;R.fx(p);profXp('wood',4+R.t*3,'Oduncu');sfx('k:chop2',.6);setTimeout(()=>sfx('k:forge1',.5),180);toast('🪵 '+R.n+' hazır!',true);recalc(p);refreshUI();saveGame();return}
+ return _a.apply(this,arguments)}}
+/* ---------------- 12) MİNİ OYUNLAR: kilit açma, örs, kazan ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');
+ if(k==='mgskip'){if(MG){const d=MG.done;MG.over=true;$('pMini').classList.remove('open');MG=null;d&&d({ok:false,skip:true})}return}
+ if(k==='close'&&v==='pMini'){$('pMini').classList.remove('open');return}
+ return _a.apply(this,arguments)}}
+{const _a=act;act=function(a){const s=String(a),[k,v,v2]=s.split(':');const p=G.p;
+ if(k==='rcraft'&&!G._mgRun){const R=RCPS[s.slice(7)];if(R&&rcpKnown(p,s.slice(7))&&rcpCraftable(p,R)){craftQ(()=>{G._mgRun=1;try{_a.call(this,a)}finally{G._mgRun=0}});return}}
+ if(k==='forge'&&!G._mgRun){const t=+v,ore=NODEK.ore.mats[t-1],wd=NODEK.wood.mats[t-1];if((p.mats[ore]||0)>=4&&(p.mats[wd]||0)>=2&&p.gold>=forgeCost(t)){craftQ(()=>{G._mgRun=1;try{_a.call(this,a)}finally{G._mgRun=0}});return}}
+ if(k==='craft'&&!G._mgRun){const r=RCP.find(x=>x[0]===v);if(r&&r[2]==='alch'){const P=profGet('alch');if(P.lv>=r[3]&&p.gold>=r[5]&&Object.keys(r[4]).every(m=>(p.mats[m]||0)>=r[4][m])){
+   if(MGSKIP){return _a.apply(this,arguments)}mgOpen('brew',{skip:'Hızlı demle'},res=>{G._mgRun=1;try{_a.call(this,a)}finally{G._mgRun=0}if(res&&res.ok&&res.q>=.8){r[6](p);notify('buff','Kusursuz Demleme','Kazan iki kat verdi: '+r[7]);refreshUI()}});return}}}
+ return _a.apply(this,arguments)}}
+/* ---------------- 14) KAMPA DÖNÜŞ: büyü halkası, ışık sütunu, yumuşak ses ---------------- */
+{let rcS=false;const _a=act;act=function(a){const r=_a.apply(this,arguments);if(a==='recall'){if(G.recall&&!rcS){rcS=true;sfx('c/single/teleport_1',.45)}else if(!G.recall)rcS=false}return r}
+ setInterval(()=>{if(!G.recall)rcS=false},200)}
+/* ---------------- 19) DEMİRCİ: örs başında güçlendirme sahnesi ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');const p=G.p;
+ if(k==='enhsel'){G.enhSel=v;refreshUI();return}
+ if(k==='enhopt'){const r=_a.apply(this,arguments);refreshUI();return r}
+ if(k==='enh2'){if(ENHA)return;const it=findItem(v);if(!it)return;const c=enhCost(it),ns=enhStones(it);if(p.gold<c||(p.mats['Güçlendirme Taşı']||0)<ns)return;
+  const box=$('enhcv')&&$('enhcv').closest('.anvil');ENHA={t0:performance.now()/1000,ph:'hit',sp:[]};const btn=document.querySelector('.enhgo');if(btn)btn.disabled=true;
+  [0,320,640].forEach((ms,i)=>setTimeout(()=>{sfx(i===2?'k:anvil':'k:forge1|forge2',.6);enhSparks(i===2?26:14,['#ffe9a0','#ffc84a','#ffffff','#ff9a3a']);if(box){box.classList.remove('thump');void box.offsetWidth;box.classList.add('thump')}},ms+250));
+  setTimeout(()=>{const before=it.enh||0;G._muteSfx=1;try{enhance(v)}finally{G._muteSfx=0}const after=it.enh||0;const res=after>before?'ok':after<before?'down':'fail';
+   ENHA.ph='res';ENHA.res=res;ENHA.t0=performance.now()/1000;
+   if(res==='ok'){sfx('n/lvlup/glassbell',.6);enhSparks(30,['#fff4c0','#ffd04a','#ffffff']);if(after>=10)sfx('n/lvlup/orchestra',.5)}
+   else if(res==='down'){sfx('k:explode',.45);setTimeout(()=>sfx('n/fsl/Trap_01',.5),120)}else{sfx('k:fail',.6);sfx('n/fsl/Trap_00',.4)}
+   const stage=document.querySelector('.enhs');if(stage){stage.classList.remove('rok','rdown','rfail');void stage.offsetWidth;stage.classList.add('r'+res)}
+   setTimeout(()=>{ENHA=null;refreshUI()},1100)},1250);return}
+ return _a.apply(this,arguments)}}
+/* ---------------- 20) MÜCEVHER ATÖLYESİ: yeni tasarım, ses ve parıltı ---------------- */
+{const _a=act;act=function(a){const [k,v,v2]=String(a).split(':');const before=k.startsWith('gem')||k==='sockadd'?JSON.stringify(SLOTS.map(s=>G.p.eq[s]&&G.p.eq[s].gems)):null;
+ if(before){G._muteSfx=1;let r;try{r=_a.apply(this,arguments)}finally{G._muteSfx=0}
+  const fx=(sel,cls)=>setTimeout(()=>{document.querySelectorAll(sel).forEach(e=>{e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls)})},40);
+  if(k==='gemput'){sfx('k:gem',.7);sfx('n/fsl/Spell_00',.3);const s=G._lastSel;fx('.gsock.full','pop')}
+  else if(k==='gemsel'){sfx('k:ui_click2',.4);G._lastSel=v+':'+v2}
+  else if(k==='gemout'){sfx('k:gem2',.5)}
+  else if(k==='gemmerge'||k==='gemmergeall'){sfx('k:gem',.6);setTimeout(()=>sfx('n/lvlup/glassbell',.55),180);fx('.gcard','flash')}
+  else if(k==='gemall'){sfx('k:gem',.6);setTimeout(()=>sfx('k:gem2',.5),120);fx('.gsock.full','pop')}
+  else if(k==='gemoutall'){sfx('k:gem2',.5)}
+  else if(k==='sockadd'){sfx('k:anvil',.55);setTimeout(()=>sfx('k:gem2',.5),160);fx('.gsock:not(.lockd)','pop')}
+  return r}
+ return _a.apply(this,arguments)}}
+/* ---------------- 22) HUD: saat minimapin üstünde, minimap yakınlaştırma, açıklamalı düğmeler, yeni görev paneli ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='mmz'){G.mmSpan=Math.max(58,Math.min(112,(G.mmSpan||80)*(+v>0?1.15:.87)));return}return _a.apply(this,arguments)}}
+/* ---------------- 26) SAVAŞA GİRİŞ: kamera itişi + kılıç çizgisi + piksel çözülme ---------------- */
+{const _a=act;act=function(a){if(a==='mgskiptog'){MGSKIP=!MGSKIP;try{localStorage.setItem('eld_mgskip',MGSKIP?'1':'0')}catch(e){}refreshUI();return}return _a.apply(this,arguments)}}
+/* ---------------- 29) AŞÇILIK: balık ve yaratık etinden yemekler ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='cook'){const p=G.p,R=COOKR[+v];if(!R||!cookOk(p,R))return;
+  if(MGSKIP){doCook(R,0);return}mgOpen('brew',{skip:'Hızlı pişir',title:'Ocak Başı',desc:'Ateşi basılı tutarak harla, bırakarak kıs. İbreyi yeşil bölgede tutarsan yemek kusursuz olur.'},res=>{doCook(R,res&&res.ok?res.q:0)});return}
+ return _a.apply(this,arguments)}}
+/* ---------------- 30) YARATIK REHBERİ: bölge bölge ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='besz'){G.besZ=+v;renderBes();return}if(a==='bes'){G.besZ=null}return _a.apply(this,arguments)}}
+/* ---------------- 32) BAŞARIMLAR: kategoriler ve madalyalar ---------------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='achcat'){G.achCat=v;renderAch();return}return _a.apply(this,arguments)}}
+/* ---------- 4) AĞAÇ EKRANI ---------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');
+ if(k==='t9b'){G.t9b=v;G.t9n=null;blip(560);renderSkills();const t=document.querySelector('.t9tree');if(t)t.scrollTop=0;return}
+ if(k==='t9n'){G.t9n=a.slice(4);blip(640);const tr=document.querySelector('.t9tree'),y=tr?tr.scrollTop:0;renderSkills();const t2=document.querySelector('.t9tree');if(t2)t2.scrollTop=y;return}
+ if(k==='ldo'&&G.skTab==='tal'){const tr=document.querySelector('.t9tree'),y=tr?tr.scrollTop:0;const r=_a.apply(this,arguments);const t2=document.querySelector('.t9tree');if(t2)t2.scrollTop=y;return r}
+ if(k==='tal'){const tr=document.querySelector('.t9tree'),y=tr?tr.scrollTop:0;const r=_a.apply(this,arguments);const t2=document.querySelector('.t9tree');if(t2)t2.scrollTop=y;return r}
+ return _a.apply(this,arguments)}}
+/* ---------- 6) GÖREV YENİLEMESİ ---------- */
+// kabul edilince, bölgede zaten yapılmış keşif/bulmaca sayılır
+{const _ac=acceptQ;acceptQ=function(id){const q=QS[id],p=G.p;const r=_ac.apply(this,arguments);if(q&&q.kind==='ev'&&p.q[id]){
+ if(q.ev==='vista')p.q[id].n=Math.min(q.n,Object.keys(p.vistas||{}).filter(v=>v.startsWith('vs'+q.z+'_')).length);
+ if(q.ev==='puz')p.q[id].n=Math.min(q.n,Object.keys(p.puz||{}).filter(v=>v.startsWith('pz'+q.z+'_')).length)}return r}}
+/* ---------- 7) ARANAN CANAVARLAR (panoda kalıcı nadir av sözleşmeleri) ---------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');if(k==='wanted'){const p=G.p;p.wanted=p.wanted||{};if(p.wanted[v]||!((p.rareK||{})[v]))return;p.wanted[v]=1;const R=wantedRew(v);p.gold+=R.g;addMat('Şeref Nişanı',R.tok);addXp(R.xp);
+ const it=genItem(G.Z.lv[1]+2,rollW([0,0,0,70,27,3]),undefined,p.cls);giveItem(it);banner('☠ Av Tamamlandı',EN[v].n.split(',')[0]);sfx('k2:win',.5);toast('Ödül: '+fmtN(R.g)+' altın, '+R.tok+' Şeref Nişanı, <span style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</span>',true);refreshUI();saveGame();return}return _a.apply(this,arguments)}}
+/* ---------- 2) ÇANTA KAPASİTESİ ---------- */
+{const _a=act;act=function(a){if(a==='bagup'){const p=G.p,pr=bagUpPrice(p);if(bagMax(p)>=BAGMAXC||p.gold<pr)return;p.gold-=pr;p.bagMax=bagMax(p)+5;sfx('k2:lvl',.4);toast('🎒 Çanta büyüdü: '+p.bagMax+' yuva');refreshUI();saveGame();return}return _a.apply(this,arguments)}}
+/* ---------- 4) YEMEKLER: pişir, taşı, istediğin an ye ---------- */
+{const _a=act;act=function(a){const s=String(a);if(s.startsWith('eat:')){eatFood(s.slice(4));return}return _a.apply(this,arguments)}}
+/* ---------- 7) BİNEK İN/BİN DÜĞMESİ ---------- */
+{const _a=act;act=function(a){if(a==='ride'){rideToggle();return}return _a.apply(this,arguments)}}
+/* ---------- 2) GÖREV PANELİ: küçült / büyüt ---------- */
+{const _a=act;act=function(a){if(a==='trtog'){const p=G.p;p.trMin=!p.trMin;renderTracker();saveGame();return}return _a.apply(this,arguments)}}
+/* ---------- 5) HAN ve KERVANBAŞI PANELLERİ ---------- */
+{const _a=act;act=function(a){const [k,v]=String(a).split(':');
+ if(k==='rest'){const p=G.p,c=restCost();if(p.gold<c)return;p.gold-=c;p.hp=p.maxHp;p.mp=p.maxMp;mapBuff('xp',.15,600,'Dinlenmiş');sfx('k2:lvl',.4);toast('🛏 Güzel bir uyku çektin. Can ve kaynak doldu.');refreshUI();saveGame();return}
+ if(k==='carstart'){caravanStart(+v);return}
+ return _a.apply(this,arguments)}}
+/* ---------- 8) KÜÇÜK DÜZELTMELER ---------- */
+{const _a=act;act=function(a){const s=String(a);if(s.startsWith('qgo:')){const q=QS[s.slice(4)],p=G.p;const n=q&&G.npcs.find(x=>x.id===q.npc);if(!n){act('quest');return}p.pend={kind:'npc',ref:n};p.target=null;p.dest=null;toast('→ '+n.n);return}return _a.apply(this,arguments)}}
+/* ---------- 5) KAMPA DÖN KALDIRILDI ---------- */
+{const _a=act;act=function(a){if(a==='recall'){toast('Şehre dönmek için yürü ya da şehirlerdeki Işınlanma Kapısı\'nı kullan.');return}return _a.apply(this,arguments)}}
+/* ---------- 4) ONAY PENCERESİ (yanlışlıkla satın almayı önler) ---------- */
+{const CF={buy:v=>{const it=G.shop&&G.shop[+v];return it&&('<b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</b> · '+fmtN(it.price)+' altın')},
+  btok:v=>{const it=BOUNTYSHOP.find(x=>x[0]===v);return it&&('<b>'+it[1]+'</b> · '+it[2]+' Şeref Nişanı')},
+  mountbuy:v=>{const m=MOUNTS.find(x=>x[0]===v);return m&&('<b>'+m[1]+'</b> · '+fmtN(m[3])+' altın')},
+  buywing:v=>'<b>'+esc(trName(v))+'</b> · '+fmtN(WINGP(v))+' altın',bagup:()=>'<b>Çanta Genişletme</b> · '+fmtN(bagUpPrice(G.p))+' altın',
+  buy14:v=>{const it=SHOP14.find(x=>x[0]===v);return it&&('<b>'+it[1]+'</b> · '+fmtN(sh14Price(it))+' altın')},lkbuy:v=>{const it=LKM.find(x=>x[0]===v);return it&&('<b>'+it[1]+'</b> · '+fmtN(lkPrice(it))+' altın')}};
+ const _a=act;act=function(a){const s=String(a),i=s.indexOf(':'),k=i<0?s:s.slice(0,i),v=i<0?'':s.slice(i+1);
+  if(CF[k]&&!G._cfOK){const m=CF[k](v.split(':')[0]);if(m){askConfirm(m,()=>{G._cfOK=1;try{act(a)}finally{G._cfOK=0}});return}}
+  return _a.apply(this,arguments)}}
+/* ---------- 5) İKİ TÜCCAR: erzak/binek (sabit mal) + silah/zırh (dönen mal) ---------- */
+{const _a=act;act=function(a){const s=String(a);if(s.startsWith('buy14:')){const p=G.p,k=s.slice(6),it=SHOP14.find(x=>x[0]===k);if(!it)return;const pr=sh14Price(it);if(p.gold<pr){toast('Yeterli altının yok');return}p.gold-=pr;
+  if(SHMAT[k])addMat(SHMAT[k],1);else{const P=SHPOT[k];mapBuff(P[0],P[1],600,P[2])}sfx('gold',.5);refreshUI();saveGame();return}
+ if(s==='mselq:junk'){const p=G.p,M=G.matSel=G.matSel||new Set();const forge=JSON.stringify([NODEK.ore.mats,NODEK.wood.mats]),qs=JSON.stringify(Object.keys(p.q||{}).map(id=>QS[id]));
+  Object.keys(p.mats).forEach(m=>{if(!(p.mats[m]>0)||/Güçlendirme|Tılsım|Şans|Yıldız Kristali|Şeref Nişanı|Maymuncuk/.test(m)||(typeof gemParse==='function'&&gemParse(m)))return;if(fishPrice(m)>0||forge.includes('"'+m+'"')||qs.includes(m))return;if(matUses(m).length)return;M.add(m)});blip(500);refreshUI();return}
+ return _a.apply(this,arguments)}}
+/* ---------- 6) ÖDÜL PANOSU: daha çok sözleşme ve takas ---------- */
+{const _a=act;act=function(a){const s=String(a);if(s.startsWith('btok:')){const v=s.slice(5),p=G.p,it=BOUNTYSHOP.find(x=>x[0]===v);if(it&&['gem','pick3','xpscroll','set','talent'].includes(v)){const tok=p.mats['Şeref Nişanı']||0;if(tok<it[2]){toast('Yeterli nişanın yok');return}
+  if(v==='talent'&&(p.talBuy||0)>=5){toast('Kadim Bilgi en fazla 5 kez alınabilir');return}p.mats['Şeref Nişanı']-=it[2];
+  if(v==='gem')toast('Takas: '+dropGem(G.Z.lv[1]),true);else if(v==='pick3')addMat('Usta Maymuncuk',3);else if(v==='xpscroll')mapBuff('xp',.25,1800,'Bilgelik Parşömeni');
+  else if(v==='set'){const x=genItem(G.Z.lv[1]+1,3,undefined,p.cls);giveItem(x);toast('Takas: <span style="color:'+RAR[x.rar].c+'">'+esc(x.name)+'</span>',true)}else{p.talBuy=(p.talBuy||0)+1;p.talB=(p.talB||0)+1;toast('Kadim Bilgi: +1 yetenek puanı',true)}
+  sfx('gold');refreshUI();saveGame();return}}return _a.apply(this,arguments)}}
+/* ---------- 9) KİLİT USTASI, ZORLA AÇMA, USTA MAYMUNCUK ---------- */
+{const _a=act;act=function(a){const s=String(a);if(s.startsWith('lkbuy:')){const p=G.p,k=s.slice(6),it=LKM.find(x=>x[0]===k);if(!it)return;const pr=lkPrice(it),P=profGet('lock');if(p.gold<pr)return;
+  if(k==='lesson'){if(P.lv>=25)return;P.lv++;P.xp=0;toast('Kilit Açma seviye '+P.lv,true)}else if(k==='pick')addMat('Usta Maymuncuk',3);else{if(p.lockForce)return;p.lockForce=1;toast('Zorla Açma tekniğini öğrendin',true)}
+  p.gold-=pr;sfx('gold',.5);refreshUI();saveGame();return}
+ if(s==='chforce'){if(typeof MG==='undefined'||!MG||MG.mode!=='lock'||MG.over)return;const c=G._chC,t=c?chTier(c):1,L=profGet('lock').lv,ch=Math.max(.06,Math.min(.8,.3+L*.018-t*.09));
+  if(Math.random()<ch){sfx('k:door',.6);mgEnd({ok:true,q:0,forced:1})}else{sfx('k:fail',.5);mgEnd({ok:false})}return}
+ return _a.apply(this,arguments)}}
+/* ---------- 12) YETENEK AĞACI: daha çok düğüm, piksel simgeler, dal bazlı sıfırlama ---------- */
+{const _a=act;act=function(a){const s=String(a);if(s.startsWith('talrb:')){const p=G.p,bk=s.slice(6),c=brResetCost(p,bk);if(!c)return;if(p.gold<c){toast('Yeterli altının yok');return}
+  askConfirm('<b>'+((T9[p.cls].find(b=>b.k===bk)||{}).n||'')+'</b> dalı sıfırlanacak · '+fmtN(c)+' altın',()=>{p.gold-=c;for(const id in p.tal){if(t9Free(p,id))continue;const N=CTALN[id];if(!N||N.b!==bk||N.cls!==p.cls)continue;if(N.act){delete p.sk[N.act];p.load=p.load.filter(x=>x!==N.act)}if(N.ps){delete p.ps[N.ps];p.psl=(p.psl||[]).filter(x=>x!==N.ps)}delete p.tal[id]}
+   if(!p.load.length){const f=Object.keys(p.sk)[0];if(f)p.load.push(f)}toast('Dal sıfırlandı, puanlar geri verildi');recalc(p);refreshUI();saveGame()});return}return _a.apply(this,arguments)}}
