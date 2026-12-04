@@ -66,6 +66,7 @@ async function runBattle(){
  await wait(900);chk();
  {const ms=[...new Set(bt.foes.flatMap(f=>f.mech||[]))];if(ms.length){setMsg('Dikkat: '+ms.map(m=>MECH[m].ic+' '+MECH[m].n).join(', ')+'',3.2);await wait(G.testFast?0:900)}}
  if(bt.adv==='player'){bt.msg='İlk hamle sende!';bt.msgT=1.5}
+ registerPassives(bt.heroes.find(h=>h.isP));
  await emit('battleStart',{});
  while(true){
   bt.round++;
@@ -186,7 +187,11 @@ async function perform(u,act){
  else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec);u.mp-=Math.round((spec.cost||0)*(u.isP&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
  else if(act.kind==='enemy'){spec=act.spec;label=spec.n;if(spec&&spec.fx===undefined&&typeof skRule==='function'){const R=skRule(spec);spec.fx=R?R.fx:0}}
- await doSpec(u,spec,label,act.target||act.targets);
+ if(spec&&spec.do){const bt=G.bt,foes=(u.side==='p'?bt.foes:bt.heroes).filter(f=>f.alive);
+  const tg=spec.tgt==='self'?[u]:spec.tgt==='all'?foes:[act.target&&act.target.alive?act.target:foes[0]].filter(Boolean);
+  bt.banner={s:spec.n,t:1.1,col:EL[spec.el]?EL[spec.el].c:'#3ff0c8'};setMsg(u.name+': '+spec.n+'!',2);
+  await runRecipe(u,spec,tg,{labeled:1})}
+ else await doSpec(u,spec,label,act.target||act.targets);
  if(u.isP&&G.p.lfx){const LX=G.p.lfx;u._fd=1;const any=()=>G.bt&&G.bt.foes.some(f=>f.alive);
   if(act.kind==='skill'&&spec.pow>0){if(LX.twin&&spec.tgt==='all'&&any()){popup(u,'İKİZ FIRTINA','#9cf0c4',20);await doSpec(u,Object.assign({},spec,{pow:spec.pow*LX.twin,st:null,buff:null,n:null}),null)}
    if(LX.echo&&Math.random()<LX.echo&&any()){popup(u,'YANKI!','#c8a0ff',22);await doSpec(u,Object.assign({},spec,{buff:null}),spec.n+' (Yankı)',act.target&&act.target.alive?act.target:null)}}}

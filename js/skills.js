@@ -1,15 +1,55 @@
 /* ================= YETENEKLER =================
-   Oyuncu sınıf yetenekleri sıfırdan yeniden tasarlanacak; şu an hiçbir sınıfın yeteneği yok.
-   Yeni yetenek eklemek: CLASS_SKILLS[sınıf] listesine S(...) ile tanım ekle (S → characters.js)
-     S('id', 'Ad', seviye, kaynak bedeli, hedef, {pow:1.4, el:'fire', st:[['burn',.5,3]], d:'açıklama'})
-     hedef: 'one' | 'all' | 'self' | 'ally' | 'allies' | 'dead'
-     seçenekler: pow, hits, el, st, buff, heal, revive, cure, cd (bekleme turu) ...
-   Yoldaşların (ALLY) ve düşmanların yetenekleri de aynı biçimi kullanır; savaş motoru hepsini aynı işler. */
-const CLASS_SKILLS={};
-// sınıfın tüm yetenekleri / savaşta kullanılabilenler (seviyesi yetenler)
-const classSkills=p=>CLASS_SKILLS[p.cls]||[];
-function heroSkills(p){return classSkills(p).filter(s=>s.lv<=p.lvl).map(s=>Object.assign({},s,{cd:skBaseCd(s)}))}
-function findSkill(id){for(const c in CLASS_SKILLS)for(const s of CLASS_SKILLS[c])if(s.id===id)return s;return null}
+   Her sınıfın yetenek ağaçları js/trees/<sınıf>.js içinde: TREES[sınıf] = [ağaç, …]
+   ağaç  : { id, n (ad), rule (kural), intro, combo, nodes:[düğüm] }
+   düğüm : { id, n, kind:'a'(aktif)|'p'(pasif), tier:1-4 | 5 (imza), pos:[sütun,satır], req:[düğüm id],
+             cd, rage (Öfke bedeli), tgt:'one'|'all'|'self', trig (pasif tetikleyici), if, do, d (ek not), ic, fx }
+   Etkiler ve koşullar: js/mechanics.js. Açıklama metni tariften üretilir (describeSkill).
+   Yoldaşların (ALLY) ve düşmanların eski biçim yetenekleri ({pow, st, buff…}) savaş motorunda olduğu gibi çalışır. */
+const TREES={};
+const TIER_COST=[0,2,3,4,5,8];          // kademe → düğüm bedeli (5 = imza)
+const TIER_GATE=[0,0,8,20,36,52];       // kademe → o ağaca harcanmış olması gereken puan
+const SLOTS_N=8;
+const talentPts=p=>Math.max(0,Math.min(100,p.lvl)-1);
+const nodeCost=n=>n.cost||TIER_COST[n.tier]||2;
+function treeOf(cls,nodeId){for(const t of TREES[cls]||[])for(const n of t.nodes)if(n.id===nodeId)return t;return null}
+function findNode(cls,nodeId){const t=treeOf(cls,nodeId);return t?t.nodes.find(n=>n.id===nodeId):null}
+function treeSpent(p,treeId){const t=(TREES[p.cls]||[]).find(t=>t.id===treeId);let s=0;if(t)for(const n of t.nodes)if(p.tree&&p.tree[n.id])s+=nodeCost(n);return s}
+function talentSpent(p){let s=0;for(const t of TREES[p.cls]||[])s+=treeSpent(p,t.id);return s}
+function canLearn(p,node){
+ p.tree=p.tree||{};
+ if(p.tree[node.id])return{ok:false,why:'Zaten öğrenildi'};
+ const t=treeOf(p.cls,node.id);if(!t)return{ok:false,why:'Bu sınıfın yeteneği değil'};
+ const gate=TIER_GATE[node.tier]||0;if(treeSpent(p,t.id)<gate)return{ok:false,why:'Bu ağaca '+gate+' puan harcamalısın'};
+ for(const r of node.req||[])if(!p.tree[r]){const rn=findNode(p.cls,r);return{ok:false,why:'Önce '+(rn?rn.n:r)+' öğrenilmeli'}}
+ if(talentPts(p)-talentSpent(p)<nodeCost(node))return{ok:false,why:'Yeterli puanın yok'};
+ return{ok:true};
+}
+function learnNode(p,nodeId){const n=findNode(p.cls,nodeId);if(!n||!canLearn(p,n).ok)return false;p.tree[nodeId]=1;return true}
+const resetCost=(p,treeId)=>50+treeSpent(p,treeId)*30;
+function resetTree(p,treeId){
+ const t=(TREES[p.cls]||[]).find(t=>t.id===treeId);if(!t)return false;
+ const sp=treeSpent(p,treeId),c=resetCost(p,treeId);if(!sp||p.gold<c)return false;
+ p.gold-=c;for(const n of t.nodes)delete p.tree[n.id];
+ p.loadout=(p.loadout||[]).map(id=>id&&p.tree[id]?id:null);
+ return true;
+}
+function setSlot(p,i,nodeId){
+ if(i<0||i>=SLOTS_N)return false;const n=findNode(p.cls,nodeId);
+ if(!n||n.kind!=='a'||!(p.tree&&p.tree[nodeId]))return false;
+ p.loadout=p.loadout||[];const j=p.loadout.indexOf(nodeId);if(j>=0)p.loadout[j]=null;
+ p.loadout[i]=nodeId;return true;
+}
+function clearSlot(p,i){if(p.loadout)p.loadout[i]=null}
+// düğümü savaşta kullanılacak yetenek nesnesine çevirir
+function nodeSkill(n){
+ const d=(n.do||[]).find(e=>e.t==='dmg');
+ return Object.assign({},n,{lv:1,cost:n.rage||0,tgt:n.tgt||'one',el:d?d.el||'phys':'phys',pow:d?d.pow:0,cd:n.cd!=null?n.cd:skBaseCd({pow:d?d.pow:0,tgt:n.tgt}),d:describeSkill(n)});
+}
+// savaşta kullanılabilen aktifler: yuvalardakiler, yuva sırasıyla
+function heroSkills(p){return (p.loadout||[]).filter(id=>id&&p.tree&&p.tree[id]).map(id=>findNode(p.cls,id)).filter(n=>n&&n.kind==='a').map(nodeSkill)}
+// öğrenilmiş pasiflerin tetiklerini savaş başında kaydeder
+function registerPassives(u){const p=u&&u.ref;if(!p||!p.tree)return;for(const id in p.tree){const n=findNode(p.cls,id);if(n&&n.kind==='p'&&n.trig)on(n.trig,u,n)}}
+function findSkill(id){const n=G.p&&findNode(G.p.cls,id);return n?nodeSkill(n):null}
 
 /* ---- Bekleme süreleri (yoldaş ve düşman yetenekleri de kullanır) ---- */
 function skBaseCd(s){if(s.cd!=null)return s.cd;if(s.revive)return 4;if(s.healAll)return 5;if(s.call)return 3;

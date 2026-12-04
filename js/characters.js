@@ -204,13 +204,13 @@ function newPlayer(cls,name,look){
  const C=CLS[cls];
  const p={v:4,cls,name,look,lvl:1,xp:0,gold:50,base:{...C.base},pts:0,eq:{},bag:[],pot:{hp:5,mp:3,cure:2,rev:1,elixir:0},q:{},qdone:[],zone:0,x:0,y:0,hp:1,mp:1,
   allies:{},team:[],summons:[],bes:{},opened:[],visited:[0],bossK:{},mats:{},rareK:{},wbK:{},kills:0,battles:0,play:0,
-  face:2,walk:0,dest:null,target:null,pend:null,stuck:0,safeT:0,ach:{},rep:{},daily:null};
+  face:2,walk:0,dest:null,target:null,pend:null,stuck:0,safeT:0,tree:{},loadout:[],ach:{},rep:{},daily:null};
  p.eq.weapon=genItem(1,0,'weapon',cls);p.eq.chest=genItem(1,0,'chest',cls);p.eq.legs=genItem(1,0,'legs',cls);
  recalc(p);p.hp=p.maxHp;p.mp=p.maxMp;return p;
 }
 const SAVEKEY=s=>'eldoria_v4_s'+s;
 // kayda yazılan oyuncu alanları
-const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','kills','battles','play','mats','rareK','wbK','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','daily','invN','reacN','dailyN','vistas','fishN','fishLeg','mount','mounts','rcp','tmog','wcol','wunl','showHelm','wseen','_ap62','rod','toolT','fbuf','dbuf','lockForce','shopDay','carDone','huntN','dgCd','dgDone'];
+const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','kills','battles','play','mats','rareK','wbK','tree','loadout','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','daily','invN','reacN','dailyN','vistas','fishN','fishLeg','mount','mounts','rcp','tmog','wcol','wunl','showHelm','wseen','_ap62','rod','toolT','fbuf','dbuf','lockForce','shopDay','carDone','huntN','dgCd','dgDone'];
 function serialize(p){const o={};SAVEF.forEach(k=>o[k]=p[k]);o.ts=Date.now();return o}
 function loadSave(s){try{const t=localStorage.getItem(SAVEKEY(s));if(!t)return null;const o=JSON.parse(t);if(!o||!CLS[o.cls]||o.v!==4)return null;for(const k of ['mats','rareK','wbK','ach','rep'])o[k]=o[k]||{};return o}catch(e){return null}}
 function restorePlayer(o){const p=newPlayer(o.cls,o.name,o.look);for(const k of SAVEF)if(o[k]!==undefined)p[k]=o[k];p.pot=Object.assign({hp:0,mp:0,cure:0,rev:0,elixir:0},o.pot);legUpgradeOld(p);recalc(p);p.hp=cl(o.hp||1,1,p.maxHp);p.mp=cl(o.mp||0,0,p.maxMp);return p}

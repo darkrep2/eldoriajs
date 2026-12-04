@@ -180,7 +180,7 @@ function onBtAct(a){
 function showVictory(o){
  const p=G.p;G.vicDrops=o.drops;
  let h='<div class="vrow">Tecrübe <b class="xpc">+'+fmtN(o.xp)+'</b> · Altın <b class="gold">+'+fmtN(o.gold)+'</b></div>';
- if(o.lv>o.lv0){h+='<div class="vlvl">SEVİYE ATLADIN! Sv '+o.lv+'</div>';const ns=classSkills(p).filter(s=>s.lv>o.lv0&&s.lv<=o.lv).map(s=>s.n);if(ns.length)h+='<div class="vrow">Yeni yetenek: <b>'+ns.join(', ')+'</b></div>';if(allySlots({lvl:o.lv})>allySlots({lvl:o.lv0}))h+='<div class="vrow ok">Yeni yoldaş yuvası açıldı!</div>'}
+ if(o.lv>o.lv0){h+='<div class="vlvl">SEVİYE ATLADIN! Sv '+o.lv+'</div>';const tp=talentPts(p)-talentSpent(p);if(tp>0)h+='<div class="vrow">+'+(o.lv-o.lv0)+' yetenek puanı · harcanacak '+tp+' puanın var (K)</div>';if(allySlots({lvl:o.lv})>allySlots({lvl:o.lv0}))h+='<div class="vrow ok">Yeni yoldaş yuvası açıldı!</div>'}
  if(o.drops.length){h+='<div class="loot">'+o.drops.map((it,i)=>'<div class="lcard r'+it.rar+'" style="animation-delay:'+(.25+i*.35)+'s" data-tip="'+it.id+'">'+itemCell(it,'x')+'<b style="color:'+RAR[it.rar].c+'">'+esc(it.name)+'</b><small>'+RAR[it.rar].n+' '+SLOTN[it.slot]+(canUse(it,p)?'':' · <span class="dn">'+CLS[it.cls].name+'</span>')+'</small></div>').join('')+'</div>'}
  const mk=Object.keys(o.mats||{});if(mk.length)h+='<div class="vmats">'+mk.map(k=>'<span>'+icoHTML(matIcon(k),24)+' '+k+' ×'+o.mats[k]+'</span>').join('')+'</div>';
  o.pots.forEach(x=>h+='<div class="vrow mt">+1 '+x+'</div>');
