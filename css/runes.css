@@ -269,3 +269,19 @@ button.ms-r:hover{box-shadow:inset 0 0 0 2px var(--rn-pas),inset 3px 0 0 var(--r
 .ms-food span{flex:1;color:var(--rn-white)}.ms-food small{order:3;width:100%;color:var(--rn-mute);font-size:12.5px}.ms-food .tl-learn{width:auto;padding:4px 12px;margin:0}
 .ms-p{font-size:15px;line-height:1.5}
 .tl-note .on{color:var(--rn-act)}.tl-note .off{color:var(--rn-mute)}
+/* yaratık rehberi: ayrıntılı kart */
+.bc2.click{cursor:pointer}.bc2.click:hover{box-shadow:inset 0 0 0 2px var(--rn-act)}
+.bcd-wrap{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(6,8,18,.72)}
+.bcd{position:relative;width:min(680px,92%);max-height:86%;overflow-y:auto;padding:18px 20px;background:var(--rn-bg);box-shadow:inset 0 0 0 2px var(--rn-line),0 18px 50px rgba(0,0,0,.6);color:var(--rn-text);font-family:var(--rn-body)}
+.bcd .xbtn{position:absolute;top:10px;right:12px}
+.bcd-h{display:flex;gap:16px;align-items:center}.bcd-h canvas{background:var(--rn-deep);box-shadow:inset 0 0 0 2px var(--rn-dim);image-rendering:pixelated}
+.bcd-h h4{margin:0;font:400 24px var(--rn-head);color:var(--rn-white)}.bcd-h small{color:var(--rn-mute);font-size:14px}
+.bcd-s{margin:6px 0 0;color:#ffd98a}.bcd-s i{color:var(--rn-dim);font-style:normal}.bcd-s b{color:var(--rn-white)}
+.bcd h5{margin:14px 0 6px;font:400 14px var(--rn-head);color:var(--rn-act);letter-spacing:.05em}
+.bcd-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bcd-b{display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0}.bcd-b span{width:64px;color:var(--rn-mute)}.bcd-b>i{flex:1;height:6px;background:#232a4a}.bcd-b>i>i{display:block;height:100%;background:var(--rn-act)}.bcd-b b{width:44px;text-align:right}
+.bcd-a{display:flex;flex-direction:column;gap:4px}.bcd-a span{padding:5px 8px;background:var(--rn-deep);font-size:14px;line-height:1.4}.bcd-a b{color:var(--rn-white)}
+#besBody{position:relative}
+.bcd .bwr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;margin:4px 0}.bcd .bwr span{width:64px;color:var(--rn-mute)}.bcd-s{font-size:15px}
+#besBody .bcd .bwr,#besBody .bcd .bwr span{font-size:14px!important;line-height:1.5}#besBody .bcd .bwr span{width:64px;display:inline-block}
+#ui .mbig.gold{box-shadow:inset 0 0 0 2px var(--rn-act,#3ff0c8),0 0 18px rgba(63,240,200,.18)}#ui .mbig.gold b{color:var(--rn-act,#3ff0c8)!important}#ui .mbig.gold small{color:#bfe8dc!important}
