@@ -179,7 +179,7 @@ function effectText(e) {
     case 'push': s = 'hedefi ' + (e.dir === 'back' ? 'arka' : 'ön') + ' sıraya iter'; break;
     case 'shove': s = 'hedefin sırasını ' + (e.turns || 1) + ' geri iter'; break;
     case 'jump': s = 'yandaki düşmana sıçrar: ' + (e.do || []).map(effectText).join(', '); break;
-    case 'custom': s = e.d || ''; break;
+    case 'custom': s = MECH_TXT[e.fn] ? MECH_TXT[e.fn](e) : (e.d || ''); break;
     default: s = '';
   }
   if (e.txt) return e.txt;
@@ -198,11 +198,13 @@ function describeSkill(sk) {
 }
 
 /* ---- Savaşçı: Yara Haritacısı imza ve özel etkileri ---- */
-MECH_FN.yarayiDes = async ({ u, ts }) => {
+// e.pow: yara başına hasar (×0.3; seviye ve seçeneklerle büyür) · e.keep: yaraları silme
+MECH_FN.yarayiDes = async ({ u, ts, e }) => {
+  const per = e.pow || .3;
   for (const t of ts) {
     if (!t.alive) continue; let n = 0;
-    for (const r of regionsOf(t)) if (!isBroken(t, r)) { n += cnt(t, 'wound', r); cntSet(t, 'wound', 0, r); }
-    if (n) await doSpec(u, { pow: .3 * n, el: 'phys', tgt: 'one' }, null, t); else popup(t, 'Açık yara yok', '#8e98c4', 15);
+    for (const r of regionsOf(t)) if (!isBroken(t, r)) { n += cnt(t, 'wound', r); if (!e.keep) cntSet(t, 'wound', 0, r); }
+    if (n) await doSpec(u, { pow: per * n, el: 'phys', tgt: 'one' }, null, t); else popup(t, 'Açık yara yok', '#8e98c4', 15);
   }
 };
 MECH_FN.yaraAktar = async ({ u, ctx }) => {
@@ -212,12 +214,22 @@ MECH_FN.yaraAktar = async ({ u, ctx }) => {
   for (const r of regionsOf(dead)) { const k = Math.floor(Math.min(3, cnt(dead, 'wound', r)) / 2); if (k && regionsOf(next).includes(r)) { cntAdd(next, 'wound', k, r); moved += k; } }
   if (moved) popup(next, '+' + moved + ' yara', '#3ff0c8', 16);
 };
-MECH_FN.dortKose = async ({ u, ts }) => {
+// e.need: hükmün inmesi için gereken kırık bölge (yoksa hepsi) · e.boss: bosslara can oranı · e.pow: hüküm inmezse vuruş
+const brokenN = t => regionsOf(t).filter(r => isBroken(t, r)).length;
+const dortNeed = (t, e) => Math.min(e.need || 4, regionsOf(t).length || 4);
+MECH_FN.dortKose = async ({ u, ts, e }) => {
   for (const t of ts) {
-    if (!t.alive || !mtest({ broken: 'all' }, u, t)) continue;
-    const d = t.boss || t.wb ? Math.round(t.maxHp * .25) : t.hp;
-    popup(t, 'HÜKÜM!', '#ff4a8a', 30); shake(10); await dealRaw(t, Math.max(1, d), '#ff4a8a');
+    if (!t.alive) continue;
+    if (regionsOf(t).length && brokenN(t) >= dortNeed(t, e)) {
+      const d = t.boss || t.wb ? Math.round(t.maxHp * (e.boss || .25)) : t.hp;
+      popup(t, 'HÜKÜM!', '#ff4a8a', 30); shake(10); await dealRaw(t, Math.max(1, d), '#ff4a8a');
+    } else if (e.pow) await doSpec(u, { pow: e.pow, el: 'phys', tgt: 'one' }, null, t);
   }
+};
+// özel etkilerin açıklaması parametrelerinden üretilir
+const MECH_TXT = {
+  yarayiDes: e => 'açık bölgelerdeki her yara için ×' + (e.pow || .3) + ' hasar vurur' + (e.keep ? ', yaralar yerinde kalır' : ' ve o yaraları siler; kırık bölgeler kalır'),
+  dortKose: e => ((e.need || 4) >= 4 ? 'dört bölgesi de' : (e.need) + ' bölgesi') + ' kırık hedefi anında öldürür (bosslarda canlarının %' + Math.round((e.boss || .25) * 100) + ' oranında hasar)' + (e.pow ? '; aksi halde ×' + e.pow + ' hasar' : ''),
 };
 MECH_FN.yaraMuhru = async ({ u, ctx }) => {
   const t = ctx.tgt; if (!t || !t.alive) return;

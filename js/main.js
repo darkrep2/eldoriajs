@@ -52,6 +52,7 @@ function act(a){
  switch(k){
   case 'inv':togglePanel('pInv');break;case 'ach':togglePanel('pAch');break;case 'talents':togglePanel('pTalents');break;
   case 'ttree':case 'tnode':case 'tlearn':case 'treset':case 'tslot':case 'tunslot':talAct(k,v,v2);break;
+  case 'ttrip':talAct(k,v,v2,parts[3]);break;
   case 'map':togglePanel('pMap');break;
   case 'crtab':case 'craft':case 'forge':craftAct(k,v,v2);break;
   case 'rcsel':case 'rcbuy':case 'rcraft':rcpAct(k,a.slice(k.length+1));break;

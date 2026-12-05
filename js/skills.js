@@ -2,54 +2,112 @@
    Her sınıfın yetenek ağaçları js/trees/<sınıf>.js içinde: TREES[sınıf] = [ağaç, …]
    ağaç  : { id, n (ad), rule (kural), intro, combo, nodes:[düğüm] }
    düğüm : { id, n, kind:'a'(aktif)|'p'(pasif), tier:1-4 | 5 (imza), pos:[sütun,satır], req:[düğüm id],
-             cd, rage (Öfke bedeli), tgt:'one'|'all'|'self', trig (pasif tetikleyici), if, do, d (ek not), ic, fx }
+             cd, rage (Öfke bedeli), tgt:'one'|'all'|'self', trig (pasif tetikleyici), if, do, d (ek not), ic, fx,
+             trip:[[A,B],[A,B],[A,B]] (aktifin alt seçenekleri; A/B = { n, ic, …mod } — modText'e bak) }
    Etkiler ve koşullar: js/mechanics.js. Açıklama metni tariften üretilir (describeSkill).
    Yoldaşların (ALLY) ve düşmanların eski biçim yetenekleri ({pow, st, buff…}) savaş motorunda olduğu gibi çalışır. */
 const TREES={};
-const TIER_COST=[0,2,3,4,5,8];          // kademe → düğüm bedeli (5 = imza)
-const TIER_GATE=[0,0,4,12,24,40];       // kademe → o ağaca harcanmış olması gereken puan (her kademe hepsini almadan açılır)
+/* ---- Puan ekonomisi ----
+   Seviye başına 5 puan (Sv 100'de 495). Aktif yetenekler 5 seviyeye kadar yükselir, her seviye kademe bedeli
+   kadar puan ister ve hasarı %15 artırır. Pasifler tek seferlik alınır. Bir ağacın tamamı ~345 puan tutar;
+   kalan puan ikinci ağacın ilk kademelerine yeter. */
+const PTS_PER_LV=5,SK_MAX=5,LV_POW=.15;
+const ACT_COST=[0,4,5,7,8];              // aktif: kademe → her seviyenin bedeli
+const PAS_COST=[0,5,8,10,12,25];         // pasif: kademe → bedel (5 = imza)
+const TIER_GATE=[0,0,15,50,110,180];     // kademe → o ağaca harcanmış olması gereken puan
+const TRIP_N=3;                          // alt seçenek basamağı: n. basamak yetenek n. seviyeye gelince açılır
 const SLOTS_N=8;
-const talentPts=p=>Math.max(0,Math.min(100,p.lvl)-1);
-const nodeCost=n=>n.cost||TIER_COST[n.tier]||2;
+const talentPts=p=>Math.max(0,Math.min(100,p.lvl)-1)*PTS_PER_LV;
+const nodeLv=(p,id)=>{const v=p.tree&&p.tree[id];return v===true?1:(v|0)};
+const nodeMax=n=>n.kind==='a'?SK_MAX:1;
+// bir sonraki seviyenin (ya da öğrenmenin) bedeli
+const nodeCost=n=>n.cost||(n.kind==='a'?ACT_COST[n.tier]:PAS_COST[n.tier])||4;
 function treeOf(cls,nodeId){for(const t of TREES[cls]||[])for(const n of t.nodes)if(n.id===nodeId)return t;return null}
 function findNode(cls,nodeId){const t=treeOf(cls,nodeId);return t?t.nodes.find(n=>n.id===nodeId):null}
-function treeSpent(p,treeId){const t=(TREES[p.cls]||[]).find(t=>t.id===treeId);let s=0;if(t)for(const n of t.nodes)if(p.tree&&p.tree[n.id])s+=nodeCost(n);return s}
+function treeSpent(p,treeId){const t=(TREES[p.cls]||[]).find(t=>t.id===treeId);let s=0;if(t)for(const n of t.nodes)s+=nodeLv(p,n.id)*nodeCost(n);return s}
 function talentSpent(p){let s=0;for(const t of TREES[p.cls]||[])s+=treeSpent(p,t.id);return s}
 function canLearn(p,node){
- p.tree=p.tree||{};
- if(p.tree[node.id])return{ok:false,why:'Zaten öğrenildi'};
+ p.tree=p.tree||{};const lv=nodeLv(p,node.id);
+ if(lv>=nodeMax(node))return{ok:false,why:node.kind==='a'?'En üst seviyede':'Zaten öğrenildi'};
  const t=treeOf(p.cls,node.id);if(!t)return{ok:false,why:'Bu sınıfın yeteneği değil'};
- const gate=TIER_GATE[node.tier]||0;if(treeSpent(p,t.id)<gate)return{ok:false,why:'Bu ağaca '+gate+' puan harcamalısın'};
- for(const r of node.req||[])if(!p.tree[r]){const rn=findNode(p.cls,r);return{ok:false,why:'Önce '+(rn?rn.n:r)+' öğrenilmeli'}}
+ if(!lv){
+  const gate=TIER_GATE[node.tier]||0,sp=treeSpent(p,t.id);if(sp<gate)return{ok:false,why:'Bu ağaca '+gate+' puan harcamalısın (şu an '+sp+')'};
+  for(const r of node.req||[])if(!nodeLv(p,r)){const rn=findNode(p.cls,r);return{ok:false,why:'Önce '+(rn?rn.n:r)+' öğrenilmeli'}}
+ }
  if(talentPts(p)-talentSpent(p)<nodeCost(node))return{ok:false,why:'Yeterli puanın yok'};
  return{ok:true};
 }
-function learnNode(p,nodeId){const n=findNode(p.cls,nodeId);if(!n||!canLearn(p,n).ok)return false;p.tree[nodeId]=1;return true}
-const resetCost=(p,treeId)=>50+treeSpent(p,treeId)*30;
+// öğrenir ya da bir seviye yükseltir
+function learnNode(p,nodeId){const n=findNode(p.cls,nodeId);if(!n||!canLearn(p,n).ok)return false;p.tree[nodeId]=nodeLv(p,nodeId)+1;return true}
+const resetCost=(p,treeId)=>50+treeSpent(p,treeId)*6;
 function resetTree(p,treeId){
  const t=(TREES[p.cls]||[]).find(t=>t.id===treeId);if(!t)return false;
  const sp=treeSpent(p,treeId),c=resetCost(p,treeId);if(!sp||p.gold<c)return false;
- p.gold-=c;for(const n of t.nodes)delete p.tree[n.id];
+ p.gold-=c;for(const n of t.nodes){delete p.tree[n.id];if(p.trip)delete p.trip[n.id]}
  p.loadout=(p.loadout||[]).map(id=>id&&p.tree[id]?id:null);
  return true;
 }
+// alt seçenek: n.trip = [[A,B],[A,B],[A,B]]; p.trip[id] = [i0,i1,i2]; basamak yetenek seviyesi yetince seçilir, ücretsiz değişir
+function setTrip(p,nodeId,tier,k){
+ const n=findNode(p.cls,nodeId);if(!n||!n.trip||!n.trip[tier]||!n.trip[tier][k])return false;
+ if(nodeLv(p,nodeId)<tier+1)return false;
+ p.trip=p.trip||{};const a=(p.trip[nodeId]=p.trip[nodeId]||[]);a[tier]=a[tier]===k?null:k;return true;
+}
+const tripPick=(p,id,i)=>{const a=p&&p.trip&&p.trip[id];return a&&a[i]!=null?a[i]:null};
 function setSlot(p,i,nodeId){
  if(i<0||i>=SLOTS_N)return false;const n=findNode(p.cls,nodeId);
- if(!n||n.kind!=='a'||!(p.tree&&p.tree[nodeId]))return false;
+ if(!n||n.kind!=='a'||!nodeLv(p,nodeId))return false;
  p.loadout=p.loadout||[];const j=p.loadout.indexOf(nodeId);if(j>=0)p.loadout[j]=null;
  p.loadout[i]=nodeId;return true;
 }
 function clearSlot(p,i){if(p.loadout)p.loadout[i]=null}
-// düğümü savaşta kullanılacak yetenek nesnesine çevirir
-function nodeSkill(n){
- const d=(n.do||[]).find(e=>e.t==='dmg');
- return Object.assign({},n,{lv:1,cost:n.rage||0,tgt:n.tgt||'one',el:d?d.el||'phys':'phys',pow:d?d.pow:0,cd:n.cd!=null?n.cd:skBaseCd({pow:d?d.pow:0,tgt:n.tgt}),d:describeSkill(n)});
+
+/* ---- Alt seçenek değişiklikleri (mod) ----
+   pow: hasar çarpanı farkı · cost: Öfke bedeli farkı · cd: bekleme farkı · tgt:'all' · hits: vuruş sayısı
+   wound: ilk yara etkisine ek yara · region: yaranın bölgesi · set: özel etkinin parametreleri · add: eklenen etkiler */
+const SETTXT={keep:()=>'deşilen yaralar silinmez',need:v=>v+' bölgesi kırık hedefe de hüküm iner',boss:v=>'bosslarda canlarının %'+Math.round(v*100)+' oranında hasar'};
+function modText(m){
+ const a=[],sg=v=>(v>0?'+':'')+v;
+ if(m.pow)a.push('hasar '+sg(Math.round(m.pow*100))+'%');
+ if(m.hits)a.push(m.hits+' kez vurur');
+ if(m.tgt==='all')a.push('bütün düşmanlara vurur');
+ if(m.wound)a.push(sg(m.wound)+' yara');
+ if(m.region)a.push('yarayı '+REGN[m.region].toLocaleLowerCase('tr')+' bölgesine açar');
+ if(m.set)for(const k in m.set)if(SETTXT[k])a.push(SETTXT[k](m.set[k]));
+ for(const e of m.add||[])a.push(effectText(e));
+ if(m.cost)a.push('Öfke bedeli '+sg(m.cost));
+ if(m.cd)a.push('bekleme '+sg(m.cd)+' tur');
+ const s=a.join(', ');return s.charAt(0).toLocaleUpperCase('tr')+s.slice(1);
 }
+// düğümü verilen seviye ve alt seçeneklerle savaşta kullanılacak yetenek nesnesine çevirir
+function nodeSkill(n,lv,picks){
+ lv=Math.max(1,lv||1);
+ const mods=(n.trip||[]).map((T,i)=>picks&&picks[i]!=null&&lv>i?T[picks[i]]:null).filter(Boolean);
+ const L=JSON.parse(JSON.stringify(n.do||[]));let cost=n.rage||0,cd=n.cd,tgt=n.tgt||'one';
+ const firstW=()=>L.find(e=>e.t==='cnt'&&e.key==='wound');
+ for(const m of mods){
+  if(m.cost)cost+=m.cost;if(m.cd)cd=(cd||0)+m.cd;if(m.tgt)tgt=m.tgt;
+  if(m.wound&&firstW())firstW().n+=m.wound;if(m.region&&firstW())firstW().region=m.region;
+  if(m.hits)for(const e of L)if(e.t==='dmg')e.hits=m.hits;
+  if(m.set){const e=L.find(e=>e.t==='custom');if(e)Object.assign(e,m.set)}
+  if(m.add)L.push(...JSON.parse(JSON.stringify(m.add)));
+ }
+ const mul=(1+LV_POW*(lv-1))*mods.reduce((a,m)=>a*(1+(m.pow||0)),1);
+ for(const e of L)if(e.pow!=null&&(e.t==='dmg'||e.t==='custom'))e.pow=+(e.pow*mul).toFixed(2);
+ // bekleme düğümün temel gücünden: seviye atlamak beklemeyi uzatmaz
+ const d=L.find(e=>e.t==='dmg'),d0=(n.do||[]).find(e=>e.t==='dmg'),sk=Object.assign({},n,{do:L,tgt});
+ if(cd==null)cd=skBaseCd({pow:d0?d0.pow:0,tgt:n.tgt||'one'});
+ return Object.assign(sk,{lv,cost:Math.max(0,cost),el:d?d.el||'phys':'phys',pow:d?d.pow:0,cd:Math.max(0,cd),d:describeSkill(sk),mods});
+}
+// oyuncunun bu düğümü şu anki seviye ve seçimleriyle
+const playerSkill=(p,n)=>nodeSkill(n,nodeLv(p,n.id),p.trip&&p.trip[n.id]);
 // savaşta kullanılabilen aktifler: yuvalardakiler, yuva sırasıyla
-function heroSkills(p){return (p.loadout||[]).filter(id=>id&&p.tree&&p.tree[id]).map(id=>findNode(p.cls,id)).filter(n=>n&&n.kind==='a').map(nodeSkill)}
+function heroSkills(p){return (p.loadout||[]).filter(id=>id&&nodeLv(p,id)).map(id=>findNode(p.cls,id)).filter(n=>n&&n.kind==='a').map(n=>playerSkill(p,n))}
 // öğrenilmiş pasiflerin tetiklerini savaş başında kaydeder
-function registerPassives(u){const p=u&&u.ref;if(!p||!p.tree)return;for(const id in p.tree){const n=findNode(p.cls,id);if(n&&n.kind==='p'&&n.trig)on(n.trig,u,n)}}
-function findSkill(id){const n=G.p&&findNode(G.p.cls,id);return n?nodeSkill(n):null}
+function registerPassives(u){const p=u&&u.ref;if(!p||!p.tree)return;for(const id in p.tree){const n=findNode(p.cls,id);if(n&&n.kind==='p'&&n.trig&&nodeLv(p,id))on(n.trig,u,n)}}
+function findSkill(id){const n=G.p&&findNode(G.p.cls,id);return n?playerSkill(G.p,n):null}
+// yetenek sistemi sürümü: 2'den eski kayıtların ağacı sıfırlanır, puanlar geri verilir
+const TAL_VER=2;
 
 /* ---- Bekleme süreleri (yoldaş ve düşman yetenekleri de kullanır) ---- */
 function skBaseCd(s){if(s.cd!=null)return s.cd;if(s.revive)return 4;if(s.healAll)return 5;if(s.call)return 3;

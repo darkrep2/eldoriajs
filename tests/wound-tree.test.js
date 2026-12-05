@@ -1,15 +1,15 @@
 // Yara Haritacısı ağacı: içerik kuralları ve mekanikler
 module.exports = async (page, h) => {
   await h.boot(page);
-  // ağaç_yapisi: 8 aktif, 10 pasif, benzersiz adlar, tam ağaç 68 puan, her açıklama dolu
+  // ağaç_yapisi: 8 aktif, 10 pasif, benzersiz adlar, tam ağaç 345 puan (aktifler 5 seviye), her açıklama dolu, her aktifte 3 basamak × 2 dal
   h.eq(await page.evaluate(() => {
     const T = TREES.warrior.find(t => t.id === 'wound'), N = T.nodes;
     const names = new Set(N.map(n => n.n)), ids = new Set(N.map(n => n.id));
-    const cost = N.reduce((s, n) => s + nodeCost(n), 0);
+    const cost = N.reduce((s, n) => s + nodeCost(n) * nodeMax(n), 0), tripOk = N.filter(n => n.kind === 'a').every(n => n.trip && n.trip.length === 3 && n.trip.every(T => T.length === 2 && T.every(m => m.n && modText(m).length > 3)));
     const descOk = N.every(n => describeSkill(n).length > 12 && (n.do || []).every(e => e.t !== 'dmg' || describeSkill(n).includes('×' + e.pow)));
     const posOk = new Set(N.map(n => n.pos.join(','))).size === N.length;
-    return [N.filter(n => n.kind === 'a').length, N.filter(n => n.kind === 'p').length, names.size === N.length, ids.size === N.length, cost, descOk, posOk, !!T.combo];
-  }), [8, 10, true, true, 68, true, true, true], 'agac_yapisi');
+    return [N.filter(n => n.kind === 'a').length, N.filter(n => n.kind === 'p').length, names.size === N.length, ids.size === N.length, cost, descOk, posOk, !!T.combo, tripOk];
+  }), [8, 10, true, true, 345, true, true, true, true], 'agac_yapisi');
 
   await page.evaluate(() => { const p = G.p; p.lvl = 100; p.tree = {}; for (const n of TREES.warrior.find(t => t.id === 'wound').nodes) p.tree[n.id] = 1; });
   await h.battle(page, 'wolf', 5);

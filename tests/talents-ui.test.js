@@ -20,6 +20,16 @@ module.exports = async (page, h) => {
   await page.click(`[data-act="tlearn:${id}"]`);
   h.eq(await page.evaluate(i => G.p.tree[i] === 1, id), true, 'ogren_dugmesi');
 
+  // seviye_yukselt_ve_dal: aynı düğme seviyeyi artırır; açılan basamakta dal seçilir ve işaretli görünür
+  await page.click(`[data-act="tlearn:${id}"]`);
+  h.eq(await page.evaluate(i => nodeLv(G.p, i), id), 2, 'seviye_yukselt');
+  const hasTrip = await page.evaluate(i => !!findNode('warrior', i).trip, id);
+  if (hasTrip) {
+    h.ok(await page.evaluate(i => !!document.querySelector(`[data-act="ttrip:${i}:1:0"]`) && !document.querySelector(`[data-act="ttrip:${i}:2:0"]`), id), 'basamak_kilidi');
+    await page.click(`[data-act="ttrip:${id}:0:1"]`);
+    h.eq(await page.evaluate(i => [tripPick(G.p, i, 0), !!document.querySelector(`.tl-topt.on[data-act="ttrip:${i}:0:1"]`)], id), [1, true], 'dal_secimi');
+  }
+
   // yuvaya_koy
   await page.click(`[data-act="tslot:0:${id}"]`);
   h.eq(await page.evaluate(() => G.p.loadout[0]), id, 'yuvaya_koy');

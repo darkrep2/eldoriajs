@@ -132,7 +132,7 @@ function comboOf(u, s, t) {
   if (!s || !s.do || !t || !t.alive) return null;
   const rs = regionsOf(t), open = rs.filter(r => !isBroken(t, r));
   for (const e of s.do) {
-    if (e.t === 'custom' && e.fn === 'dortKose' && rs.length && !open.length) return 'İnfaz hazır';
+    if (e.t === 'custom' && e.fn === 'dortKose' && rs.length && brokenN(t) >= dortNeed(t, e)) return 'İnfaz hazır';
     if (e.t === 'custom' && e.fn === 'yarayiDes') { const n = open.reduce((a, r) => a + cnt(t, 'wound', r), 0); if (n >= 3) return n + ' yara deşilir'; }
     if (e.t === 'cnt' && e.key === 'wound' && e.region && e.n > 0 && e.to !== 'allFoes') {
       const r = pickRegion(t, e.region, {}); if (r && !isBroken(t, r) && cnt(t, 'wound', r) + e.n >= 3) return (REGN[r] || r) + ' kırılır';
