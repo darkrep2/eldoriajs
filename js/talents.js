@@ -3,7 +3,8 @@
    sağda seçili düğümün ayrıntısı, altta 8 yuvalı diziliş. */
 const TAL_COL = 4, TAL_W = 168, TAL_H = 118;
 const TIERN = ['', 'I. kademe', 'II. kademe', 'III. kademe', 'IV. kademe', 'İmza'];
-const nodeIcon = n => '7:' + (n.ic && IC7[n.ic] != null ? n.ic : ic7(n.ic || (n.kind === 'a' ? 'S_Sword' : 'P_Blue'), n.id));
+// düğüm ikonu: tam ad varsa o, yoksa aynı ailenin bir üyesi (7Soul seti)
+const nodeIcon = n => '7:' + (n.ic && IC7[n.ic] != null ? n.ic : ic7(String(n.ic || (n.kind === 'a' ? 'S_Sword' : 'P_Blue')).replace(/\d+$/, ''), n.id) || ic7('S_Sword', n.id));
 
 function talState(p, n) {
   if (p.tree && p.tree[n.id]) return 'on';
