@@ -297,3 +297,6 @@ button.ms-r:hover{box-shadow:inset 0 0 0 2px var(--rn-pas),inset 3px 0 0 var(--r
 #pFish .fs-dex{font-size:.85em;color:var(--mu);border-top:1px solid #ffffff1a;padding-top:.5em}
 #pFish .fs-dex b{color:#ffe27a}
 @media (max-width:640px){#pFish .fw3{flex-direction:column;align-items:center}#pFish .fside3{width:auto}#pFish #fcv{height:46vh}}
+.tleg.minor{opacity:.85}.tleg.minor b{color:#c07cff}.tleg small{color:#ff4d6d;font-size:.8em}
+.tset{margin:.45em 0;padding:.4em .55em;border-left:2px solid #3ff0c8;background:#3ff0c810;font-size:.92em}
+.tset b{color:#3ff0c8}.tset small{color:var(--mu)}.tset .on{color:#9af0b8}.tset .off{color:#8a8a8a}

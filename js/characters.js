@@ -625,7 +625,7 @@ Object.assign(CC,{nose:null,brows:null,horns:null,hornc:'#d8d0b8',back:null,back
   return '<div class="ccrow"><span>Üst Giysi</span><div class="hgrid">'+chips('ccbtop',XTOP,CC.btop,Object.fromEntries(XTOP.map(k=>[k,TOPTR(k)])),'Sınıf Kıyafeti')+'</div>'+swatches('ccdyetop',PAL_CLOTH,CC.dyetop,none('ccdyetop',CC.dyetop,'Doğal'))+'</div>'+
    '<div class="ccrow"><span>Alt Giysi</span><div class="hgrid">'+chips('ccblegs',XLEG,CC.blegs,null,'Pantolon')+'</div>'+swatches('ccdyelegs',PAL_CLOTH,CC.dyelegs,none('ccdyelegs',CC.dyelegs,'Doğal'))+'</div>'+
    '<div class="ccrow"><span>Ayakkabı</span><div class="hgrid">'+chips('ccbfeet',XFEET,CC.bfeet,null,'Basit')+'</div>'+swatches('ccdyefeet',PAL_CLOTH,CC.dyefeet,none('ccdyefeet',CC.dyefeet,'Doğal'))+'</div>'+
-   '<div class="ccrow"><span>Pelerin</span>'+chips('ccbcape',XCAPE,CC.bcape,{x_cape_solid:'Düz',x_cape_tattered:'Yırtık'},'Yok')+(CC.bcape?swatches('cccape',PAL_CLOTH,CC.cape,none('cccape',CC.cape,'Doğal')):'')+'</div>'+
+   ''+
    '<div class="ccrow"><span>Kemer</span><div class="hgrid">'+chips('ccbbelt',XBELT,CC.bbelt,null,'Yok')+'</div>'+(CC.bbelt?swatches('ccbbeltc',PAL_CLOTH,CC.bbeltc,none('ccbbeltc',CC.bbeltc,'Doğal')):'')+'</div>'+
    '<div class="ccrow"><span>Boyun</span><div class="hgrid">'+chips('ccbneck',XNECK,CC.bneck,null,'Yok')+'</div>'+(CC.bneck?swatches('ccbneckc',PAL_CLOTH,CC.bneckc,none('ccbneckc',CC.bneckc,'Doğal')):'')+'</div>'}
  if(t===4){return '<div class="ccrow"><span>Boynuz</span>'+chips('cchorns',XHORN,CC.horns,{x_head_horns_curled:'Kıvrık',x_head_horns_backwards:'Geriye'},'Yok')+(CC.horns?swatches('cchornc',PAL_HAIR,CC.hornc):'')+'</div>'+
@@ -642,7 +642,7 @@ if(HAS_DL){const _bc=buildCreator;buildCreator=function(){_bc.apply(this,argumen
  const old=ccRefresh;ccRefresh=async()=>{};_rnd();ccRefresh=old;
  if(HAS_DL){if(Math.random()<.6)CC.hair=P(XHAIR);if(CC.sex==='m'&&Math.random()<.4)CC.beard=P(XBEARD);CC.nose=Math.random()<.5?P(XNOSE):null;CC.brows=Math.random()<.6?P(XBROW):null;
   CC.ears2=Math.random()<.2?P(XEARS):null;CC.btop=Math.random()<.7?P(XTOP):null;CC.blegs=Math.random()<.6?P(XLEG):null;CC.bfeet=Math.random()<.6?P(XFEET):null;
-  CC.bcape=Math.random()<.35?P(XCAPE):null;CC.bbelt=Math.random()<.4?P(XBELT):null;CC.horns=Math.random()<.08?P(XHORN):null;CC.back=null}
+  CC.bcape=null;CC.cape=null;CC.bbelt=Math.random()<.4?P(XBELT):null;CC.horns=Math.random()<.08?P(XHORN):null;CC.back=null}
  ccRefresh()}}
 /* yeni pencereler genel kapatmaya da uysun; yaratma ekranında ana menü gizlensin */
 {const _ca=closeAll;closeAll=function(){_ca.apply(this,arguments);['pSet','pCred','pWard'].forEach(id=>{const P=$(id);if(P)P.classList.remove('open')})}}
