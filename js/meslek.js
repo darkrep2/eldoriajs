@@ -179,7 +179,7 @@ function msDeliver(i) {
 const msIco = (ic, s) => icoHTML(ic, s || 30);
 function msRender() {
   const B = $('profBody'); if (!B || !G.p) return; const p = G.p, D = msData();
-  const sel = G.msSel || 'smith', P = profGet(sel), I = MS_INFO[sel], craft = MS_MAKE.includes(sel), gath = MS_GATH.includes(sel), tab = G.msTab === 'ord' || G.msTab === 'spec' || (G.msTab === 'rcp' && MS_SLOTS[sel]) ? G.msTab : craft && G.msTab !== 'info' ? 'make' : 'info';
+  const sel = G.msSel || 'smith', P = profGet(sel), I = MS_INFO[sel], craft = MS_MAKE.includes(sel), gath = MS_GATH.includes(sel), tab = G.msTab === 'ord' || G.msTab === 'spec' || (G.msTab === 'rcp' && MS_SLOTS[sel]) ? G.msTab : G.msTab === 'info' && gath ? 'info' : craft ? 'make' : 'info';
   const bar = k => { const Q = profGet(k), need = Q.lv * 12; return '<i class="ms-xp"><i style="width:' + Math.min(100, Q.xp / need * 100) + '%"></i></i>'; };
   let h = '<header class="tl-top"><h3>Meslekler</h3><span class="tl-cls">' + fmtN(p.gold) + ' altın · bugün ' + msOrders().filter(o => !o.done).length + ' açık sipariş</span><div class="ms-prep">' + msPrepHTML() + '</div></header>';
   h += '<div class="tl-main"><nav class="tl-list" aria-label="Meslekler"><small class="ms-grp">Üretim</small>';

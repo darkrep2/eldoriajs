@@ -82,3 +82,7 @@ LKM.push(['map', 'Hazine Haritası', null, 'Bölgedeki açılmamış 3 sandık h
 { const _ct = chTier; chTier = function (c) { const t = _ct.apply(this, arguments); return c._gp ? Math.min(4, t + 1) : t; }; }
 { const _cd = chDone; chDone = function (c, res) { const p = G.p; if (res && res.ok && p.goldPick > 0 && !c._gp) { c._gp = 1; p.goldPick--; } return _cd.apply(this, arguments); }; }
 setInterval(() => { try { const p = G.p; if (!p || !G.chests || G.bt || !(p.chNose > (p.play || 0))) return; p.chSeen = p.chSeen || {}; for (const ch of G.chests) if (!p.chSeen[ch.id] && !p.opened.includes(ch.id) && Math.hypot(p.x - ch.x, p.y - ch.y) < 690) p.chSeen[ch.id] = 1; } catch (e) {} }, 1000);
+// güvenlik: sayfa çizilemezse varsayılan sekmeyle yeniden dene, boş pencere kalmasın
+{ const _mr = msRender; msRender = function () { try { return _mr.apply(this, arguments); } catch (e) { console.warn('meslek sayfası', e); G.msTab = null; G.msR = null; try { return _mr.apply(this, arguments); } catch (e2) { G.msSel = 'smith'; return _mr.apply(this, arguments); } } }; }
+// NPC penceresi oyun döngüsünün içinden açılır: bir hata döngüyü öldürüp oyunu dondurmasın
+{ const _on = openNpc; openNpc = function () { try { return _on.apply(this, arguments); } catch (e) { console.warn('NPC penceresi açılamadı', e); try { closeAll(true); } catch (e2) {} toast('Bu pencere açılamadı'); } }; }
