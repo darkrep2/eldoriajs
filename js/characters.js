@@ -210,11 +210,11 @@ function newPlayer(cls,name,look){
 }
 const SAVEKEY=s=>'eldoria_v4_s'+s;
 // kayda yazılan oyuncu alanları
-const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','kills','battles','play','mats','rareK','wbK','tree','loadout','rage','trip','talv','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','daily','invN','reacN','dailyN','vistas','fishN','fishLeg','mount','mounts','rcp','tmog','wcol','wunl','showHelm','wseen','_ap62','rod','toolT','fbuf','dbuf','lockForce','shopDay','carDone','huntN','dgCd','dgDone'];
+const SAVEF=['v','_nm53','cls','name','look','lvl','xp','gold','base','pts','eq','bag','pot','q','qdone','zone','x','y','hp','mp','allies','team','summons','bes','opened','visited','bossK','kills','battles','play','mats','rareK','wbK','tree','loadout','rage','trip','talv','rested','lastT','ach','rep','buff','fog','bounty','btyN','gpity','gpulls','recent','puz','fbK','towerBest','dgCD','dgClr','dgN','clock','prof','daily','invN','reacN','dailyN','vistas','fishN','fishLeg','mount','mounts','rcp','tmog','wcol','wunl','showHelm','wseen','_ap62','rod','toolT','fbuf','dbuf','lockForce','shopDay','carDone','huntN','dgCd','dgDone'];
 function serialize(p){const o={};SAVEF.forEach(k=>o[k]=p[k]);o.ts=Date.now();return o}
 function loadSave(s){try{const t=localStorage.getItem(SAVEKEY(s));if(!t)return null;const o=JSON.parse(t);if(!o||!CLS[o.cls]||o.v!==4)return null;for(const k of ['mats','rareK','wbK','ach','rep'])o[k]=o[k]||{};return o}catch(e){return null}}
 function restorePlayer(o){const p=newPlayer(o.cls,o.name,o.look);for(const k of SAVEF)if(o[k]!==undefined)p[k]=o[k];if((o.talv|0)<TAL_VER){p.tree={};p.loadout=[];p.trip={};p.talv=TAL_VER;p._talReset=1}p.pot=Object.assign({hp:0,mp:0,cure:0,rev:0,elixir:0},o.pot);legUpgradeOld(p);recalc(p);p.hp=cl(o.hp||1,1,p.maxHp);p.mp=cl(o.mp||0,0,p.maxMp);return p}
-function saveGame(){try{if(!G.p||G.scene==='title'||G.scene==='boot'||G.testFast)return;localStorage.setItem(SAVEKEY(G.slot),JSON.stringify(serialize(G.p)))}catch(e){console.warn(e)}}
+function saveGame(){try{if(!G.p||G.scene==='title'||G.scene==='boot'||G.testFast)return;G.p.lastT=Date.now();localStorage.setItem(SAVEKEY(G.slot),JSON.stringify(serialize(G.p)))}catch(e){console.warn(e)}}
 /* ---- Düşman ölçekleme ---- */
 function foeStats(d,L,elite){
  const eDef=d.def*REF.def(L)*.55,early=Math.min(1,(L+3)/20);
@@ -252,7 +252,7 @@ function toTitle(){
 }
 async function startGame(slot){
  let p;
- if(slot!=null){const o=loadSave(slot);if(!o){toast('Kayıt bulunamadı');return}p=restorePlayer(o);G.slot=slot;if(p._talReset){delete p._talReset;setTimeout(()=>{try{banner('Yetenekler yenilendi','Puanların geri verildi: '+talentPts(p)+' puan, K ile dağıt');toast('Yetenek sistemi yenilendi · '+talentPts(p)+' puan seni bekliyor')}catch(e){}},2500)}}
+ if(slot!=null){const o=loadSave(slot);if(!o){toast('Kayıt bulunamadı');return}p=restorePlayer(o);G.slot=slot;if(o.lastT){const m=(Date.now()-o.lastT)/6e4;if(m>1&&typeof restedAdd==='function'){const r0=p.rested||0;restedAdd(p,m*.005);if(p.rested-r0>1)setTimeout(()=>toast('Dinlenmiş tecrübe: +'+fmtN(Math.round(p.rested-r0))+' TP'),3000)}}if(p._talReset){delete p._talReset;setTimeout(()=>{try{banner('Yetenekler yenilendi','Puanların geri verildi: '+talentPts(p)+' puan, K ile dağıt');toast('Yetenek sistemi yenilendi · '+talentPts(p)+' puan seni bekliyor')}catch(e){}},2500)}}
  else{p=newPlayer(CC.cls,(($('pName')&&$('pName').value)||CC.name||'').trim().slice(0,16)||'Kahraman',ccLookObj());recalc(p);G.slot=CC.slot}
  G.p=p;G.won=p.qdone.includes('q'+(ZONES.length-1)+'_m6');G.wonShown=G.won;G.scene='loading';G.selItem=null;G.bt=null;G.trans=null;G.mouse.hold=false;
  closeAll();$('pStart').classList.remove('open');$('pVic').classList.remove('open');$('pDead').classList.remove('open');setBattleUI(false);MAPUI.forEach(id=>$(id).hidden=false);

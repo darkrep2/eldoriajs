@@ -15,3 +15,35 @@ const FOE_TUNE = {
   'Yıldızsız Gölge': [.85, 1], 'Kara Cüce Haydut': [.9, 1], 'Magma Golemi': [.9, 1], 'Mezar Fısıltıcısı Nekromans': [.9, 1],
 };
 for (const k in EN) { const d = EN[k], t = d && FOE_TUNE[d.n]; if (t && !d._tuned) { d._tuned = 1; d.atk = +((d.atk || 1) * t[0]).toFixed(3); d.hp = +((d.hp || 1) * t[1]).toFixed(3); } }
+
+/* ================= SEVİYE ATLAMA (WoW gibi) =================
+   - Aynı seviyedeki düşman: yalnız kasarak seviye başına ~12 (Sv 1) … ~30 (Sv 100) düşman; görevler büyük paylar verir
+   - Yüksek seviyeli düşman seviye başına %5 fazla (en fazla +%20); düşük seviyeli olan "sıfır fark" eşiğine göre azalır
+   - Gri düşmanlar (çok düşük seviye) tecrübe vermez; renkler: kırmızı +5, turuncu +3, sarı ±2, yeşil, gri
+   - Elit ×2, nadir ×5; dinlenmiş tecrübe öldürmelerde iki kat verir (kampta/kasabada ve oyun kapalıyken birikir) */
+const XP_K = L => 12 + .18 * L;
+// WoW'un "sıfır fark" tablosu (Sv 60 üstü her 10 seviyede +1)
+const zeroDiff = L => L <= 7 ? 5 : L <= 9 ? 6 : L <= 11 ? 7 : L <= 15 ? 8 : L <= 19 ? 9 : L <= 29 ? 11 : L <= 39 ? 12 : L <= 44 ? 13 : L <= 49 ? 14 : L <= 54 ? 15 : L <= 59 ? 16 : 17 + Math.floor((L - 60) / 10);
+// bu seviye ve altındaki düşmanlar gri: tecrübe vermez
+const grayLv = L => L <= 5 ? 0 : L <= 39 ? L - Math.floor(L / 10) - 5 : L <= 59 ? L - Math.floor(L / 5) - 1 : L - 9 - Math.floor((L - 60) / 10);
+xpFor = function (d, L, elite, pl) {
+  pl = pl || L; if (L <= grayLv(pl)) return 0;
+  let x = need(pl) / XP_K(pl) * (d && d.xp || 1);
+  x *= L >= pl ? 1 + .05 * Math.min(4, L - pl) : Math.max(0, 1 - (pl - L) / zeroDiff(pl));
+  x *= (elite ? 2 : 1) * (d && d.rare ? 5 : 1) * (d && d.fb ? 6 : 1) * (d && d.boss ? 3 : 1);
+  return Math.max(1, Math.round(x));
+};
+lvlCol = function (L) { const p = G.p; if (!p) return '#f6ecd0'; const d = L - p.lvl; return d >= 5 ? '#ff4a3a' : d >= 3 ? '#ff9a2a' : d >= -2 ? '#ffe14a' : L > grayLv(p.lvl) ? '#6fdc6f' : '#9a9a9a'; };
+
+// dinlenmiş tecrübe: kampta/kasabada her 10 saniyede seviyenin %1'i, oyun kapalıyken dakikada %0.5; en fazla 1.5 seviye
+const RESTED_CAP = 1.5;
+function restedAdd(p, f) { if (p.lvl >= MAXLV) return; p.rested = Math.min(need(p.lvl) * RESTED_CAP, (p.rested || 0) + need(p.lvl) * f); }
+{ let acc = 0; setInterval(() => { try { const p = G.p; if (!p || G.scene !== 'play' || G.bt) return; if (inSafe(p)) { acc += 1; if (acc >= 10) { acc = 0; restedAdd(p, .01); } } } catch (e) {} }, 1000); }
+// öldürme tecrübesi dinlenmişse iki katına çıkar (dinlenmiş havuzdan düşer)
+function restedBonus(xp) { const p = G.p, b = Math.min(xp, Math.round(p.rested || 0)); if (b > 0) p.rested -= b; return b; }
+// öldürünce düşmanın üstünde "+tecrübe"
+{ const _ku = killUnit; killUnit = async function (u) {
+  const r = await _ku.apply(this, arguments);
+  try { if (u.side === 'e' && !u.alive && G.p) { const x = Math.round(xpFor(u.d, u.lvl, u.elite, G.p.lvl) * (u.added ? .35 : 1)); if (x > 0) txt(unitX(u), unitY(u) - unitH(u) - 30, '+' + fmtN(x) + ' TP', '#c890ff', 15); } } catch (e) {}
+  return r;
+}; }

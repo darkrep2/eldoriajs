@@ -10,6 +10,10 @@ module.exports = async (page, h) => {
   }), 'seviye_farki');
   // düşük seviyeli düşmanlar daha az tecrübe verir
   h.ok(await page.evaluate(() => xpFor(EN.wolf, 5, false, 10) < xpFor(EN.wolf, 10, false, 10) && xpFor(EN.wolf, 12, false, 10) > xpFor(EN.wolf, 10, false, 10)), 'tecrube_farki');
+  // WoW gibi: gri düşman tecrübe vermez, elit iki kat, yüksek seviye en fazla +%20, aynı seviyede ~12 düşman (Sv 1)
+  h.eq(await page.evaluate(() => [xpFor(EN.wolf, 10, false, 20), Math.abs(xpFor(EN.wolf, 20, true, 20) - 2 * xpFor(EN.wolf, 20, false, 20)) <= 1, xpFor(EN.wolf, 30, false, 20) === Math.round(xpFor(EN.wolf, 20, false, 20) * 1.2) || Math.abs(xpFor(EN.wolf, 30, false, 20) - xpFor(EN.wolf, 20, false, 20) * 1.2) < 2, (k => k >= 11 && k <= 14)(Math.round(need(1) / xpFor(EN.wolf, 1, false, 1)))]), [0, true, true, true], 'wow_tecrube');
+  // dinlenmiş tecrübe öldürme tecrübesini iki katına çıkarır, havuzdan düşer
+  h.eq(await page.evaluate(() => { const p = G.p; p.rested = 50; const b = restedBonus(80); return [b, p.rested]; }), [50, 0], 'dinlenmis');
   // görev altını: ekranda yazan ile verilen aynı formül
   h.ok(await page.evaluate(() => { const q = Object.values(QS).find(q => q.z === 0 && q.gf); return qReward(q).includes(fmtN(qGold(q)) + ' altın'); }), 'gorev_altini');
   h.ok(await page.evaluate(() => PACK[2][0] < 1 && PACK[3][0] < PACK[2][0] && PARTY.hp > 0), 'kalabalik_ve_takim');

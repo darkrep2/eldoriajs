@@ -437,7 +437,7 @@ async function endBattle(r){
    if(f.boss){if(!p.bossK[G.zi])gGrant(G.zi<3?1:3,'ilk boss zaferi');else if(Math.random()<.08)gGrant(1,'boss');p.bossK[G.zi]=(p.bossK[G.zi]||0)+1}
   }
   const pots=[];if(Math.random()<.22+(bt.boss?.6:0)){const k=pick(['hp','hp','mp','cure','rev']);p.pot[k]++;pots.push(POTN[k])}
-  p.gold+=gold;const lv0=p.lvl;const ups=addXp(xp);
+  p.gold+=gold;const lv0=p.lvl;const rb=typeof restedBonus==='function'?restedBonus(xp):0;if(rb)feed('Dinlenmiş: +'+fmtN(rb)+' TP');const ups=addXp(xp+rb);
   for(const it of drops)giveItem(it);
   for(const g of bt.foes){const m=g.map;if(m){m.dead=true;G.enemies=G.enemies.filter(x=>x!==m);if(!m.d.mimic&&!m.d.wb&&!m.duel&&!m.d.rare&&!m.amb&&!m.ritual&&!m.carAmb)G.resp.push({type:m.type,x:m.hx,y:m.hy,lvl:m.lvl,t:m.boss?180:m.d.fb?rnd(480,720):m.d.rare?rnd(420,600):rnd(40,70),rare:m.d.rare,pat:m.pat,pox:m.pox,poy:m.poy,patI:m.patI})}}
   p.safeT=1.5;
@@ -574,7 +574,7 @@ setInterval(()=>{const bt=G.bt,ui=$('bt');let el=$('bossbar');if(!bt||!bt.boss||
  if(G.openNpc)G.openNpc=null;closeAll(true)}catch(e){console.warn(e)}return _sb.apply(this,arguments)}}
 
 /* ---- TECRÜBE: yaratıklardan daha az ---- */
-// düşman tecrübesi: aynı seviyede yalnız kasarak seviye başına ~12 (Sv 1) … ~21 (Sv 50) … ~30 (Sv 100) düşman; görevler de ayrıca verir
+// (eski ayar; xpFor artık js/balance.js içinde WoW kurallarıyla baştan tanımlanıyor)
 {const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.8:50/(12+.18*(L||1)))))}}
 /* ---- ZORLUK ---- */
 {const _nf=newFoe0;newFoe0=function(type,lvl,elite,added){const f=_nf.apply(this,arguments);if(!f)return f;const z=G.zi||0,hm=z<1?1.15:z<4?1.35:1.5,am=z<1?1.05:z<4?1.18:1.28;

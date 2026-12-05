@@ -121,7 +121,8 @@ function updHUD(){
  setW('hpf',p.hp/p.maxHp*100);setT('hpt',fmtN(Math.ceil(p.hp))+' / '+fmtN(p.maxHp));
  if(C.rage){setW('mpf',Math.min(100,p.rage||0));setT('mpt',C.res+' '+Math.floor(p.rage||0)+' / 100')}else{setW('mpf',p.mp/p.maxMp*100);setT('mpt',C.res+' '+fmtN(Math.floor(p.mp))+' / '+fmtN(p.maxMp))}
  { const mb=$('mpf')&&$('mpf').parentNode;if(mb)mb.classList.toggle('rage',!!C.rage) }
- setW('xpf',p.lvl>=MAXLV?100:p.xp/need(p.lvl)*100);setT('xpt',p.lvl>=MAXLV?'MAKS':'Sv '+p.lvl+' · '+fmtN(p.xp)+' / '+fmtN(need(p.lvl))+' TP ('+(p.xp/need(p.lvl)*100).toFixed(1)+'%)');
+ setW('xpf',p.lvl>=MAXLV?100:p.xp/need(p.lvl)*100);setT('xpt',p.lvl>=MAXLV?'MAKS':'Sv '+p.lvl+' · '+fmtN(p.xp)+' / '+fmtN(need(p.lvl))+' TP ('+(p.xp/need(p.lvl)*100).toFixed(1)+'%)'+(p.rested>0?' · Dinlenmiş +'+fmtN(Math.round(p.rested)):''));
+ {const xb=$('xpf')&&$('xpf').parentNode;if(xb){let r=$('xpr');if(!r){r=document.createElement('b');r.id='xpr';xb.insertBefore(r,xb.firstChild)}r.style.width=(p.lvl>=MAXLV?0:Math.min(100,(p.xp+(p.rested||0))/need(p.lvl)*100))+'%'}}
  setT('gold','◉ '+fmtN(p.gold));setT('pmats','⬢ '+(p.mats['Güçlendirme Taşı']||0)+' taş');
  const brk=SLOTS.filter(s=>p.eq[s]&&p.eq[s].dur<p.eq[s].mdur*.2).length;setH('pdur',brk?'<b class="dn">⚠ '+brk+' eşya aşınmış</b>':'');
  setT('zl',G.Z.name);setT('zlv','Sv '+G.Z.lv[0]+' – '+G.Z.lv[1]+' · Bölge '+(G.zi+1)+'/'+ZONES.length);

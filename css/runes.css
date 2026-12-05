@@ -211,3 +211,6 @@
 #bt .hcm .hm{font-size:11.5px;line-height:15px;padding:0 5px;background:rgba(10,13,28,.85);box-shadow:inset 0 0 0 1px var(--c,#3a4670);color:var(--c,#c8d2ff);white-space:nowrap}
 #bt .hm.echo{--c:#9cf0ff}#bt .hm.debt{--c:#ff4a8a}#bt .hm.oath{--c:#ffd98a}#bt .hm.oath.bad{--c:#ff4a8a}#bt .hm.soul{--c:#a8f0ff}
 #bt .hm.sh-fire{--c:#ff7a3a}#bt .hm.sh-ice{--c:#7fd8ff}#bt .hm.sh-bone{--c:#e8e0c8}#bt .hm.forge{--c:#ffb14a}#bt .hm.curse{--c:#b07aff}#bt .hm.ripo{--c:#3ff0c8}
+/* dinlenmiş tecrübe: tecrübe çubuğunun arkasında mavi pay */
+#xpwrap .bar.xp{position:relative}#xpr{position:absolute;left:0;top:0;bottom:0;background:rgba(90,150,255,.55);z-index:0;pointer-events:none}
+#xpwrap .bar.xp i#xpf{position:relative;z-index:1}#xpwrap .bar.xp span{z-index:2}

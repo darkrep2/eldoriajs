@@ -27,7 +27,7 @@ module.exports = async (page, h) => {
 
   // tetik_zinciri_sinirli: vuruş → hasar → vuruş döngüsü derinlik 4'te durur
   h.eq(await page.evaluate(async () => {
-    const hero = G.bt.heroes[0], f = G.bt.foes[0]; f.hp = f.maxHp = 99999; let n = 0;
+    const hero = G.bt.heroes[0], f = G.bt.foes[0]; f.hp = f.maxHp = 99999; f.lvl = hero.lvl; let n = 0;
     on('hit', hero, { do: [{ t: 'custom', fn: '_say' }, { t: 'dmg', pow: .01 }] });
     MECH_FN._say = () => { n++; };
     await perform(hero, { kind: 'attack', target: f });
