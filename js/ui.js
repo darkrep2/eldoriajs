@@ -240,6 +240,8 @@ function drawZoneMap(){
  for(const q of G.portals){a=m(q.x,q.y);const lock=q.dir==='next'&&!p.bossK[G.zi];c.fillStyle=lock?'#ff5a4a':'#7ab8ff';c.fillRect(a[0]-5,a[1]-5,10,10);lab((q.dir==='next'?'→ ':'← ')+ZONES[q.to].name,a[0]+(q.dir==='next'?-50:50),a[1]-10,lock?'#ff9a8a':'#bfe0ff',12)}
  for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch)&&known(ch.x,ch.y)){a=m(ch.x,ch.y);c.fillStyle='#f1cf62';c.fillRect(a[0]-2.5,a[1]-2.5,5,5)}
  for(const e of G.enemies){if(e.d.fb){a=m(e.x,e.y);lab('☠',a[0],a[1]+6,'#ff8a30',17);lab(e.d.n.split(',')[0]+' Sv'+e.lvl,a[0],a[1]-11,'#ffb070',11);continue}if(!(e.boss||e.elite||e.d.rare))continue;if(!e.boss&&!known(e.x,e.y))continue;a=m(e.x,e.y);if(e.boss){lab('☠',a[0],a[1]+6,'#ff5040',20);lab(EN[e.type].n.split(',')[0]+' Sv'+e.lvl,a[0],a[1]-12,'#ff9a8a',12)}else if(e.d.rare){c.fillStyle='#d8a0ff';c.beginPath();c.arc(a[0],a[1],5+Math.sin(G.t*6)*1.5,0,TAU);c.fill()}else{c.fillStyle='#ffa030';c.beginPath();c.arc(a[0],a[1],3,0,TAU);c.fill()}}
+ // manzara noktaları: sisli alanda da görünür (GW2 gibi), keşfedilen soluk
+ for(const v of (G.vistas||[])){a=m(v.x,v.y);const dn=p.vistas&&p.vistas[v.id];lab('◈',a[0],a[1]+7,dn?'#6a6458':'#ffe08a',22);if(!dn)lab('Manzara',a[0],a[1]-13,'#ffe08a',11)}
  for(const z of (G.W.puz||[])){if(!known(z.x,z.y))continue;a=m(z.x,z.y);const dn=p.puz&&p.puz[z.id];lab('❖',a[0],a[1]+7,dn?'#6a6458':PZT[z.type].c,20);if(!dn)lab(PZT[z.type].n,a[0],a[1]-12,PZT[z.type].c,11)}
  for(const v of (G.vistas||[])){if(!known(v.x,v.y))continue;a=m(v.x,v.y);lab('◈',a[0],a[1]+6,p.vistas&&p.vistas[v.id]?'#6a6458':'#ffe08a',17)}
  for(const s of (G.fspots||[])){if(!known(s.px,s.py))continue;a=m(s.px,s.py);c.fillStyle='#07090f';c.fillRect(a[0]-4,a[1]-4,8,8);c.fillStyle='#bfe8ff';c.fillRect(a[0]-3,a[1]-3,6,6)}
@@ -533,7 +535,7 @@ setInterval(()=>{try{barSetup();const map={inv:'pInv',talents:'pTalents',team:'p
  for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);c.fillStyle=i===0?'#e8504a':'#e8d8a8';c.beginPath();c.moveTo(0,-30);c.lineTo(6,0);c.lineTo(-6,0);c.closePath();c.fill();c.restore()}
  c.font='bold 11px Cinzel,serif';c.textAlign='center';c.fillStyle='#f0d48a';c.fillText('K',0,-38+4);c.restore();
  // lejant
- const L=[['#ffd04a','●','Kamp'],['#ffe27a','!','Görev'],['#e8c070','▣','Sandık'],['#9ad0ff','◆','Bulmaca'],['#7ac8ff','≈','Balık'],['#ff6a5a','☠','Boss'],['#c9a24b','➜','Geçit']];
+ const L=[['#ffd04a','●','Kamp'],['#ffe27a','!','Görev'],['#e8c070','▣','Sandık'],['#9ad0ff','◆','Bulmaca'],['#ffe08a','◈','Manzara'],['#7ac8ff','≈','Balık'],['#ff6a5a','☠','Boss'],['#c9a24b','➜','Geçit']];
  const lx=14,ly=H2-14-L.length*16;c.fillStyle='rgba(10,8,6,.72)';c.fillRect(lx-6,ly-16,104,L.length*16+12);c.strokeStyle='#6a5228';c.strokeRect(lx-6.5,ly-16.5,104,L.length*16+12);
  c.font='12px "Alegreya Sans",sans-serif';c.textAlign='left';L.forEach(([col,ic,n],i)=>{c.fillStyle=col;c.fillText(ic,lx,ly+i*16);c.fillStyle='#e8dcc0';c.fillText(n,lx+18,ly+i*16)})}catch(e){}return r}}
 /* ---- TAKIM / YOLDAŞLAR: canlı karakterler, diziliş sahnesi ---- */

@@ -118,6 +118,7 @@ function drawMini(){
  for(const e of G.enemies){if(e.boss){dot(e.x,e.y,'#ff2020',5)}else if(e.d.fb){dot(e.x,e.y,'#ff8a30',4.2)}else if(e.d.rare){const pu=4+Math.sin(G.t*6)*1.5;dot(e.x,e.y,'#d8a0ff',pu)}else dot(e.x,e.y,e.elite?'#ffa030':'#e05050',2)}
  for(const n of G.npcs)dot(n.x,n.y,'#ffe38a',2.2);
  for(const z of (W.puz||[]))if(!(p.puz&&p.puz[z.id]))dot(z.x,z.y,PZT[z.type].c,3.5,1);
+ for(const v of (G.vistas||[]))if(!(p.vistas&&p.vistas[v.id]))dot(v.x,v.y,'#ffe08a',3.5,1);
  for(const n of (G.nodes||[]))if(n.cd<=0)dot(n.x,n.y,NODEK[n.k].c,1.8);
  for(const v of (G.vistas||[]))if(!(p.vistas&&p.vistas[v.id]))dot(v.x,v.y,'#ffe08a',3,1);for(const s of (G.fspots||[]))if(s.cd<=0)dot(s.px,s.py,'#bfe8ff',2.2);
  for(const h of hunts()){a=m(h.x,h.y);const R2=S/2,dx=a[0]-R2,dy=a[1]-R2,dd=Math.hypot(dx,dy);mc.save();
