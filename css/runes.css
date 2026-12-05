@@ -220,3 +220,4 @@
 #xpwrap .bar.xp{position:relative}#xpr{position:absolute;left:0;top:0;bottom:0;background:rgba(90,150,255,.55);z-index:0;pointer-events:none}
 #xpwrap .bar.xp i#xpf{position:relative;z-index:1}#xpwrap .bar.xp span{z-index:2}
 
+#ui #btLog.boss{top:9.6em}

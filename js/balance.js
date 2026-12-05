@@ -12,7 +12,7 @@ const FOE_TUNE = {
   'Taş Golem': [1, .7], 'Çamurtoynak': [1, .8], 'Kırmızı Dev Yengeç': [.85, .8], 'Taş Gargoyl': [.85, .85], 'Sonun Habercisi': [.7, .85],
   'Hiçlik Ejderi': [.72, 1], 'Kızıl Yavru Ejder': [.8, 1], 'Genç Grifon': [.8, 1], 'Kemik Rahip': [.82, 1], 'Bataklık Şamanı': [.85, 1],
   'Dalgapul Naga': [.85, 1], 'Gece Suikastçısı': [.85, 1], 'Gölge Örümceği': [.85, 1], 'Ejderkanı Savaşçı': [.88, 1], 'Hiçlik Yürüyücüsü': [.85, 1],
-  'Yıldızsız Gölge': [.85, 1], 'Kara Cüce Haydut': [.9, 1], 'Magma Golemi': [.9, 1], 'Mezar Fısıltıcısı Nekromans': [.9, 1],
+  'Yıldızsız Gölge': [.85, 1], 'Hiçlik Büyücüsü': [.6, 1], 'Kara Cüce Haydut': [.9, 1], 'Magma Golemi': [.9, 1], 'Mezar Fısıltıcısı Nekromans': [.9, 1],
 };
 for (const k in EN) { const d = EN[k], t = d && FOE_TUNE[d.n]; if (t && !d._tuned) { d._tuned = 1; d.atk = +((d.atk || 1) * t[0]).toFixed(3); d.hp = +((d.hp || 1) * t[1]).toFixed(3); } }
 

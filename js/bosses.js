@@ -5,10 +5,10 @@
    düşman kartında açıklamasıyla görünür.
 
    Türler
-   guard  Koruma Bağı   yardımcı çağırır; yardımcı yaşadıkça boss %50 az hasar alır          → önce yardımcıları öldür
+   guard  Koruma Bağı   muhafız çağırır; muhafız yaşadıkça boss %40 az hasar alır          → önce yardımcıları öldür
    sig    İmza yeteneği  N turda bir güç toplar, sonraki turda ağır vurur; bölgesine bağlı    → bölgeyi kır (yetenek biter, 1 tur sersemler), böl ya da savun
    shift  Uyum           3 turda bir kendisine en son vurulan elemente dirençli olur           → elementini değiştir
-   doom   Lanet Mührü    bir kahramanı işaretler: 3 tur sonra canının %40'ı kadar karanlık     → o kahraman sayaç bitmeden bossa canının %10'u kadar vurursa mühür kırılır
+   doom   Lanet Mührü    bir kahramanı işaretler: 3 tur sonra canının %35'i kadar karanlık     → o kahraman sayaç bitmeden bossa canının %10'u kadar vurursa mühür kırılır
    drain  Kan Emme       verdiği hasarın %35'i kadar iyileşir                                  → Saldırı düşüklüğü ya da körlük varken ememez
    mirror Ayna Kalkanı   2 turda bir değişir: fiziksel ya da büyü hasarının %40'ını yansıtır   → yansıtmayan türle vur
    rage   Savaş Çığlığı  her turunda saldırısı %6 artar (en çok +%60)                         → bölge kırmak ya da bölmek 3 yığını siler
@@ -41,10 +41,10 @@ const BKIT = {
 };
 const BREGN = { head: 'başı', arm: 'kolu', leg: 'bacağı', torso: 'gövdesi' };
 const BMECH = {
-  guard: (k, o) => ({ n: o.n || 'Koruma Bağı', ic: '🔗', c: '#8ac8ff', d: 'Savaşın başında ve dört turda bir yardımcı çağırır. Yardımcıları yaşadıkça %50 az hasar alır: önce onları öldür.' }),
+  guard: (k, o) => ({ n: o.n || 'Koruma Bağı', ic: '🔗', c: '#8ac8ff', d: 'Savaşın başında ve dört turda bir muhafız çağırır (sahada en çok 4 düşman). Muhafızları yaşadıkça %40 az hasar alır: önce onları öldür.' }),
   sig: (k, o) => ({ n: o.n, ic: '✦', c: '#ff9a3a', d: o.every + ' turda bir güç toplar ve sonraki turda ' + (o.spec.tgt === 'all' ? 'bütün takıma' : 'bir kahramana') + ' ağır vurur. ' + (REGN[o.r] || o.r) + ' bölgesi kırılırsa bu yeteneği kullanamaz ve 1 tur sersemler; bölmek ya da savunmaya geçmek de işe yarar.' }),
   shift: () => ({ n: 'Uyum', ic: '◐', c: '#b07aff', d: 'Üç turda bir, kendisine en son vurulan elemente dirençli olur. Elementini değiştirerek vur.' }),
-  doom: (k, o) => ({ n: o.n || 'Lanet Mührü', ic: '☠', c: '#ff4a8a', d: 'Dört turda bir bir kahramanı mühürler: 3 tur sonra canının %40\'ı kadar karanlık hasar alır. Mühürlü kahraman o sürede bossa kendi canının %10\'u kadar vurursa mühür kırılır.' }),
+  doom: (k, o) => ({ n: o.n || 'Lanet Mührü', ic: '☠', c: '#ff4a8a', d: 'Dört turda bir bir kahramanı mühürler: 3 tur sonra canının %35\'i kadar karanlık hasar alır. Mühürlü kahraman o sürede bossa kendi canının %10\'u kadar vurursa mühür kırılır.' }),
   drain: () => ({ n: 'Kan Emme', ic: '🩸', c: '#ff6a6a', d: 'Verdiği hasarın %35\'i kadar iyileşir. Üstünde Saldırı düşüklüğü ya da körlük varken ememez.' }),
   mirror: () => ({ n: 'Ayna Kalkanı', ic: '◈', c: '#ffe08a', d: 'İki turda bir değişir: ya fiziksel ya büyü hasarının %40\'ını saldırana yansıtır. Hangisi olduğu boss üstünde yazar.' }),
   rage: () => ({ n: 'Savaş Çığlığı', ic: '♨', c: '#ff6a4a', d: 'Her turunda saldırısı %6 artar (en çok +%60). Bir bölgesini kırmak ya da onu bölmek 3 yığını siler.' }),
@@ -67,7 +67,7 @@ const bossOf = h => G.bt && G.bt.foes.find(f => f.alive && bk(f));
   const K = bk(u); if (!K) return _mt.apply(this, arguments);
   const bt = G.bt, heroes = bt.heroes.filter(h => h.alive); u.bT++;
   // mühür sayaçları, yutulanlar, ayna, uyum, öfke: tur harcamaz
-  for (const h of bt.heroes) if (h.bdoom && h.bdoom.src === u) { if (--h.bdoom.n <= 0) { const d = Math.round(h.maxHp * .4); h.bdoom = null; if (h.alive) { fxAt(h, 'black', 1.4); await dealRaw(h, d, '#ff4a8a', 'Mühür patladı'); } } else popup(h, '☠ ' + h.bdoom.n, '#ff4a8a', 16); }
+  for (const h of bt.heroes) if (h.bdoom && h.bdoom.src === u) { if (--h.bdoom.n <= 0) { const d = Math.round(h.maxHp * .35); h.bdoom = null; if (h.alive) { fxAt(h, 'black', 1.4); await dealRaw(h, d, '#ff4a8a', 'Mühür patladı'); } } else popup(h, '☠ ' + h.bdoom.n, '#ff4a8a', 16); }
   for (const h of bt.heroes) if (h.bswal && h.bswal.by === u) { if (--h.bswal.n <= 0 || !h.alive) swalFree(h, 'Kurtuldu'); else if (h.alive) await dealRaw(h, Math.round(h.maxHp * .06), '#9cf0c4', 'Sindiriliyor'); }
   if (K.mirror && u.bT % 2 === 0) { u.bmir = u.bmir === 'phys' ? 'magic' : 'phys'; popup(u, u.bmir === 'phys' ? '◈ Fiziksel yansıtır' : '◈ Büyü yansıtır', '#ffe08a', 17); setMsg(u.name + ': Ayna Kalkanı artık ' + (u.bmir === 'phys' ? 'fiziksel' : 'büyü') + ' hasarı yansıtıyor', 2.4); }
   if (K.shift && u.bT % 3 === 0 && u.blast && u.blast !== u.bshift) {
@@ -77,9 +77,9 @@ const bossOf = h => G.bt && G.bt.foes.find(f => f.alive && bk(f));
   }
   if (K.rage) { u.brage = Math.min(10, (u.brage || 0) + 1); if (u.brage % 3 === 0) popup(u, '♨ +%' + u.brage * 6, '#ff6a4a', 15); }
   // tur harcayanlar
-  if (K.guard && (u.bT === 1 || u.bT % 4 === 0) && !bt.foes.some(f => f.alive && f.added && f.bguard === u) && bt.foes.filter(f => f.alive).length < 5) {
+  if (K.guard && (u.bT === 1 || u.bT % 4 === 0) && !bt.foes.some(f => f.alive && f.added && f.bguard === u) && bt.foes.filter(f => f.alive).length < 4) {
     const pool = (K.guard.call || G.Z.mons || []).filter(k => EN[k] && !EN[k].rare && !EN[k].boss && !EN[k].fb); const t = pool.length ? pool : (G.Z.mons || []);
-    const n0 = bt.foes.length; await doSpec(u, { n: K.guard.n || 'Koruma Bağı', call: [pick(t)], cnt: 2 }, K.guard.n || 'Koruma Bağı');
+    const n0 = bt.foes.length; await doSpec(u, { n: K.guard.n || 'Koruma Bağı', call: [pick(t)], cnt: 1 }, K.guard.n || 'Koruma Bağı');
     for (const f of bt.foes.slice(n0)) { f.bguard = u; bossTune(f); } return true;
   }
   if (K.swallow && u.bT % 4 === 2 && !heroes.some(h => h.bswal)) {
@@ -91,7 +91,7 @@ const bossOf = h => G.bt && G.bt.foes.find(f => f.alive && bk(f));
   }
   if (K.sig && !u.charging && u.bT % K.sig.every === 0 && !isBroken(u, K.sig.r)) {
     const sp = Object.assign({ n: K.sig.n, charge: 1 }, K.sig.spec); u.charging = sp; u.intent = { kind: 'charge', spec: sp };
-    popup(u, '✦ ' + K.sig.n, '#ff9a3a', 19); setMsg(u.name + ' ' + K.sig.n + ' hazırlıyor! ' + BREGN[K.sig.r].charAt(0).toLocaleUpperCase('tr') + BREGN[K.sig.r].slice(1) + ' kırılırsa ya da bölünürse olmaz.', 3); fxAt(u, 'black', 1); await wait(500); return true;
+    popup(u, '✦ ' + K.sig.n, '#ff9a3a', 19); setMsg(K.sig.n + ' geliyor! ' + BREGN[K.sig.r].charAt(0).toLocaleUpperCase('tr') + BREGN[K.sig.r].slice(1) + ' kır, böl ya da savun.', 3); fxAt(u, 'black', 1); await wait(500); return true;
   }
   return _mt.apply(this, arguments);
 }; }
@@ -101,7 +101,7 @@ function swalFree(h, msg) { if (!h.bswal) return; h.bswal = null; delete h.st.st
 { const _di = dmgIn; dmgIn = function (t, d, src, raw) {
   d = _di.apply(this, arguments); if (!G.bt || d <= 0 || !t) return d;
   const K = bk(t);
-  if (K && K.guard && G.bt.foes.some(f => f.alive && f.added && f.bguard === t)) { d = Math.max(1, Math.round(d * .5)); if (Math.random() < .35) popup(t, '🔗 korunuyor', '#8ac8ff', 13); }
+  if (K && K.guard && G.bt.foes.some(f => f.alive && f.added && f.bguard === t)) { d = Math.max(1, Math.round(d * .6)); if (Math.random() < .35) popup(t, '🔗 korunuyor', '#8ac8ff', 13); }
   if (K && src && src.side === 'p') {
     if (src.bdoom && src.bdoom.src === t) { src.bdoom.dealt += d; if (src.bdoom.dealt >= src.bdoom.need) { src.bdoom = null; popup(src, 'Mühür kırıldı!', '#3ff0c8', 18); } }
     for (const h of G.bt.heroes) if (h.bswal && h.bswal.by === t) { h.bswal.dealt += d; if (h.bswal.dealt >= h.bswal.need) swalFree(h, 'Kurtarıldı!'); }
@@ -134,7 +134,7 @@ function swalFree(h, msg) { if (!h.bswal) return; h.bswal = null; delete h.st.st
 // ---- boss savaşı dengesi: bölge bossu ve yanındaki özel yardımcılar ----
 // Normal grup savaşları dengeli; boss savaşında ise boss turda 2-3 kez vurur ve bölgenin özel yardımcıları
 // aynı seviyedeki sıradan düşmanın üç katı vurur. Yüksek seviyede boss canı da kahramanın hasarına göre fazla büyür.
-const BOSS_TUNE = { atk: L => 1 - .4 * cl((L - 12) / 50, 0, 1), hp: L => 1 - .55 * cl((L - 12) / 50, 0, 1), minAtk: .5, minHp: .6 };
+const BOSS_TUNE = { atk: L => 1 - .4 * cl((L - 12) / 50, 0, 1), hp: L => 1 - .55 * cl((L - 12) / 50, 0, 1), minAtk: .4, minHp: .6 };
 { const _sb = startBattle; startBattle = function (e) { G._bf = !!(e && e.d && e.d.boss); try { return _sb.apply(this, arguments); } finally { G._bf = false; } }; }
 function bossTune(f) {
   if (f._bt) return; f._bt = 1;

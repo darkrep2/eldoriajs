@@ -141,7 +141,7 @@ function updBattleUI(){
   b[0].firstChild.style.width=(u.hp/u.maxHp*100)+'%';b[0].lastChild.textContent=fmtN(Math.ceil(u.hp))+' / '+fmtN(u.maxHp);b[1].firstChild.style.width=(u.mp/u.maxMp*100)+'%';b[1].lastChild.textContent=fmtN(Math.floor(u.mp))+' / '+fmtN(u.maxMp);
   el.classList.toggle('act',bt.active===u);el.classList.toggle('ko',!u.alive);el.classList.toggle('low',u.alive&&u.hp<u.maxHp*.3);
   const s=Object.keys(u.st).map(k=>'<em style="background:'+ST[k].c+'">'+ST[k].n+(k==='focus'&&u.fstk?' ×'+u.fstk:' '+u.st[k])+'</em>').join('')+(u.guard?'<em style="background:#6aa8ff">Savunma</em>':'');const hs=el.querySelector('.hcs');if(hs._s!==s){hs._s=s;hs.innerHTML=s}});
- const lg=$('btLog');if(bt.msgT>0&&bt.msg){lg.hidden=false;if(lg._m!==bt.msg){lg._m=bt.msg;lg.textContent=bt.msg}}else lg.hidden=true;
+ const lg=$('btLog');lg.classList.toggle('boss',!!bt.boss);if(bt.msgT>0&&bt.msg){lg.hidden=false;if(lg._m!==bt.msg){lg._m=bt.msg;lg.textContent=bt.msg}}else lg.hidden=true;
  const ord=bt.order.slice(0,10),key=(bt.active?bt.active.name:'')+'|'+ord.map(u=>u.name+u.alive).join(',');
  if($('btOrder')._k!==key){$('btOrder')._k=key;$('btOrder').innerHTML='<b>SIRA</b>'+(bt.active?'<span class="ochip now '+bt.active.side+'">'+bt.active.name.slice(0,12)+'</span>':'')+ord.map(u=>'<span class="ochip '+u.side+'">'+u.name.slice(0,12)+'</span>').join('')}
  // yetenek tahminleri hedefe göre güncellensin

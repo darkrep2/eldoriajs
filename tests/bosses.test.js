@@ -42,7 +42,7 @@ module.exports = async (page, h) => {
   h.eq(R.swal1, [true, true], 'yutar'); h.eq(R.swal2, [false, true], 'yutulan_kurtulur');
   h.eq([R.drain1, R.drain2], [1035, 1000], 'kan_emme');
   h.eq([R.doom1, R.doom2], [true, false], 'muhur_kirilir');
-  h.eq(R.guard1, 2, 'muhafiz_cagirir'); h.eq(R.guard2, [500, 1000], 'koruma_bagi');
+  h.eq(R.guard1, 1, 'muhafiz_cagirir'); h.eq(R.guard2, [600, 1000], 'koruma_bagi');
   h.eq(R.sig1, [true, 'charge'], 'imza_guc_toplar'); h.eq(R.sig2, [false, true], 'bolge_kirilinca_biter'); h.eq(R.sig3, false, 'kirik_bolgeyle_yok');
   h.eq([R.mir1, R.mir2], [40, 0], 'ayna');
   h.ok(R.shift, 'uyum');
