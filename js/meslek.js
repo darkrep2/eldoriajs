@@ -98,7 +98,7 @@ function msMake(R) {
   if (R.kind === 'use') { R.fn(p); return; }
   // ekipman: kademenin seviye aralığında, oyuncu seviyesine göre
   const P = profGet(R.prof), lo = msTierPL(R.t), ilv = Math.max(lo, Math.min(p.lvl + 2, lo + 21));
-  let rar = Math.min(5, 1 + Math.floor(R.t / 2) + (p.rcp && p.rcp['m' + R.t + '_' + R.s] ? 1 : 0));
+  const rk = rcpRank(p, R.t, R.s); let rar = rk >= 3 ? 5 : Math.min(5, 1 + Math.floor(R.t / 2) + rk);
   const up = .15 + P.lv * .006 + (msHas(R.prof, 'qual') ? .15 : 0);
   if (Math.random() < up) rar = Math.min(5, rar + 1); if (msHas(R.prof, 'leg') && Math.random() < .06) rar = Math.min(5, rar + 2);
   const it = genItem(ilv, rar, R.s, p.cls);
@@ -179,7 +179,7 @@ function msDeliver(i) {
 const msIco = (ic, s) => icoHTML(ic, s || 30);
 function msRender() {
   const B = $('profBody'); if (!B || !G.p) return; const p = G.p, D = msData();
-  const sel = G.msSel || 'smith', P = profGet(sel), I = MS_INFO[sel], craft = MS_MAKE.includes(sel), gath = MS_GATH.includes(sel), tab = G.msTab === 'ord' || G.msTab === 'spec' ? G.msTab : craft && G.msTab !== 'info' ? 'make' : 'info';
+  const sel = G.msSel || 'smith', P = profGet(sel), I = MS_INFO[sel], craft = MS_MAKE.includes(sel), gath = MS_GATH.includes(sel), tab = G.msTab === 'ord' || G.msTab === 'spec' || (G.msTab === 'rcp' && MS_SLOTS[sel]) ? G.msTab : craft && G.msTab !== 'info' ? 'make' : 'info';
   const bar = k => { const Q = profGet(k), need = Q.lv * 12; return '<i class="ms-xp"><i style="width:' + Math.min(100, Q.xp / need * 100) + '%"></i></i>'; };
   let h = '<header class="tl-top"><h3>Meslekler</h3><span class="tl-cls">' + fmtN(p.gold) + ' altın · bugün ' + msOrders().filter(o => !o.done).length + ' açık sipariş</span><div class="ms-prep">' + msPrepHTML() + '</div></header>';
   h += '<div class="tl-main"><nav class="tl-list" aria-label="Meslekler"><small class="ms-grp">Üretim</small>';
@@ -189,11 +189,11 @@ function msRender() {
     h += '<button class="tl-tab' + (k === sel ? ' on' : '') + '" data-act="msp:' + k + '"><span class="tl-ico sm">' + msIco(MS_INFO[k].ic, 26) + '</span><span class="tl-tn2">' + MS_INFO[k].n + bar(k) + '</span><em>' + Q.lv + '</em>' + (spP ? '<b class="ms-dot" title="Seçilmemiş uzmanlık">!</b>' : '') + '</button>';
   }
   h += '</nav><section class="ms-mid"><div class="ms-head"><span class="tl-ico">' + msIco(I.ic, 40) + '</span><div><h4>' + I.n + ' <small>Sv ' + P.lv + ' / 50</small></h4><p>' + I.d + '</p></div></div><nav class="ms-tabs">';
-  const tabs = (craft ? [['make', 'Üret']] : []).concat(gath ? [['info', 'Nasıl toplanır']] : []).concat([['ord', 'Siparişler'], ['spec', 'Uzmanlık']]);
+  const tabs = (craft ? [['make', 'Üret']] : []).concat(MS_SLOTS[sel] ? [['rcp', 'Tarif Dükkânı']] : []).concat(gath ? [['info', 'Nasıl toplanır']] : []).concat([['ord', 'Siparişler'], ['spec', 'Uzmanlık']]);
   for (const [k, n] of tabs) h += '<button class="ms-tab' + (tab === k ? ' on' : '') + '" data-act="mst:' + k + '">' + n + (k === 'spec' && msSpecFree(sel) ? ' <b class="ms-dot">!</b>' : '') + '</button>';
   h += '</nav>';
   const T = tab;
-  if (T === 'make') h += msMakeHTML(sel); else if (T === 'ord') h += msOrdHTML(); else if (T === 'spec') h += msSpecHTML(sel); else h += msInfoHTML(sel);
+  if (T === 'make') h += msMakeHTML(sel); else if (T === 'rcp') h += rcpShopHTML(); else if (T === 'ord') h += msOrdHTML(); else if (T === 'spec') h += msSpecHTML(sel); else h += msInfoHTML(sel);
   h += '</section><aside class="tl-side ms-side">' + msSideHTML(sel, T) + '</aside></div>';
   B.innerHTML = h;
 }
@@ -209,8 +209,8 @@ function msMakeHTML(prof) {
     h += '<h5 class="ms-gh"' + (t ? ' style="--sc:' + MS_SET[t - 1].c + '"' : '') + '>' + title + (t ? '<small>Meslek Sv ' + msTierLv(t) + ' · eşya Sv ' + msTierPL(t) + '–' + (msTierPL(t) + 21) + (t > nodeTier() ? ' · malzemesi ileri bölgelerde' : '') + '</small>' : '') + '</h5><div class="ms-grid">';
     for (const R of rs) {
       const col = msColor(R), ok = msCanCraft(p, R), cnt = R.kind === 'cook' ? (p.food || {})[R.n] || 0 : 0;
-      const ic = R.kind === 'gear' ? MS_GEARIC[R.s] : R.ic, master = R.kind === 'gear' && p.rcp && p.rcp['m' + R.t + '_' + R.s];
-      h += '<button class="ms-r' + (G.msR === R.id ? ' sel' : '') + (ok ? ' ok' : '') + (col === 'red' ? ' lock' : '') + '" data-act="msr:' + R.id + '" style="--rc:' + MS_COLC[col] + '">' + msIco(ic, 30) + '<span><b>' + (master ? '★ ' : '') + (R.kind === 'gear' ? RSLOT[R.s] : R.n) + '</b><small>Sv ' + R.lv + (cnt ? ' · sende ' + cnt : '') + '</small></span></button>';
+      const ic = R.kind === 'gear' ? MS_GEARIC[R.s] : R.ic, master = R.kind === 'gear' && rcpRank(p, R.t, R.s);
+      h += '<button class="ms-r' + (G.msR === R.id ? ' sel' : '') + (ok ? ' ok' : '') + (col === 'red' ? ' lock' : '') + '" data-act="msr:' + R.id + '" style="--rc:' + MS_COLC[col] + '">' + msIco(ic, 30) + '<span><b>' + (master ? '<i style="color:' + RCP_RANK[master][1] + ';font-style:normal">' + '★'.repeat(master) + '</i> ' : '') + (R.kind === 'gear' ? RSLOT[R.s] : R.n) + '</b><small>Sv ' + R.lv + (cnt ? ' · sende ' + cnt : '') + '</small></span></button>';
     }
     h += '</div>';
   }
@@ -224,10 +224,10 @@ function msSideHTML(prof, T) {
     const M = msMats(R), ok = msCanCraft(p, R), col = msColor(R), xp = msCraftXp(R);
     let h = '<div class="tl-dh"><span class="tl-ico big">' + msIco(R.kind === 'gear' ? MS_GEARIC[R.s] : R.ic, 56) + '</span><div><h4 style="color:' + MS_COLC[col] + '">' + R.n + '</h4><small>' + PROFN[R.prof] + ' Sv ' + R.lv + ' · ' + (xp ? '+' + xp + ' tecrübe' : 'tecrübe vermez') + '</small></div></div>';
     if (R.kind === 'gear') {
-      const lo = msTierPL(R.t), ilv = Math.max(lo, Math.min(p.lvl + 2, lo + 21)), master = p.rcp && p.rcp['m' + R.t + '_' + R.s], base = Math.min(5, 1 + Math.floor(R.t / 2) + (master ? 1 : 0));
+      const lo = msTierPL(R.t), ilv = Math.max(lo, Math.min(p.lvl + 2, lo + 21)), master = rcpRank(p, R.t, R.s), base = master >= 3 ? 5 : Math.min(5, 1 + Math.floor(R.t / 2) + master);
       h += '<p class="tl-desc">Eşya seviyesi <b>' + ilv + '</b> · en az <b style="color:' + RAR[base].c + '">' + RAR[base].n + '</b> · statlar +%10 · ' + (1 + (msHas(R.prof, 'sock') ? 1 : 0)) + ' mücevher yuvası.</p>';
       h += '<p class="tl-note"><b>' + MS_SET[R.t - 1].n + ' seti</b> ' + MS_SETB.map(([n, k, v, w]) => n + ' parça: +' + (k === 'crit' ? Math.round(v * (1 + .25 * (R.t - 1))) : '%' + Math.round(v * (1 + .25 * (R.t - 1)) * 100)) + ' ' + w).join(' · ') + '</p>';
-      if (!master) h += '<p class="tl-next">Usta tarifi bir üst nadirlik verir; siparişlerden ve bosslardan düşer.</p>';
+      h += master ? '<p class="tl-next" style="color:' + RCP_RANK[master][1] + '">' + RCP_RANK[master][0] + ' tarif biliniyor</p>' : '<p class="tl-next">Usta tarifler bir üst nadirlik verir: Tarif Dükkânından alınır; sandıklardan, nadir yaratıklardan ve bosslardan düşer.</p>';
     } else h += '<p class="tl-desc">' + R.d + (R.kind === 'cook' ? ' · ' + (R.drink ? 'İçecek yuvası' : 'Yemek yuvası') : '') + '</p>';
     if (R.fish) { const [a, b, n] = R.fish, hv = fishHave(p, a, b); h += '<div class="ms-mats"><div class="' + (hv >= n ? 'ok' : 'dn') + '"><span>' + (a === b ? FRAR[a] : FRAR[a] + '+') + ' balık</span><b>' + hv + ' / ' + n + '</b></div></div>'; }
     h += '<div class="ms-mats">' + Object.keys(M).map(m => { const hv = p.mats[m] || 0; return '<div class="' + (hv >= M[m] ? 'ok' : 'dn') + '">' + msIco(matIcon(m), 22) + '<span>' + m + '</span><b>' + hv + ' / ' + M[m] + '</b></div>'; }).join('') + '<div class="' + (p.gold >= R.cost ? 'ok' : 'dn') + '"><span>Altın</span><b>' + fmtN(R.cost) + '</b></div></div>';
