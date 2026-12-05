@@ -145,7 +145,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('#stage'))e.prev
 const p0=()=>G.p;
 window.addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName==='INPUT')return;
- if(G.scene==='battle'&&/^[1-8]$/.test(e.key)){useSlotKey(+e.key-1);return}
+ if(G.scene==='battle'){cmdKey(e);return}
  if(G.scene!=='play'||!G.p)return;const k=e.key.toLowerCase();
  if(k==='escape'){if(anyPanel())closeAll(true);else openPanel('pMenu');return}
  const map={k:()=>togglePanel('pTalents'),z:()=>usePotMap('hp'),x:()=>usePotMap('mp'),v:()=>usePotMap('cure'),j:()=>togglePanel('pAch'),i:()=>togglePanel('pInv'),c:()=>togglePanel('pInv'),l:()=>togglePanel('pQuest'),m:()=>togglePanel('pMap'),b:()=>togglePanel('pBes'),t:()=>togglePanel('pTeam'),h:()=>act('recall'),' ':()=>{if(G.fish){e.preventDefault();if(document.activeElement)document.activeElement.blur();fishPull()}},r:()=>{if(p0().mount)rideToggle()}};

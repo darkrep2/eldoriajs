@@ -7,7 +7,7 @@
    Yoldaşların (ALLY) ve düşmanların eski biçim yetenekleri ({pow, st, buff…}) savaş motorunda olduğu gibi çalışır. */
 const TREES={};
 const TIER_COST=[0,2,3,4,5,8];          // kademe → düğüm bedeli (5 = imza)
-const TIER_GATE=[0,0,8,20,36,52];       // kademe → o ağaca harcanmış olması gereken puan
+const TIER_GATE=[0,0,4,12,24,40];       // kademe → o ağaca harcanmış olması gereken puan (her kademe hepsini almadan açılır)
 const SLOTS_N=8;
 const talentPts=p=>Math.max(0,Math.min(100,p.lvl)-1);
 const nodeCost=n=>n.cost||TIER_COST[n.tier]||2;

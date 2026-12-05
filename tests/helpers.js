@@ -18,7 +18,7 @@ module.exports = {
       const e = makeMapEnemy(t, G.p.x + 40, G.p.y, l || 1, false);
       G.enemies.push(e); startBattle(e, 'player');
     }, [type, lvl]);
-    await page.waitForFunction(() => G.bt && G.bt.pending && G.bt.pending.u.isP, null, { timeout: 20000 });
+    await page.waitForFunction(() => G.bt && G.bt.pending && G.bt.pending.u.side === 'p', null, { timeout: 20000 });
   },
   eq(a, b, msg) { assert.deepStrictEqual(a, b, msg); },
   ok(v, msg) { assert.ok(v, msg); },

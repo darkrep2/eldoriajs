@@ -27,9 +27,9 @@ module.exports = async (page, h) => {
 
   // tus_1_yetenek_kullanir
   await h.battle(page, 'wolf', 2);
-  await page.waitForFunction(() => document.querySelector('#btCmd [data-bact]'), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('#cmdbar [data-bact]'), null, { timeout: 5000 });
   await page.waitForTimeout(300);
-  h.ok(await page.evaluate(() => !!document.querySelector('#skbar [data-key="1"]')), 'savas_cubugu_gorunur');
+  h.ok(await page.evaluate(() => !!document.querySelector('#cmdbar [data-key="1"]')), 'savas_cubugu_gorunur');
   const hp0 = await page.evaluate(() => G.bt.foes[0].hp);
   await page.keyboard.press('1');
   await page.waitForTimeout(200);

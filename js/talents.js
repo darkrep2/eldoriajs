@@ -29,7 +29,7 @@ function renderTalents() {
     (sp ? '<button class="tl-reset" data-act="treset:' + T.id + '">Ağacı sıfırla · ' + fmtN(resetCost(p, T.id)) + ' altın</button>' : '') + '</div>';
   if (!T.nodes.length) h += '<p class="tl-empty">Bu ağacın yetenekleri yakında eklenecek.</p>';
   else {
-    const rows = Math.max(...T.nodes.map(n => n.pos[1])) + 1, W = TAL_COL * TAL_W, H = rows * TAL_H;
+    const rows = Math.max(...T.nodes.map(n => n.pos[1])) + 1, W = TAL_COL * TAL_W, H = rows * TAL_H + 10;
     // kademe başlıkları: her kademenin ilk satırı
     const tierRow = {}; for (const n of T.nodes) tierRow[n.tier] = Math.min(tierRow[n.tier] ?? 99, n.pos[1]);
     h += '<div class="tl-grid" style="width:' + W + 'px;height:' + H + 'px">';
@@ -37,16 +37,19 @@ function renderTalents() {
     for (const n of T.nodes) for (const r of n.req || []) {
       const m = T.nodes.find(x => x.id === r); if (!m) continue;
       const on = p.tree[n.id] && p.tree[m.id];
-      h += '<line x1="' + (m.pos[0] * TAL_W + TAL_W / 2) + '" y1="' + (m.pos[1] * TAL_H + 46) + '" x2="' + (n.pos[0] * TAL_W + TAL_W / 2) + '" y2="' + (n.pos[1] * TAL_H + 20) + '" class="' + (on ? 'on' : '') + '"/>';
+      h += '<line x1="' + (m.pos[0] * TAL_W + TAL_W / 2) + '" y1="' + (m.pos[1] * TAL_H + 74) + '" x2="' + (n.pos[0] * TAL_W + TAL_W / 2) + '" y2="' + (n.pos[1] * TAL_H) + '" class="' + (on ? 'on' : '') + '"/>';
     }
     h += '</svg>';
-    for (const t in tierRow) {
-      const g = TIER_GATE[t], ok = sp >= g;
-      h += '<div class="tl-tier' + (ok ? ' ok' : '') + '" style="top:' + (tierRow[t] * TAL_H) + 'px">' + TIERN[t] + (g ? ' · ' + (ok ? 'açık' : 'bu ağaçta ' + g + ' puan gerekir') : '') + '</div>';
-    }
+    const tiers = Object.keys(tierRow).map(Number).sort((a, b) => a - b);
+    tiers.forEach((t, i) => {
+      const g = TIER_GATE[t], ok = sp >= g, top = tierRow[t] * TAL_H, end = i + 1 < tiers.length ? tierRow[tiers[i + 1]] * TAL_H : H;
+      const L = T.nodes.filter(n => n.tier === t), got = L.filter(n => p.tree[n.id]).length;
+      h += '<div class="tl-band' + (ok ? ' ok' : '') + (t === 5 ? ' sig' : '') + '" style="top:' + (top - 30) + 'px;height:' + (end - top + 4) + 'px"><span>' + TIERN[t] + ' · ' + got + '/' + L.length +
+        (g && !ok ? ' · açılması için bu ağaca ' + g + ' puan harca (şu an ' + sp + ')' : '') + '</span></div>';
+    });
     for (const n of T.nodes) {
       const st = talState(p, n);
-      h += '<button class="tl-node ' + n.kind + ' ' + st + (n.tier === 5 ? ' sig' : '') + (sel === n ? ' sel' : '') + '" style="left:' + (n.pos[0] * TAL_W) + 'px;top:' + (n.pos[1] * TAL_H) + 'px" data-act="tnode:' + n.id + '">' +
+      h += '<button class="tl-node ' + n.kind + ' ' + st + (n.tier === 5 ? ' sig' : '') + (sel === n ? ' sel' : '') + '" style="left:' + (n.pos[0] * TAL_W) + 'px;top:' + (n.pos[1] * TAL_H) + 'px" data-act="tnode:' + n.id + '" data-tx="' + txa('<div class=ttl>' + esc(n.n) + '</div><p>' + esc(describeSkill(n)) + '</p>') + '">' +
         '<span class="tl-ico">' + icoHTML(nodeIcon(n), 40) + '</span><span class="tl-nm">' + esc(n.n) + '</span><span class="tl-cost">' + nodeCost(n) + '</span></button>';
     }
     h += '</div>';
@@ -95,29 +98,3 @@ function talAct(k, v, v2) {
   else if (k === 'tunslot') { clearSlot(p, +v); blip(500); saveGame(); }
   renderTalents();
 }
-// savaşta 1–8: yuvadaki yeteneği kullan
-function useSlotKey(i) {
-  const bt = G.bt; if (!bt || !bt.pending || bt.targeting || !bt.pending.u.isP) return;
-  const id = (G.p.loadout || [])[i], u = bt.pending.u, j = u.skills.findIndex(s => s.id === id);
-  if (j >= 0) onBtAct('sk:' + j);
-}
-// savaş yetenek çubuğu
-function renderSkillBar() {
-  const bt = G.bt; let el = $('skbar');
-  if (!bt) { if (el) el.hidden = true; return; }
-  if (!el) { el = document.createElement('div'); el.id = 'skbar'; $('bt').appendChild(el); }
-  const u = bt.heroes.find(x => x.isP); if (!u) return;
-  const my = bt.pending && bt.pending.u === u && !bt.targeting;
-  const key = (G.p.loadout || []).join(',') + '|' + Math.floor(u.mp) + '|' + my + '|' + JSON.stringify(u.cdl || {});
-  el.hidden = false; if (el._k === key) return; el._k = key;
-  let h = '';
-  for (let i = 0; i < SLOTS_N; i++) {
-    const id = (G.p.loadout || [])[i], s = u.skills.find(x => x.id === id), j = u.skills.indexOf(s);
-    const cd = s ? cdLeft(u, s) : 0, poor = s && u.mp < s.cost;
-    h += '<button class="sb-slot' + (s ? '' : ' empty') + (cd || poor || !my ? ' dim' : '') + '" data-key="' + (i + 1) + '"' + (s ? ' data-bact="sk:' + j + '" data-tx="' + txa('<b>' + s.n + '</b><br>' + s.d) + '"' : '') + '><em>' + (i + 1) + '</em>' +
-      (s ? icoHTML(nodeIcon(s), 40) + (s.cost ? '<i class="sb-c">' + s.cost + '</i>' : '') + (cd ? '<i class="sb-cd">' + cd + '</i>' : '') : '') + '</button>';
-  }
-  h += '<div class="sb-rage"><span>' + esc(u.res_n || 'Öfke') + '</span><b>' + Math.floor(u.mp) + '</b></div>';
-  el.innerHTML = h; paintIcons(el);
-}
-setInterval(() => { try { renderSkillBar(); } catch (e) {} }, 150);

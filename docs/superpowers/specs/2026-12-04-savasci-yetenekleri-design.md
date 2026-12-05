@@ -66,7 +66,7 @@ Her ağacın yetenek listesi (isimler, etkiler, kombolar) bu belgenin ekinde, uy
 
 - Seviye 2'den 100'e her seviyede **1 puan**, toplam 99.
 - Düğümler kademelidir ve kademe yükseldikçe pahalılaşır: 1. kademe 2 puan, 2. kademe 3, 3. kademe 4, 4. kademe 5, imza 8.
-- Bir kademeyi açmak için o ağaca belirli bir puan harcanmış olmalı: 2. kademe 8, 3. kademe 20, 4. kademe 36, imza 52 puan.
+- Bir kademeyi açmak için o ağaca belirli bir puan harcanmış olmalı: 2. kademe 4, 3. kademe 12, 4. kademe 24, imza 40 puan. Bir kademedeki düğümlerin hepsini almak zorunlu değildir; oyuncu işine yaramayanı atlayabilir.
 - Bir ağacın tamamı yaklaşık 68 puan tutar. Kalan 30 civarı puan ikinci ağaçta 1. ve 2. kademeden birkaç düğüme yeter.
 - Sıfırlama altınla yapılır; bedel harcanan puanla artar.
 

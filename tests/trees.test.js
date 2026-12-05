@@ -19,17 +19,17 @@ module.exports = async (page, h) => {
   // maliyet
   h.eq(await page.evaluate(() => { const n = TREES.warrior.find(t => t.id === 'tt').nodes; return [nodeCost(n[0]), nodeCost(n[4]), nodeCost(n[5])]; }), [2, 3, 8], 'maliyet');
 
-  // kilitli_dugum_ogrenilmez: 2. kademe 8 puan ister
+  // kilitli_dugum_ogrenilmez: 2. kademe ağaca 4 puan ister (ilk kademeden iki düğüm yeter, hepsi zorunlu değil)
   h.eq(await page.evaluate(() => {
     const p = G.p; p.lvl = 30; p.tree = {};
-    learnNode(p, 'tt1'); learnNode(p, 'tt1b'); learnNode(p, 'tt1c');   // 6 puan
+    learnNode(p, 'tt1');                                                // 2 puan
     const before = talentPts(p) - talentSpent(p);
     const a = learnNode(p, 'tt2');                                      // kilitli
     const mid = talentPts(p) - talentSpent(p);
-    learnNode(p, 'tt1d');                                               // 8 puan
+    learnNode(p, 'tt1b');                                               // 4 puan
     const b = learnNode(p, 'tt2');
-    return [a, before === mid, b, !!p.tree.tt2];
-  }), [false, true, true, true], 'kilitli_dugum_ogrenilmez');
+    return [a, before === mid, b, !!p.tree.tt2, TIER_GATE.slice(2)];
+  }), [false, true, true, true, [4, 12, 24, 40]], 'kilitli_dugum_ogrenilmez');
 
   // yuva_siniri
   h.eq(await page.evaluate(() => {
