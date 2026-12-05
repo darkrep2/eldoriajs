@@ -181,3 +181,11 @@ const SKEL={fire:'n_fire',ice:'n_ice',thun:'n_thun',earth:'n_magma',wind:'n_wind
 function skRule(s){const n=String(s.n||'').toLocaleLowerCase('tr');for(const [re,fx] of SKR)if(re.test(n)){let f=fx;if(s.el&&s.el!=='phys'&&!['n_heal','n_shield','n_ring','n_poison','n_boom','n_flames','n_firebomb'].includes(fx))f=SKEL[s.el]||fx;
  if(s.tgt==='all'&&f==='n_fire')f='n_boom';return{fx:f}}
  if(s.el&&SKEL[s.el])return{fx:s.tgt==='all'&&s.el==='fire'?'n_boom':SKEL[s.el]};return null}
+// öğrenilen aktif yetenek, çubukta boş yer varsa kendiliğinden yerleşir (çubukta olmayan yetenek savaşta kullanılamaz)
+function autoSlot(p, id) {
+  const n = findNode(p.cls, id); if (!n || n.kind !== 'a' || !nodeLv(p, id)) return;
+  p.loadout = p.loadout || []; if (p.loadout.includes(id)) return;
+  for (let i = 0; i < SLOTS_N; i++) if (!p.loadout[i]) { p.loadout[i] = id; return; }
+}
+{ const _ln = learnNode; learnNode = function (p, id) { const ok = _ln.apply(this, arguments); if (ok) autoSlot(p, id); return ok; }; }
+{ const _rp = restorePlayer; restorePlayer = function () { const p = _rp.apply(this, arguments); try { for (const id in (p.tree || {})) autoSlot(p, id); } catch (e) {} return p; }; }
