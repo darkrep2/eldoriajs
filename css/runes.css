@@ -345,3 +345,7 @@ button.ms-r:hover{box-shadow:inset 0 0 0 2px var(--rn-pas),inset 3px 0 0 var(--r
 #pDlg .dlg-h{align-self:flex-end;color:#8fa0c8;font-size:.8em}
 #pDlg .dlg-c{display:flex;flex-wrap:wrap;gap:.5em;margin-top:.3em}
 .sealrow.story.lock{opacity:.45}.sealrow.story.on span{color:#ffd27a}
+/* TP çubuğu: asıl tecrübe (mor) görünür, dinlenmiş bonus (mavi) yalnızca soluk bir uzantı */
+#ui #xpwrap .bar.xp i#xpf{position:absolute!important;display:block;inset:0 auto 0 0;z-index:1}
+#ui #xpwrap .bar.xp #xpr{display:block;background:repeating-linear-gradient(135deg,rgba(110,170,255,.35) 0 6px,rgba(110,170,255,.18) 6px 12px)!important;z-index:0}
+#ui #xpwrap .bar.xp span{position:relative;z-index:2}

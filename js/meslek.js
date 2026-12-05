@@ -12,7 +12,7 @@ const MS_CRAFT = ['smith', 'jewel', 'alch', 'cook'], MS_GATH = ['ore', 'herb', '
 const MS_MAKE = MS_CRAFT.concat(['wood']); // Ormancılık marangozluk tarifleriyle üretim de yapar
 const MS_INFO = {
   smith: { n: 'Demircilik', ic: 'items/anvil', d: 'Kademe setlerinin silah ve zırhlarını döker, güçlendirme taşı ve tılsım yapar.', uses: 'Cevher ve kütük' },
-  jewel: { n: 'Mücevhercilik', ic: 'icons/jewelry_necklace_amber', d: 'Setlerin yüzük ve kolyesini işler, mücevher keser.', uses: 'Cevher ve ot' },
+  jewel: { n: 'Mücevhercilik', ic: 'ring_gold', d: 'Setlerin yüzük ve kolyesini işler, mücevher keser.', uses: 'Cevher ve ot' },
   alch: { n: 'Simya', ic: 'pot_hp', d: 'Can, kaynak ve diriliş iksirleri; savaş öncesi güç iksirleri.', uses: 'Ot ve kütük' },
   cook: { n: 'Aşçılık', ic: matIcon('Gölet Sazanı'), d: 'Balık, et ve yabani ürünlerden yemek ve içecek. Yemek ve içecek ayrı yuvalarda, iksirle birlikte üç güçlendirme taşırsın.', uses: 'Balık, et, yabani ürün' },
   ore: { n: 'Madencilik', ic: matIcon('Bakır Cevheri'), d: 'Kayalık yerlerdeki maden damarlarından cevher çıkarırsın. Ara sıra mücevher bulursun.', node: 'Maden Damarı' },
@@ -300,4 +300,8 @@ function msAct(k, v, v2, v3) {
 { const _op = openPanel; openPanel = function (id) { const r = _op.apply(this, arguments); if (id === 'pProf') msRender(); return r; }; }
 { const _ru = refreshUI; refreshUI = function () { const r = _ru.apply(this, arguments); try { if ($('pProf') && $('pProf').classList.contains('open')) msRender(); } catch (e) {} return r; }; }
 window.addEventListener('keydown', e => { if (e.key && e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || '') && G.p && G.scene === 'play' && !G.fish) { e.preventDefault(); togglePanel('pProf'); } });
-{ const _on = openNpc; openNpc = function (n) { if (n && n.role === 'craft') { G.openNpc = n; openPanel('pProf'); return; } return _on.apply(this, arguments); }; }
+// zanaatkârın görevi varsa önce konuşma penceresi açılır (görevler + Meslekler düğmesi), yoksa doğrudan Meslekler sayfası
+const craftHasQ = n => (n.quests || []).some(id => (G.p.q[id] && qReady(id)) || qAvail(id));
+{ const _on = openNpc; openNpc = function (n) { if (n && n.role === 'craft' && !craftHasQ(n)) { G.openNpc = n; openPanel('pProf'); return; } return _on.apply(this, arguments); }; }
+{ const _ch = craftHTML; craftHTML = function () { const n = G.openNpc; if (n && n.role === 'craft') return '<div class="ms-acts"><button class="tl-learn" data-act="msopen">Meslekler sayfasını aç (P)</button></div>'; return _ch.apply(this, arguments); }; }
+{ const _a = act; act = function (a) { if (a === 'msopen') { closeAll(true); openPanel('pProf'); return; } return _a.apply(this, arguments); }; }

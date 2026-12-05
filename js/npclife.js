@@ -15,7 +15,7 @@ const npcName = n => (n.n || ROLEN[n.role] || 'Yabancı').split(',')[0];
 function talkZone(n) {
   const Z = G.Z, p = G.p, B = EN[Z.boss], nx = ZONES[G.zi + 1];
   let t = Z.name + ' (Sv ' + Z.lv[0] + '–' + Z.lv[1] + '). ' + (Z.lore || '') + ' ';
-  if (B) t += 'Buranın en büyük belası ' + B.n.split(',')[0] + (B.weak && B.weak.length ? '; ' + B.weak.map(elName).join(' ve ') + ' ona iyi gelmez derler' : '') + '. ';
+  if (B) t += 'Buranın en büyük belası ' + B.n.split(',')[0] + (B.weak && B.weak.length ? '; ' + B.weak.map(e => String(elName(e)).replace(/<[^>]*>/g, '').trim()).join(' ve ') + ' ona iyi gelmez derler' : '') + '. ';
   if (p.lvl < Z.lv[0]) t += 'Sana açık konuşayım: buralar senin için henüz erken. Köyün yakınında kal.';
   else if (p.lvl > Z.lv[1] - 1 && nx) t += 'Sen bu topraklara sığmıyorsun artık. ' + nx.name + ' seni bekliyor.';
   else t += 'Köyün çevresi daha sakin; uzaklaştıkça yaratıklar sertleşir.';

@@ -731,12 +731,17 @@ function spawnWorld(){
  // yaşam alanları: her yaratık türü belirli bölgelerde yaşar
  let sd=(G.zi+1)*7919;const SR=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const regs=W.regions.filter(r=>r.type!=='camp'&&r.type!=='lair').sort((a,b)=>Math.hypot(a.x-W.camp.x,a.y-W.camp.y)-Math.hypot(b.x-W.camp.x,b.y-W.camp.y));
- const ms=Zn.mons.slice().sort((a,b)=>((EN[a].hp||1)*(EN[a].atk||1))-((EN[b].hp||1)*(EN[b].atk||1))),hab=[];
+ const qr={};for(const id in QS){const q=QS[id];if(q.z!==G.zi||!q.en||!(q.kind==='kill'||q.kind==='col'))continue;for(const k of q.en)qr[k]=Math.min(qr[k]==null?999:qr[k],q.min||1)}
+ const pw=k=>(EN[k].hp||1)*(EN[k].atk||1);
+ // önce görevlerin sırası (ilk görevin yaratığı köyün dibinde), sonra güç
+ const ms=Zn.mons.slice().sort((a,b)=>((qr[a]==null?999:qr[a])-(qr[b]==null?999:qr[b]))||(pw(a)-pw(b))),hab=[];
  // zayıf türler köy yakınında, güçlüler uzakta; her tür kendi uzaklık bandında kümelenir
  regs.forEach((r,i)=>{const type=ms[Math.min(ms.length-1,Math.floor(i*ms.length/Math.max(1,regs.length)))];let x=r.x,y=r.y;for(let t=0;t<30&&bad(x,y);t++){x=r.x+(SR()-.5)*300;y=r.y+(SR()-.5)*300}const lv=zoneLvl(x,y);hab.push({type,x,y,r:Math.min(380,r.rad*.7),lv:[Math.max(Zn.lv[0],lv-1),Math.min(Zn.lv[1],lv+1)],rn:r.name})});
  for(let i=0;hab.length<ms.length&&i<400;i++){const x=rnd(400,WZ.w-400),y=rnd(300,WZ.h-300);if(bad(x,y)||hab.some(h=>Math.hypot(h.x-x,h.y-y)<700))continue;const lv=zoneLvl(x,y);hab.push({type:ms[hab.length],x,y,r:320,lv:[Math.max(Zn.lv[0],lv-1),Math.min(Zn.lv[1],lv+1)],rn:''})}
+ // seviyeler uzaklık sırasına göre: en yakın alan bölgenin en alt seviyesi (1. bölgede Sv 1-2), en uzak alan üst seviye
+ {const dC=h=>Math.hypot(h.x-W.camp.x,h.y-W.camp.y),H2=hab.slice().sort((a,b)=>dC(a)-dC(b)),N=H2.length,L0=Zn.lv[0],L1=Zn.lv[1];H2.forEach((h,i)=>{const lv=Math.round(L0+(N>1?i/(N-1):0)*(L1-1-L0));h.lv=[lv,Math.min(L1,lv+1)]})}
  W.hab=hab;const per=Math.max(5,Math.round(n/Math.max(1,hab.length)));
- hab.forEach((h,hi)=>{h.sub=ms.length>1?ms[(ms.indexOf(h.type)+1+Math.floor(SR()*(ms.length-1)))%ms.length]:null;if(h.sub===h.type)h.sub=null});
+ hab.forEach((h,hi)=>{const j=ms.indexOf(h.type);h.sub=ms.length>1?ms[Math.min(ms.length-1,j+(j===0?1:SR()<.5?-1:1))]:null;if(h.sub===h.type)h.sub=null});
  const minD=G.zi<3?140:G.zi<8?115:95,perZ=G.zi<3?Math.round(per*.8):per;for(const h of hab){let k=0;const hr=h.r*(G.zi<3?1.25:1);for(let t=0;k<perZ&&t<400;t++){const a=Math.random()*TAU,d=Math.sqrt(Math.random())*hr,x=h.x+Math.cos(a)*d,y=h.y+Math.sin(a)*d*.8;if(bad(x,y)||G.enemies.some(e=>Math.hypot(e.x-x,e.y-y)<minD))continue;k++;const ty=h.sub&&Math.random()<.22?h.sub:h.type;G.enemies.push(makeMapEnemy(ty,x,y,ri(h.lv[0],h.lv[1])))}}
  // saha bossları
  for(const fb of (Zn.fbs||[])){const d=EN[fb.key];const hh=hab.find(h=>h.type===d.base)||hab[Math.floor(SR()*hab.length)];if(!hh)continue;let x=hh.x,y=hh.y;for(let t=0;t<40&&bad(x,y);t++){x=hh.x+(SR()-.5)*hh.r;y=hh.y+(SR()-.5)*hh.r}

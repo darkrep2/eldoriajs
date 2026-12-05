@@ -36,7 +36,10 @@ const CHOICES = [['Söz veriyorum, yardım edeceğim.', 'oath'], ['Karşılığ�
 let DLG = null;
 function dlgOpen(lines, opt) {
   DLG = { lines, i: 0, ch: 0, opt: opt || {}, t0: performance.now() };
-  let P = $('pDlg'); if (!P) { P = document.createElement('div'); P.id = 'pDlg'; P.className = 'panel'; $('ui').appendChild(P); P.addEventListener('click', e => { if (e.target.closest('[data-dlc]')) return; dlgNext(); }); }
+  let P = $('pDlg'); if (!P) { P = document.createElement('div'); P.id = 'pDlg'; P.className = 'panel'; $('ui').appendChild(P); // yazı akarken içerik yenilendiği için 'click' kaçabiliyor: basıldığı an (pointerdown) ilerle
+    P.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!DLG) return; const b = e.target.closest('[data-dlc]');
+      if (b) { const c = DLG.opt.choices[+b.dataset.dlc], cb = DLG.opt.onChoice; dlgClose(); if (cb) cb(c[1]); return; } dlgNext(); });
+    P.addEventListener('click', e => e.stopPropagation()); }
   P.classList.add('open'); dlgRender();
 }
 function dlgSpeaker(w) { const Z = ZONES[DLG.opt.zi != null ? DLG.opt.zi : G.zi], n = Z && (Z.npcs || []).find(x => x.role === 'quest'); const nn = (G.npcs || []).find(x => n && x.id === n.id) || n;
@@ -47,7 +50,6 @@ function dlgRender() {
     (done && last && DLG.opt.choices ? '<div class="dlg-c">' + DLG.opt.choices.map((c, i) => '<button class="btn" data-dlc="' + i + '">' + esc(c[0]) + '</button>').join('') + '</div>' : '<small class="dlg-h">' + (done ? (last ? 'Kapatmak için tıkla' : 'Devam için tıkla ▸') : '') + '</small>') + '</div></div>';
   const cv = P.querySelector('canvas'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
   if (S.ch) { try { const f = charFaceCanvas(S.ch, 96); if (f) g.drawImage(f, 0, 0); } catch (e) {} } else { g.fillStyle = '#ffe08a'; g.font = '56px Cinzel,serif'; g.textAlign = 'center'; g.fillText('❂', 48, 66); }
-  P.querySelectorAll('[data-dlc]').forEach(b => b.onclick = e => { e.stopPropagation(); const c = DLG.opt.choices[+b.dataset.dlc]; const cb = DLG.opt.onChoice; dlgClose(); if (cb) cb(c[1]); });
 }
 function dlgNext() { if (!DLG) return; const L = DLG.lines[DLG.i]; if (DLG.ch < L[1].length) { DLG.ch = L[1].length; dlgRender(); return; }
   if (DLG.i < DLG.lines.length - 1) { DLG.i++; DLG.ch = 0; blip(480); dlgRender(); return; } if (DLG.opt.choices) return; const cb = DLG.opt.onEnd; dlgClose(); if (cb) cb(); }

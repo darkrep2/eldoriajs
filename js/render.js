@@ -115,7 +115,7 @@ function drawMini(){
  for(const v of (W.towns||[]))dot(v.x,v.y,'#e8c48a',4,1);if(G.car)dot(G.car.x,G.car.y,'#ffb04a',3);for(const q of G.portals)dot(q.x,q.y,q.dir==='next'&&!p.bossK[G.zi]?'#ff6a5a':'#7ab8ff',4,1);
  if(W.way)dot(W.way.x,W.way.y,'#9cf0ff',3.5);
  for(const ch of G.chests)if(!p.opened.includes(ch.id)&&chSeen(ch))dot(ch.x,ch.y,'#ffd24a',2.2,1);
- for(const e of G.enemies){if(e.boss){dot(e.x,e.y,'#ff2020',5)}else if(e.d.fb){dot(e.x,e.y,'#ff8a30',4.2)}else if(e.d.rare){const pu=4+Math.sin(G.t*6)*1.5;dot(e.x,e.y,'#d8a0ff',pu)}else dot(e.x,e.y,e.elite?'#ffa030':'#e05050',2)}
+ for(const e of G.enemies){if(e.boss){dot(e.x,e.y,'#ff2020',5)}else if(e.d.fb){dot(e.x,e.y,'#ff8a30',4.2)}else if(e.d.rare){const pu=4+Math.sin(G.t*6)*1.5;dot(e.x,e.y,'#d8a0ff',pu)}else dot(e.x,e.y,lvlCol(e.lvl),e.elite?3:2)}
  for(const n of G.npcs)dot(n.x,n.y,'#ffe38a',2.2);
  for(const z of (W.puz||[]))if(!(p.puz&&p.puz[z.id]))dot(z.x,z.y,PZT[z.type].c,3.5,1);
  for(const v of (G.vistas||[]))if(!(p.vistas&&p.vistas[v.id]))dot(v.x,v.y,'#ffe08a',3.5,1);

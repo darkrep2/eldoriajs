@@ -80,3 +80,14 @@ let ENHSKIP = false; try { ENHSKIP = localStorage.getItem('eld_enhskip') === '1'
   }
   return _a.apply(this, arguments);
 }; }
+
+/* ---- Kapı Bekçisi yalnızca Sonsuz Kule: Sv 40'tan itibaren (Donmuş Zirve ve sonrası); zindanlar sonraki güncellemede ---- */
+const TOWER_LV2 = 40;
+ZONES.forEach(Z => { if (Z.lv[0] < TOWER_LV2) Z.npcs = (Z.npcs || []).filter(n => n.role !== 'rift'); else (Z.npcs || []).forEach(n => { if (n.role === 'rift') n.hi = 'Kule sonsuza uzanır. Her kat bir öncekinden zor; rekorunu kır, ödülünü al.'; }); });
+ROLEN.rift = 'Sonsuz Kule';
+if (typeof NPC_TITLE !== 'undefined') NPC_TITLE.rift = ['Kule Bekçisi · Sonsuz Kule', '#c9a0ff'];
+if (typeof ROLED !== 'undefined') ROLED.rift = 'Sonsuz Kule: her katı daha zor bir meydan okuma.';
+{ const _rh = riftHTML; riftHTML = function () { let h = _rh.apply(this, arguments); const i = h.indexOf('<div class="rcard tw">'); if (i < 0) return h; h = '<div class="riftc">' + h.slice(i);
+  if (G.p.lvl < TOWER_LV2) h = h.replace(/<button class="btn[^"]*"[^>]*>[^<]*<\/button>/g, '').replace('</p><p>Rekorun', '</p><p><button class="btn" disabled>Sv ' + TOWER_LV2 + '\'te açılır</button></p><p>Rekorun');
+  return h; }; }
+{ const _a = act; act = function (a) { const s = String(a); if (s.startsWith('rift:dg')) return; if (s.startsWith('rift:tw') && G.p.lvl < TOWER_LV2) { toast('Sonsuz Kule Sv ' + TOWER_LV2 + '\'te açılır'); return; } return _a.apply(this, arguments); }; }

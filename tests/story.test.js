@@ -5,7 +5,7 @@ module.exports = async (page, h) => {
     const p = G.p, o = {}; G.storyTest = 1; p.story = {}; p.oath = 0; closeAll(true);
     await new Promise(r => setTimeout(r, 3600)); o.open = !!DLG && $('pDlg').classList.contains('open');
     // diyaloğu sonuna kadar geç ve ilk seçeneği seç
-    for (let i = 0; i < 10 && DLG; i++) dlgNext(); const b = document.querySelector('#pDlg [data-dlc="0"]'); o.choice = !!b; if (b) b.click();
+    for (let i = 0; i < 10 && DLG; i++) dlgNext(); const b = document.querySelector('#pDlg [data-dlc="0"]'); o.choice = !!b; if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     o.started = [!!(p.story[0] && p.story[0].s), p.oath];
     // boss düştü say
     const m0 = p.mats['Yemin Parçası'] || 0; storyOutro(0); o.piece = (p.mats['Yemin Parçası'] || 0) - m0; o.pend = typeof G.stPend === 'function';

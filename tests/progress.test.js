@@ -9,7 +9,7 @@ module.exports = async (page, h) => {
     o.reac = Object.values(QS).some(x => x.ev === 'reac');
     // yaşam alanları: en zayıf tür köye en yakın bölgede
     const W = G.W, hab = W.hab, d = h => Math.hypot(h.x - W.camp.x, h.y - W.camp.y), str = t => (EN[t].hp || 1) * (EN[t].atk || 1);
-    const near = hab.slice().sort((a, b) => d(a) - d(b)), weakest = G.Z.mons.slice().sort((a, b) => str(a) - str(b))[0]; o.hab = near[0].type === weakest;
+    const near = hab.slice().sort((a, b) => d(a) - d(b)), weakest = Object.values(QS).filter(q => q.z === G.zi && q.kind === 'kill' && q.en).sort((a, b) => (a.min || 1) - (b.min || 1))[0].en[0]; o.hab = near[0].type === weakest;
     // görevi al, bölgeye gir: kendiliğinden tamamlanır
     p.lvl = 10; recalc(p); p.q.q0_go = { n: 0 }; const x0 = p.xp, l0 = p.lvl; await enterZone(1); o.done = [!p.q.q0_go, p.qdone.includes('q0_go'), p.xp > x0 || p.lvl > l0];
     return o;
