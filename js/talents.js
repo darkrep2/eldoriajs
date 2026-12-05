@@ -84,7 +84,7 @@ function renderTalents() {
         h += '<div class="tl-trow' + (open ? '' : ' lock') + '"><span class="tl-tn">' + (i + 1) + '</span><div class="tl-topts">';
         T.forEach((m, k) => {
           h += '<button class="tl-topt' + (pk === k ? ' on' : '') + '"' + (open ? ' data-act="ttrip:' + sel.id + ':' + i + ':' + k + '"' : ' disabled') + '>' +
-            '<span class="tl-tic">' + icoHTML(nodeIcon(m), 28) + '</span><span><b>' + esc(m.n) + '</b><small>' + esc(modText(m)) + '</small></span></button>';
+            '<span class="tl-tic">' + icoHTML(nodeIcon(m), 28) + '</span><span><b>' + esc(m.n) + '</b><small>' + esc(modText(m, sel)) + '</small></span></button>';
         });
         h += '</div>' + (open ? '' : '<em class="tl-tlock">Seviye ' + (i + 1) + (i === 2 ? '\'te' : '\'de') + ' açılır</em>') + '</div>';
       });

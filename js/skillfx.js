@@ -112,6 +112,12 @@ const SKANIM = {
     async post(u) { await wait(220); await goHome(u); },
   },
 };
+// uzaktan: yerinde büyü pozu, hedefte yeteneğin efekti (fx) patlar; hasarsız yeteneklerde de poz oynar
+SKANIM.cast = {
+  async pre(u, ts, spec) { setAnim(u, 'spell', .55, false); fxAt(u, 'mage', 1.1, unitH(u) * .9); sfx('magic-faeriefire', .4); await wait(330); for (const t of ts.slice(0, 3)) fxXY(spec.fx || 'n_dark', unitX(t), unitY(t) - unitH(t) * .5, tSize(t), .5, 1); },
+  hit(u, t, r, spec) { const [x, y] = aimXY(t, null); fxXY(spec && spec.fx || 'n_dark', x, y, tSize(t) * .8, .4, 1); sfx('magic-dark', .35); },
+  async post(u) { await wait(220); u.anim = null; },
+};
 // Savaşçı düğümleri → koreografi
 const SKANIM_ID = { w_nester: 'pierce', w_okuma: 'scan', w_kemik: 'bone', w_topal: 'hamstring', w_silah: 'disarm', w_des: 'lance', w_dortkose: 'execute', w_ders: 'sweep' };
 

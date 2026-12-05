@@ -66,19 +66,23 @@ function clearSlot(p,i){if(p.loadout)p.loadout[i]=null}
    pow: hasar çarpanı farkı · cost: Öfke bedeli farkı · cd: bekleme farkı · tgt:'all' · hits: vuruş sayısı
    wound: ilk yara etkisine ek yara · region: yaranın bölgesi · set: özel etkinin parametreleri · add: eklenen etkiler */
 const SETTXT={keep:()=>'deşilen yaralar silinmez',need:v=>v+' bölgesi kırık hedefe de hüküm iner',boss:v=>'bosslarda canlarının %'+Math.round(v*100)+' oranında hasar'};
-function modText(m){
+function modText(m,node){
  const a=[],sg=v=>(v>0?'+':'')+v;
  if(m.pow)a.push('hasar '+sg(Math.round(m.pow*100))+'%');
  if(m.hits)a.push(m.hits+' kez vurur');
  if(m.tgt==='all')a.push('bütün düşmanlara vurur');
  if(m.wound)a.push(sg(m.wound)+' yara');
  if(m.region)a.push('yarayı '+REGN[m.region].toLocaleLowerCase('tr')+' bölgesine açar');
- if(m.set)for(const k in m.set)if(SETTXT[k])a.push(SETTXT[k](m.set[k]));
+ if(m.set){const L=JSON.parse(JSON.stringify((node&&node.do)||[])),e=setTarget(L,m);if(e&&node){Object.assign(e,m.set);a.push('→ '+effectText(e))}else for(const k in m.set)if(SETTXT[k])a.push(SETTXT[k](m.set[k]))}
  for(const e of m.add||[])a.push(effectText(e));
  if(m.cost)a.push('Öfke bedeli '+sg(m.cost));
  if(m.cd)a.push('bekleme '+sg(m.cd)+' tur');
  const s=a.join(', ');return s.charAt(0).toLocaleUpperCase('tr')+s.slice(1);
 }
+// set'in değiştirdiği etki: m.on verilmişse o türün ilki, yoksa hasar ve durum dışındaki ilk özel etki
+const setTarget=(L,m)=>m.on?L.find(e=>e.t===m.on||e.fn===m.on):L.find(e=>e.t!=='dmg'&&e.t!=='status'&&e.t!=='rage'&&e.t!=='heal');
+// seviye ve güç seçenekleriyle büyüyen etkiler (iyileştirme ve bayraklar büyümez)
+const powScaled=e=>e.t==='dmg'||e.t==='custom'&&e.fn!=='flag'||(typeof MECH_EFF!=='undefined'&&MECH_EFF[e.t]&&e.t!=='heal');
 // düğümü verilen seviye ve alt seçeneklerle savaşta kullanılacak yetenek nesnesine çevirir
 function nodeSkill(n,lv,picks){
  lv=Math.max(1,lv||1);
@@ -89,11 +93,11 @@ function nodeSkill(n,lv,picks){
   if(m.cost)cost+=m.cost;if(m.cd)cd=(cd||0)+m.cd;if(m.tgt)tgt=m.tgt;
   if(m.wound&&firstW())firstW().n+=m.wound;if(m.region&&firstW())firstW().region=m.region;
   if(m.hits)for(const e of L)if(e.t==='dmg')e.hits=m.hits;
-  if(m.set){const e=L.find(e=>e.t==='custom');if(e)Object.assign(e,m.set)}
+  if(m.set){const e=setTarget(L,m);if(e)Object.assign(e,m.set)}
   if(m.add)L.push(...JSON.parse(JSON.stringify(m.add)));
  }
  const mul=(1+LV_POW*(lv-1))*mods.reduce((a,m)=>a*(1+(m.pow||0)),1);
- for(const e of L)if(e.pow!=null&&(e.t==='dmg'||e.t==='custom'))e.pow=+(e.pow*mul).toFixed(2);
+ const sc=A=>{for(const e of A){if(e.pow!=null&&powScaled(e))e.pow=+(e.pow*mul).toFixed(2);if(e.do)sc(e.do)}};sc(L);
  // bekleme düğümün temel gücünden: seviye atlamak beklemeyi uzatmaz
  const d=L.find(e=>e.t==='dmg'),d0=(n.do||[]).find(e=>e.t==='dmg'),sk=Object.assign({},n,{do:L,tgt});
  if(cd==null)cd=skBaseCd({pow:d0?d0.pow:0,tgt:n.tgt||'one'});

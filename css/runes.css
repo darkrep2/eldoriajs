@@ -206,3 +206,8 @@
 @keyframes fipop{from{transform:scale(.8);opacity:0}}
 .fi-mech{margin-top:7px;padding:5px 8px;background:rgba(10,13,28,.7);box-shadow:inset 3px 0 0 var(--c)}
 .fi-mech b{display:block;font-size:13.5px;color:var(--c)}.fi-mech span{font-size:12.5px;color:var(--rn-text)}
+/* ---- kahraman kartında ağaç sayaçları ---- */
+#bt .hcm{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+#bt .hcm .hm{font-size:11.5px;line-height:15px;padding:0 5px;background:rgba(10,13,28,.85);box-shadow:inset 0 0 0 1px var(--c,#3a4670);color:var(--c,#c8d2ff);white-space:nowrap}
+#bt .hm.echo{--c:#9cf0ff}#bt .hm.debt{--c:#ff4a8a}#bt .hm.oath{--c:#ffd98a}#bt .hm.oath.bad{--c:#ff4a8a}#bt .hm.soul{--c:#a8f0ff}
+#bt .hm.sh-fire{--c:#ff7a3a}#bt .hm.sh-ice{--c:#7fd8ff}#bt .hm.sh-bone{--c:#e8e0c8}#bt .hm.forge{--c:#ffb14a}#bt .hm.curse{--c:#b07aff}#bt .hm.ripo{--c:#3ff0c8}

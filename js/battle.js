@@ -140,8 +140,10 @@ function calcHit(a,t,spec,el){
 const unitX=u=>u.x+u.ox,unitY=u=>u.y+u.oy;
 const unitH=u=>u.side==='e'?monH(u.d,u.sc*(u.big||1))+(u.d&&u.d.fly?14:0):96;
 function popup(u,s,col,size){txt(unitX(u),unitY(u)-unitH(u)-10,s,col,size)}
-async function dealRaw(u,d,col,label){
- u.hp=Math.max(0,u.hp-d);u.flash=.15;popup(u,d,col,22);if(label)setMsg(u.name+': '+label+' ('+d+')',1.4);
+// gelen hasar kancası: ağaç mekanikleri (borç, karşılık…) burada araya girer; raw → kanca atlanır
+let dmgIn=(t,d)=>d;
+async function dealRaw(u,d,col,label,raw){
+ d=dmgIn(u,d,G.bt&&G.bt.active,raw);u.hp=Math.max(0,u.hp-d);u.flash=.15;popup(u,d,col,22);if(label)setMsg(u.name+': '+label+' ('+d+')',1.4);
  burst(unitX(u),unitY(u)-unitH(u)*.5,col,8,150,.4,3);
  if(u.hp<=0)await killUnit(u);else await wait(420);
  await emit('hurt',{src:G.bt&&G.bt.active,tgt:u,dmg:d});
@@ -262,7 +264,7 @@ async function doSpec(u,spec,label,picked){
     if(r.miss){popup(t,r.evade?'Kaçındı':'Iskaladı','#ddd',17);sfx('miss-1',.6);if(t.side==='p'&&t.ch){t.ox=-20;tween(t,'ox',0,200)}continue}
     if(r.d===0){popup(t,'Bağışık','#aaa',16);continue}
     if(t.shd>0)r.d=mechAbsorb(t,r.d);
-    t.hp=Math.max(0,t.hp-r.d);t.flash=.2;if(t.st.sleep)delete t.st.sleep;
+    r.d=dmgIn(t,r.d,u);t.hp=Math.max(0,t.hp-r.d);t.flash=.2;if(t.st.sleep)delete t.st.sleep;
     const col=r.weak?'#ffe24a':r.res?'#9aa0a8':r.crit?'#ff9a3a':'#fff';
     popup(t,(r.crit?'KRİTİK ':'')+fmtN(r.d)+(r.weak?' ZAYIF!':r.res?' (direnç)':''),col,r.weak||r.crit?28:21);
     if(u._chor&&u._chor.hit){u._chor.hit(u,t,r,spec,el)}else{

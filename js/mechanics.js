@@ -152,6 +152,11 @@ const CNTN = { wound: 'yara', doom: 'hüküm', debt: 'borç', soul: 'ruh', shard
 const REGW = { hit: 'vurulan bölgeye', most: 'en çok yaralı bölgeye', least: 'en az yaralı bölgeye' };
 const REGW2 = { hit: 'vurulan bölgesine', most: 'en çok yaralı bölgesine', least: 'en az yaralı bölgesine' };
 const pct = v => '%' + Math.round(v * 100);
+// Türkçe iyelik eki: %15'i, %20'si, %10'u, %40'ı …
+function posSfx(n) { n = Math.abs(Math.round(n)); if (n === 0) return 'ı'; if (n % 100 === 0) return 'ü'; const d = n % 10;
+  if (d) return { 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u' }[d];
+  return { 10: 'u', 20: 'si', 30: 'u', 40: 'ı', 50: 'si', 60: 'ı', 70: 'i', 80: 'i', 90: 'ı' }[n % 100]; }
+const pctPos = v => pct(v) + '\'' + posSfx(Math.round(v * 100));
 function condText(c) {
   const who = c.on === 'self' ? 'Sende' : 'Hedefte';
   if (c.has === 'status') return who + ' ' + (ST[c.k] ? ST[c.k].n : c.k) + ' varsa';
@@ -160,7 +165,7 @@ function condText(c) {
   if (c.hp) return (c.on === 'self' ? 'Canın' : 'Hedefin canı') + ' ' + pct(c.v) + (c.hp === 'lt' ? ' altındaysa' : ' üstündeyse');
   if (c.intent) return 'Hedef ' + ({ attack: 'saldırmaya', skill: 'yetenek kullanmaya', guard: 'savunmaya', heal: 'iyileşmeye', charge: 'güç toplamaya', summon: 'çağırmaya' }[c.intent] || c.intent) + ' hazırlanıyorsa';
   if (c.row) return 'Hedef ' + (c.row === 'back' ? 'arka' : 'ön') + ' sıradaysa';
-  if (c.not) return 'değilse: ' + condText(c.not);
+  if (c.not) { const x = condText(c.not); return /hazırlanıyorsa$/.test(x) ? x.replace(/hazırlanıyorsa$/, 'hazırlanmıyorsa') : /varsa$/.test(x) ? x.replace(/varsa$/, 'yoksa') : x + ' değilse'; }
   return '';
 }
 const TOW = { self: 'kendine', allFoes: 'tüm düşmanlara', randFoe: 'rastgele bir düşmana' };
@@ -172,7 +177,7 @@ function effectText(e) {
     case 'status': s = to + (e.ch == null || e.ch >= 1 ? '' : pct(e.ch) + ' şansla ') + (ST[e.k] ? ST[e.k].n : e.k) + (e.dur ? ' (' + e.dur + ' tur)' : ''); break;
     case 'cleanse': s = (ST[e.k] ? ST[e.k].n : e.k) + ' etkisini kaldırır'; break;
     case 'cnt': s = (e.region ? (e.to === 'allFoes' ? 'her düşmanın ' + (REGW2[e.region] || REGN[e.region] + ' bölgesine') : (REGW[e.region] || (REGN[e.region] + ' bölgesine'))) + ' ' : to) + (e.n > 0 ? e.n + ' ' : (-e.n) + ' ') + (CNTN[e.key] || e.key) + (e.n > 0 ? '' : ' siler'); break;
-    case 'heal': s = 'canının ' + pct(e.pow || .1) + ' kadar iyileşir'; break;
+    case 'heal': s = 'canının ' + pctPos(e.pow || .1) + ' kadar iyileşir'; break;
     case 'shield': s = to + (e.dur || 2) + ' tur kalkan'; break;
     case 'rage': s = (e.n > 0 ? '+' : '') + e.n + ' Öfke'; break;
     case 'delay': s = (e.turns || 1) + ' tur sonra: ' + (e.do || []).map(effectText).join(', '); break;
@@ -183,7 +188,8 @@ function effectText(e) {
     default: s = '';
   }
   if (e.txt) return e.txt;
-  return (e.if ? e.if.map(condText).join(' ve ') + ': ' : '') + s;
+  const lc = x => x.charAt(0).toLocaleLowerCase('tr') + x.slice(1);
+  return (e.if ? lc(e.if.map(condText).join(' ve ')) + ': ' : '') + s;
 }
 function describeSkill(sk) {
   const parts = [];
