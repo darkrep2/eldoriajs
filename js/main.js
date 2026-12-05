@@ -69,7 +69,7 @@ function act(a){
   case 'gasc':gAscend(v);break;
   case 'bturn':{const b=p.bounty&&p.bounty.list.find(x=>x.id===v);if(b&&!b.done&&b.prog>=b.n){b.done=1;p.btyN=(p.btyN||0)+1;if(Math.random()<.15)gGrant(1,'sözleşme');checkAch();if(b.kind==='col')p.mats[b.mat]=Math.max(0,(p.mats[b.mat]||0)-b.n);const g=Math.round((30+G.Z.lv[1]*18)*b.tok*.6),xp=Math.round(need(p.lvl)*.04*b.tok);p.gold+=g;addMat('Şeref Nişanı',b.tok);addXp(xp);sfx('fanfare-short',.5);toast('Sözleşme tamamlandı: +'+fmtN(g)+' altın, +'+b.tok+' Şeref Nişanı');refreshUI();saveGame()}break}
   case 'btok':{const it=BOUNTYSHOP.find(x=>x[0]===v);if(!it||(p.mats['Şeref Nişanı']||0)<it[2])break;p.mats['Şeref Nişanı']-=it[2];
-   if(v==='stone')addMat('Güçlendirme Taşı',3);else if(v==='dust')addMat('Şans Tozu',1);else if(v==='charm')addMat('Koruma Tılsımı',1);else if(v==='elixir')p.pot.elixir++;else{const x=genItem(p.lvl+1,v==='epic'?3:4,undefined,p.cls);giveItem(x);toast('Takas: <span style="color:'+RAR[x.rar].c+'">'+x.name+'</span>',true)}sfx('gold');refreshUI();saveGame();break}case 'maptab':G.mapTab=v;renderMap();break;
+   if(v==='stone')addMat('Güçlendirme Taşı',3);else if(v==='dust')addMat('Şans Tozu',1);else if(v==='charm')addMat('Koruma Tılsımı',1);else if(v==='elixir')p.pot.elixir++;else{const x=tokenGear(p,v==='epic'?3:4);giveItem(x);toast('Takas: <span style="color:'+RAR[x.rar].c+'">'+x.name+'</span>',true)}sfx('gold');refreshUI();saveGame();break}case 'maptab':G.mapTab=v;renderMap();break;
   case 'invtab':G.invTab=v;refreshUI();break;case 'shoptab':G.shopTab=v;refreshUI();break;case 'smithtab':G.smithTab=v;refreshUI();break;
   case 'enhopt':if(v==='prot')G.enhProt=!G.enhProt;else G.enhDust=!G.enhDust;break;
   case 'sellmat':{const n=p.mats[v]||0;if(n){p.gold+=matPrice(v)*n;p.mats[v]=0;sfx('gold');refreshUI();saveGame()}break}
@@ -320,3 +320,7 @@ setInterval(()=>{try{if(G.scene==='play')saveGame()}catch(e){}},30000);
  if(s==='chforce'){if(typeof MG==='undefined'||!MG||MG.mode!=='lock'||MG.over)return;const c=G._chC,t=c?chTier(c):1,L=profGet('lock').lv,ch=Math.max(.06,Math.min(.8,.3+L*.018-t*.09));
   if(Math.random()<ch){sfx('k:door',.6);mgEnd({ok:true,q:0,forced:1})}else{sfx('k:fail',.5);mgEnd({ok:false})}return}
  return _a.apply(this,arguments)}}
+
+// ödül takası: mevcut ekipmanının en zayıf yuvasına, onu geçen ve seviyene yakın bir eşya (en çok 8 deneme)
+function tokenGear(p,rar){const sl=SLOTS.filter(s=>s!=='offhand'||p.eq.offhand).sort((a,b)=>itemScore(p.eq[a])-itemScore(p.eq[b]));let best=null;
+ for(let i=0;i<8;i++){const it=genItem(p.lvl+2,rar,sl[i%Math.min(3,sl.length)],p.cls);const d=itemScore(it)-itemScore(p.eq[it.slot]);if(!best||d>best.d)best={it,d};if(d>0&&i>=2)break}return best.it}
