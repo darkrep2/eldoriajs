@@ -159,3 +159,33 @@ const GENK = { blood: '#ff4a6a', combo: '#ffe24a', ki: '#ffb14a', arcane: '#b07a
   for (const [k, n, c, d] of L) if (cnt(h, k)) s += '<div class="fi-mech" style="--c:' + c + '"><b>' + n + ' · ' + cnt(h, k) + '</b><span>' + d + '</span></div>';
   return s;
 }; }
+
+// ---- otomatik oyun: doğrudan hasar vermeyen tarif yeteneklerini de işe yaradıkları anda kullan ----
+// (totem dik, yük harca, durumu patlat, karşılık duruşu, hayalet çağır, kendine güçlendirme)
+function recipeUseful(u, s, f) {
+  const D = s.do || [], has = t => D.find(e => e.t === t);
+  if (!D.length || s.heal || s.revive || s.tgt === 'dead') return false;
+  const tot = has('totem'); if (tot) return !(u.totems || []).some(x => x.kind === tot.kind);
+  const sp = has('spendHit'); if (sp) return cnt(u, sp.key) >= (sp.min || 2);
+  const det = has('detonate'); if (det) return !!f && (det.k === 'dots' ? DOTS : [det.k]).some(k => f.st[k] >= 2);
+  if (has('riposte')) return !u.riposte;
+  const gh = has('ghost'); if (gh) return cnt(u, 'soul') >= (gh.cost || 1) && (u.ghosts || []).length < (gh.max || 2);
+  if (has('soulHit')) return cnt(u, 'soul') >= 2;
+  if (has('curseBurst') || has('spread')) return cnt(u, 'curse') >= 3;
+  if (has('echoBurst')) return cnt(u, 'echo') >= 2;
+  if (has('debtHit') || has('debtHeal')) return cnt(u, 'debt') >= 1;
+  if (has('oathHit')) return cnt(u, 'oath') >= 1;
+  const g = has('gain'); if (g && !has('dmg')) return cnt(u, g.key) < 3;
+  if (s.tgt === 'self' || s.tgt === 'allies') { const st = D.find(e => e.t === 'status'); return !st || !u.st[st.k]; }
+  return false;
+}
+{ const _ac = autoChoose; autoChoose = function (u) {
+  const a = _ac.apply(this, arguments);
+  if (a.kind === 'skill' && (a.skill.heal || a.skill.revive)) return a;
+  if (a.kind !== 'attack' && !(a.kind === 'skill' && Math.random() < .35)) return a;
+  const bt = G.bt, foes = (u.side === 'p' ? bt.foes : bt.heroes).filter(x => x.alive), f = foes.slice().sort((x, y) => x.hp - y.hp)[0];
+  const L = (u.skills || []).filter(s => s.do && (s.cost || 0) <= u.mp && !cdLeft(u, s) && recipeUseful(u, s, f));
+  if (!L.length) return a;
+  const s = pick(L);
+  return { kind: 'skill', skill: s, target: s.tgt === 'self' || s.tgt === 'allies' ? u : f };
+}; }
