@@ -80,7 +80,7 @@ const bossOf = h => G.bt && G.bt.foes.find(f => f.alive && bk(f));
   if (K.guard && (u.bT === 1 || u.bT % 4 === 0) && !bt.foes.some(f => f.alive && f.added && f.bguard === u) && bt.foes.filter(f => f.alive).length < 5) {
     const pool = (K.guard.call || G.Z.mons || []).filter(k => EN[k] && !EN[k].rare && !EN[k].boss && !EN[k].fb); const t = pool.length ? pool : (G.Z.mons || []);
     const n0 = bt.foes.length; await doSpec(u, { n: K.guard.n || 'Koruma Bağı', call: [pick(t)], cnt: 2 }, K.guard.n || 'Koruma Bağı');
-    for (const f of bt.foes.slice(n0)) f.bguard = u; return true;
+    for (const f of bt.foes.slice(n0)) { f.bguard = u; bossTune(f); } return true;
   }
   if (K.swallow && u.bT % 4 === 2 && !heroes.some(h => h.bswal)) {
     if (heroes.length >= 2) { const h = pick(heroes); h.bswal = { by: u, n: 3, need: Math.round(u.maxHp * .12), dealt: 0 }; h.st.stun = 9; h.alpha = .35; popup(h, 'YUTULDU!', '#9cf0c4', 22); setMsg(u.name + ': ' + (K.swallow.n || 'Yutma') + ' → ' + h.name + '. Bossa ağır vur, kurtar!', 3); shake(8); fxAt(h, 'black', 1.2); await wait(700); return true; }
@@ -130,3 +130,15 @@ function swalFree(h, msg) { if (!h.bswal) return; h.bswal = null; delete h.st.st
 { const _em = emit; emit = async function (trigger, ctx) { if (trigger === 'interrupt' && ctx && ctx.tgt && bk(ctx.tgt) && BKIT[ctx.tgt.type].rage) ctx.tgt.brage = Math.max(0, (ctx.tgt.brage || 0) - 3); return _em.apply(this, arguments); }; }
 // ---- boss ölünce yutulanlar çıkar, mühürler kalkar ----
 { const _ku = killUnit; killUnit = async function (u) { const r = await _ku.apply(this, arguments); if (u && !u.alive && bk(u) && G.bt) for (const h of G.bt.heroes) { if (h.bswal && h.bswal.by === u) swalFree(h, 'Kurtuldu'); if (h.bdoom && h.bdoom.src === u) h.bdoom = null; } return r; }; }
+
+// ---- boss savaşı dengesi: bölge bossu ve yanındaki özel yardımcılar ----
+// Normal grup savaşları dengeli; boss savaşında ise boss turda 2-3 kez vurur ve bölgenin özel yardımcıları
+// aynı seviyedeki sıradan düşmanın üç katı vurur. Yüksek seviyede boss canı da kahramanın hasarına göre fazla büyür.
+const BOSS_TUNE = { atk: L => 1 - .4 * cl((L - 12) / 50, 0, 1), hp: L => 1 - .55 * cl((L - 12) / 50, 0, 1), minAtk: .5, minHp: .6 };
+{ const _sb = startBattle; startBattle = function (e) { G._bf = !!(e && e.d && e.d.boss); try { return _sb.apply(this, arguments); } finally { G._bf = false; } }; }
+function bossTune(f) {
+  if (f._bt) return; f._bt = 1;
+  if (f.boss) { f.atk = Math.round(f.atk * BOSS_TUNE.atk(f.lvl)); f.maxHp = f.hp = Math.round(f.maxHp * BOSS_TUNE.hp(f.lvl)); }
+  else { f.atk = Math.round(f.atk * BOSS_TUNE.minAtk); f.maxHp = f.hp = Math.round(f.maxHp * BOSS_TUNE.minHp); }
+}
+{ const _mi2 = mechInit; mechInit = function (f) { _mi2.apply(this, arguments); if (G._bf && (f.boss || f.added)) bossTune(f); }; }
