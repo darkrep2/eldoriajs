@@ -17,29 +17,34 @@
 #talBody button{font-family:inherit;cursor:pointer}
 .tl-top{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:18px;padding:14px 64px 12px 24px;background:var(--rn-panel);border-bottom:2px solid var(--rn-line)}
 .tl-top h3{margin:0;font:400 28px var(--rn-head);color:var(--rn-act);text-shadow:0 0 10px rgba(63,240,200,.45);letter-spacing:.02em}
-.tl-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1}
-.tl-tab{border:0;padding:7px 12px;background:var(--rn-dim);color:var(--rn-mute);font-size:15px;clip-path:var(--rn-cut);display:flex;gap:6px;align-items:center}
-.tl-tab.used{color:var(--rn-text);box-shadow:inset 0 0 0 2px var(--rn-pas)}
+.tl-cls{flex:1;color:var(--rn-mute);font-size:15px}
+.tl-list{position:sticky;top:84px;flex:none;width:230px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 190px);overflow-y:auto}
+.tl-tab{border:0;padding:6px 10px 6px 6px;background:var(--rn-deep);color:var(--rn-mute);font-size:15px;clip-path:var(--rn-cut);display:flex;gap:9px;align-items:center;text-align:left;box-shadow:inset 0 0 0 2px var(--rn-dim)}
+.tl-tab:hover{color:var(--rn-text);box-shadow:inset 0 0 0 2px var(--rn-pas)}
+.tl-tn2{flex:1;min-width:0;line-height:1.15}
+.tl-ico.sm{width:32px;height:32px;flex:none}
+.tl-tab.used{color:var(--rn-text)}
 .tl-tab.soon{opacity:.6}
-.tl-tab.on{background:var(--rn-act);color:#06201b;box-shadow:none}
-.tl-tab em{font-style:normal;font-size:12px;padding:0 5px;background:rgba(0,0,0,.25)}
+.tl-tab.on{background:#12303a;color:var(--rn-white);box-shadow:inset 0 0 0 2px var(--rn-act),inset 4px 0 0 var(--rn-act)}
+.tl-tab em{font-style:normal;font-size:13px;padding:1px 6px;color:var(--rn-act);background:rgba(0,0,0,.3)}
 .tl-pts{display:flex;align-items:baseline;gap:8px;color:var(--rn-mute)}
 .tl-pts b{font:400 30px var(--rn-head);color:var(--rn-act)}
 
 .tl-main{flex:1 0 auto;display:flex;gap:20px;padding:20px 24px 40px;align-items:flex-start}
 .tl-tree{flex:1 1 auto;min-width:0}
-.tl-intro{max-width:70ch;margin:0 0 22px;padding:14px 18px;background:var(--rn-deep);box-shadow:inset 0 0 0 2px var(--rn-line);clip-path:var(--rn-cut)}
+.tl-intro{margin:0 0 14px;padding:14px 16px;background:var(--rn-deep);box-shadow:inset 0 0 0 2px var(--rn-line);clip-path:var(--rn-cut)}
 .tl-intro h4{margin:0 0 6px;font:400 22px var(--rn-head);color:var(--rn-white)}
 .tl-intro p{margin:0;line-height:1.45;font-size:15px}
 .tl-combo{margin-top:8px!important;color:var(--rn-mute)}.tl-combo b{color:var(--rn-act);font-weight:400;margin-right:6px}
 .tl-reset{margin-top:10px;border:0;padding:6px 10px;background:transparent;color:var(--rn-warn);box-shadow:inset 0 0 0 2px var(--rn-warn);clip-path:var(--rn-cut);font-size:14px}
 .tl-empty,.tl-hint{color:var(--rn-mute);font-size:15px;line-height:1.5}
 
-.tl-grid{position:relative;margin:44px auto 0}
+.tl-grid{position:relative;margin:34px auto 0}
+.tl-spent{margin-top:8px!important;color:var(--rn-mute);font-size:14px!important}.tl-spent b{color:var(--rn-act);font-weight:400}
 .tl-links{position:absolute;inset:0;pointer-events:none}
 .tl-links line{stroke:var(--rn-dim);stroke-width:4}.tl-links line.on{stroke:var(--rn-act);filter:drop-shadow(0 0 4px var(--rn-act))}
 .tl-band{position:absolute;left:-28px;right:-28px;background:rgba(28,35,64,.35);box-shadow:inset 0 2px 0 var(--rn-dim)}
-.tl-band span{position:absolute;left:12px;top:6px;font-size:13px;color:var(--rn-mute);white-space:nowrap}
+.tl-band span{position:absolute;right:12px;top:6px;font-size:13px;color:var(--rn-mute);white-space:nowrap}
 .tl-band.ok{box-shadow:inset 0 2px 0 rgba(63,240,200,.35)}.tl-band.ok span{color:var(--rn-act)}
 .tl-band.sig{background:rgba(255,74,138,.06);box-shadow:inset 0 2px 0 rgba(255,74,138,.35)}.tl-band.sig span{color:var(--rn-warn)}
 .tl-grid>svg,.tl-node{z-index:1}
@@ -214,3 +219,4 @@
 /* dinlenmiş tecrübe: tecrübe çubuğunun arkasında mavi pay */
 #xpwrap .bar.xp{position:relative}#xpr{position:absolute;left:0;top:0;bottom:0;background:rgba(90,150,255,.55);z-index:0;pointer-events:none}
 #xpwrap .bar.xp i#xpf{position:relative;z-index:1}#xpwrap .bar.xp span{z-index:2}
+

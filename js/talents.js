@@ -1,7 +1,7 @@
 /* ================= YETENEK SAYFASI (Rün Gecesi) =================
    Tam ekran, aşağı kaydırılır. Üstte ağaç sekmeleri ve kalan puan, ortada seçili ağacın kademeleri,
    sağda seçili düğümün ayrıntısı, altta 8 yuvalı diziliş. */
-const TAL_COL = 4, TAL_W = 168, TAL_H = 118;
+const TAL_COL = 4, TAL_W = 168, TAL_H = 106;
 const TIERN = ['', 'I. kademe', 'II. kademe', 'III. kademe', 'IV. kademe', 'İmza'];
 // düğüm ikonu: tam ad varsa o, yoksa aynı ailenin bir üyesi (7Soul seti)
 const nodeIcon = n => '7:' + (n.ic && IC7[n.ic] != null ? n.ic : ic7(String(n.ic || (n.kind === 'a' ? 'S_Sword' : 'P_Blue')).replace(/\d+$/, ''), n.id || n.n) || ic7('S_Sword', n.id || n.n));
@@ -21,15 +21,16 @@ function renderTalents() {
   const sel = T.nodes.find(n => n.id === G.talSel) || null;
   const left = talentPts(p) - talentSpent(p), sp = treeSpent(p, T.id);
 
-  let h = '<header class="tl-top"><h3>Yetenekler</h3><nav class="tl-tabs">';
+  // üst: başlık ve kalan puan; sol: ağaç listesi; orta: ağaç; sağ: ayrıntı (seçim yoksa ağacın kuralı)
+  let h = '<header class="tl-top"><h3>Yetenekler</h3><span class="tl-cls">' + esc(CLS[p.cls].name) + ' · ' + trees.length + ' ağaç</span><div class="tl-pts"><span>Kalan puan</span><b>' + left + '</b></div></header>';
+  h += '<div class="tl-main"><nav class="tl-list" aria-label="Ağaçlar">';
   for (const t of trees) {
     const s = treeSpent(p, t.id);
-    h += '<button class="tl-tab' + (t === T ? ' on' : '') + (s ? ' used' : '') + (t.nodes.length ? '' : ' soon') + '" data-act="ttree:' + t.id + '">' + esc(t.n) + (s ? '<em>' + s + '</em>' : '') + '</button>';
+    h += '<button class="tl-tab' + (t === T ? ' on' : '') + (s ? ' used' : '') + '" data-act="ttree:' + t.id + '"><span class="tl-ico sm">' + icoHTML(nodeIcon({ ic: t.ic, id: t.id }), 26) + '</span><span class="tl-tn2">' + esc(t.n) + '</span>' + (s ? '<em>' + s + '</em>' : '') + '</button>';
   }
-  h += '</nav><div class="tl-pts"><span>Kalan puan</span><b>' + left + '</b></div></header>';
-
-  h += '<div class="tl-main"><section class="tl-tree">';
-  h += '<div class="tl-intro"><h4>' + esc(T.n) + '</h4><p>' + esc(T.rule || '') + '</p>' + (T.combo ? '<p class="tl-combo"><b>Örnek zincir</b> ' + esc(T.combo) + '</p>' : '') +
+  h += '</nav><section class="tl-tree">';
+  const intro = '<div class="tl-intro"><h4>' + esc(T.n) + '</h4><p>' + esc(T.rule || '') + '</p>' + (T.combo ? '<p class="tl-combo"><b>Örnek zincir</b> ' + esc(T.combo) + '</p>' : '') +
+    '<p class="tl-spent">Bu ağaca harcanan: <b>' + sp + '</b> puan</p>' +
     (sp ? '<button class="tl-reset" data-act="treset:' + T.id + '">Ağacı sıfırla · ' + fmtN(resetCost(p, T.id)) + ' altın</button>' : '') + '</div>';
   if (!T.nodes.length) h += '<p class="tl-empty">Bu ağacın yetenekleri yakında eklenecek.</p>';
   else {
@@ -63,7 +64,7 @@ function renderTalents() {
 
   // ayrıntı paneli
   h += '<aside class="tl-side">';
-  if (!sel) h += '<p class="tl-hint">Bir yeteneğe tıkla: ne yaptığını, nasıl kombo kurduğunu ve bedelini burada görürsün.</p>';
+  if (!sel) h += intro + '<p class="tl-hint">Bir yeteneğe tıkla: ne yaptığını, nasıl kombo kurduğunu ve bedelini burada görürsün.</p>';
   else {
     const lv = nodeLv(p, sel.id), max = nodeMax(sel), act = sel.kind === 'a', why = canLearn(p, sel).why, ok = canLearn(p, sel).ok;
     const cur = act ? playerSkill(p, sel) : sel, nxt = act && lv < max ? nodeSkill(sel, lv + 1, p.trip && p.trip[sel.id]) : null;

@@ -75,7 +75,7 @@ function modText(m,node){
  if(m.region)a.push('yarayı '+REGN[m.region].toLocaleLowerCase('tr')+' bölgesine açar');
  if(m.set){const L=JSON.parse(JSON.stringify((node&&node.do)||[])),e=setTarget(L,m);if(e&&node){Object.assign(e,m.set);a.push('→ '+effectText(e))}else for(const k in m.set)if(SETTXT[k])a.push(SETTXT[k](m.set[k]))}
  for(const e of m.add||[])a.push(effectText(e));
- if(m.cost)a.push('Öfke bedeli '+sg(m.cost));
+ if(m.cost){const P=G.p,C=P&&CLS[P.cls];if(!C||C.rage)a.push('Öfke bedeli '+sg(m.cost));else{const v=Math.max(1,Math.round(Math.abs(m.cost)/100*P.maxMp*.7));a.push(C.res+' bedeli '+(m.cost<0?'-':'+')+v)}}
  if(m.cd)a.push('bekleme '+sg(m.cd)+' tur');
  const s=a.join(', ');return s.charAt(0).toLocaleUpperCase('tr')+s.slice(1);
 }
