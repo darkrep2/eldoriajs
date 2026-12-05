@@ -3,7 +3,7 @@
    - aynı seviyede tek düşman: ~4 tur, canın %25-40'ı gider
    - iki düşman: hep kazanılır, canın %50-65'i gider · üç düşman: riskli, canın ~%60-85'i
    - 3 seviye yukarıdaki tek düşman: canın %50-65'i · seviye farkı başına ±%5 hasar, düşük seviyeli %4 daha sık ıskalar
-   - bölgeler 10 seviyelik ve örtüşen (Yeşilvadi 1-10, Fısıltılı Orman 5-14 …); görevler aralığın ~%60'ını, düşmanlar kalanını verir
+   - bölgeler 10 seviyelik ve örtüşen (Yeşilvadi 1-10, Fısıltılı Orman 5-14 …); yalnız kasarak seviye başına ~12 (Sv 1) … ~30 (Sv 100) düşman, görevler ayrıca verir
    Ölçüm aracı: /home/claude/tools/balance.js (gerçek savaş motorunu otomatik oynatır).
    Diğer düğmeler: LVDIFF ve PACK (battle.js), FOE_ATK ve goldFor (characters.js), ZONE_SPAN (world.js), xpFor sarmalayıcısı (battle.js). */
 

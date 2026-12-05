@@ -574,8 +574,8 @@ setInterval(()=>{const bt=G.bt,ui=$('bt');let el=$('bossbar');if(!bt||!bt.boss||
  if(G.openNpc)G.openNpc=null;closeAll(true)}catch(e){console.warn(e)}return _sb.apply(this,arguments)}}
 
 /* ---- TECRÜBE: yaratıklardan daha az ---- */
-// düşman tecrübesi: aynı seviyede saf kasılma ile seviye başına ~55 (Sv 1) … ~85 (Sv 100) düşman; görevler aralığın ~%60'ını verir
-{const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.8:50/(55+.3*(L||1)))))}}
+// düşman tecrübesi: aynı seviyede yalnız kasarak seviye başına ~12 (Sv 1) … ~21 (Sv 50) … ~30 (Sv 100) düşman; görevler de ayrıca verir
+{const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.8:50/(12+.18*(L||1)))))}}
 /* ---- ZORLUK ---- */
 {const _nf=newFoe0;newFoe0=function(type,lvl,elite,added){const f=_nf.apply(this,arguments);if(!f)return f;const z=G.zi||0,hm=z<1?1.15:z<4?1.35:1.5,am=z<1?1.05:z<4?1.18:1.28;
  f.maxHp=Math.round(f.maxHp*hm);f.hp=f.maxHp;f.atk=Math.round(f.atk*am);f.def=Math.round(f.def*(z<2?1.05:1.15));if(elite){f.crit+=6}if(z>=3&&!f.boss)f.crit+=4;return f}}
