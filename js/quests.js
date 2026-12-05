@@ -4,7 +4,7 @@ const qGoal=id=>{const q=QS[id];if(q.kind==='ev')return (QEV[q.ev]||q.ev)+' ×'+
 const qShort=id=>{const q=QS[id];if(q.kind==='ev')return (QEV[q.ev]||q.ev);return q.kind==='col'?q.mat:q.kind==='chest'?'Sandık':q.en.length>2?'Bölge yaratıkları':q.en.map(k=>EN[k].n.split(',')[0]).join(' / ')};
 // görev altını: ekranda yazan ile verilen aynı (main.js da bunu kullanır)
 const qGold=q=>Math.round((24+q.lv*18)*q.gf);
-function qReward(q){return fmtN(Math.round(need(q.lv)*q.xpf))+' TP, '+fmtN(qGold(q))+' altın'+(q.item?', <span style="color:'+RAR[q.item].c+'">'+RAR[q.item].n+' eşya</span>':'')+(q.summon?', Ruh: '+SUMMON[q.summon].n:'')+(q.ally?', yoldaş: '+ALLY[q.ally].n:'')}
+function qReward(q){return fmtN(qXpAmt(q))+' TP'+(qXpMul(q)<1?' (seviyen yüksek)':'')+', '+fmtN(qGold(q))+' altın'+(q.item?', <span style="color:'+RAR[q.item].c+'">'+RAR[q.item].n+' eşya</span>':'')+(q.summon?', Ruh: '+SUMMON[q.summon].n:'')+(q.ally?', yoldaş: '+ALLY[q.ally].n:'')}
 function qCard(id,btn){const q=QS[id],p=G.p,s=p.q[id];let h='<div class="qcard'+(s?'':' new')+'"><h6>'+q.t+' <small class="mt">· '+ZONES[q.z].name+' · Sv '+q.lv+'</small></h6><p>'+q.tx+'</p>';
  if(s)h+='<div class="qbar"><i style="width:'+Math.min(100,s.n/q.n*100)+'%"></i><span>'+Math.min(s.n,q.n)+' / '+q.n+'</span></div>';else h+='<p class="mt">Hedef: '+qGoal(id)+'</p>';
  h+='<div class="rw">Ödül: '+qReward(q)+'</div>'+(btn||'')+'</div>';return h}
@@ -142,7 +142,7 @@ ZONES.forEach((Zn,zi)=>{const L0=Zn.lv[0],L1=Zn.lv[1],lvAt=f=>Math.round(L0+(L1-
   [sd,{kind:'ev',ev:'reac',n:5},'Elementlerin Dansı','Islak bir yaratığı şimşekle çarpmak gibi… Savaşta 5 element tepkimesi oluştur.',.5,.5,1.2,1],
   [qg,{kind:'kill',en:[(Zn.fbs&&Zn.fbs[0]||{}).key].filter(Boolean),n:1},'Taht Kavgası','Bölgenin hükümdarlarından biri, '+(Zn.fbs&&Zn.fbs[0]?EN[Zn.fbs[0].key].n.split(',')[0]:'bir saha bossu')+', yolları tutuyor. Yık onu.',.65,.7,1.6,2],
   [sh,{kind:'ev',ev:'fish',n:3},'Kıyıdaki Pazar','Tezgâhım taze balık istiyor. Bu bölgenin sularından 3 balık getir.',.15,.35,1.1,0]];
- let k=0;X.forEach((x,i)=>{const [giver,goal,t,tx,f,xpf,gf,item]=x;if(!giver)return;if(goal.ev==='fish'&&!wat)return;if(goal.kind==='kill'&&!goal.en.length)return;
+ let k=0;X.forEach((x,i)=>{const [giver,goal,t,tx,f,xpf,gf,item]=x;if(!giver)return;if(goal.ev==='fish'&&!wat)return;if(goal.ev==='reac')return;if(goal.kind==='kill'&&!goal.en.length)return;
   if(i<6&&qzh(zi,i)<.22)return; // her bölgede birkaç farklı görev eksik: tekrar hissi azalır
   const id='q'+zi+'_x'+i,min=Math.max(1,lvAt(f));addQ(id,Object.assign({z:zi,npc:giver.id,pre:0,t,tx,min,lv:min,xpf:+(xpf*.45).toFixed(3),gf,item,_x9:1},goal));
   giver.quests=(giver.quests||[]).concat([id]);k++})});

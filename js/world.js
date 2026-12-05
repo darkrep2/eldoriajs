@@ -731,8 +731,9 @@ function spawnWorld(){
  // yaşam alanları: her yaratık türü belirli bölgelerde yaşar
  let sd=(G.zi+1)*7919;const SR=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const regs=W.regions.filter(r=>r.type!=='camp'&&r.type!=='lair').sort((a,b)=>Math.hypot(a.x-W.camp.x,a.y-W.camp.y)-Math.hypot(b.x-W.camp.x,b.y-W.camp.y));
- const ms=Zn.mons.slice(),hab=[];
- regs.forEach((r,i)=>{const type=i<ms.length?ms[i]:ms[Math.floor(SR()*ms.length)];let x=r.x,y=r.y;for(let t=0;t<30&&bad(x,y);t++){x=r.x+(SR()-.5)*300;y=r.y+(SR()-.5)*300}const lv=zoneLvl(x,y);hab.push({type,x,y,r:Math.min(380,r.rad*.7),lv:[Math.max(Zn.lv[0],lv-1),Math.min(Zn.lv[1],lv+1)],rn:r.name})});
+ const ms=Zn.mons.slice().sort((a,b)=>((EN[a].hp||1)*(EN[a].atk||1))-((EN[b].hp||1)*(EN[b].atk||1))),hab=[];
+ // zayıf türler köy yakınında, güçlüler uzakta; her tür kendi uzaklık bandında kümelenir
+ regs.forEach((r,i)=>{const type=ms[Math.min(ms.length-1,Math.floor(i*ms.length/Math.max(1,regs.length)))];let x=r.x,y=r.y;for(let t=0;t<30&&bad(x,y);t++){x=r.x+(SR()-.5)*300;y=r.y+(SR()-.5)*300}const lv=zoneLvl(x,y);hab.push({type,x,y,r:Math.min(380,r.rad*.7),lv:[Math.max(Zn.lv[0],lv-1),Math.min(Zn.lv[1],lv+1)],rn:r.name})});
  for(let i=0;hab.length<ms.length&&i<400;i++){const x=rnd(400,WZ.w-400),y=rnd(300,WZ.h-300);if(bad(x,y)||hab.some(h=>Math.hypot(h.x-x,h.y-y)<700))continue;const lv=zoneLvl(x,y);hab.push({type:ms[hab.length],x,y,r:320,lv:[Math.max(Zn.lv[0],lv-1),Math.min(Zn.lv[1],lv+1)],rn:''})}
  W.hab=hab;const per=Math.max(5,Math.round(n/Math.max(1,hab.length)));
  hab.forEach((h,hi)=>{h.sub=ms.length>1?ms[(ms.indexOf(h.type)+1+Math.floor(SR()*(ms.length-1)))%ms.length]:null;if(h.sub===h.type)h.sub=null});

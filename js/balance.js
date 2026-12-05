@@ -23,9 +23,13 @@ for (const k in EN) { const d = EN[k], t = d && FOE_TUNE[d.n]; if (t && !d._tune
    - Elit ×2, nadir ×5; dinlenmiş tecrübe öldürmelerde iki kat verir (kampta/kasabada ve oyun kapalıyken birikir) */
 const XP_K = L => 12 + .18 * L;
 // WoW'un "sıfır fark" tablosu (Sv 60 üstü her 10 seviyede +1)
-const zeroDiff = L => L <= 7 ? 5 : L <= 9 ? 6 : L <= 11 ? 7 : L <= 15 ? 8 : L <= 19 ? 9 : L <= 29 ? 11 : L <= 39 ? 12 : L <= 44 ? 13 : L <= 49 ? 14 : L <= 54 ? 15 : L <= 59 ? 16 : 17 + Math.floor((L - 60) / 10);
+// bölgeler 9 seviye geniş: kendinden 5 seviye düşük yaratık gri (tecrübe yok), arası kademeli azalır
+const zeroDiff = L => 6;
 // bu seviye ve altındaki düşmanlar gri: tecrübe vermez
-const grayLv = L => L <= 5 ? 0 : L <= 39 ? L - Math.floor(L / 10) - 5 : L <= 59 ? L - Math.floor(L / 5) - 1 : L - 9 - Math.floor((L - 60) / 10);
+const grayLv = L => L <= 5 ? 0 : L - 5;
+// görev tecrübesi: görevin çok üstüne çıktıysan azalır (WoW gibi)
+const qXpMul = q => { const d = (G.p ? G.p.lvl : 1) - (q.lv || 1); return d <= 2 ? 1 : d === 3 ? .8 : d === 4 ? .6 : d === 5 ? .4 : .15; };
+const qXpAmt = q => Math.round(need(q.lv) * q.xpf * qXpMul(q));
 xpFor = function (d, L, elite, pl) {
   pl = pl || L; if (L <= grayLv(pl)) return 0;
   let x = need(pl) / XP_K(pl) * (d && d.xp || 1);
