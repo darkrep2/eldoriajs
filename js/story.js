@@ -77,7 +77,7 @@ function storyOutro(zi) {
 }
 MAT['Yemin Parçası'] = MAT['Yemin Parçası'] || { v: 0 };
 // bölgeye girince bölüm açılışı
-setInterval(() => { try { const p = G.p; if (!p || G.scene !== 'play' || G.bt || DLG || anyPanel()) return; p.story = p.story || {};
+setInterval(() => { try { const p = G.p; if (!p || G.scene !== 'play' || G.bt || DLG || anyPanel() || (typeof DG !== 'undefined' && DG) || G.trans) return; p.story = p.story || {};
   if (G.testFast && !G.storyTest) return;
   if (G.stPend) { const f = G.stPend; G.stPend = null; f(); return; }
   const zi = G.zi; if (!STORY[zi] || (p.story[zi] && p.story[zi].s)) return; if ((G._stT = (G._stT || 0) + 1) < 3) return; G._stT = 0;

@@ -74,9 +74,10 @@ function sealBookHTML() {
   if (k === 'qtab') { G.qTab = v; renderQuest(); return; }
   return _a.apply(this, arguments); }; }
 const QTABS = [['q', 'Görevler'], ['story', 'Hikâye'], ['seal', 'Mühür Defteri']];
+const QTAB_FN = { seal: () => sealBookHTML(), story: () => typeof storyBookHTML === 'function' ? storyBookHTML() : '' };
 { const _rq = renderQuest; renderQuest = function () {
   const tab = G.qTab || 'q'; const B = $('questBody'); if (!B) return;
   if (tab === 'q') _rq.apply(this, arguments);
-  else B.innerHTML = tab === 'seal' ? sealBookHTML() : (typeof storyBookHTML === 'function' ? storyBookHTML() : '');
+  else B.innerHTML = (QTAB_FN[tab] || (() => ''))();
   B.insertAdjacentHTML('afterbegin', '<div class="tabs qtabs">' + QTABS.map(([k, n]) => '<button class="tab' + (tab === k ? ' on' : '') + '" data-act="qtab:' + k + '">' + n + '</button>').join('') + '</div>');
 }; }

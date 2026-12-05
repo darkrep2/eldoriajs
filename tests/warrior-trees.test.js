@@ -26,7 +26,7 @@ module.exports = async (page, h) => {
     const r0 = [f.row, nf.row]; await use('yc_carp', f); o.slam = [r0, [f.row, nf.row]];
     // dövme: parçalar silaha döner
     u.cnt.shard = {}; cntAdd(u, 'shard', 2, 'bone'); cntAdd(u, 'shard', 1, 'fire'); await use('sd_dov', u); o.forge = [!!u.forged, u.forged && u.forged.bone, cnt(u, 'shard')];
-    const a1 = calcHit(u, f, { pow: 1 }, 'phys').d; u.forged = null; const a0 = calcHit(u, f, { pow: 1 }, 'phys').d; o.forgeDmg = a1 > a0;
+    const _r = Math.random; Math.random = () => .5; const a1 = calcHit(u, f, { pow: 1 }, 'phys').d; u.forged = null; const a0 = calcHit(u, f, { pow: 1 }, 'phys').d; Math.random = _r; o.forgeDmg = a1 > a0;
     // lanet: takımın kötü etkisi lanete döner, lanet hasarı artırır, dağıtılınca düşmana geçer
     u.st = { poison: 3 }; cntSet(u, 'curse', 0); await use('ly_yut', u); o.curse1 = [cnt(u, 'curse'), !!u.st.poison];
     let c0 = 0, c1 = 0; for (let i = 0; i < 30; i++) { cntSet(u, 'curse', 0); c0 += calcHit(u, f, { pow: 1 }, 'phys').d; cntSet(u, 'curse', 6); c1 += calcHit(u, f, { pow: 1 }, 'phys').d; } o.curse2 = c1 > c0 * 1.15;

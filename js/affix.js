@@ -80,7 +80,7 @@ const DSET_B = [
   [['def', .08], ['hp', .1], ['atk', .05]], [['mp', .12], ['atk', .06], ['critd', 15]], [['hp', .1], ['eva', 4], ['def', .1]], [['atk', .07], ['life', 2], ['crit', 5]],
   [['spd', 2], ['atk', .06], ['critd', 18]], [['hp', .12], ['def', .12], ['spd', 2]], [['crit', 4], ['eva', 4], ['atk', .08]], [['atk', .08], ['hp', .1], ['critd', 20]]
 ];
-const dsetOf = zi => { const i = zi % DSET_N.length, s = 1 + Math.floor(zi / DSET_N.length) * .5; return { n: DSET_N[i], b: DSET_B[i].map(([k, v]) => [k, +(v * s).toFixed(3)]) }; };
+function dsetOf(zi) { const i = zi % DSET_N.length, s = 1 + Math.floor(zi / DSET_N.length) * .5; return { n: DSET_N[i], b: DSET_B[i].map(([k, v]) => [k, +(v * s).toFixed(3)]) }; }
 const dsetTxt = ([k, v]) => '+' + (k === 'spd' ? v : ['crit', 'critd', 'eva', 'life'].includes(k) ? '%' + v : '%' + Math.round(v * 100)) + ' ' + STN[k];
 function dsetCount(p) { const c = {}; for (const s of SLOTS) { const it = p.eq && p.eq[s]; if (it && it.dset != null && !broken(it)) c[it.dset] = (c[it.dset] || 0) + 1; } return c; }
 { const _r = recalc; recalc = function (p) {
