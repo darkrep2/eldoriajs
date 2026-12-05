@@ -59,7 +59,7 @@ function statTip(k){const p=G.p,C=CLS[p.cls],pr=C.primary;
  const T={str:['Güç',(pr==='str'?'+1.5 Saldırı (ana özelliğin)':'+0.4 Saldırı')+', +0.2 Savunma'],agi:['Çeviklik',(pr==='agi'?'+1.5 Saldırı (ana özelliğin), ':'')+'+0.25% Kritik, +0.25 Hız, +0.3 Savunma'],
   int:['Zeka',(pr==='int'?'+1.5 Saldırı ve iyileştirme gücü (ana özelliğin), ':'+0.3 Saldırı, ')+'+3.5 '+C.res],vit:['Dayanıklılık','+8 Can, +0.4 Savunma']};
  if(T[k])return '<div class="tipbox"><div class="tnm">'+T[k][0]+(k===pr?' <small class="gold">· ana özellik</small>':'')+'</div><div class="mt">Her puan şunları verir:</div>'+T[k][1].split(', ').map(x=>'<div class="trow"><span>'+x.replace(/^[+−-][\d.,%]+\s*/,'').replace(/\s*\(ana özelliğin\)/,'')+'</span><b class="up">'+(x.match(/^[+−-][\d.,%]+/)||[''])[0]+'</b></div>').join('')+'</div>';
- const D={atk:'Tüm hasarın temeli. Yetenek gücü bununla çarpılır.',def:'Gelen hasarı azaltır (düşman seviyesine göre ölçeklenir).',crit:'Kritik vuruş şansı. Kritik ×1.6 civarı vurur.',critd:'Kritik vuruşların ek çarpanı.',spd:'Savaşta sıra önceliği ve haritada yürüme hızı.',life:'Verdiğin hasarın bu kadarı can olarak döner.',eva:'Saldırıdan tamamen kaçınma şansı.',hp:'Can',mp:C.res+': yetenekler bunu harcar. Savaşta her turda %5 yenilenir.'};
+ const D={atk:'Tüm hasarın temeli. Yetenek gücü bununla çarpılır.',def:'Gelen hasarı azaltır (düşman seviyesine göre ölçeklenir).',crit:'Kritik vuruş şansı. Kritik ×1.6 civarı vurur.',critd:'Kritik vuruşların ek çarpanı.',spd:'Savaşta sıra önceliği ve haritada yürüme hızı.',life:'Verdiğin hasarın bu kadarı can olarak döner.',eva:'Saldırıdan tamamen kaçınma şansı.',hp:'Can',mp:C.rage?C.res+': vurdukça ve hasar aldıkça dolar, yetenekler harcar. Savaş dışında yavaşça boşalır, ölünce sıfırlanır.':C.res+': yetenekler bunu harcar. Savaşta her turda %5 yenilenir.'};
  return '<div class="tipbox"><div class="tnm">'+(STN[k]||k)+'</div><div>'+(D[k]||'')+'</div></div>'}
 /* ---- Karakter paneli ---- */
 function renderInv(){
@@ -69,7 +69,7 @@ function renderInv(){
  let st='<div class="cname"><b>'+esc(p.name)+'</b><span style="color:'+C.col+'">'+C.name+'</span><small>Sv '+p.lvl+' · '+fmtN(p.xp)+' / '+fmtN(need(p.lvl))+' TP</small></div>';
  st+='<div class="pts">'+(p.pts?'<b class="up">'+p.pts+' puan dağıtılabilir</b>':'<span class="mt">Dağıtılacak puan yok</span>')+'</div>';
  for(const k of ['str','agi','int','vit']){st+='<div class="srow" data-stt="'+k+'"><span>'+STN[k]+(k===C.primary?' ★':'')+'</span><b>'+p.E[k]+'</b><small class="mt">('+p.base[k]+'+'+(p.E[k]-p.base[k])+')</small>'+(p.pts?'<button class="pb" data-act="stat:'+k+'">+</button><button class="pb" data-act="stat5:'+k+'">+5</button>':'')+'</div>'}
- st+='<div class="sgrid">'+[['atk',p.atk],['def',p.def],['hp',p.maxHp],['mp',p.maxMp],['crit',p.crit.toFixed(1)+'%'],['critd',Math.round(p.critd)+'%'],['spd',p.spd.toFixed(1)],['eva',p.eva.toFixed(1)+'%'],['life',p.life.toFixed(1)+'%']].map(([k,v])=>'<div data-stt="'+k+'"><span>'+(k==='mp'?C.res:STN[k])+'</span><b>'+v+'</b></div>').join('')+'</div>';
+ st+='<div class="sgrid">'+[['atk',p.atk],['def',p.def],['hp',p.maxHp],['mp',C.rage?100:p.maxMp],['crit',p.crit.toFixed(1)+'%'],['critd',Math.round(p.critd)+'%'],['spd',p.spd.toFixed(1)],['eva',p.eva.toFixed(1)+'%'],['life',p.life.toFixed(1)+'%']].map(([k,v])=>'<div data-stt="'+k+'"><span>'+(k==='mp'?C.res:STN[k])+'</span><b>'+v+'</b></div>').join('')+'</div>';
  const sets=Object.keys(SETS).filter(k=>setCount(p,k)>=2);if(sets.length)st+='<div class="ok">'+sets.map(k=>SETS[k].n+' ('+setCount(p,k)+'/4)').join(', ')+'</div>';
  $('stats').innerHTML=st;
  const tab=G.invTab||'bag';$('tabBag').classList.toggle('on',tab==='bag');$('tabMat').classList.toggle('on',tab==='mat');
@@ -119,7 +119,8 @@ function updHUD(){
  const p=G.p,C=CLS[p.cls];
  setT('pname',p.name);setT('plvl',String(p.lvl));setH('pcls','<span style="color:'+C.col+'">'+C.name+'</span>');
  setW('hpf',p.hp/p.maxHp*100);setT('hpt',fmtN(Math.ceil(p.hp))+' / '+fmtN(p.maxHp));
- setW('mpf',p.mp/p.maxMp*100);setT('mpt',C.res+' '+fmtN(Math.floor(p.mp))+' / '+fmtN(p.maxMp));
+ if(C.rage){setW('mpf',Math.min(100,p.rage||0));setT('mpt',C.res+' '+Math.floor(p.rage||0)+' / 100')}else{setW('mpf',p.mp/p.maxMp*100);setT('mpt',C.res+' '+fmtN(Math.floor(p.mp))+' / '+fmtN(p.maxMp))}
+ { const mb=$('mpf')&&$('mpf').parentNode;if(mb)mb.classList.toggle('rage',!!C.rage) }
  setW('xpf',p.lvl>=MAXLV?100:p.xp/need(p.lvl)*100);setT('xpt',p.lvl>=MAXLV?'MAKS':'Sv '+p.lvl+' · '+fmtN(p.xp)+' / '+fmtN(need(p.lvl))+' TP ('+(p.xp/need(p.lvl)*100).toFixed(1)+'%)');
  setT('gold','◉ '+fmtN(p.gold));setT('pmats','⬢ '+(p.mats['Güçlendirme Taşı']||0)+' taş');
  const brk=SLOTS.filter(s=>p.eq[s]&&p.eq[s].dur<p.eq[s].mdur*.2).length;setH('pdur',brk?'<b class="dn">⚠ '+brk+' eşya aşınmış</b>':'');
@@ -364,7 +365,7 @@ function showMenu(mode){const bt=G.bt,u=bt.pending&&bt.pending.u;if(!u)return;cl
  C.innerHTML=h;C.hidden=false}
 // takım kartları
 function buildPartyCards(){const bt=G.bt,P=$('btParty');let dock=$('btDock');if(!dock){dock=document.createElement('div');dock.id='btDock';$('bt').insertBefore(dock,$('bt').firstChild)}
- P.innerHTML='<div class="pcs5">'+bt.heroes.map((u,i)=>'<div class="hc pc5'+(u.isP?' me':'')+'" id="hc'+i+'" style="--d:'+(i*.07)+'s"><div class="pcp"><canvas width="64" height="64"></canvas><b class="plv">'+u.lvl+'</b></div><div class="hci"><div class="hcn"><b>'+esc(u.name)+'</b><span class="hcs"></span></div><div class="bar hp"><i></i><span></span></div><div class="bar mp"><i></i><span></span></div>'+'</div></div>').join('')+'</div>';
+ P.innerHTML='<div class="pcs5">'+bt.heroes.map((u,i)=>'<div class="hc pc5'+(u.isP?' me':'')+'" id="hc'+i+'" style="--d:'+(i*.07)+'s"><div class="pcp"><canvas width="64" height="64"></canvas><b class="plv">'+u.lvl+'</b></div><div class="hci"><div class="hcn"><b>'+esc(u.name)+'</b><span class="hcs"></span></div><div class="bar hp"><i></i><span></span></div><div class="bar mp'+(u.rage?' rage':'')+'"><i></i><span></span></div>'+'</div></div>').join('')+'</div>';
  bt.heroes.forEach((u,i)=>{const f=charFaceCanvas(u.ch,64);if(f)$('hc'+i).querySelector('canvas').getContext('2d').drawImage(f,0,0)})}
 // hava durumu: sağ üstte küçük rozet, detay üzerine gelince
 function wxChipUpd(){const bt=$('bt');if(!bt||bt.hidden)return;let c=$('btWx');if(!c){c=document.createElement('div');c.id='btWx';c.className='hit';bt.appendChild(c)}

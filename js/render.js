@@ -205,7 +205,7 @@ function drawBattle(c){
     if(u.shd>0){c.fillStyle='rgba(138,200,255,.9)';c.fillRect(bx,by+7,w*u.shd/u.shdMax,4);c.save();c.globalAlpha=.18+Math.sin(G.t*4)*.05;c.strokeStyle='#8ac8ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-unitH(u)*.45,Math.max(40,w*.5),unitH(u)*.55,0,0,TAU);c.stroke();c.fillStyle='#8ac8ff';c.globalAlpha=.07;c.fill();c.restore()}
     if(u.charging){c.save();c.globalAlpha=.5+Math.sin(G.t*10)*.3;c.strokeStyle='#ff5a4a';c.lineWidth=4;c.beginPath();c.ellipse(x,y-4,w*.55,16,0,0,TAU);c.stroke();c.restore();label(c,'⚠ GÜÇ TOPLUYOR',x,by-22,'#ff5a4a',13,'bold ')}
     label(c,(u.mech&&u.mech.length?mechTag(u)+' ':'')+u.name+'  Sv '+u.lvl,x,by-26,u.enr?'#ff7a5a':lvlCol(u.lvl),13);
-    drawFoeMarks(c,u,x,by);
+    drawFoeMarks(c,u,x,by,bx);
     }
   }
   if(bt.active===u&&u.alive){const b=Math.sin(G.t*6)*4,top=y-unitH(u)-(u.side==='e'?98:46);c.fillStyle='#ffe38a';c.beginPath();c.moveTo(x-10,top-b);c.lineTo(x+10,top-b);c.lineTo(x,top+13-b);c.fill()}
@@ -539,16 +539,44 @@ function drawNode(c,n,hv){const K=NODEK[n.k],dn=n.cd>0,sh=n.shk>0?Math.sin(n.shk
  c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y-30,hv?70:50,cd?'rgba(120,120,140,.15)':'rgba(255,140,60,.18)');c.restore();
  if(hv||Math.hypot(G.p.x-x,G.p.y-y)<420)label(c,'⛫ '+ev.name+' '+DGROMAN[ev.tier]+' · Sv '+ev.lv+(cd?' · mühürlü':''),x,y-104,cd?'#9a9080':'#ffb070',12)}}
 
-/* ---- Düşman üstü göstergeler: can çubuğunun üstünde tek satır (zayıflık/direnç + yaralar), üstünde ad, en üstte niyet ---- */
+/* ---- Düşman üstü göstergeler ----
+   Can çubuğunun solunda küçük bir beden figürü: baş, gövde, iki kol, iki bacak; her parça aldığı yara kadar
+   sarı → turuncu → pembe (kırık) boyanır, son vurulan parça bir an beyaz parlar.
+   Çubuğun üstünde tek satır zayıflık ▲ / direnç ▼ etiketleri, üstünde ad, en üstte niyet. */
 const REGS={head:'Bş',arm:'Kl',leg:'Bc',torso:'Gv'};
+const WOUNDC=['#2a3256','#ffe24a','#ff9a3a','#ff4a8a'];
+const BRKD={arm:'hasarı %30 düştü',leg:'sırası sona kaydı',head:'yalnız düz saldırabilir',torso:'%15 fazla hasar alır'};
 const INTC={attack:'#ff4a8a',skill:'#b07aff',guard:'#8ac8ff',heal:'#7be07b',charge:'#ffb14a',summon:'#c8d2ff'};
-function drawFoeMarks(c,u,x,by){
+const isHumanoidRegs=u=>{const r=regionsOf(u);return r.length===4&&['head','arm','leg','torso'].every(k=>r.includes(k))};
+// bir bölgenin birimin sprite'ı üstündeki yeri
+function regionXY(u,r){
+ const x=unitX(u),y=unitY(u),h=unitH(u),w=u.side==='e'?cl(monW(u.d,u.sc)*.8,40,200):40,f=u.side==='e'?-1:1;
+ if(r==='head')return[x+w*.18*f,y-h*.82];if(r==='arm')return[x+w*.3*f,y-h*.5];if(r==='leg')return[x,y-h*.14];return[x,y-h*.48];
+}
+// yara geri bildirimi: bölgede halka ve kıvılcım, "Kol ●●○" yazısı; kırılınca sarsıntı ve ne olduğunu söyleyen ikinci satır
+function woundFx(u,r,brk){
+ const n=Math.min(3,cnt(u,'wound',r)),[px,py]=regionXY(u,r),c=WOUNDC[n];(u.rfx||(u.rfx={}))[r]=G.t;
+ ring(px,py,brk?38:22,c,brk?.55:.35);burst(px,py,c,brk?26:9,brk?220:100,.6,3);
+ if(brk){txt(px,py-14,(REGN[r]||r)+' kırıldı!','#ff4a8a',22);if(BRKD[r])txt(px,py+8,BRKD[r],'#ffc0d8',14);shake(7);try{sfx('hiss-big',.35)}catch(e){}}
+ else txt(px,py-6,(REGN[r]||r)+' '+'●'.repeat(n)+'○'.repeat(3-n),c,16);
+}
+function drawBodyDoll(c,u,x0,y0){
+ const s=2.3,t=G.t,P={head:[[3,0,4,4]],torso:[[3,5,4,6]],arm:[[0,5,2,6],[8,5,2,6]],leg:[[3,12,1.6,6],[5.4,12,1.6,6]]};
+ c.fillStyle='rgba(10,13,28,.9)';c.fillRect(x0-2,y0-2,10*s+4,18*s+4);c.strokeStyle='#3a4670';c.lineWidth=1;c.strokeRect(x0-1.5,y0-1.5,10*s+3,18*s+3);
+ for(const r in P){const n=Math.min(3,cnt(u,'wound',r)),fl=u.rfx&&u.rfx[r]!=null?Math.max(0,1-(t-u.rfx[r])/.6):0;
+  let col=WOUNDC[n];if(n>=3&&Math.sin(t*8)>0)col='#a01e4c';
+  for(const q of P[r]){c.fillStyle=col;c.fillRect(x0+q[0]*s,y0+q[1]*s,q[2]*s,q[3]*s);if(fl>0){c.globalAlpha=fl;c.fillStyle='#fff';c.fillRect(x0+q[0]*s,y0+q[1]*s,q[2]*s,q[3]*s);c.globalAlpha=1}}}
+}
+function drawFoeMarks(c,u,x,by,bx){
  if(u.intent&&!u.charging){const k=u.intent.kind,t=INTN[k]+(k==='skill'&&u.intent.spec&&u.intent.spec.n?': '+u.intent.spec.n:'');label(c,'▸ '+t,x,by-44,INTC[k]||'#c8d2ff',12)}
  if(u.row==='back')label(c,'arka sıra',x,u.y+20,'#8e98c4',10);
- // satır öğeleri: zayıflık ▲ ve direnç ▼ etiketleri, sonra bölge yaraları
+ const wounded=cnt(u,'wound')>0,doll=isHumanoidRegs(u);
+ // vurulmuş bölgelerin sprite üstünde kısa parıltısı
+ if(u.rfx)for(const r in u.rfx){const k=(G.t-u.rfx[r])/.7;if(k<0||k>1)continue;const[px,py]=regionXY(u,r);c.save();c.globalAlpha=(1-k)*.8;c.strokeStyle=WOUNDC[Math.min(3,cnt(u,'wound',r))];c.lineWidth=3;c.beginPath();c.arc(px,py,10+k*18,0,TAU);c.stroke();c.restore()}
+ if(wounded&&doll&&bx!=null)drawBodyDoll(c,u,bx-31,by-34);
  const items=[];
  if(foeKnown(u)){for(const e of u.weak)items.push(['▲ '+EL[e].n,EL[e].c,'#ffe24a']);for(const e of u.res.concat(u.imm||[]))items.push(['▼ '+EL[e].n,EL[e].c,'#5a6080'])}
- const rs=cnt(u,'wound')>0?regionsOf(u):[],RW=20;
+ const rs=wounded&&!doll?regionsOf(u):[],RW=20;
  if(!items.length&&!rs.length)return;
  c.save();c.font='bold 10px "Alegreya Sans",monospace';c.textBaseline='middle';
  const ws=items.map(it=>Math.ceil(c.measureText(it[0]).width)+10);
@@ -558,6 +586,6 @@ function drawFoeMarks(c,u,x,by){
  if(items.length&&rs.length)cx+=6;
  rs.forEach(r=>{const n=Math.min(3,cnt(u,'wound',r)),brk=n>=3;c.fillStyle='rgba(15,19,38,.92)';c.fillRect(cx,yy,RW-2,13);
   for(let j=0;j<3;j++){c.fillStyle=j<n?(brk?'#ff4a8a':'#3ff0c8'):'#2a3256';c.fillRect(cx+2+j*5.3,yy+9,4,3)}
-  c.fillStyle=brk?'#ff4a8a':'#c8d2ff';c.textAlign='center';c.fillText(REGS[r],cx+(RW-2)/2,yy+5);cx+=RW});
+  c.fillStyle=brk?'#ff4a8a':'#c8d2ff';c.textAlign='center';c.fillText(REGS[r]||String(r).slice(0,2),cx+(RW-2)/2,yy+5);cx+=RW});
  c.restore();
 }

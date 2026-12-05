@@ -17,6 +17,9 @@ module.exports = async (page, h) => {
     return [!!B && !B.hidden, ['attack', 'guard', 'items', 'flee'].every(a => !!B.querySelector('[data-bact="' + a + '"]')), $('btCmd').hidden, !!B.querySelector('[data-key="1"][data-bact]')];
   }), [true, true, true, true], 'oyuncu_sirasi');
 
+  // sol kutu (portre/kaynak) yok, yuvalar büyük
+  h.eq(await page.evaluate(() => { const B = $('cmdbar'); return [!!B.querySelector('.cb-who'), B.querySelector('.sb-slot').getBoundingClientRect().width >= 70]; }), [false, true], 'buyuk_yuvalar');
+
   // sıra kimsede değilken (düşman turu) çubuk gizli
   h.eq(await page.evaluate(async () => { const pd = G.bt.pending; G.bt.pending = null; renderCmdBar(); const hid = $('cmdbar').hidden; G.bt.pending = pd; renderCmdBar(); return hid; }), true, 'dusman_turunda_gizli');
 

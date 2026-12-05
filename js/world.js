@@ -808,9 +808,12 @@ function updEnemy(e,dt){
   if(dP<e.r+18&&e.cool<=0&&!P.dead)startBattle(e,'enemy');
  }else{e.mv=1;stepTo(e,e.hx,e.hy,sp*1.2,dt);if(dH<14)e.st='idle';if(!safeNow&&dP<aggro*.7&&dH<400&&e.cool<=0)e.st='chase'}
 }
+// Öfke savaş dışında boşalır: savaş bittikten RAGE_GRACE saniye sonra saniyede RAGE_DECAY puan
+const RAGE_GRACE=4,RAGE_DECAY=2.5;
 function updMap(dt){
  const p=G.p;p.safeT=Math.max(0,p.safeT-dt);p.play+=dt;
  const safe=inSafe(p);
+ if(CLS[p.cls].rage){G.rageIdle=(G.rageIdle||0)+dt;if(G.rageIdle>RAGE_GRACE)p.rage=Math.max(0,(p.rage||0)-RAGE_DECAY*dt)}
  const rate=safe?.12:.008;p.hp=Math.min(p.maxHp,p.hp+p.maxHp*rate*dt);p.mp=Math.min(p.maxMp,p.mp+p.maxMp*(safe?.12:.003)*dt);
  for(const id in p.allies){const a=p.allies[id],s=allyStats(id,p.lvl);a.hp=Math.min(s.maxHp,a.hp+s.maxHp*rate*dt);a.mp=Math.min(s.maxMp,a.mp+s.maxMp*rate*dt)}
  if(G.mouse.hold&&G.mouse.down&&!p.pend&&!anyPanel()){p.dest={x:G.mouse.wx,y:G.mouse.wy};p.target=null}

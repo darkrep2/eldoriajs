@@ -25,7 +25,8 @@ module.exports = async (page, h) => {
   h.eq(await page.evaluate(() => G.p.loadout[0]), id, 'yuvaya_koy');
   await page.keyboard.press('Escape');
 
-  // tus_1_yetenek_kullanir
+  // tus_1_yetenek_kullanir (Öfke dolu girsin ki yetenek kullanılabilsin)
+  await page.evaluate(() => { G.p.rage = 100; });
   await h.battle(page, 'wolf', 2);
   await page.waitForFunction(() => document.querySelector('#cmdbar [data-bact]'), null, { timeout: 5000 });
   await page.waitForTimeout(300);

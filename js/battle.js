@@ -8,7 +8,7 @@ const FOESLOTS=[[1000,400],[860,430],[1010,535],[860,545],[1120,470],[780,490]];
 function mkHeroUnit(p){
  const u={side:'p',isP:true,id:'p',name:p.name,lvl:p.lvl,maxHp:p.maxHp,hp:p.hp,maxMp:p.maxMp,mp:p.mp,atk:p.atk,def:p.def,spd:p.spd,crit:p.crit,critd:p.critd,attEl:p.attEl,life:p.life,eva:p.eva,regenF:p.regen,
   weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),rage:!!CLS[p.cls].rage,pv:p.pv||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
- if(u.rage){u.maxMp=100;u.mp=20}
+ if(u.rage){u.maxMp=100;u.mp=Math.max(0,Math.min(100,Math.round(p.rage||0)))}
  return u
 }
 function mkAllyUnit(id,a,lvl){
@@ -118,8 +118,9 @@ function calcHit(a,t,spec,el){
  const pv=a.pv||{},A=a.atk*(a.st.atkup?1.35:1)*(a.st.atkdn?.7:1)*(a.atkMul||1),D=t.def*(t.st.defup?1.4:1)*(t.st.defdn?.65:1)*(1-Math.min(.85,(spec.pierce||0)+(pv.pierce||0)+(a.st.pen?.45:0)));
  let mult=1,weak=false,res=false;
  if(isBroken(a,'arm'))mult*=.7;
+ if(isBroken(t,'torso'))mult*=1.15;
  if(t.vuln)mult*=1+t.vuln;
- if(t.imm.includes(el))mult=0;else if(t.weak.includes(el)){mult=1.6;weak=true}else if(t.res.includes(el)){mult=.5;res=true}
+ if(t.imm.includes(el))mult=0;else if(t.weak.includes(el)){mult*=1.6;weak=true}else if(t.res.includes(el)){mult*=.5;res=true}
  if(t.eres&&t.eres[el])mult*=Math.pow(.8,t.eres[el]);
  if(spec.bonus&&t.st[spec.bonus[0]])mult*=spec.bonus[1];
  if(spec.exec&&t.hp/t.maxHp<spec.exec*(1+(pv.exP||0)))mult*=2;
@@ -147,7 +148,7 @@ async function dealRaw(u,d,col,label){
 async function healUnit(u,h){h=Math.max(0,Math.min(Math.round(h),u.maxHp-u.hp));if(h>0){u.hp+=h;popup(u,'+'+h,'#7be07b',21);fxAt(u,'heal',.9);sfx('heal',.6)}await wait(360)}
 async function killUnit(u){
  if(u.isP&&G.p.lfx&&G.p.lfx.phoenix&&!u._ph){u._ph=1;u.hp=Math.round(u.maxHp*.35);popup(u,'ANKA YÜKSELİŞİ!','#ff9a3a',24);fxAt(u,'fire',1.6);sfx('flame-big');await wait(700);return}
- u.alive=false;u.st={};u.charging=null;
+ u.alive=false;u.st={};u.charging=null;if(u.rage)u.mp=0;
  if(u.side==='e'){voiceOf(u,'die');burst(unitX(u),unitY(u)-unitH(u)*.4,'#e8d8b0',26,240,.8,4);tween(u,'alpha',0,600);G.bt.kills.push(u);if(u.boss){shake(14);G.flash=.6}}
  else{voiceOf(u,'die');setAnim(u,'hurt',.5,false)}
  await wait(500);
@@ -380,7 +381,8 @@ function pickTarget(u){const t=G.bt.targeting;if(!validTarget(u))return;const cb
 /* ---- Bitiş ---- */
 async function finish(r){
  const bt=G.bt;await wait(300);
- for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));if(!h.rage)ref.mp=h.mp}
+ for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));if(h.rage)ref.rage=h.alive?Math.round(h.mp):0;else ref.mp=h.mp}
+ G.rageIdle=0;
  G.lastRound=bt.round;
  await endBattle(r);
 }

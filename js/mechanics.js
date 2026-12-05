@@ -103,7 +103,9 @@ async function runEffect(u, e, base, ctx, skill) {
       for (const t of ts) {
         const r = e.region ? pickRegion(t, e.region, ctx) : null, was = r && isBroken(t, r);
         cntAdd(t, e.key, e.n, r || undefined);
-        if (r && e.key === 'wound' && !was && isBroken(t, r)) { popup(t, REGN[r] + ' kırıldı!', '#ff4a8a', 20); onBreak(t, r); await emit('break', { src: u, tgt: t, region: r }); }
+        const brk = r && e.key === 'wound' && !was && isBroken(t, r);
+        if (r && e.key === 'wound' && e.n > 0) woundFx(t, r, brk);
+        if (brk) { onBreak(t, r); await emit('break', { src: u, tgt: t, region: r }); }
       }
       break;
     case 'heal': await healUnit(e.to === 'self' || !ts.length ? u : ts[0], (e.pow || .1) * u.maxHp); break;
