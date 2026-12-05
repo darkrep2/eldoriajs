@@ -10,9 +10,9 @@ module.exports = async (page, h) => {
     p.eq = {}; recalc(p); const a0 = p.atk; for (const it of items) p.eq[it.slot] = it; recalc(p);
     const c = msSetCount(p); o.set = c[1]; const a1 = p.atk; p.eq = { weapon: items.find(i => i.slot === 'weapon') }; recalc(p); o.setBonus = a1 > p.atk * 1.03;
     // yemek: pişir, ye, can artar; süre biter ve kalkar
-    p.eq = {}; recalc(p); const hp0 = p.maxHp; msCraft('c1', 1); o.food = msData().food.c1; msEat('c1'); o.fed = [!!p.food, p.maxHp > hp0]; p.food = null; recalc(p);
+    p.eq = {}; p.food = {}; recalc(p); const R0 = COOKR.find(r => r[0] === 'Avcı Güveci'); p.mats['Av Eti'] = 10; const a2 = p.atk; doCook(R0, .5); o.food = p.food['Avcı Güveci']; eatFood('Avcı Güveci'); o.fed = [!!p.fbuf, p.atk > a2]; p.fbuf = null; recalc(p);
     // tarif rengi: meslek seviyesi tarifin çok üstündeyse tecrübe vermez
-    profGet('cook').lv = 30; o.gray = [msColor(MSR.c1), msCraftXp(MSR.c1)]; profGet('cook').lv = 5;
+    profGet('cook').lv = 30; o.gray = [msColor(MSR.k0), msCraftXp(MSR.k0)]; profGet('cook').lv = 5;
     // uzmanlık: Verimli Döküm malzemeyi %20 azaltır
     const m0 = msMats(MSR.g1_weapon)['Bakır Cevheri']; msData().spec.smith = { 0: 0 }; const m1 = msMats(MSR.g1_weapon)['Bakır Cevheri']; o.save = [m0, m1];
     // sipariş: hazır olanı teslim et → altın
@@ -27,5 +27,5 @@ module.exports = async (page, h) => {
   h.eq(R.gray, ['gray', 0], 'gri_tarif');
   h.ok(R.save[1] < R.save[0], 'uzmanlik_tasarruf');
   h.eq(R.orders, 4, 'siparis_tahtasi'); h.eq(R.deliver, [1, true], 'siparis_teslim');
-  h.eq(R.page, [true, 8], 'meslek_sayfasi');
+  h.eq(R.page, [true, 9], 'meslek_sayfasi');
 };
