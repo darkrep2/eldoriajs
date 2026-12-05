@@ -102,7 +102,7 @@ function drawEnemyMap(c,e,show){
  const s=e.boss?1.25:1;drawShadow(c,e.x,e.y,e.boss?30:14);
  if(e.elite)glowXY(c,e.x,e.y-24,44,'rgba(255,200,60,.28)');if(e.d.rare)glowXY(c,e.x,e.y-24,52,'rgba(190,90,255,.3)');if(e.boss)glowXY(c,e.x,e.y-40,90,'rgba(255,60,30,.22)');if(e.d.fb)glowXY(c,e.x,e.y-34,78,'rgba(255,120,30,'+(.22+Math.sin(G.t*3)*.08)+')');
  drawMon(c,e.d,e.x,e.y,s,e.face,{t:e.t,mv:e.mv,glow:e.d.fb?'#ff8a30':e.elite?'#ffcf4a':e.d.rare?'#c070ff':null});
- if(e.elite||e.boss||e.d.rare||e.d.fb||e.inv||show){const h=monH(e.d,s)+12,p=G.p,lc=lvlCol(e.lvl);label(c,(e.inv?'⚔ İstilacı ':e.night?'☾ ':'')+(e.d.fb?'☠ ':e.d.rare?'★ ':e.aff?affName(e.aff)+' ':e.elite?'Elit ':'')+e.d.n+' · Sv '+e.lvl,e.x,e.y-h,e.boss?'#ff8a6a':e.d.fb?'#ffa040':e.d.rare?'#d8a0ff':e.elite?'#ffd34d':lc,11)}
+ if(e.elite||e.boss||e.d.rare||e.d.fb||e.inv||show){const h=monH(e.d,s)+12,p=G.p,lc=lvlCol(e.lvl);label(c,(e.inv?'⚔ İstilacı ':e.night?'☾ ':'')+(e.d.fb?'☠ ':e.d.rare?'★ ':e.aff?affName(e.aff)+' ':e.elite?'Elit ':'')+e.d.n+' · Sv '+e.lvl,e.x,e.y-h,e.boss?'#ff8a6a':(e.lvl<=grayLv(p.lvl))?'#9a9a9a':e.d.fb?'#ffa040':e.d.rare?'#d8a0ff':lc,11)}
  if(!(e.elite||e.boss||e.d.rare||e.d.fb||e.inv||show)){const h=monH(e.d,s)+8;label(c,'Sv '+e.lvl,e.x,e.y-h,lvlCol(e.lvl),10)}
 }
 function drawMini(){
