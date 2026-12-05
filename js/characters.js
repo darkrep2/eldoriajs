@@ -220,10 +220,12 @@ function foeStats(d,L,elite){
  const eDef=d.def*REF.def(L)*.55,early=Math.min(1,(L+3)/20);
  const hp=(.75+.25*early)*d.hp*(d.boss?(L<12?3.5:4.3)*(1+L/150):4.4*(1+L/60))*REF.atk(L)*dmgFactor(eDef,L)*(elite?2.2:1)*(d.rare?1.8:1)*(d.fb?5:1);
  const atk=(.5+.5*early)*(d.atk||1)*.075*(d.boss?1:1+L/220)*REF.hp(L)/dmgFactor(REF.def(L),L)*(elite?1.3:1)*(d.rare?1.15:1)*(d.fb?1.6:1)*(d.boss?(d.acts>1?.8:1.02):1);
- return{maxHp:Math.round(hp),atk:Math.round(atk),def:Math.round(eDef),spd:(d.spd||10)+L*.25};
+ // yüksek seviyede tek düşmanı öldürme süresi ~4-5 turda kalsın (yoksa grup savaşları katlanarak zorlaşır)
+ return{maxHp:Math.round(hp*(1-.3*Math.max(0,Math.min(1,(L-10)/60)))),atk:Math.round(atk*FOE_ATK),def:Math.round(eDef),spd:(d.spd||10)+L*.25};
 }
-function xpFor(d,L,elite,pl){let x=(d.xp||1)*need(L)/36*(elite?2.5:1)*(d.rare?6:1)*(d.fb?9:1)*(d.boss?2:1);const diff=pl-L;if(diff>5)x*=Math.max(.1,1-(diff-5)*.15);return Math.max(1,Math.round(x))}
-function goldFor(d,L,elite){return Math.round((d.g||1)*(2+L*1.3)*(elite?3:1)*(d.rare?8:1)*(d.fb?14:1)*(d.boss?9:1)*(d.evt?4:1)*rnd(.8,1.25))}
+function xpFor(d,L,elite,pl){let x=(d.xp||1)*need(L)/36*(elite?2.5:1)*(d.rare?6:1)*(d.fb?9:1)*(d.boss?2:1);const diff=pl-L;if(diff>0)x*=Math.max(.1,1-diff*.12);else if(diff<0)x*=1+Math.min(.5,-diff*.1);return Math.max(1,Math.round(x))}
+const FOE_ATK=1.12;
+function goldFor(d,L,elite){return Math.round(.7*(d.g||1)*(2+L*1.3)*(elite?3:1)*(d.rare?8:1)*(d.fb?14:1)*(d.boss?9:1)*(d.evt?4:1)*rnd(.8,1.25))}
 function addXp(n){
  const p=G.p;if(p.lvl>=MAXLV)return 0;p.xp+=Math.round(n*(1+(p.xpB||0)/100));let ups=0;
  while(p.lvl<MAXLV&&p.xp>=need(p.lvl)){p.xp-=need(p.lvl);p.lvl++;ups++;for(const k in p.base)p.base[k]++;p.base[CLS[p.cls].primary]++;p.pts+=3;recalc(p);p.hp=p.maxHp;p.mp=p.maxMp;

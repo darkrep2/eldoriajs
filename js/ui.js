@@ -150,7 +150,7 @@ const foeKnown=f=>{const k=G.p.bes[f.type];return (k&&(k.k>=1||k.sc))||f.scanned
 function estTarget(){const bt=G.bt,h=bt.hover;if(h&&h.side==='e'&&h.alive)return h;return bt.foes.find(f=>f.alive)}
 function estDmg(u,s,t){if(!t||!s.pow)return null;const el=s.el==='rand'?null:(s.el||u.attEl||'phys'),L=Math.max(u.lvl,t.lvl);
  const A=u.atk*(u.st.atkup?1.35:1)*(u.st.atkdn?.7:1),D=t.def*(t.st.defup?1.4:1)*(t.st.defdn?.65:1);let m=(u.st.focus&&u.fstk?1+.4*u.fstk:1)*(u.st.aoeup&&s.tgt==='all'?1.6:1),mark='';
- if(el&&foeKnown(t)){if(t.imm.includes(el)){m=0;mark='imm'}else if(t.weak.includes(el)){m=1.6;mark='weak'}else if(t.res.includes(el)){m=.5;mark='res'}}else if(el&&el!=='phys')mark='?';
+ if(el&&foeKnown(t)){if(t.imm.includes(el)){m=0;mark='imm'}else if(t.weak.includes(el)){m=1.6;mark='weak'}else if(t.res.includes(el)){m=el==='phys'?.75:.5;mark='res'}}else if(el&&el!=='phys')mark='?';
  const pv=u.pv||{};let cmb='';if(s.bonus&&t.st[s.bonus[0]]){m*=s.bonus[1];cmb='KOMBO'}if(s.det&&t.st[s.det[0]]){m*=1+s.det[1]*t.st[s.det[0]];cmb='PATLAT'}if(s.exec&&t.hp/t.maxHp<s.exec*(1+(pv.exP||0))){m*=2;cmb='İNFAZ'}
  if(pv.el&&pv.el[el])m*=1+pv.el[el];if(pv.low&&u.hp<u.maxHp*.35)m*=1+pv.low;if(pv.boss&&t.boss)m*=1+pv.boss;const D2=D*(1-Math.min(.85,(s.pierce||0)+(pv.pierce||0)+(u.st.pen?.45:0)));
  const d=Math.round(s.pow*A*dmgFactor(D2,L)*m)*(s.hits||1);return{d,mark,el:el||'phys',cmb}}

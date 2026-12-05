@@ -37,11 +37,15 @@ async function startBattle(e,adv){if($('pPuz'))$('pPuz').classList.remove('open'
  if(!e.custom&&!e.boss&&!e.d.fb&&!e.d.mimic&&!e.duel){const P=G.p,cand=G.enemies.filter(o=>o!==e&&!o.boss&&!o.d.fb&&!o.d.mimic&&!o.dead&&o.st!=='ret'&&(dst(o,e)<120||(o.st==='chase'&&dst(o,P)<230))).sort((a,b)=>dst(a,P)-dst(b,P));
   for(const o of cand){if(group.length>=4)break;group.push(o)}}
  const foes=group.map(g=>g.extra?newFoe(g.type,g.lvl,false,true):g.cg?newFoe(g.type,g.lvl,g.elite,false,g.elite?rollAff(G.zi):null):Object.assign(newFoe(g.type,g.lvl,g.elite,false,g.aff),{map:g}));
+ // kalabalık savaş: 2-4 düşmanlık gruplarda düşman başına hasar ve can azalır (tek düşmanla aynı tehlikeyi tutar)
+ if(!e.boss&&!(e.d&&e.d.fb)&&foes.length>1){const k=PACK[Math.min(4,foes.length)];for(const f of foes){f.atk=Math.round(f.atk*k[0]);f.maxHp=f.hp=Math.round(f.maxHp*k[1])}}
  foes.forEach(mechInit);riftApplyMods(foes);
  if(p.hp<=0)p.hp=1;
  if(p.lookDirty)await refreshPlayerSprite();
  const heroes=[mkHeroUnit(p)];
  for(const id of p.team.filter(id=>!ALLY[id].gacha||p.lvl>=GLVL).slice(0,allySlots(p))){const a=p.allies[id];if(a)heroes.push(mkAllyUnit(id,a,p.lvl))}
+ // takım ölçeklemesi: savaşa giren her yoldaş düşmanların canını ve hasarını artırır (takım yine rahattır ama yoldaşa bırakıp geçilmez)
+ {const k=heroes.length-1;if(k>0)for(const f of foes){f.maxHp=f.hp=Math.round(f.maxHp*(1+PARTY.hp*k));f.atk=Math.round(f.atk*(1+PARTY.atk*k))}}
  await Promise.all(heroes.filter(h=>!h.isP).map(h=>preloadLook(ALLY[h.id].look)).concat(foes.map(f=>monPre(f.d))));
  heroes.forEach((u,i)=>placeUnit(u,HEROPOS[i][0],HEROPOS[i][1]));
  if(foes.length>=5&&!foes[0].boss)foes.forEach(f=>f.big=(f.big||1)*.78);
@@ -117,11 +121,13 @@ function calcHit(a,t,spec,el){
  const L=Math.max(a.lvl,t.lvl);
  const pv=a.pv||{},A=a.atk*(a.st.atkup?1.35:1)*(a.st.atkdn?.7:1)*(a.atkMul||1),D=t.def*(t.st.defup?1.4:1)*(t.st.defdn?.65:1)*(1-Math.min(.85,(spec.pierce||0)+(pv.pierce||0)+(a.st.pen?.45:0)));
  let mult=1,weak=false,res=false;
+ // seviye farkı (WoW gibi): her seviye fark %5 hasar (en fazla ±%35); düşük seviyeli saldıran her seviye için %4 daha sık ıskalar
+ {const dl=(a.lvl||1)-(t.lvl||1);mult*=Math.max(LVDIFF.min,Math.min(LVDIFF.max,1+LVDIFF.dmg*dl));if(dl<0&&spec.pow>0&&Math.random()<Math.min(LVDIFF.missCap,-dl*LVDIFF.miss))return{miss:true}}
  if(isBroken(a,'arm'))mult*=.7;
  if(a._cmb)mult*=1+a._cmb;
  if(isBroken(t,'torso'))mult*=1.15;
  if(t.vuln)mult*=1+t.vuln;
- if(t.imm.includes(el))mult=0;else if(t.weak.includes(el)){mult*=1.6;weak=true}else if(t.res.includes(el)){mult*=.5;res=true}
+ if(t.imm.includes(el))mult=0;else if(t.weak.includes(el)){mult*=1.6;weak=true}else if(t.res.includes(el)){mult*=el==='phys'?.75:.5;res=true}
  if(t.eres&&t.eres[el])mult*=Math.pow(.8,t.eres[el]);
  if(spec.bonus&&t.st[spec.bonus[0]])mult*=spec.bonus[1];
  if(spec.exec&&t.hp/t.maxHp<spec.exec*(1+(pv.exP||0)))mult*=2;
@@ -206,12 +212,15 @@ async function perform(u,act){
   if(act.kind==='skill'&&spec.pow>0){if(LX.twin&&spec.tgt==='all'&&any()){popup(u,'İKİZ FIRTINA','#9cf0c4',20);await doSpec(u,Object.assign({},spec,{pow:spec.pow*LX.twin,st:null,buff:null,n:null}),null)}
    if(LX.echo&&Math.random()<LX.echo&&any()){popup(u,'YANKI!','#c8a0ff',22);await doSpec(u,Object.assign({},spec,{buff:null}),spec.n+' (Yankı)',act.target&&act.target.alive?act.target:null)}}}
 }
+const PARTY={hp:.7,atk:.6};
+const PACK={2:[.66,.88],3:[.5,.76],4:[.42,.7]};
+const LVDIFF={dmg:.05,min:.65,max:1.35,miss:.04,missCap:.25};
 // Öfke kazanımı: düz vuruş, yetenek vuruşu, hasar alma
 const RAGE_GAIN={basic:12,skill:3,hurt:8};
 async function doSpec(u,spec,label,picked){
  const bt=G.bt,dir=u.side==='p'?1:-1;
  if(label&&!spec.basic){setMsg(u.name+': '+label+'!',2);bt.banner={s:label,t:1.1,col:spec.col||(EL[spec.el]?EL[spec.el].c:'#fff')}}
- if(spec.call){setAnim(u,'spell',.6,false);await wait(400);const n=spec.cnt||1;for(let i=0;i<n;i++){if(bt.foes.filter(f=>f.alive).length>=5)break;const t=pick(spec.call),nf=newFoe(t,Math.max(1,u.lvl-2),false,true);
+ if(spec.call){setAnim(u,'spell',.6,false);await wait(400);const n=spec.cnt||1;for(let i=0;i<n;i++){if(bt.foes.filter(f=>f.alive).length>=5)break;const t=pick(spec.call),nf=newFoe(t,Math.max(1,u.lvl-2),false,true);if(u.side==='e'&&!u.boss&&!(u.d&&u.d.fb)){nf.atk=Math.round(nf.atk*.6);nf.maxHp=nf.hp=Math.round(nf.maxHp*.55)}
    const sp=FOESLOTS.find(s=>!bt.foes.some(f=>f.alive&&Math.hypot(f.x-s[0],f.y-s[1])<(f.boss||f.wb||(f.d&&f.d.wb)?190:70)))||[740,560];placeUnit(nf,sp[0],sp[1]);nf.alpha=0;bt.foes.push(nf);bt.all.push(nf);tween(nf,'alpha',1,400);fxXY(EFX.dark,sp[0],sp[1]-40,1.8);sfx('magic-dark');bt.order.push(nf);
    const k=G.p.bes[t]||(G.p.bes[t]={k:0,sc:0});k.seen=1}await wait(600);return}
  if(spec.heal&&spec.tgt==='self'&&!spec.pow&&u.side==='e'){fxAt(u,'heal');await healUnit(u,u.maxHp*spec.heal);return}
@@ -450,8 +459,8 @@ function respawn(){
 /* ---- DÜŞMAN MEKANİKLERİ ---- */
 const MECH={
  shield:{n:'Kalkanlı',ic:'🛡',c:'#8ac8ff',d:'Canının %35\'i kadar kalkanla başlar. Kalkan kırılınca 1 tur sersemler.'},
- summoner:{n:'Çağırıcı',ic:'☄',c:'#c890ff',d:'Her 3 turda bir yardımcı çağırır. Önce onu öldür!'},
- healer:{n:'Şifacı',ic:'✚',c:'#7be07b',d:'Her 2 turda en yaralı dostunu %25 iyileştirir.'},
+ summoner:{n:'Çağırıcı',ic:'☄',c:'#c890ff',d:'Her 3 turda zayıf bir yardımcı çağırır. Önce onu öldür!'},
+ healer:{n:'Şifacı',ic:'✚',c:'#7be07b',d:'Her 2 turda en yaralı dostunu %18 iyileştirir (kendini %10).'},
  reflect:{n:'Yansıtıcı',ic:'◈',c:'#ffe08a',d:'Büyü (fiziksel olmayan) hasarın %30\'unu saldırana yansıtır.'},
  enrage:{n:'Öfkelenen',ic:'♨',c:'#ff6a4a',d:'Canı %40\'ın altına inince öfkelenir: +%50 saldırı, daha hızlı.'},
  charger:{n:'Güç Toplayan',ic:'⚡',c:'#ffb040',d:'Her 4 turda bir güç toplar, sonraki turda tüm takıma ağır vurur. Uyarı gelince savunmaya geç!'}
@@ -469,7 +478,7 @@ const hasM=(f,k)=>f.mech&&f.mech.includes(k);
 const mechTag=f=>(f.mech||[]).map(k=>MECH[k].ic).join('');
 /* düşmanın tur başı mekaniği; true dönerse tur harcanmıştır */
 async function mechTurn(u){const bt=G.bt;u.turnN=(u.turnN||0)+1;
- if(hasM(u,'healer')&&u.turnN%2===0){const hurt=bt.foes.filter(f=>f.alive&&f.hp<f.maxHp*.7).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(hurt){setMsg(u.name+': Şifa Işığı → '+hurt.name,2);u.atkA={t0:G.t};fxAt(hurt,'heal',1.2);await healUnit(hurt,hurt.maxHp*.25);u.atkA=null;return true}}
+ if(hasM(u,'healer')&&u.turnN%2===0){const hurt=bt.foes.filter(f=>f.alive&&f.hp<f.maxHp*.7).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(hurt){setMsg(u.name+': Şifa Işığı → '+hurt.name,2);u.atkA={t0:G.t};fxAt(hurt,'heal',1.2);await healUnit(hurt,hurt.maxHp*(hurt===u?.1:.18));u.atkA=null;return true}}
  if(hasM(u,'summoner')&&u.turnN%3===0&&bt.foes.filter(f=>f.alive).length<5){const base=u.d.base||u.type;const pool=(G.Z.mons||[]).filter(k=>!EN[k].rare);const t=EN[base]&&!EN[base].boss&&!EN[base].fb?base:pick(pool);
   await doSpec(u,{n:'Çağrı',call:[t],cnt:1},'Çağrı');return true}
  if(hasM(u,'charger')&&!u.charging&&u.turnN%4===0){const sp={n:u.boss?'Kıyamet Darbesi':'Yıkım Darbesi',pow:u.boss?1.9:1.7,tgt:'all',charge:1,el:(u.d.a||[]).map(a=>a.el).find(e=>e&&e!=='phys')||'phys'};await doSpec(u,sp,sp.n);return true}
@@ -565,7 +574,8 @@ setInterval(()=>{const bt=G.bt,ui=$('bt');let el=$('bossbar');if(!bt||!bt.boss||
  if(G.openNpc)G.openNpc=null;closeAll(true)}catch(e){console.warn(e)}return _sb.apply(this,arguments)}}
 
 /* ---- TECRÜBE: yaratıklardan daha az ---- */
-{const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.8:.55)))}}
+// düşman tecrübesi: aynı seviyede saf kasılma ile seviye başına ~55 (Sv 1) … ~85 (Sv 100) düşman; görevler aralığın ~%60'ını verir
+{const _xf=xpFor;xpFor=function(d,L,elite,pl){return Math.max(1,Math.round(_xf.apply(this,arguments)*(d&&(d.boss||d.fb)?.8:50/(55+.3*(L||1)))))}}
 /* ---- ZORLUK ---- */
 {const _nf=newFoe0;newFoe0=function(type,lvl,elite,added){const f=_nf.apply(this,arguments);if(!f)return f;const z=G.zi||0,hm=z<1?1.15:z<4?1.35:1.5,am=z<1?1.05:z<4?1.18:1.28;
  f.maxHp=Math.round(f.maxHp*hm);f.hp=f.maxHp;f.atk=Math.round(f.atk*am);f.def=Math.round(f.def*(z<2?1.05:1.15));if(elite){f.crit+=6}if(z>=3&&!f.boss)f.crit+=4;return f}}

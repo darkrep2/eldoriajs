@@ -2,7 +2,8 @@
 const habTxt=en=>{if(!G.W||!G.W.hab)return '';const L=G.W.hab.filter(h=>(en.includes(h.type)||en.includes(h.sub))&&h.rn).map(h=>h.rn);return L.length?' — <span class="ok">'+[...new Set(L)].slice(0,3).join(', ')+'</span>':''};
 const qGoal=id=>{const q=QS[id];if(q.kind==='ev')return (QEV[q.ev]||q.ev)+' ×'+q.n;if(q.kind==='col')return q.mat+' ×'+q.n+' <small class="mt">('+q.en.map(k=>EN[k].n.split(',')[0]).join(' / ')+' düşürür, şans %'+Math.round(q.chance*100)+')</small>'+(q.z===G.zi?habTxt(q.en):'');if(q.kind==='chest')return 'Bu bölgede sandık aç ×'+q.n;return q.en.length>4?'Bölgenin yaratıkları ×'+q.n:q.en.map(k=>EN[k].n.split(',')[0]).join(' / ')+' ×'+q.n+(q.z===G.zi?habTxt(q.en):'')};
 const qShort=id=>{const q=QS[id];if(q.kind==='ev')return (QEV[q.ev]||q.ev);return q.kind==='col'?q.mat:q.kind==='chest'?'Sandık':q.en.length>2?'Bölge yaratıkları':q.en.map(k=>EN[k].n.split(',')[0]).join(' / ')};
-const qGold=q=>Math.round((20+q.lv*14)*q.gf);
+// görev altını: ekranda yazan ile verilen aynı (main.js da bunu kullanır)
+const qGold=q=>Math.round((24+q.lv*18)*q.gf);
 function qReward(q){return fmtN(Math.round(need(q.lv)*q.xpf))+' TP, '+fmtN(qGold(q))+' altın'+(q.item?', <span style="color:'+RAR[q.item].c+'">'+RAR[q.item].n+' eşya</span>':'')+(q.summon?', Ruh: '+SUMMON[q.summon].n:'')+(q.ally?', yoldaş: '+ALLY[q.ally].n:'')}
 function qCard(id,btn){const q=QS[id],p=G.p,s=p.q[id];let h='<div class="qcard'+(s?'':' new')+'"><h6>'+q.t+' <small class="mt">· '+ZONES[q.z].name+' · Sv '+q.lv+'</small></h6><p>'+q.tx+'</p>';
  if(s)h+='<div class="qbar"><i style="width:'+Math.min(100,s.n/q.n*100)+'%"></i><span>'+Math.min(s.n,q.n)+' / '+q.n+'</span></div>';else h+='<p class="mt">Hedef: '+qGoal(id)+'</p>';

@@ -1,0 +1,16 @@
+// Denge kuralları: bölge aralıkları, seviye farkı, kalabalık ve takım ölçeklemesi, görev altını
+module.exports = async (page, h) => {
+  await h.boot(page);
+  h.eq(await page.evaluate(() => [ZONES[0].lv, ZONES[1].lv, ZONES[ZONES.length - 1].lv]), [[1, 10], [5, 14], [91, 100]], 'bolge_araliklari');
+  // seviye farkı: 3 seviye yukarıdaki düşmana daha az, 3 seviye aşağıdakine daha çok vurulur
+  h.ok(await page.evaluate(() => {
+    const p = G.p; p.lvl = 20; recalc(p); const u = mkHeroUnit(p); let lo = 0, hi = 0;
+    for (let i = 0; i < 60; i++) { const a = newFoe('wolf', 23, false, true), b = newFoe('wolf', 17, false, true); a.def = b.def = 50; lo += calcHit(u, a, { pow: 1 }, 'phys').d || 0; hi += calcHit(u, b, { pow: 1 }, 'phys').d || 0; }
+    return hi > lo * 1.2;
+  }), 'seviye_farki');
+  // düşük seviyeli düşmanlar daha az tecrübe verir
+  h.ok(await page.evaluate(() => xpFor(EN.wolf, 5, false, 10) < xpFor(EN.wolf, 10, false, 10) && xpFor(EN.wolf, 12, false, 10) > xpFor(EN.wolf, 10, false, 10)), 'tecrube_farki');
+  // görev altını: ekranda yazan ile verilen aynı formül
+  h.ok(await page.evaluate(() => { const q = Object.values(QS).find(q => q.z === 0 && q.gf); return qReward(q).includes(fmtN(qGold(q)) + ' altın'); }), 'gorev_altini');
+  h.ok(await page.evaluate(() => PACK[2][0] < 1 && PACK[3][0] < PACK[2][0] && PARTY.hp > 0), 'kalabalik_ve_takim');
+};

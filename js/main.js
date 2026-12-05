@@ -6,7 +6,7 @@ const qAvail=id=>{const q=QS[id],p=G.p;return !p.q[id]&&!p.qdone.includes(id)&&(
 function acceptQ(id){G.p.q[id]={n:0};syncCol();toast('Görev alındı: '+QS[id].t);blip(660);renderTracker();openNpc(G.openNpc);saveGame()}
 function turnQ(id){
  const p=G.p,q=QS[id];if(!qReady(id))return;
- delete p.q[id];p.qdone.push(id);if(q.kind==='col')p.mats[q.mat]=Math.max(0,(p.mats[q.mat]||0)-q.n);const xp=Math.round(need(q.lv)*q.xpf),g=Math.round((40+q.lv*30)*q.gf);p.gold+=g;
+ delete p.q[id];p.qdone.push(id);if(q.kind==='col')p.mats[q.mat]=Math.max(0,(p.mats[q.mat]||0)-q.n);const xp=Math.round(need(q.lv)*q.xpf),g=qGold(q);p.gold+=g;
  if(q.item){const it=genItem(q.lv+2,q.item,undefined,p.cls);giveItem(it);setTimeout(()=>toast('Ödül: <span style="color:'+RAR[it.rar].c+'">'+it.name+'</span>',true),300)}
  
  if(q.ally&&!p.allies[q.ally]){const s=allyStats(q.ally,p.lvl);p.allies[q.ally]={hp:s.maxHp,mp:s.maxMp};if(p.team.length<allySlots(p))p.team.push(q.ally);setTimeout(()=>toast(ALLY[q.ally].n+' takımına katıldı!'),900)}
