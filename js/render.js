@@ -187,6 +187,8 @@ function drawBattle(c){
    if(u.st.shield){c.globalAlpha=.35+Math.sin(G.t*4)*.1;c.strokeStyle='#bfe8ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-50,52,70,0,0,TAU);c.stroke();c.globalAlpha=cl(u.alpha,0,1)}
    const eg=u.isP?enhGlow(maxEnh(G.p)):null;
    if(u.st.evade){drawChar(c,u.ch,fr.anim,3,fr.f,x-18,y,2,{alpha:.25})}
+   // hayalet savaşçılar: kahramanın arkasında süzülen mavi kopyalar
+   if(u.ghosts&&u.ghosts.length)u.ghosts.forEach((g,i)=>{const gx=x-46-i*30,gy=y-8-i*4+Math.sin(G.t*2.2+i)*5;drawChar(c,u.ch,fr.anim,3,fr.f,gx,gy,2,{alpha:.42,filter:'grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.2) brightness(1.35)'})});
    if(!drawChar(c,u.ch,fr.anim,fr.anim==='hurt'?0:3,fr.f,x,y,2,{glow:eg||(u.rar>=4?ac:null),glowB:eg?16:10,flash:u.flash}))drawShadow(c,x,y,20);
    const tf=stTint(u);if(tf)drawChar(c,u.ch,fr.anim,fr.anim==='hurt'?0:3,fr.f,x,y,2,{filter:tf[0],alpha:tf[1]});
   }else{

@@ -180,7 +180,7 @@ MECH_EFF.soul = async ({ u, e }) => { cntAdd(u, 'soul', e.n); popup(u, (e.n > 0 
 MECH_ETXT.soul = e => (e.n > 0 ? '+' : '') + e.n + ' ruh';
 MECH_EFF.ghost = async ({ u, e }) => {
   const cost = e.cost ?? 1, have = cnt(u, 'soul'), n = Math.min(e.max || 9, cost ? Math.floor(have / cost) : Infinity);
-  if (!n) { popup(u, 'Yeterli ruh yok', '#8e98c4', 14); return; }
+  if (!n) { popup(u, 'Yeterli ruh yok · düşman öldür', '#8e98c4', 14); return; }
   cntAdd(u, 'soul', -n * cost); u.ghosts = u.ghosts || [];
   for (let i = 0; i < n; i++) u.ghosts.push({ n: (e.turns || 2) + fl(u, 'ghostTurns'), k: (e.k || .3) * (1 + fl(u, 'ghostPow')) });
   popup(u, n + ' hayalet savaşçı', '#a8f0ff', 18); fxAt(u, 'dark', 1.3); sfx('wail', .4);
@@ -190,8 +190,11 @@ const GHOST_CHOR = { hit(u, t) { const [x, y] = aimXY(t, null); cutAt(x, y, .5, 
 async function ghostsAct(u) {
   if (!u.ghosts || !u.ghosts.length || !u.alive) return;
   const s = u.lastSkill; const foes = foesOf(u);
+  const body0 = s && foes.length ? echoBody(s.do) : [];
+  // tekrarlanacak hasar yeteneği yoksa her hayalet en öndeki düşmana kendisi vurur
+  if (!body0.length && foes.length) { popup(u, 'Hayaletler saldırıyor', '#a8f0ff', 15); for (const g of u.ghosts) { const t = foesOf(u)[0]; if (!t) break; GHOST_CHOR.hit(u, t); await mechHit(u, t, .45 + g.k, 'dark', '#a8f0ff', 'Hayalet'); } }
   if (s && foes.length) {
-    const body = echoBody(s.do), k = u.ghosts.reduce((a, g) => a + g.k, 0);
+    const body = body0, k = u.ghosts.reduce((a, g) => a + g.k, 0);
     if (body.length) { popup(u, 'Hayaletler: ' + s.n, '#a8f0ff', 15); const was = u._chor; u._chor = GHOST_CHOR;
       try { await runList(u, scaled(body, k), s.tgt === 'all' ? foes : [foes[0]], { labeled: 1, ghost: 1 }, s); } finally { u._chor = was; } }
   }
@@ -199,7 +202,7 @@ async function ghostsAct(u) {
 }
 // ruhla vur: bütün ruhları harcar, ruh başına ×k karanlık hasar (keep: bu oranı saklar)
 MECH_EFF.soulHit = async ({ u, ts, e }) => {
-  const n = cnt(u, 'soul'); if (!n) { popup(u, 'Ruh yok', '#8e98c4', 14); return; }
+  const n = cnt(u, 'soul'); if (!n) { popup(u, 'Ruh yok · düşman öldür', '#8e98c4', 14); return; }
   for (const t of ts) if (t.alive) { fxXY('n_dark', unitX(t), unitY(t) - unitH(t) * .5, 1.5, .5, 1); await mechHit(u, t, n * (e.k || .45), 'dark', '#a8f0ff', 'Ruh Patlaması'); }
   cntSet(u, 'soul', Math.floor(n * (e.keep || 0)));
 };
@@ -367,13 +370,15 @@ dmgIn = function (t, d, src, raw) {
   if (u && u.side === 'p' && act) { oathCheck(u, act); if (act.kind === 'skill' && act.skill && act.skill.do && act.skill.do.some(e => e.t === 'dmg')) u.lastSkill = act.skill; }
   return _pf.apply(this, arguments);
 }; }
+// ruh kullanan kahraman: ölen her düşmandan 1 ruh alır (Ruh Kapanı gibi pasifler buna ek verir)
+const soulUser = h => (h._su ??= (h.skills || []).some(s => JSON.stringify(s.do || []).match(/"t":"(ghost|soulHit|soul)"/)));
 // ölüm: yeminin "kan dökeceğim" sayacı, sancak ruhları (soulKill bayrağı olan herkes, öldüren kim olursa olsun)
 { const _ku = killUnit; killUnit = async function (u) {
   const r = await _ku.apply(this, arguments);
   const bt = G.bt; if (!bt || u.alive) return r;
   if (u.side === 'e') for (const h of bt.heroes.filter(h => h.alive)) {
     if (h.oath) h.oath.killed++;
-    if (fl(h, 'soulKill')) { cntAdd(h, 'soul', fl(h, 'soulKill')); popup(h, '+' + fl(h, 'soulKill') + ' ruh', '#a8f0ff', 14); }
+    { const n = (soulUser(h) ? 1 : 0) + fl(h, 'soulKill'); if (n) { cntAdd(h, 'soul', n); popup(h, '+' + n + ' ruh', '#a8f0ff', 14); } }
     if (fl(h, 'debtKill') && cnt(h, 'debt')) await debtPay(h, h.maxHp * fl(h, 'debtKill'), 'öldürme');
   }
   return r;

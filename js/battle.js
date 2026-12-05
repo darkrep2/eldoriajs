@@ -35,7 +35,7 @@ async function startBattle(e,adv){if($('pPuz'))$('pPuz').classList.remove('open'
  let group=e.custom?e.custom.map(g=>({type:g.type,lvl:g.lvl,elite:g.elite,cg:1})):[e];
  if(!e.custom&&(e.boss||e.d.fb)){(e.d.mm||[]).slice(0,2).forEach(t=>group.push({type:t,lvl:Math.max(1,e.lvl-2),extra:1}));if(e.d.mm&&e.d.mm.length===1)group.push({type:e.d.mm[0],lvl:Math.max(1,e.lvl-2),extra:1})}
  if(!e.custom&&!e.boss&&!e.d.fb&&!e.d.mimic&&!e.duel){const P=G.p,cand=G.enemies.filter(o=>o!==e&&!o.boss&&!o.d.fb&&!o.d.mimic&&!o.dead&&o.st!=='ret'&&(dst(o,e)<120||(o.st==='chase'&&dst(o,P)<230))).sort((a,b)=>dst(a,P)-dst(b,P));
-  for(const o of cand){if(group.length>=4)break;group.push(o)}}
+  for(const o of cand){if(group.length>=(typeof packCap==='function'?packCap():4))break;group.push(o)}}
  const foes=group.map(g=>g.extra?newFoe(g.type,g.lvl,false,true):g.cg?newFoe(g.type,g.lvl,g.elite,false,g.elite?rollAff(G.zi):null):Object.assign(newFoe(g.type,g.lvl,g.elite,false,g.aff),{map:g}));
  // kalabalık savaş: 2-4 düşmanlık gruplarda düşman başına hasar ve can azalır (tek düşmanla aynı tehlikeyi tutar)
  if(!e.boss&&!(e.d&&e.d.fb)&&foes.length>1){const k=PACK[Math.min(4,foes.length)];for(const f of foes){f.atk=Math.round(f.atk*k[0]);f.maxHp=f.hp=Math.round(f.maxHp*k[1])}}
@@ -461,7 +461,7 @@ function respawn(){
 const MECH={
  shield:{n:'Kalkanlı',ic:'🛡',c:'#8ac8ff',d:'Canının %35\'i kadar kalkanla başlar. Kalkan kırılınca 1 tur sersemler.'},
  summoner:{n:'Çağırıcı',ic:'☄',c:'#c890ff',d:'Her 3 turda zayıf bir yardımcı çağırır. Önce onu öldür!'},
- healer:{n:'Şifacı',ic:'✚',c:'#7be07b',d:'Her 2 turda en yaralı dostunu %18 iyileştirir (kendini %10).'},
+ healer:{n:'Şifacı',ic:'✚',c:'#7be07b',d:'Her 2 turda en yaralı dostunu %18 iyileştirir (kendini %10; bosslar kendini iyileştiremez).'},
  reflect:{n:'Yansıtıcı',ic:'◈',c:'#ffe08a',d:'Büyü (fiziksel olmayan) hasarın %30\'unu saldırana yansıtır.'},
  enrage:{n:'Öfkelenen',ic:'♨',c:'#ff6a4a',d:'Canı %40\'ın altına inince öfkelenir: +%50 saldırı, daha hızlı.'},
  charger:{n:'Güç Toplayan',ic:'⚡',c:'#ffb040',d:'Her 4 turda bir güç toplar, sonraki turda tüm takıma ağır vurur. Uyarı gelince savunmaya geç!'}
@@ -479,9 +479,9 @@ const hasM=(f,k)=>f.mech&&f.mech.includes(k);
 const mechTag=f=>(f.mech||[]).map(k=>MECH[k].ic).join('');
 /* düşmanın tur başı mekaniği; true dönerse tur harcanmıştır */
 async function mechTurn(u){const bt=G.bt;u.turnN=(u.turnN||0)+1;
- if(hasM(u,'healer')&&u.turnN%2===0){const hurt=bt.foes.filter(f=>f.alive&&f.hp<f.maxHp*.7).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(hurt){setMsg(u.name+': Şifa Işığı → '+hurt.name,2);u.atkA={t0:G.t};fxAt(hurt,'heal',1.2);await healUnit(hurt,hurt.maxHp*(hurt===u?.1:.18));u.atkA=null;return true}}
- if(hasM(u,'summoner')&&u.turnN%3===0&&bt.foes.filter(f=>f.alive).length<5){const base=u.d.base||u.type;const pool=(G.Z.mons||[]).filter(k=>!EN[k].rare);const t=EN[base]&&!EN[base].boss&&!EN[base].fb?base:pick(pool);
-  await doSpec(u,{n:'Çağrı',call:[t],cnt:1},'Çağrı');return true}
+ if(hasM(u,'healer')&&u.turnN%2===0){const hurt=bt.foes.filter(f=>f.alive&&f.hp<f.maxHp*.7&&!(f===u&&(u.boss||u.d.fb))).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];if(hurt){setMsg(u.name+': Şifa Işığı → '+hurt.name,2);u.atkA={t0:G.t};fxAt(hurt,'heal',1.2);await healUnit(hurt,hurt.maxHp*(hurt===u?.1:.18));u.atkA=null;return true}}
+ if(hasM(u,'summoner')&&u.turnN%3===0&&bt.foes.filter(f=>f.alive).length<5&&!((u.boss||u.d.fb)&&bt.foes.some(f=>f.alive&&f.added&&f.summonBy===u))){const base=u.d.base||u.type;const pool=(G.Z.mons||[]).filter(k=>!EN[k].rare);const t=EN[base]&&!EN[base].boss&&!EN[base].fb?base:pick(pool);
+  const n0=bt.foes.length;await doSpec(u,{n:'Çağrı',call:[t],cnt:1},'Çağrı');for(const f of bt.foes.slice(n0))f.summonBy=u;return true}
  if(hasM(u,'charger')&&!u.charging&&u.turnN%4===0){const sp={n:u.boss?'Kıyamet Darbesi':'Yıkım Darbesi',pow:u.boss?1.9:1.7,tgt:'all',charge:1,el:(u.d.a||[]).map(a=>a.el).find(e=>e&&e!=='phys')||'phys'};await doSpec(u,sp,sp.n);return true}
  return false}
 /* hasar öncesi kalkan emilimi */

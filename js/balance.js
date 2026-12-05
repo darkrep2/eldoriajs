@@ -47,3 +47,11 @@ function restedBonus(xp) { const p = G.p, b = Math.min(xp, Math.round(p.rested |
   try { if (u.side === 'e' && !u.alive && G.p) { const x = Math.round(xpFor(u.d, u.lvl, u.elite, G.p.lvl) * (u.added ? .35 : 1)); if (x > 0) txt(unitX(u), unitY(u) - unitH(u) - 30, '+' + fmtN(x) + ' TP', '#c890ff', 15); } } catch (e) {}
   return r;
 }; }
+
+// ---- ilk seviyeler: yeni başlayan kahraman yalnız düz vuruşla dövüşür ----
+// grup sınırı: Sv1-2 en çok 2, Sv3-4 en çok 3 düşman; düşük seviyeli düşmanlar biraz yumuşak (Sv6'da fark kapanır)
+const packCap = () => { const L = (G.p && G.p.lvl) || 1; return L <= 2 ? 2 : L <= 4 ? 3 : 4; };
+{ const _fs = foeStats; foeStats = function (d, L, elite) {
+  const s = _fs.apply(this, arguments); if (L >= 6 || d.boss) return s;
+  const k = L - 1; return Object.assign({}, s, { atk: Math.round(s.atk * (.7 + .06 * k)), maxHp: Math.round(s.maxHp * (.85 + .03 * k)) });
+}; }
