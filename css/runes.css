@@ -300,3 +300,10 @@ button.ms-r:hover{box-shadow:inset 0 0 0 2px var(--rn-pas),inset 3px 0 0 var(--r
 .tleg.minor{opacity:.85}.tleg.minor b{color:#c07cff}.tleg small{color:#ff4d6d;font-size:.8em}
 .tset{margin:.45em 0;padding:.4em .55em;border-left:2px solid #3ff0c8;background:#3ff0c810;font-size:.92em}
 .tset b{color:#3ff0c8}.tset small{color:var(--mu)}.tset .on{color:#9af0b8}.tset .off{color:#8a8a8a}
+.srow .sgain{flex-basis:100%;color:#8fa0c8;font-size:.78em;margin-top:.1em}
+.srow[data-stt]{flex-wrap:wrap}
+.sgrid>div{position:relative}.sgrid>div.sflash{animation:sflash 1.2s ease-out}
+@keyframes sflash{0%{background:#3ff0c840}100%{background:transparent}}
+.sdelta{position:absolute;right:.3em;top:-.2em;color:#3ff0c8;font-style:normal;font-weight:700;font-size:.85em;animation:sdelta 1.4s ease-out forwards;pointer-events:none}
+@keyframes sdelta{0%{opacity:0;transform:translateY(.4em)}15%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-1em)}}
+#pSet .chips{display:flex;gap:.3em}

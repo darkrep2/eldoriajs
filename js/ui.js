@@ -627,7 +627,7 @@ setInterval(()=>{try{if(!G.p||!$('hud'))return;let e=$('buffbar');if(!e){e=docum
 setInterval(()=>{try{const b=$('allyBtn');if(!b||!G.bt)return;const h='<i>⚔</i>Yoldaşlar: '+(G.autoAlly?'Oto':'Sen');if(b._h!==h){b._h=h;b.innerHTML=h;b.classList.toggle('on',!!G.autoAlly);b.dataset.tx=G.autoAlly?'Yoldaşların kendi kararını veriyor: canı azalanı iyileştirir, gerekince vurur. Tıkla: sen yönet.':'Yoldaşlarının hamlesini sen seçiyorsun. Tıkla: kendileri karar versin.'}}catch(e){}},200);
 try{G.autoAlly=!!+SET.autoAlly}catch(e){}
 setInterval(()=>{try{if(!G.bt)return;const s=$('spdBtn'),a=$('autoBtn'),n=document.querySelector('#btTop .sndBtn');
- if(s){const h='<i>⏩</i>×'+(G.speed||1);if(s._h!==h){s._h=h;s.innerHTML=h;s.dataset.tx='Savaş hızı (tıkla: ×1 / ×2 / ×3)';s.classList.toggle('on',(G.speed||1)>1)}}
+ if(s){const h='<i>⏩</i>×'+(G.speed||1);if(s._h!==h){s._h=h;s.innerHTML=h;s.dataset.tx='Savaş hızı (tıkla: ×1 / ×2 / ×3 / ×4) · Ayarlardan da seçilir';s.classList.toggle('on',(G.speed||1)>1)}}
  if(a){const h='<i>⚙</i>Oto '+(G.auto?'Açık':'Kapalı');if(a._h!==h){a._h=h;a.innerHTML=h;a.dataset.tx='Otomatik savaş: yapay zekâ senin yerine seçer'}}
  if(n){const off=/Kapal/.test(n.textContent)&&!n._h||n._off;}
 }catch(e){}},300);
