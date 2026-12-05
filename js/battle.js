@@ -6,8 +6,10 @@ const HEROPOS=[[470,490],[355,415],[360,560],[245,470]];
 const FOEPOS={1:[[930,480]],2:[[880,420],[910,540]],3:[[870,475],[1010,400],[1020,535]],4:[[860,415],[880,545],[1030,395],[1050,520]],5:[[850,470],[960,390],[975,535],[1095,450],[1120,560]],6:[[840,420],[850,555],[970,480],[1080,390],[1100,525],[1185,455]]};
 const FOESLOTS=[[1000,400],[860,430],[1010,535],[860,545],[1120,470],[780,490]];
 function mkHeroUnit(p){
- return{side:'p',isP:true,id:'p',name:p.name,lvl:p.lvl,maxHp:p.maxHp,hp:p.hp,maxMp:p.maxMp,mp:p.mp,atk:p.atk,def:p.def,spd:p.spd,crit:p.crit,critd:p.critd,attEl:p.attEl,life:p.life,eva:p.eva,regenF:p.regen,
-  weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),pv:p.pv||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
+ const u={side:'p',isP:true,id:'p',name:p.name,lvl:p.lvl,maxHp:p.maxHp,hp:p.hp,maxMp:p.maxMp,mp:p.mp,atk:p.atk,def:p.def,spd:p.spd,crit:p.crit,critd:p.critd,attEl:p.attEl,life:p.life,eva:p.eva,regenF:p.regen,
+  weak:[],res:[],imm:[],eres:p.eres||{},st:{},guard:false,alive:p.hp>0,skills:heroSkills(p),rage:!!CLS[p.cls].rage,pv:p.pv||{},style:CLS[p.cls].style,ref:p,cls:p.cls,res_n:CLS[p.cls].res,ch:p.ch,rar:maxRarity(p)};
+ if(u.rage){u.maxMp=100;u.mp=20}
+ return u
 }
 function mkAllyUnit(id,a,lvl){
  const A=ALLY[id],s=allyStats(id,lvl);
@@ -96,7 +98,7 @@ async function takeTurn(u){
  let skip=null;for(const k of ['freeze','stun','sleep'])if(u.st[k])skip=k;
  if(skip){popup(u,ST[skip].n+'!',ST[skip].c,18);setMsg(u.name+' hareket edemiyor ('+ST[skip].n+')');await wait(650);await emit('turnEnd',{src:u});endTurn(u);return}
  if(u.side==='p'){
-  const pv=u.pv||{};u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
+  const pv=u.pv||{};if(!u.rage)u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
   if(u.isP&&G.p.lfx&&G.p.lfx.storm&&Math.random()<G.p.lfx.storm){const fo=bt.foes.filter(f=>f.alive);if(fo.length){const t=pick(fo),r=calcHit(u,t,{pow:.7,tgt:'one'},'thun');if(!r.miss&&r.d){fxAt(t,'thun',1.2);sfx('lightning',.6);await dealRaw(t,r.d,'#ffe24a','Fırtına Çağrısı');if(checkEnd())return}}}
   const act=G.auto?autoChoose(u):await chooseAction(u);chk();
   await perform(u,act);
@@ -265,6 +267,7 @@ async function doSpec(u,spec,label,picked){
     if(t.side==='p'){setAnim(t,'hurt',.25,false);setTimeout(()=>{if(t.alive&&t.anim&&t.anim.name==='hurt')t.anim=null},260/(G.speed||1))}
     else{t.kb=dir*16;tween(t,'kb',0,220)}
     if(u.life&&u.side==='p')u.hp=Math.min(u.maxHp,u.hp+Math.round(r.d*u.life/100));
+    if(u.rage)u.mp=Math.min(u.maxMp,u.mp+(spec.basic?12:5));if(t.rage)t.mp=Math.min(t.maxMp,t.mp+6);
     if(spec.drain){const dv=Math.round(r.d*.4);u.hp=Math.min(u.maxHp,u.hp+dv);popup(u,'+'+dv,'#7be07b',15)}
     if(spec.steal&&t.side==='p'){const g=Math.min(G.p.gold,Math.round(5+u.lvl*2));if(g>0){G.p.gold-=g;popup(t,'-'+g+' altın','#f1cf62',15)}}
     if(spec.buff)for(const [k,d] of spec.buff)addBuff(u,k,d);
@@ -377,7 +380,7 @@ function pickTarget(u){const t=G.bt.targeting;if(!validTarget(u))return;const cb
 /* ---- Bitiş ---- */
 async function finish(r){
  const bt=G.bt;await wait(300);
- for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));ref.mp=h.mp}
+ for(const h of bt.heroes){const ref=h.ref;ref.hp=h.alive?h.hp:(h.isP?0:Math.max(1,Math.round(h.maxHp*.15)));if(!h.rage)ref.mp=h.mp}
  G.lastRound=bt.round;
  await endBattle(r);
 }

@@ -1,6 +1,6 @@
 /* ================= Sınıflar ================= */
 const CLS={
- warrior:{name:'Savaşçı',res:'Öfke',col:'#c0503f',primary:'str',base:{str:10,agi:5,int:3,vit:10},hp:150,mp:55,atk:10,spd:9,style:'melee',arm:'heavy',wpn:['sword','axe','mace'],off:'shield',
+ warrior:{name:'Savaşçı',res:'Öfke',rage:1,col:'#c0503f',primary:'str',base:{str:10,agi:5,int:3,vit:10},hp:150,mp:55,atk:10,spd:9,style:'melee',arm:'heavy',wpn:['sword','axe','mace'],off:'shield',
   desc:'Ön safta dövüşen zırhlı kılıç ustası. Ağır darbeler, sersemletme ve takım güçlendirmeleri.'},
  mage:{name:'Büyücü',res:'Mana',col:'#4f7fe0',primary:'int',base:{str:3,agi:5,int:12,vit:6},hp:105,mp:110,atk:9,spd:10,style:'cast',arm:'cloth',wpn:['wand'],off:'orb',
   desc:'Elementleri yöneten büyücü. Alan hasarı, zayıflık avı ve düşman kontrolü.'},
