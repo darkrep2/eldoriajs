@@ -68,7 +68,7 @@ function renderTalents() {
     const lv = nodeLv(p, sel.id), max = nodeMax(sel), act = sel.kind === 'a', why = canLearn(p, sel).why, ok = canLearn(p, sel).ok;
     const cur = act ? playerSkill(p, sel) : sel, nxt = act && lv < max ? nodeSkill(sel, lv + 1, p.trip && p.trip[sel.id]) : null;
     h += '<div class="tl-dh"><span class="tl-ico big">' + icoHTML(nodeIcon(sel), 56) + '</span><div><h4>' + esc(sel.n) + '</h4><small>' +
-      (act ? 'Aktif' : 'Pasif') + ' · ' + TIERN[sel.tier] + (act ? ' · ' + cur.cost + ' Öfke · ' + (cur.cd ? cur.cd + ' tur bekleme' : 'bekleme yok') : '') + '</small></div></div>';
+      (act ? 'Aktif' : 'Pasif') + ' · ' + TIERN[sel.tier] + (act ? ' · ' + cur.cost + ' ' + CLS[p.cls].res + ' · ' + (cur.cd ? cur.cd + ' tur bekleme' : 'bekleme yok') : '') + '</small></div></div>';
     // seviye
     if (act) h += '<div class="tl-lvrow">' + lvPips(lv, max) + '<span>' + (lv ? 'Seviye ' + lv + ' / ' + max : 'Öğrenilmedi') + (lv ? ' · hasar +%' + Math.round(LV_POW * (lv - 1) * 100) : '') + '</span></div>';
     h += '<p class="tl-desc">' + esc(describeSkill(cur)) + '</p>';

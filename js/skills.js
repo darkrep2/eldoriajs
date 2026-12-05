@@ -104,7 +104,7 @@ function nodeSkill(n,lv,picks){
  return Object.assign(sk,{lv,cost:Math.max(0,cost),el:d?d.el||'phys':'phys',pow:d?d.pow:0,cd:Math.max(0,cd),d:describeSkill(sk),mods});
 }
 // oyuncunun bu düğümü şu anki seviye ve seçimleriyle
-const playerSkill=(p,n)=>nodeSkill(n,nodeLv(p,n.id),p.trip&&p.trip[n.id]);
+function playerSkill(p,n){return nodeSkill(n,nodeLv(p,n.id),p.trip&&p.trip[n.id])}
 // savaşta kullanılabilen aktifler: yuvalardakiler, yuva sırasıyla
 function heroSkills(p){return (p.loadout||[]).filter(id=>id&&nodeLv(p,id)).map(id=>findNode(p.cls,id)).filter(n=>n&&n.kind==='a').map(n=>playerSkill(p,n))}
 // öğrenilmiş pasiflerin tetiklerini savaş başında kaydeder
