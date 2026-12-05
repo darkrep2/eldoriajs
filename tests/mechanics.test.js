@@ -2,6 +2,8 @@
 module.exports = async (page, h) => {
   await h.boot(page);
   await h.battle(page, 'wolf', 2);
+  // isabet/kaçınma rastgeleliği testleri titretmesin: zarı sabitle
+  await page.evaluate(() => { const r = Math.random; let k = 0; Math.random = () => (k++ % 2 ? .37 : .61); window._rnd0 = r; });
   const foe = () => 'G.bt.foes[0]';
 
   // sayac_ekle_oku
