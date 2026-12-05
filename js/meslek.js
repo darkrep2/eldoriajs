@@ -122,7 +122,7 @@ function msMake(R) {
 { const _mb = mapBuff; mapBuff = function (k, v, t, n) { return _mb.call(this, k, v * (msHas('alch', 'pow') ? 1.3 : 1), t * (msHas('alch', 'long') ? 1.5 : 1), n); }; }
 
 // ---- set bonusu ve yemek: değerlere eklenir ----
-function msSetCount(p) { const c = {}; for (const s in (p.eq || {})) { const it = p.eq[s]; if (it && it.set) c[it.set] = (c[it.set] || 0) + 1; } return c; }
+function msSetCount(p) { const c = {}; for (const s in (p.eq || {})) { const it = p.eq[s]; if (it && typeof it.set === 'number' && MS_SET[it.set - 1]) c[it.set] = (c[it.set] || 0) + 1; } return c; }
 { const _rc = recalc; recalc = function (p) {
   const r = _rc.apply(this, arguments); if (!p || p !== G.p) return r;
   const c = msSetCount(p), mul = msHas('smith', 'setb') || msHas('jewel', 'setb') ? 1.3 : 1;

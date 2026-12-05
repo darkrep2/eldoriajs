@@ -41,7 +41,7 @@ function itemTipHTML(it){
  if(it.el)h+='<div class="tel">'+elPill(it.el)+(it.slot==='weapon'?' saldırı elementi':' direnci (%20)')+'</div>';
  h+='<div class="tst">'+statLines(it)+'</div>';
  if(it.enh)h+='<div class="mt">Basma bonusu: tüm değerler ×'+enhMul(it).toFixed(2)+'</div>';
- if(it.set){const S=SETS[it.set],n=p?setCount(p,it.set):0;h+='<div class="tset"><b>'+S.n+' Seti</b> ('+n+'/4)<br><span class="'+(n>=2?'ok':'mt')+'">(2) '+bonusTxt(S.b2)+'</span><br><span class="'+(n>=4?'ok':'mt')+'">(4) '+bonusTxt(S.b4)+' + pelerin</span></div>'}
+ if(it.set&&SETS[it.set]){const S=SETS[it.set],n=p?setCount(p,it.set):0;h+='<div class="tset"><b>'+S.n+' Seti</b> ('+n+'/4)<br><span class="'+(n>=2?'ok':'mt')+'">(2) '+bonusTxt(S.b2)+'</span><br><span class="'+(n>=4?'ok':'mt')+'">(4) '+bonusTxt(S.b4)+' + pelerin</span></div>'}
  if(it.dur!=null)h+='<div class="tdur '+(broken(it)?'dn':it.dur<it.mdur*.25?'warn':'')+'">Dayanıklılık '+it.dur+' / '+it.mdur+(broken(it)?' — KIRIK! Hiçbir değer vermez':'')+'</div>';
  if(!use)h+='<div class="dn">Sınıfın bu eşyayı kullanamaz.</div>';
  const d=upDelta(it);if(d!=null)h+='<div class="'+(d>0?'up':d<0?'dn':'mt')+'">Kuşanılana göre güç: '+(d>0?'▲ +':d<0?'▼ ':'= ')+d+'</div>';
