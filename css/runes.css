@@ -309,3 +309,5 @@ button.ms-r:hover{box-shadow:inset 0 0 0 2px var(--rn-pas),inset 3px 0 0 var(--r
 #pSet .chips{display:flex;gap:.3em}
 .enhskip{display:flex;align-items:center;justify-content:center;gap:.4em;margin-top:.5em;font-size:.85em;color:#a8b4d8;cursor:pointer;user-select:none}
 .enhskip input{accent-color:#3ff0c8;cursor:pointer}
+.npctalk{display:flex;flex-wrap:wrap;gap:.4em;margin:.2em 0 .8em}
+.npctalk .chip{font-size:.85em}
