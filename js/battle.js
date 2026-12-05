@@ -100,7 +100,7 @@ async function takeTurn(u){
  if(u.side==='p'){
   const pv=u.pv||{};if(!u.rage)u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
   if(u.isP&&G.p.lfx&&G.p.lfx.storm&&Math.random()<G.p.lfx.storm){const fo=bt.foes.filter(f=>f.alive);if(fo.length){const t=pick(fo),r=calcHit(u,t,{pow:.7,tgt:'one'},'thun');if(!r.miss&&r.d){fxAt(t,'thun',1.2);sfx('lightning',.6);await dealRaw(t,r.d,'#ffe24a','Fırtına Çağrısı');if(checkEnd())return}}}
-  const act=G.auto?autoChoose(u):await chooseAction(u);chk();
+  const act=G.auto||(G.autoAlly&&!u.isP)?autoChoose(u):await chooseAction(u);chk();
   await perform(u,act);
  }else await enemyTurn(u);
  await emit('turnEnd',{src:u});
@@ -118,6 +118,7 @@ function calcHit(a,t,spec,el){
  const pv=a.pv||{},A=a.atk*(a.st.atkup?1.35:1)*(a.st.atkdn?.7:1)*(a.atkMul||1),D=t.def*(t.st.defup?1.4:1)*(t.st.defdn?.65:1)*(1-Math.min(.85,(spec.pierce||0)+(pv.pierce||0)+(a.st.pen?.45:0)));
  let mult=1,weak=false,res=false;
  if(isBroken(a,'arm'))mult*=.7;
+ if(a._cmb)mult*=1+a._cmb;
  if(isBroken(t,'torso'))mult*=1.15;
  if(t.vuln)mult*=1+t.vuln;
  if(t.imm.includes(el))mult=0;else if(t.weak.includes(el)){mult*=1.6;weak=true}else if(t.res.includes(el)){mult*=.5;res=true}
@@ -189,6 +190,7 @@ async function perform(u,act){
   else if(it==='elixir'){for(const h of bt.heroes){if(!h.alive){h.alive=true;h.anim=null}h.hp=h.maxHp;h.mp=h.maxMp;fxAt(h,'beam',1.1)}sfx('magic-holy-1');setMsg('Kutsal Su: takım tamamen yenilendi!');await wait(800)}
   return}
  let spec,label;
+ if(act.kind!=='skill')u.chain=0;
  if(act.kind==='attack'){spec={pow:1,el:u.attEl||'phys',tgt:'one',basic:1,hits:u.pv&&Math.random()<(u.pv.dbl||0)?2:1};label=null}
  else if(act.kind==='skill'){spec=act.skill;label=spec.n;cdUse(u,spec);u.mp-=Math.round((spec.cost||0)*(u.isP&&G.p.lfx&&G.p.lfx.mana?1-G.p.lfx.mana:1))}
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
@@ -196,12 +198,14 @@ async function perform(u,act){
  if(spec&&spec.do){const bt=G.bt,foes=(u.side==='p'?bt.foes:bt.heroes).filter(f=>f.alive);
   const tg=spec.tgt==='self'?[u]:spec.tgt==='all'?foes:[reachable(u,act.target&&act.target.alive?act.target:foes[0],spec)].filter(Boolean);
   bt.banner={s:spec.n,t:1.1,col:EL[spec.el]?EL[spec.el].c:'#3ff0c8'};setMsg(u.name+': '+spec.n+'!',2);
-  await runRecipe(u,spec,tg,{labeled:1})}
+  await playSkill(u,spec,tg,()=>runRecipe(u,spec,tg,{labeled:1}))}
  else await doSpec(u,spec,label,act.target||act.targets);
  if(u.isP&&G.p.lfx){const LX=G.p.lfx;u._fd=1;const any=()=>G.bt&&G.bt.foes.some(f=>f.alive);
   if(act.kind==='skill'&&spec.pow>0){if(LX.twin&&spec.tgt==='all'&&any()){popup(u,'İKİZ FIRTINA','#9cf0c4',20);await doSpec(u,Object.assign({},spec,{pow:spec.pow*LX.twin,st:null,buff:null,n:null}),null)}
    if(LX.echo&&Math.random()<LX.echo&&any()){popup(u,'YANKI!','#c8a0ff',22);await doSpec(u,Object.assign({},spec,{buff:null}),spec.n+' (Yankı)',act.target&&act.target.alive?act.target:null)}}}
 }
+// Öfke kazanımı: düz vuruş, yetenek vuruşu, hasar alma
+const RAGE_GAIN={basic:12,skill:3,hurt:8};
 async function doSpec(u,spec,label,picked){
  const bt=G.bt,dir=u.side==='p'?1:-1;
  if(label&&!spec.basic){setMsg(u.name+': '+label+'!',2);bt.banner={s:label,t:1.1,col:spec.col||(EL[spec.el]?EL[spec.el].c:'#fff')}}
@@ -218,8 +222,10 @@ async function doSpec(u,spec,label,picked){
  const cx=tg.reduce((s,t)=>s+unitX(t),0)/tg.length,cy=tg.reduce((s,t)=>s+unitY(t),0)/tg.length;
  // ---- hazırlık animasyonu ----
  let melee=false;
- if(label&&!spec.basic&&!friendly&&u.side==='p'){bt.fx.push({k:'aura',u,col:EL[el0]?EL[el0].c:'#ffffff',t:0,dur:.75/(G.speed||1)});sfx('magic-faeriefire',.35)}
- if(spec.summon){await summonSeq(spec)}
+ if(u._chor){melee=true}
+ else if(label&&!spec.basic&&!friendly&&u.side==='p'){bt.fx.push({k:'aura',u,col:EL[el0]?EL[el0].c:'#ffffff',t:0,dur:.75/(G.speed||1)});sfx('magic-faeriefire',.35)}
+ if(u._chor){}
+ else if(spec.summon){await summonSeq(spec)}
  else if(friendly){if(u.side==='p')setAnim(u,'spell',.55,false);else u.atkA={t0:G.t};fxAt(u,'mage',1.1);sfx('magic-faeriefire',.5);await wait(450)}
  else if(style==='melee'||style==='thrust'){
   melee=true;
@@ -259,16 +265,18 @@ async function doSpec(u,spec,label,picked){
     t.hp=Math.max(0,t.hp-r.d);t.flash=.2;if(t.st.sleep)delete t.st.sleep;
     const col=r.weak?'#ffe24a':r.res?'#9aa0a8':r.crit?'#ff9a3a':'#fff';
     popup(t,(r.crit?'KRİTİK ':'')+fmtN(r.d)+(r.weak?' ZAYIF!':r.res?' (direnç)':''),col,r.weak||r.crit?28:21);
+    if(u._chor&&u._chor.hit){u._chor.hit(u,t,r,spec,el)}else{
     if(label&&!spec.basic){bt.fx.push({k:'el',el,x:unitX(t),y:unitY(t),h:unitH(t),t:0,dur:.65/(G.speed||1),seed:Math.floor(Math.random()*997)});if(melee)bt.fx.push({k:'arc',x:unitX(t),y:unitY(t),h:unitH(t),dir:dir,col:EL[el]?EL[el].c:'#fff',t:0,dur:.35/(G.speed||1)});shake(4)}
     else if(melee&&u.side==='p')bt.fx.push({k:'arc',x:unitX(t),y:unitY(t),h:unitH(t),dir:dir,col:'#ffffff',t:0,dur:.25/(G.speed||1)});
     const efam=EFX[el];if(spec.fx&&typeof spec.fx==='string'&&FXS[spec.fx])fxXY(spec.fx,unitX(t),unitY(t)-unitH(t)*.45,(spec.fxs||1)*(t.side==='e'?Math.max(1.4,(t.sc||1)*.8):1.6),.6,spec.fxadd!==0);else if(el!=='phys'&&efam)fxAt(t,el,1);else{fxXY(EFX.whiteimp,unitX(t),unitY(t)-unitH(t)*.5,1.3,.35,1);burst(unitX(t),unitY(t)-unitH(t)*.5,'#fff2d0',r.crit?14:7,200,.35,3)}
+    }
     if(u.side==='p'&&u.rar>=3&&melee)burst(unitX(t),unitY(t)-unitH(t)*.5,RAR[u.rar].c,14,220,.5,3);
     hitSound(u,t,el,spec,r);
     if(r.weak||r.crit)shake(r.weak?8:5);
     if(t.side==='p'){setAnim(t,'hurt',.25,false);setTimeout(()=>{if(t.alive&&t.anim&&t.anim.name==='hurt')t.anim=null},260/(G.speed||1))}
     else{t.kb=dir*16;tween(t,'kb',0,220)}
     if(u.life&&u.side==='p')u.hp=Math.min(u.maxHp,u.hp+Math.round(r.d*u.life/100));
-    if(u.rage)u.mp=Math.min(u.maxMp,u.mp+(spec.basic?12:5));if(t.rage)t.mp=Math.min(t.maxMp,t.mp+6);
+    if(u.rage)u.mp=Math.min(u.maxMp,u.mp+(spec.basic?RAGE_GAIN.basic:RAGE_GAIN.skill));if(t.rage)t.mp=Math.min(t.maxMp,t.mp+RAGE_GAIN.hurt);
     if(spec.drain){const dv=Math.round(r.d*.4);u.hp=Math.min(u.maxHp,u.hp+dv);popup(u,'+'+dv,'#7be07b',15)}
     if(spec.steal&&t.side==='p'){const g=Math.min(G.p.gold,Math.round(5+u.lvl*2));if(g>0){G.p.gold-=g;popup(t,'-'+g+' altın','#f1cf62',15)}}
     if(spec.buff)for(const [k,d] of spec.buff)addBuff(u,k,d);
@@ -294,6 +302,7 @@ async function doSpec(u,spec,label,picked){
   for(const f of bt.foes)if(f.alive&&f.d.phase&&!f.phased&&f.hp/f.maxHp<=f.d.phase.at){f.phased=true;f.atkMul=f.d.phase.atk;f.spd+=f.d.phase.spd||0;bt.banner={s:'FAZ 2',t:1.5,col:'#ff5a4a',sub:f.d.n};setMsg(f.d.phase.msg,3);f.flash=.6;shake(10);sfx('hiss-big');fxAt(f,'black',2);await wait(1100)}
   if(hits>1)await wait(130);
  }
+ if(u._chor)return;
  await wait(260);
  if(melee){if(u.side==='p'){setAnim(u,'walk',.3,true);await tween(u,'ox',0,240)}else await tween(u,'ox',0,200)}else if(u.side==='e')u.atkA=null;
  u.anim=null;u.atkA=null;
@@ -347,8 +356,10 @@ function autoChoose(u){
  const avail=u.skills.filter(s=>(s.cost||0)<=u.mp&&!s.scan&&!cdLeft(u,s));
  const dead=bt.heroes.find(h=>!h.alive);
  const rev=avail.find(s=>s.revive);if(rev&&dead)return{kind:'skill',skill:rev,target:dead};
+ const lows=heroes.filter(h=>h.hp/h.maxHp<.6);
+ const healAll=avail.find(s=>s.heal&&s.tgt==='allies');if(healAll&&lows.length>=2)return{kind:'skill',skill:healAll};
  const heal=avail.find(s=>s.heal&&(s.tgt==='ally'||s.tgt==='allies'));
- if(heal&&hurt&&hurt.hp/hurt.maxHp<.5)return{kind:'skill',skill:heal,target:hurt};
+ if(heal&&hurt&&hurt.hp/hurt.maxHp<(u.isP?.5:.55))return{kind:'skill',skill:heal,target:hurt};
  if(u.isP&&dead&&p.pot.rev>0)return{kind:'item',item:'rev',target:dead};
  if(u.isP&&hurt&&hurt.hp/hurt.maxHp<.3&&p.pot.hp>0)return{kind:'item',item:'hp',target:hurt};
  if(bt.foes.some(f=>f.alive&&f.charging)&&Math.random()<.5&&!avail.some(s=>s.buff&&s.buff.some(b=>b[0]==='shield')))return{kind:'guard'};

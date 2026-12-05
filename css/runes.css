@@ -93,12 +93,6 @@
 .cb-act:hover:not(:disabled),.sb-slot:hover:not(.empty){filter:brightness(1.25)}
 .cb-act:disabled{opacity:.4;cursor:default}
 .cb-slots{display:flex;gap:8px;align-items:center}
-.sb-slot{position:relative;width:74px;height:74px;border:0;background:var(--rn-deep);box-shadow:inset 0 0 0 2px var(--rn-act),inset 0 0 10px rgba(63,240,200,.35);clip-path:var(--rn-cut);display:grid;place-items:center;cursor:pointer;padding:0}
-.sb-slot.empty{box-shadow:inset 0 0 0 2px var(--rn-dim);cursor:default}
-.sb-slot.dim canvas{opacity:.4}
-.sb-c{position:absolute;right:5px;bottom:2px;font-style:normal;font-size:14px;color:var(--rn-warn)}
-.sb-cd{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:30px;color:var(--rn-white);background:rgba(15,19,38,.6)}
-.sb-slot em{position:absolute;left:6px;top:2px;font-style:normal;font-size:15px;color:var(--rn-mute)}
 /* eşya listesi aynı dilde */
 #bt #btCmd.m-items{background:rgba(15,19,38,.94)!important;border-image:none!important;box-shadow:inset 0 0 0 2px var(--rn-line)!important;clip-path:var(--rn-cut);color:var(--rn-text)}
 /* düşman bilgi paneli: yaralar */
@@ -119,3 +113,24 @@
 #ui #tmenu button{border:2px solid var(--rn-line)!important;border-image:none!important;background:linear-gradient(180deg,#1c2340,#141a33)!important;color:var(--rn-white)!important;text-shadow:0 1px 0 #05070f!important;clip-path:var(--rn-cut);box-shadow:inset 0 0 0 1px #0a0d1c}
 #ui #tmenu button small{color:var(--rn-mute)!important}
 #ui #tmenu button:hover{border-color:var(--rn-act)!important;background:linear-gradient(180deg,#203052,#16203d)!important;color:var(--rn-act)!important;box-shadow:inset 0 0 14px rgba(63,240,200,.18)}
+
+/* ---- yetenek yuvası durumları ----
+   hazır: turkuaz çerçeve ve parıltı · kombo: turuncu, nabız atan çerçeve ve KOMBO etiketi
+   kaynak yetmiyor: soluk ikon, kırmızı bedel ve altta dolum çizgisi · bekliyor: koyu örtü ve kalan tur */
+.sb-slot{position:relative;width:74px;height:74px;border:0;background:var(--rn-deep);clip-path:var(--rn-cut);display:grid;place-items:center;cursor:pointer;padding:0;
+ box-shadow:inset 0 0 0 2px var(--rn-dim)}
+.sb-slot.ready{box-shadow:inset 0 0 0 2px var(--rn-act),inset 0 0 14px rgba(63,240,200,.35)}
+.sb-slot.combo{box-shadow:inset 0 0 0 3px #ffb14a,inset 0 0 18px rgba(255,177,74,.55);animation:sbpulse .9s ease-in-out infinite}
+@keyframes sbpulse{50%{box-shadow:inset 0 0 0 3px #ffd98a,inset 0 0 26px rgba(255,177,74,.85)}}
+.sb-slot.poor::after,.sb-slot.cd::after{content:'';position:absolute;inset:0;background:rgba(10,13,28,.5);backdrop-filter:grayscale(1);z-index:1;pointer-events:none}
+.sb-slot.empty{cursor:default}
+.sb-slot em{position:absolute;left:6px;top:2px;font-style:normal;font-size:15px;color:var(--rn-mute);z-index:2}
+.sb-slot.ready em,.sb-slot.combo em{color:var(--rn-white)}
+.sb-c{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:14px;line-height:1;padding:1px 4px;background:rgba(10,13,28,.85);color:var(--rn-text);z-index:2}
+.sb-slot.poor .sb-c{color:#ff5a6a}
+.sb-need{position:absolute;left:6px;right:6px;bottom:0;height:4px;background:#2a0a14;z-index:2}
+.sb-need b{display:block;height:100%;background:linear-gradient(90deg,#8a1630,#ff5a6a)}
+.sb-cd{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:30px;color:var(--rn-white);text-shadow:0 2px 0 #05070f;z-index:3}
+.sb-k{position:absolute;left:0;right:0;top:-1px;font-style:normal;font-size:11px;letter-spacing:.06em;text-align:center;color:#1a0e02;background:#ffb14a;z-index:2;line-height:13px}
+.sb-slot.combo em{top:14px}
+.sb-why{margin:.35em 0 0;font-weight:700}.sb-why.ready{color:#3ff0c8}.sb-why.combo{color:#ffb14a}.sb-why.poor{color:#ff5a6a}.sb-why.cd{color:#8e98c4}

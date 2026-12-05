@@ -98,6 +98,7 @@ function act(a){
   case 'respawn':respawn();break;
   case 'vicok':closeBattle();break;
   case 'spd':G.speed=G.speed===1?2:G.speed===2?3:1;$('spdBtn').textContent='Hız ×'+G.speed;break;
+  case 'autoally':G.autoAlly=!G.autoAlly;SET.autoAlly=G.autoAlly?1:0;setSave();if(G.autoAlly&&G.bt&&G.bt.pending&&!G.bt.pending.u.isP)done(autoChoose(G.bt.pending.u));break;
   case 'auto':G.auto=!G.auto;$('autoBtn').textContent='Oto: '+(G.auto?'Açık':'Kapalı');$('autoBtn').classList.toggle('on',G.auto);if(G.auto&&G.bt&&G.bt.pending)done(autoChoose(G.bt.pending.u));break;
  }
 }

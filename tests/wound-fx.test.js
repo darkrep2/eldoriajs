@@ -1,4 +1,4 @@
-// Bölge yarası geri bildirimi: vurulan bölgede yazı ve parıltı, kırılınca ne olduğunu söyleyen yazı; beden figürü çizilir
+// Bölge yarası geri bildirimi: vurulan bölgede yazı ve parıltı, kırılınca ne olduğunu söyleyen yazı; bölge kutucukları çizilir
 module.exports = async (page, h) => {
   await h.boot(page);
   await page.evaluate(() => { G.p.lvl = 20; recalc(G.p); G.p.hp = G.p.maxHp; });
@@ -15,6 +15,6 @@ module.exports = async (page, h) => {
   h.ok(r[1], 'bolge_parilti');
   h.ok(r[2].includes('Kol kırıldı!') && r[2].some(s => s.includes('hasarı')), 'kirilma_yazisi ' + r[2]);
   h.ok(r[3], 'kirik');
-  // beden figürü çizimi hata vermez
-  h.ok(await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); drawBodyDoll(c, G.bt.foes[0], 0, 0); return true; }), 'figur');
+  // bölge kutucukları çizilir, ad yukarı kayar
+  h.ok(await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d'), f = G.bt.foes[0]; drawFoeMarks(c, f, 400, 300); return foeLift(f) > 0 && typeof drawBodyDoll === 'undefined'; }), 'kutucuklar');
 };
