@@ -1,4 +1,4 @@
-// Dünya düzeltmeleri: yaratık suya girmez, seviye başına 5 puan, puan dağıtma, kalıcı savaş hızı
+// Dünya düzeltmeleri: yaratık suya girmez, seviye başına 4 puan, puan dağıtma, kalıcı savaş hızı
 module.exports = async (page, h) => {
   await h.boot(page);
   const R = await page.evaluate(() => {
@@ -19,7 +19,7 @@ module.exports = async (page, h) => {
     return o;
   });
   h.ok(R.wc, 'su_hucresi_var'); h.eq(R.spawn, false, 'yuva_suda_degil'); h.eq(R.walk, false, 'suya_girmez');
-  h.eq([R.pts, R.lv], [5, 1], 'seviye_basina_5_puan');
+  h.eq([R.pts, R.lv], [4, 1], 'seviye_basina_4_puan');
   h.eq(R.all, [0, 7], 'tumunu_dagit'); h.ok(/Saldırı/.test(R.gain), 'puan_kazanci_metni');
   h.eq(R.spd, [2, '2'], 'savas_hizi_kalici'); h.ok(R.set, 'ayarlarda_hiz');
 };

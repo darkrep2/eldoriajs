@@ -16,8 +16,8 @@ function landNear(x, y) { if (!cellBlocked(x, y)) return [x, y]; for (let r = TS
   return e;
 }; }
 
-/* ---- Nitelik puanları: seviye başına 5 puan (eskiden 3), her 10. seviyede +5 ek; dağıtınca ne kazandığını gösterir ---- */
-const PTS_LV = 5, PTS_MILE = 5;
+/* ---- Nitelik puanları: seviye başına 4 puan (eskiden 3), her 10. seviyede +5 ek; dağıtınca ne kazandığını gösterir ---- */
+const PTS_LV = 4, PTS_MILE = 5;
 { const _ax = addXp; addXp = function () {
   const p = G.p, l0 = p ? p.lvl : 0; const r = _ax.apply(this, arguments);
   try { if (p && p.lvl > l0) { let add = 0; for (let l = l0 + 1; l <= p.lvl; l++) { add += PTS_LV - 3; if (l % 10 === 0) { add += PTS_MILE; banner('Dönüm noktası: ' + l + '. seviye', '+' + PTS_MILE + ' ek nitelik puanı'); } } p.pts += add; } } catch (e) {}
