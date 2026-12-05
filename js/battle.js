@@ -116,6 +116,7 @@ function calcHit(a,t,spec,el){
  const pv=a.pv||{},A=a.atk*(a.st.atkup?1.35:1)*(a.st.atkdn?.7:1)*(a.atkMul||1),D=t.def*(t.st.defup?1.4:1)*(t.st.defdn?.65:1)*(1-Math.min(.85,(spec.pierce||0)+(pv.pierce||0)+(a.st.pen?.45:0)));
  let mult=1,weak=false,res=false;
  if(isBroken(a,'arm'))mult*=.7;
+ if(t.vuln)mult*=1+t.vuln;
  if(t.imm.includes(el))mult=0;else if(t.weak.includes(el)){mult=1.6;weak=true}else if(t.res.includes(el)){mult=.5;res=true}
  if(t.eres&&t.eres[el])mult*=Math.pow(.8,t.eres[el]);
  if(spec.bonus&&t.st[spec.bonus[0]])mult*=spec.bonus[1];

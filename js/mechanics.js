@@ -26,7 +26,7 @@ const MT = { list: [], depth: 0, MAXD: 4 };
 function on(trigger, owner, recipe) { MT.list.push({ trigger, owner, recipe }); }
 function off(owner) { MT.list = MT.list.filter(x => x.owner !== owner); }
 // kimin olayı: vurma/öldürme saldıranın, hasar/blok hedefin, tur olayları birimin kendisinin
-const TRIG_OWNER = { hit: 'src', crit: 'src', kill: 'src', hurt: 'tgt', block: 'tgt', turnStart: 'src', turnEnd: 'src', statusApplied: 'tgt', statusEnd: 'tgt' };
+const TRIG_OWNER = { break: 'src', hit: 'src', crit: 'src', kill: 'src', hurt: 'tgt', block: 'tgt', turnStart: 'src', turnEnd: 'src', statusApplied: 'tgt', statusEnd: 'tgt' };
 async function emit(trigger, ctx) {
   if (!G.bt || MT.depth >= MT.MAXD) return;
   MT.depth++;
@@ -148,6 +148,7 @@ async function runDelayed(u) {
 const TRIGN = { hit: 'Vurduğunda', crit: 'Kritik vurduğunda', kill: 'Bir düşman öldürdüğünde', hurt: 'Hasar aldığında', block: 'Blok yaptığında', turnStart: 'Turunun başında', turnEnd: 'Turunun sonunda', battleStart: 'Savaş başında', break: 'Bir bölge kırıldığında', statusApplied: 'Bir etki aldığında', statusEnd: 'Bir etki bittiğinde' };
 const CNTN = { wound: 'yara', doom: 'hüküm', debt: 'borç', soul: 'ruh', shard: 'parça', curse: 'lanet', echo: 'yankı' };
 const REGW = { hit: 'vurulan bölgeye', most: 'en çok yaralı bölgeye', least: 'en az yaralı bölgeye' };
+const REGW2 = { hit: 'vurulan bölgesine', most: 'en çok yaralı bölgesine', least: 'en az yaralı bölgesine' };
 const pct = v => '%' + Math.round(v * 100);
 function condText(c) {
   const who = c.on === 'self' ? 'Sende' : 'Hedefte';
@@ -168,7 +169,7 @@ function effectText(e) {
     case 'dmg': s = to + '×' + e.pow + ' ' + ((EL[e.el] && e.el !== 'phys') ? EL[e.el].n.toLowerCase() + ' ' : '') + 'hasar' + (e.hits > 1 ? ' (' + e.hits + ' vuruş)' : ''); break;
     case 'status': s = to + (e.ch == null || e.ch >= 1 ? '' : pct(e.ch) + ' şansla ') + (ST[e.k] ? ST[e.k].n : e.k) + (e.dur ? ' (' + e.dur + ' tur)' : ''); break;
     case 'cleanse': s = (ST[e.k] ? ST[e.k].n : e.k) + ' etkisini kaldırır'; break;
-    case 'cnt': s = (e.region ? (REGW[e.region] || (REGN[e.region] + ' bölgesine')) + ' ' : to) + (e.n > 0 ? e.n + ' ' : (-e.n) + ' ') + (CNTN[e.key] || e.key) + (e.n > 0 ? '' : ' siler'); break;
+    case 'cnt': s = (e.region ? (e.to === 'allFoes' ? 'her düşmanın ' + (REGW2[e.region] || REGN[e.region] + ' bölgesine') : (REGW[e.region] || (REGN[e.region] + ' bölgesine'))) + ' ' : to) + (e.n > 0 ? e.n + ' ' : (-e.n) + ' ') + (CNTN[e.key] || e.key) + (e.n > 0 ? '' : ' siler'); break;
     case 'heal': s = 'canının ' + pct(e.pow || .1) + ' kadar iyileşir'; break;
     case 'shield': s = to + (e.dur || 2) + ' tur kalkan'; break;
     case 'rage': s = (e.n > 0 ? '+' : '') + e.n + ' Öfke'; break;
@@ -179,14 +180,46 @@ function effectText(e) {
     case 'custom': s = e.d || ''; break;
     default: s = '';
   }
+  if (e.txt) return e.txt;
   return (e.if ? e.if.map(condText).join(' ve ') + ': ' : '') + s;
 }
 function describeSkill(sk) {
   const parts = [];
+  const low = s => s.charAt(0).toLocaleLowerCase('tr') + s.slice(1);
   if (sk.trig) parts.push(TRIGN[sk.trig] || sk.trig);
-  if (sk.if) parts.push(sk.if.map(condText).join(' ve '));
+  if (sk.if) parts.push(sk.if.map((c, i) => parts.length || i ? low(condText(c)) : condText(c)).join(' ve '));
+  if (sk.tgt === 'all') parts.push(parts.length ? 'tüm düşmanlara' : 'Tüm düşmanlara');
   const body = (sk.do || []).map(effectText).filter(Boolean).join('; ');
   const head = parts.join(', ');
   const s = (head ? head + ': ' : '') + body;
   return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1) + '.';
 }
+
+/* ---- Savaşçı: Yara Haritacısı imza ve özel etkileri ---- */
+MECH_FN.yarayiDes = async ({ u, ts }) => {
+  for (const t of ts) {
+    if (!t.alive) continue; let n = 0;
+    for (const r of regionsOf(t)) if (!isBroken(t, r)) { n += cnt(t, 'wound', r); cntSet(t, 'wound', 0, r); }
+    if (n) await doSpec(u, { pow: .3 * n, el: 'phys', tgt: 'one' }, null, t); else popup(t, 'Açık yara yok', '#8e98c4', 15);
+  }
+};
+MECH_FN.yaraAktar = async ({ u, ctx }) => {
+  const dead = ctx.tgt, bt = G.bt; if (!dead || !bt) return;
+  const next = (u.side === 'p' ? bt.foes : bt.heroes).find(f => f.alive); if (!next) return;
+  let moved = 0;
+  for (const r of regionsOf(dead)) { const k = Math.floor(Math.min(3, cnt(dead, 'wound', r)) / 2); if (k && regionsOf(next).includes(r)) { cntAdd(next, 'wound', k, r); moved += k; } }
+  if (moved) popup(next, '+' + moved + ' yara', '#3ff0c8', 16);
+};
+MECH_FN.dortKose = async ({ u, ts }) => {
+  for (const t of ts) {
+    if (!t.alive || !mtest({ broken: 'all' }, u, t)) continue;
+    const d = t.boss || t.wb ? Math.round(t.maxHp * .25) : t.hp;
+    popup(t, 'HÜKÜM!', '#ff4a8a', 30); shake(10); await dealRaw(t, Math.max(1, d), '#ff4a8a');
+  }
+};
+MECH_FN.yaraMuhru = async ({ u, ctx }) => {
+  const t = ctx.tgt; if (!t || !t.alive) return;
+  const k = regionsOf(t).filter(r => isBroken(t, r)).length; if (!k) return;
+  await dealRaw(t, Math.max(1, Math.round((ctx.dmg || 0) * .15 * k)), '#ff4a8a');
+};
+MECH_FN.anatomi = async ({ ctx }) => { const t = ctx.tgt; if (t) { t.vuln = (t.vuln || 0) + .12; popup(t, 'Zayıf nokta', '#ffb14a', 15); } };
