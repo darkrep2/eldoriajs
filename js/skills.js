@@ -188,4 +188,4 @@ function autoSlot(p, id) {
   for (let i = 0; i < SLOTS_N; i++) if (!p.loadout[i]) { p.loadout[i] = id; return; }
 }
 { const _ln = learnNode; learnNode = function (p, id) { const ok = _ln.apply(this, arguments); if (ok) autoSlot(p, id); return ok; }; }
-{ const _rp = restorePlayer; restorePlayer = function () { const p = _rp.apply(this, arguments); try { for (const id in (p.tree || {})) autoSlot(p, id); } catch (e) {} return p; }; }
+{ const _rp = restorePlayer; restorePlayer = function () { const p = _rp.apply(this, arguments); try { if (Array.isArray(p.loadout)) p.loadout = p.loadout.slice(); for (const id in (p.tree || {})) autoSlot(p, id); } catch (e) {} return p; }; }
