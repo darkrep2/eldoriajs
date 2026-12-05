@@ -102,7 +102,7 @@ async function takeTurn(u){
  let skip=null;for(const k of ['freeze','stun','sleep'])if(u.st[k])skip=k;
  if(skip){popup(u,ST[skip].n+'!',ST[skip].c,18);setMsg(u.name+' hareket edemiyor ('+ST[skip].n+')');await wait(650);await emit('turnEnd',{src:u});endTurn(u);return}
  if(u.side==='p'){
-  const pv=u.pv||{};if(!u.rage)u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?.04:.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
+  const pv=u.pv||{};if(!u.rage)u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*((u.isP?(typeof RES_REGEN!=='undefined'?RES_REGEN:.04):.035)+(pv.mpT||0))));if(pv.regen&&u.hp<u.maxHp)u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*pv.regen));
   if(u.isP&&G.p.lfx&&G.p.lfx.storm&&Math.random()<G.p.lfx.storm){const fo=bt.foes.filter(f=>f.alive);if(fo.length){const t=pick(fo),r=calcHit(u,t,{pow:.7,tgt:'one'},'thun');if(!r.miss&&r.d){fxAt(t,'thun',1.2);sfx('lightning',.6);await dealRaw(t,r.d,'#ffe24a','Fırtına Çağrısı');if(checkEnd())return}}}
   const act=G.auto||(G.autoAlly&&!u.isP)?autoChoose(u):await chooseAction(u);chk();
   await perform(u,act);
@@ -204,9 +204,10 @@ async function perform(u,act){
  else if(act.kind==='summon'){const S2=SUMMON[act.summon];spec={n:S2.n,summon:act.summon,pow:S2.pow||0,el:S2.el,tgt:S2.heal?'allies':'all',st:S2.st,healAll:S2.heal,heal2:S2.heal2,col:S2.c};label=S2.n;u.mp-=30;bt.summonUsed=true}
  else if(act.kind==='enemy'){spec=act.spec;label=spec.n;if(spec&&spec.fx===undefined&&typeof skRule==='function'){const R=skRule(spec);spec.fx=R?R.fx:0}}
  if(spec&&spec.do){const bt=G.bt,foes=(u.side==='p'?bt.foes:bt.heroes).filter(f=>f.alive);
-  const tg=spec.tgt==='self'?[u]:spec.tgt==='all'?foes:[reachable(u,act.target&&act.target.alive?act.target:foes[0],spec)].filter(Boolean);
+  const mine=(u.side==='p'?bt.heroes:bt.foes),low=()=>mine.filter(h=>h.alive).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+  const tg=spec.tgt==='self'?[u]:spec.tgt==='all'?foes:spec.tgt==='allies'?mine.filter(h=>h.alive):spec.tgt==='ally'?[act.target&&act.target.alive&&act.target.side===u.side?act.target:low()].filter(Boolean):spec.tgt==='dead'?[act.target||mine.find(h=>!h.alive)].filter(Boolean):[reachable(u,act.target&&act.target.alive?act.target:foes[0],spec)].filter(Boolean);
   bt.banner={s:spec.n,t:1.1,col:EL[spec.el]?EL[spec.el].c:'#3ff0c8'};setMsg(u.name+': '+spec.n+'!',2);
-  await playSkill(u,spec,tg,()=>runRecipe(u,spec,tg,{labeled:1}))}
+  await playSkill(u,spec,tg,()=>runRecipe(u,spec,tg,{labeled:1,picked:act.target}))}
  else await doSpec(u,spec,label,act.target||act.targets);
  if(u.isP&&G.p.lfx){const LX=G.p.lfx;u._fd=1;const any=()=>G.bt&&G.bt.foes.some(f=>f.alive);
   if(act.kind==='skill'&&spec.pow>0){if(LX.twin&&spec.tgt==='all'&&any()){popup(u,'İKİZ FIRTINA','#9cf0c4',20);await doSpec(u,Object.assign({},spec,{pow:spec.pow*LX.twin,st:null,buff:null,n:null}),null)}
@@ -287,7 +288,7 @@ async function doSpec(u,spec,label,picked){
     if(t.side==='p'){setAnim(t,'hurt',.25,false);setTimeout(()=>{if(t.alive&&t.anim&&t.anim.name==='hurt')t.anim=null},260/(G.speed||1))}
     else{t.kb=dir*16;tween(t,'kb',0,220)}
     if(u.life&&u.side==='p')u.hp=Math.min(u.maxHp,u.hp+Math.round(r.d*u.life/100));
-    if(u.rage)u.mp=Math.min(u.maxMp,u.mp+(spec.basic?RAGE_GAIN.basic:RAGE_GAIN.skill));if(t.rage)t.mp=Math.min(t.maxMp,t.mp+RAGE_GAIN.hurt);
+    if(u.rage)u.mp=Math.min(u.maxMp,u.mp+(spec.basic?RAGE_GAIN.basic:RAGE_GAIN.skill));else if(u.isP&&spec.basic&&typeof RES_HIT!=='undefined')u.mp=Math.min(u.maxMp,u.mp+Math.round(u.maxMp*RES_HIT));if(t.rage)t.mp=Math.min(t.maxMp,t.mp+RAGE_GAIN.hurt);
     if(spec.drain){const dv=Math.round(r.d*.4);u.hp=Math.min(u.maxHp,u.hp+dv);popup(u,'+'+dv,'#7be07b',15)}
     if(spec.steal&&t.side==='p'){const g=Math.min(G.p.gold,Math.round(5+u.lvl*2));if(g>0){G.p.gold-=g;popup(t,'-'+g+' altın','#f1cf62',15)}}
     if(spec.buff)for(const [k,d] of spec.buff)addBuff(u,k,d);

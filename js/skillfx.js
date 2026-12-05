@@ -118,12 +118,25 @@ SKANIM.cast = {
   hit(u, t, r, spec) { const [x, y] = aimXY(t, null); fxXY(spec && spec.fx || 'n_dark', x, y, tSize(t) * .8, .4, 1); sfx('magic-dark', .35); },
   async post(u) { await wait(220); u.anim = null; },
 };
+// dosta yönelik: kutsama pozu ve hedefte ışık
+SKANIM.bless = {
+  async pre(u, ts) { setAnim(u, 'spell', .55, false); fxAt(u, 'mage', 1, unitH(u) * .9); sfx('magic-holy-1', .35); await wait(300); for (const t of ts.slice(0, 4)) fxXY('n_holy', unitX(t), unitY(t) - unitH(t) * .5, 1.3, .55, 1); },
+  async post(u) { await wait(200); u.anim = null; },
+};
+// ok atışı: yay pozu, hedefe uçan ok, isabette darbe
+SKANIM.shot = {
+  async pre(u, ts) { setAnim(u, 'shoot', .55, false); await wait(360); sfx('bow', .6); for (const t of ts.slice(0, 5)) projFx(u, t, 'arrow', .25); await wait(220); },
+  hit(u, t) { const [x, y] = aimXY(t, null); fxXY('n_hit', x, y, 1.2, .35, 1); sfx('bow-miss', .25); },
+  async post(u) { await wait(160); u.anim = null; },
+};
+// sınıf tarzına göre varsayılan koreografi
+const STYLE_ANIM = { melee: 'strike', thrust: 'pierce', cast: 'cast', shoot: 'shot' };
 // Savaşçı düğümleri → koreografi
 const SKANIM_ID = { w_nester: 'pierce', w_okuma: 'scan', w_kemik: 'bone', w_topal: 'hamstring', w_silah: 'disarm', w_des: 'lance', w_dortkose: 'execute', w_ders: 'sweep' };
 
 // tarifli yeteneği koreografiyle oynatır; düşmanlar ve test modu doğrudan çalıştırır
 async function playSkill(u, spec, ts, run) {
-  const C = u.side === 'p' && ts.length && ts[0] !== u ? SKANIM[spec.anim || SKANIM_ID[spec.id] || 'strike'] : null;
+  const C = u.side === 'p' && ts.length && ts[0] !== u ? (ts[0].side === u.side ? SKANIM.bless : SKANIM[spec.anim || SKANIM_ID[spec.id] || STYLE_ANIM[u.style] || 'strike']) : null;
   if (!C) return run();
   u._chor = C;
   try { await C.pre(u, ts, spec); await run(); if (G.bt) await C.post(u, ts, spec); }
