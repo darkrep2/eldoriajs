@@ -35,3 +35,5 @@ function wsSnapshot() {
 SAVEF.push('wxS');
 { const _sg = saveGame; saveGame = function () { try { if (G.p && G.wx) G.p.wxS = { k: G.wx.k, t: Math.round(G.wx.t), zi: G.zi }; } catch (e) {} return _sg.apply(this, arguments); }; }
 setInterval(() => { try { const p = G.p; if (!p || !p.wxS || G.zi == null || G._wxR === G.zi) return; G._wxR = G.zi; if (p.wxS.zi === G.zi && WX[p.wxS.k] && p.wxS.t > 0) G.wx = { k: p.wxS.k, t: p.wxS.t }; } catch (e) {} }, 300);
+// ölüm sonrası Dirilme Hastalığı ve ölüm sayacı kayda yazılır: çıkıp girince silinmez
+SAVEF.push('deathT', 'deathCount');
