@@ -35,7 +35,7 @@ MECH_EFF.spendHit = async ({ u, ts, e }) => {
 MECH_ETXT.spendHit = e => 'bütün ' + (CNTN[e.key] || e.key) + ' yükünü harcar: her biri için ×' + e.k + ' ' + (e.el && e.el !== 'phys' && EL[e.el] ? EL[e.el].n.toLocaleLowerCase('tr') + ' ' : '') + 'hasar' + (e.min > 1 ? ' (en az ' + e.min + ' gerekir)' : '');
 
 // ---- dost: iyileştir, dirilt, arındır ----
-const healPow = (u, pow) => pow * (u.atk * .95 + u.lvl * 4) * (1 + ((u.pv && u.pv.heal) || 0));
+const healPow = (u, pow) => pow * (u.atk * .5 + u.lvl * 2) * (1 + ((u.pv && u.pv.heal) || 0));
 MECH_EFF.mend = async ({ u, ts, e }) => { for (const t of ts) if (t.alive && t.side === u.side) await healUnit(t, healPow(u, e.pow || 1)); };
 MECH_ETXT.mend = e => (e.to ? TOW[e.to] + ' ' : '') + '×' + (e.pow || 1) + ' güçle can verir';
 MECH_EFF.revive = async ({ u, ts, e, ctx }) => {
@@ -96,7 +96,7 @@ MECH_ETXT.leech = e => '×' + (e.pow || 1) + ' ' + (e.el && EL[e.el] ? EL[e.el].
 
 // ---- totemler ve evcil hayvanlar: her turunun sonunda kendiliğinden davranır ----
 const TOTN = { heal: 'Şifa Totemi', fire: 'Ateş Totemi', ward: 'Kalkan Totemi', storm: 'Fırtına Totemi', bite: 'Kurt', treant: 'Ağaç Ruhu', spirit: 'Ata Ruhu' };
-const TOTD = { heal: 'en yaralı dostuna ×{p} güçle can verir', fire: 'rastgele bir düşmana ×{p} ateş hasarı', ward: 'takımına 1 tur kalkan', storm: 'bütün düşmanlara ×{p} şimşek hasarı',
+const TOTD = { heal: 'en yaralı dostuna ×{p} güçle can verir', fire: 'rastgele bir düşmana ×{p} ateş hasarı', ward: 'takımına savunma artışı', storm: 'bütün düşmanlara ×{p} şimşek hasarı',
   bite: 'hedefine ×{p} hasar', treant: 'hedefine ×{p} hasar ve en yaralı dostuna ×{p} can', spirit: 'rastgele bir düşmana ×{p} karanlık hasar' };
 MECH_EFF.totem = async ({ u, e }) => { u.totems = (u.totems || []).filter(x => x.kind !== e.kind || e.stack); u.totems.push({ kind: e.kind, n: (e.turns || 3) + fl(u, 'totemTurns'), pow: e.pow || .5 }); popup(u, TOTN[e.kind] + ' çağrıldı', '#9cf0c4', 16); fxAt(u, 'earth', 1); sfx('magic-faeriefire', .4); };
 MECH_ETXT.totem = e => TOTN[e.kind] + ' (' + (e.turns || 3) + ' tur): her turunun sonunda ' + TOTD[e.kind].replace(/\{p\}/g, e.pow || .5);
@@ -105,7 +105,7 @@ async function totemsAct(u) {
   for (const T of u.totems) {
     if (!G.bt) return; const foes = foesOf(u), p = T.pow * (T.kind === 'bite' ? 1 + fl(u, 'petPow') : 1);
     if (T.kind === 'heal' || T.kind === 'treant') { const a = (u.side === 'p' ? G.bt.heroes : G.bt.foes).filter(h => h.alive).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0]; if (a && a.hp < a.maxHp) await healUnit(a, healPow(u, p)); }
-    if (T.kind === 'ward') for (const a of (u.side === 'p' ? G.bt.heroes : G.bt.foes).filter(h => h.alive)) a.st.shield = Math.max(a.st.shield || 0, 1);
+    if (T.kind === 'ward') for (const a of (u.side === 'p' ? G.bt.heroes : G.bt.foes).filter(h => h.alive)) a.st.defup = Math.max(a.st.defup || 0, 2);
     if ((T.kind === 'fire' || T.kind === 'spirit' || T.kind === 'bite' || T.kind === 'treant') && foes.length) { const t = T.kind === 'bite' || T.kind === 'treant' ? foes[0] : pick(foes); fxXY(T.kind === 'fire' ? 'n_fire' : T.kind === 'spirit' ? 'n_dark' : 'n_hit', unitX(t), unitY(t) - unitH(t) * .5, 1.2, .4, 1); await mechHit(u, t, p, T.kind === 'fire' ? 'fire' : T.kind === 'spirit' ? 'dark' : 'phys', '#9cf0c4', TOTN[T.kind]); }
     if (T.kind === 'storm') for (const t of foes) await mechHit(u, t, p, 'thun', '#ffe24a', TOTN.storm);
   }

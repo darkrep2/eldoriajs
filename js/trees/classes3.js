@@ -7,26 +7,26 @@
   const CL = 'cleric';
   T(CL, 'kefaret', 'Kefaret', 'W_Mace', 'Vurduğun her darbe en yaralı dostuna can olur. Saldırarak iyileştirir, iyileştirerek saldırırsın.',
     'Kefaret Darbesi ile vur ve dostunu iyileştir, Işıklı Ceza ile hem yak hem topla, Büyük Kefaret ile bütün takımı kaldır.',
-    { tw: ['Ağır', 'Ucuz', 'Kör Eden', 'Bağışlayan', 'Çifte', 'Çabuk'], st: ['blind', 'atkdn'], sig: M(.25, 'lowAlly') }, [
-      { id: 'rh_kdarbe', n: 'Kefaret Darbesi', ic: 'W_Mace01', do: [D(1, 'holy'), M(.4, 'lowAlly')] },
-      { id: 'rh_iceza', n: 'Işıklı Ceza', ic: 'S_Light01', do: [D(.8, 'holy'), ST('blind', 1, .4), M(.3, 'lowAlly')] },
-      { id: 'rh_cekic', n: 'Kutsal Çekiç', ic: 'W_Mace02', cd: 2, do: [D(1.4, 'holy'), M(.5, 'lowAlly')] },
-      { id: 'rh_bagislanma', n: 'Bağışlanma', ic: 'P_Green01', cd: 2, do: [D(.9, 'holy'), M(.3, 'allies')] },
-      { id: 'rh_dalga3', n: 'Kefaret Dalgası', ic: 'S_Light02', tgt: 'all', cd: 3, do: [D(.6, 'holy'), M(.4, 'lowAlly')] },
-      { id: 'rh_hakli', n: 'Haklı Öfke', ic: 'S_Fire01', cd: 3, do: [D(1.2, 'holy'), ST('burn', 3), M(.4, 'lowAlly')] },
-      { id: 'rh_buyuk3', n: 'Büyük Kefaret', ic: 'S_Light03', cd: 4, do: [D(1.8, 'holy'), M(.6, 'allies')] },
-      { id: 'rh_gazap', n: 'Kutsal Gazap', ic: 'S_Light04', tgt: 'all', cd: 4, do: [D(.9, 'holy'), M(.3, 'allies')] },
+    { tw: ['Ağır', 'Ucuz', 'Kör Eden', 'Bağışlayan', 'Çifte', 'Çabuk'], st: ['blind', 'atkdn'], sig: M(.125, 'lowAlly') }, [
+      { id: 'rh_kdarbe', n: 'Kefaret Darbesi', ic: 'W_Mace01', do: [D(1, 'holy'), M(.2, 'lowAlly')] },
+      { id: 'rh_iceza', n: 'Işıklı Ceza', ic: 'S_Light01', do: [D(.8, 'holy'), ST('blind', 1, .4), M(.15, 'lowAlly')] },
+      { id: 'rh_cekic', n: 'Kutsal Çekiç', ic: 'W_Mace02', cd: 2, do: [D(1.4, 'holy'), M(.25, 'lowAlly')] },
+      { id: 'rh_bagislanma', n: 'Bağışlanma', ic: 'P_Green01', cd: 2, do: [D(.9, 'holy'), M(.15, 'allies')] },
+      { id: 'rh_dalga3', n: 'Kefaret Dalgası', ic: 'S_Light02', tgt: 'all', cd: 3, do: [D(.6, 'holy'), M(.2, 'lowAlly')] },
+      { id: 'rh_hakli', n: 'Haklı Öfke', ic: 'S_Fire01', cd: 3, do: [D(1.2, 'holy'), ST('burn', 3), M(.2, 'lowAlly')] },
+      { id: 'rh_buyuk3', n: 'Büyük Kefaret', ic: 'S_Light03', cd: 4, do: [D(1.8, 'holy'), M(.3, 'allies')] },
+      { id: 'rh_gazap', n: 'Kutsal Gazap', ic: 'S_Light04', tgt: 'all', cd: 4, do: [D(.9, 'holy'), M(.15, 'allies')] },
     ], [
-      { id: 'rh_f1', n: 'Bağışlayan El', ic: 'P_Green01', trig: 'hit', do: [M(.15, 'lowAlly')] },
+      { id: 'rh_f1', n: 'Bağışlayan El', ic: 'P_Green01', trig: 'hit', do: [M(.075, 'lowAlly')] },
       { id: 'rh_f2', n: 'Şifa Bilgisi', ic: 'W_Book01', trig: 'battleStart', do: [F('healPow', .2)] },
       { id: 'rh_f3', n: 'Haklı Güç', ic: 'P_Yellow01', trig: 'hit', do: [R(1)] },
-      { id: 'rh_f4', n: 'Işıklı Göz', ic: 'I_Eye', trig: 'crit', do: [M(.3, 'allies')] },
+      { id: 'rh_f4', n: 'Işıklı Göz', ic: 'I_Eye', trig: 'crit', do: [M(.15, 'allies')] },
       { id: 'rh_f5', n: 'Ceza Kalkanı', ic: 'A_Shield01', trig: 'hurt', do: [SH(1)] },
       { id: 'rh_f6', n: 'Ölümsüz Avcısı', ic: 'E_Bones', trig: 'battleStart', do: [F('holyUndead', .25)] },
-      { id: 'rh_f7', n: 'Kefaret Ödülü', ic: 'P_Green02', trig: 'kill', do: [M(.5, 'allies')] },
+      { id: 'rh_f7', n: 'Kefaret Ödülü', ic: 'P_Green02', trig: 'kill', do: [M(.25, 'allies')] },
       { id: 'rh_f8', n: 'Kefaret Ustası', ic: 'W_Mace01', trig: 'battleStart', do: [F('healPow', .2)] },
       { id: 'rh_f9', n: 'Kutsal Zırh', ic: 'A_Armor01', trig: 'turnStart', do: [ST('defup', 1, .2, 'self')] },
-    ], { id: 'rh_imza9', n: 'Kefaretin Efendisi', ic: 'S_Light07', trig: 'hit', do: [M(.2, 'allies')] });
+    ], { id: 'rh_imza9', n: 'Kefaretin Efendisi', ic: 'S_Light07', trig: 'hit', do: [M(.1, 'allies')] });
 
   T(CL, 'sifa', 'Şifa', 'P_Green', 'Takımının canını toplarsın: tek dosta güçlü şifa, bütün takıma yayılan yenilenme. Şifan yaralı olana daha güçlü gelir.',
     'Şifa Işığı ile en yaralı dostu topla, Yenilenme ile can akıt, zor anda Büyük Şifa ile takımı kurtar.',
