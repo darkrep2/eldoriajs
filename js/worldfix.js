@@ -59,3 +59,24 @@ try { const s = +localStorage.getItem('eld_bspd'); if (s >= 1 && s <= 4) G.speed
 { const _sh = setHTML; setHTML = function () { const h = _sh.apply(this, arguments);
   const row = '<div class="srow"><span>Savaş animasyon hızı</span><span class="chips">' + [1, 2, 3, 4].map(n => '<button class="chip' + ((G.speed || 1) === n ? ' sel' : '') + '" data-act="bspd:' + n + '">×' + n + '</button>').join('') + '</span></div>';
   return h.replace('<div class="sgrp"><h5>Oyun</h5>', '<div class="sgrp"><h5>Oyun</h5>' + row); }; }
+
+/* ---- Güçlendirme (+ basma): "Animasyonu atla" seçeneği; açıkken sonuç anında gelir ---- */
+let ENHSKIP = false; try { ENHSKIP = localStorage.getItem('eld_enhskip') === '1'; } catch (e) {}
+{ const _sh = enhStageHTML; enhStageHTML = function (p) {
+  const h = _sh.apply(this, arguments);
+  return h.replace(/(<button class="btn big gold enhgo"[^>]*>GÜÇLENDİR<\/button>)/, '$1<label class="enhskip"><input type="checkbox" data-act="enhskiptog"' + (ENHSKIP ? ' checked' : '') + '> Animasyonu atla</label>');
+}; }
+{ const _a = act; act = function (a) {
+  const [k, v] = String(a).split(':');
+  if (k === 'enhskiptog') { ENHSKIP = !ENHSKIP; try { localStorage.setItem('eld_enhskip', ENHSKIP ? '1' : '0'); } catch (e) {} refreshUI(); return; }
+  if (k === 'enh2' && ENHSKIP) {
+    if (ENHA) { ENHA = null; }
+    const it = findItem(v); if (!it) return; const before = it.enh || 0;
+    G._muteSfx = 1; try { enhance(v); } finally { G._muteSfx = 0; }
+    const after = it.enh || 0, res = after > before ? 'ok' : after < before ? 'down' : 'fail';
+    if (res === 'ok') { sfx('n/lvlup/glassbell', .6); enhSparks && enhSparks(20, ['#fff4c0', '#ffd04a', '#ffffff']); } else if (res === 'down') sfx('k:explode', .45); else sfx('k:fail', .6);
+    setTimeout(() => { const st = document.querySelector('.enhs'); if (st) { st.classList.remove('rok', 'rdown', 'rfail'); void st.offsetWidth; st.classList.add('r' + res); } }, 20);
+    return;
+  }
+  return _a.apply(this, arguments);
+}; }
