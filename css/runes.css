@@ -285,3 +285,15 @@ button.ms-r:hover{box-shadow:inset 0 0 0 2px var(--rn-pas),inset 3px 0 0 var(--r
 .bcd .bwr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;margin:4px 0}.bcd .bwr span{width:64px;color:var(--rn-mute)}.bcd-s{font-size:15px}
 #besBody .bcd .bwr,#besBody .bcd .bwr span{font-size:14px!important;line-height:1.5}#besBody .bcd .bwr span{width:64px;display:inline-block}
 #ui .mbig.gold{box-shadow:inset 0 0 0 2px var(--rn-act,#3ff0c8),0 0 18px rgba(63,240,200,.18)}#ui .mbig.gold b{color:var(--rn-act,#3ff0c8)!important}#ui .mbig.gold small{color:#bfe8dc!important}
+/* ---- balıkçılık v3 ---- */
+#pFish .fw3{display:flex;gap:1.1em;align-items:stretch;justify-content:center;padding:.4em .6em 0;user-select:none;cursor:pointer}
+#pFish #fcv{width:auto;height:min(60vh,30em);aspect-ratio:200/320;image-rendering:auto;border-radius:.3em}
+#pFish .fside3{display:flex;flex-direction:column;gap:.7em;text-align:left;width:14em}
+#pFish .fs-h b{display:block;font-family:Cinzel,serif;font-size:1.2em;line-height:1.2}
+#pFish .fs-h small{color:var(--mu)}
+#pFish .fst{color:#ffd76a;letter-spacing:.05em}#pFish .fst i{color:#5a5240;font-style:normal}
+#pFish .fs-i{font-size:.9em;line-height:1.4;color:#d8d0c0}
+#pFish .fmv{display:inline-block;margin-right:.45em;padding:.05em .5em;border:1px solid #3ff0c8;border-radius:1em;color:#3ff0c8;font-size:.85em}
+#pFish .fs-dex{font-size:.85em;color:var(--mu);border-top:1px solid #ffffff1a;padding-top:.5em}
+#pFish .fs-dex b{color:#ffe27a}
+@media (max-width:640px){#pFish .fw3{flex-direction:column;align-items:center}#pFish .fside3{width:auto}#pFish #fcv{height:46vh}}
