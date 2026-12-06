@@ -52,13 +52,6 @@ setInterval(() => { try { obRender(); if (!G.p || G.scene !== 'play' || G.bt) re
 { const _eb = endBattle; endBattle = async function (r) { const res = await _eb.apply(this, arguments); try { if (r === 'win') obDone('fight'); obRender(); } catch (e) {} return res; }; }
 { const _a = act; act = function (a) { if (a === 'obskip') { askConfirm('Rehberi kapatmak istiyor musun? İpuçları ilk kez karşılaştığın şeylerde yine çıkar.', () => { G.p.ob.skip = 1; G.rumorMark = null; obRender(); saveGame(); }); return; } if (a === 'hintx') { hintClose(); return; } return _a.apply(this, arguments); }; }
 
-// ---- ilk savaş ipuçları ----
-const BT_TIPS = [['Sıra sende', 'Saldır (A) ile vur ya da alttaki 1–8 yuvalarından bir yetenek seç. Saldır ücretsizdir ve kaynağını doldurur.'], ['Hedef seç', 'Yeteneği seçtikten sonra vurmak istediğin düşmana tıkla. Düşmanın üstündeki simge sıradaki hamlesini gösterir.'], ['Kaynağını izle', 'Yetenekler Öfke/Mana gibi kaynak harcar. Kaynak azsa düz saldırıyla doldur.']];
-setInterval(() => { try { const p = G.p; if (!p || !G.bt || !p.ob || p.ob.skip || !(+SET.hints !== 0)) { const e = $('btTip'); if (e) e.hidden = true; return; }
-  p.ob.bt = p.ob.bt || 0; if (p.ob.bt >= BT_TIPS.length) return; let el = $('btTip'); if (!el) { el = document.createElement('div'); el.id = 'btTip'; $('ui').appendChild(el); el.addEventListener('pointerdown', () => { p.ob.bt++; el.hidden = true; }); }
-  const T = BT_TIPS[p.ob.bt]; el.hidden = false; el.innerHTML = '<b>' + T[0] + '</b><p>' + T[1] + '</p><small>Anladım ▸</small>';
-} catch (e) {} }, 600);
-
 // ---- bağlamsal ipuçları (her biri bir kez) ----
 const HINTS = {
   elite: ['Elit yaratık', 'Parıltılı halkası olan yaratıklar elittir: daha güçlüdür ama daha iyi ganimet ve tecrübe verir. Adı griyse sana tecrübe vermez.'],

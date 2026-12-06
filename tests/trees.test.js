@@ -75,7 +75,7 @@ module.exports = async (page, h) => {
     const p = restorePlayer(o);
     const o2 = serialize(p); o2.tree = { w_nester: 3 }; const p2 = restorePlayer(o2);
     return [Object.keys(p.tree).length, p.loadout.length, talentPts(p) - START_TP, p.talv, nodeLv(p2, 'w_nester')];
-  }), [1, 1, 55, 2, 3], 'eski_kayit_acilir'); // sıfırlanan ağaca başlangıç yeteneği verilir
+  }), [0, 0, 55, 2, 3], 'eski_kayit_acilir');
 
   // pasifler savaşta kayıt olur: tt1b öğrenilince vuruşta Öfke artar
   await page.evaluate(() => { const p = G.p; p.tree = { tt1: 1, tt1b: 1 }; p.loadout = ['tt1']; });

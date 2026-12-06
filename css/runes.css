@@ -441,3 +441,17 @@ button.tm-slot{cursor:pointer}.tm-slot.r3{border-color:#4f9cf5}.tm-slot.r4{borde
 #hintCard{position:absolute;right:1.6em;top:23em;width:18em;padding:.7em .85em;background:rgba(10,14,30,.94);border:1px solid #ffd27a66;border-radius:.45em;z-index:9;font-size:.9em}
 #hintCard.in{animation:hintin .35s ease-out}@keyframes hintin{from{opacity:0;transform:translateX(1em)}}
 #hintCard b{color:#ffd27a}#hintCard p{margin:.3em 0 .5em;color:#d8dce8;line-height:1.4}#hintCard button{background:#ffd27a22;border:1px solid #ffd27a88;color:#ffe9b0;border-radius:.3em;padding:.15em .8em;cursor:pointer}
+/* başlangıç yolu seçimi */
+#pStarter{position:absolute;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(circle,rgba(8,10,24,.75),rgba(2,3,8,.95));opacity:0;transition:opacity .5s}
+#pStarter.on{opacity:1}#pStarter.off{opacity:0}
+#pStarter .st-in{text-align:center;max-width:min(62em,94%)}
+#pStarter h2{font-family:Cinzel,serif;font-size:2.2em;color:#ffe9b0;margin:0;letter-spacing:.08em;text-shadow:0 0 1em #ffb04a66;animation:stdrop .7s ease-out both}
+#pStarter p{color:#c8ccd8;margin:.6em 0 1.6em;animation:stdrop .7s .1s ease-out both}
+@keyframes stdrop{from{opacity:0;transform:translateY(-1em)}}
+#pStarter .st-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:1em}
+.st-card{width:12.5em;padding:1.4em 1em 1.1em;border:1px solid var(--tc);border-radius:.6em;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 18%,#0b1020),#0b1020);color:#f0ead8;cursor:pointer;display:flex;flex-direction:column;gap:.4em;align-items:center;
+  opacity:0;transform:translateY(2em) scale(.9);animation:stcard .6s cubic-bezier(.2,1.4,.4,1) forwards;animation-delay:calc(.35s + var(--d));box-shadow:0 0 1.6em color-mix(in srgb,var(--tc) 30%,transparent)}
+@keyframes stcard{to{opacity:1;transform:none}}
+.st-card b{font-family:Cinzel,serif;font-size:1.2em;color:var(--tc)}.st-card small{color:#b8bccc}.st-card i{font-style:normal;margin-top:.5em;padding:.25em 1.2em;border:1px solid var(--tc);border-radius:1em;color:var(--tc);font-size:.85em}
+.st-card:hover{transform:translateY(-.3em) scale(1.03);box-shadow:0 0 2.4em color-mix(in srgb,var(--tc) 55%,transparent)}
+.st-card.pick{animation:stpick .6s ease-out forwards}@keyframes stpick{50%{transform:scale(1.12);box-shadow:0 0 4em var(--tc)}100%{transform:scale(1.05)}}
