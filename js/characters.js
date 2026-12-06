@@ -147,7 +147,7 @@ GLIST.forEach(([n,t,sex,role,el,r],i)=>{const id='g'+i,R=GROLE[role],pal=GPAL[ro
  if(sex==='f'&&look.hair==='spiked')look.hair='long';
  ALLY[id]={n,title:t,role:R.n,rk:role,el,rar:r,rm:GSTAR[r].rm,gacha:1,style:R.style,hp:R.hp,mp:R.mp,atk:R.atk,spd:R.spd,look,sk:gSkills(id,role,el,r)};
  GPOOL[r].push(id)});
-const GLVL=10,GPITY=90,GMAXASC=5;
+const GLVL=5,GPITY=80,GMAXASC=5;
 const gPrice=p=>Math.round(2500+p.lvl*p.lvl*12);
 const ascCost=(id,a,p)=>({cp:a+1,gold:Math.round((a+1)*(150+p.lvl*40)*(ALLY[id].rar-2))});
 function gRoll(p,guar4){p.gpity=(p.gpity||0)+1;let r;
