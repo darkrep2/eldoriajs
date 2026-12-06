@@ -428,3 +428,16 @@ button.tm-slot{cursor:pointer}.tm-slot.r3{border-color:#4f9cf5}.tm-slot.r4{borde
 .pullflash.r5{background:radial-gradient(circle,#ffc06acc,transparent 70%)}.pullflash.r6{background:radial-gradient(circle,#ff8ab0dd,#c86bff66 40%,transparent 75%)}
 @keyframes pflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 @media (max-width:760px){.tm-wrap{grid-template-columns:1fr}.al-res{grid-template-columns:repeat(3,1fr)}.tm-stats{grid-template-columns:repeat(2,1fr)}.tm-sk{grid-template-columns:1fr}}
+/* öğretici */
+#obCard{position:absolute;left:1.6em;top:12.5em;width:17.5em;padding:.7em .85em;background:rgba(10,14,30,.92);border:1px solid #3ff0c866;border-radius:.45em;box-shadow:0 .4em 1.4em #0008;z-index:8;font-size:.92em}
+#obCard .ob-h{display:flex;align-items:center;gap:.5em}#obCard .ob-h b{font-family:Cinzel,serif;color:#3ff0c8;letter-spacing:.04em}#obCard .ob-h small{color:var(--mu);flex:1}
+#obCard .ob-h button{background:none;border:0;color:#8fa0c8;font-size:.8em;cursor:pointer;text-decoration:underline}
+#obCard .ob-bar{height:.3em;border-radius:.2em;background:#ffffff14;margin:.45em 0 .5em;overflow:hidden}#obCard .ob-bar i{display:block;height:100%;background:#3ff0c8;transition:width .4s}
+#obCard h5{margin:0 0 .2em;font-size:1.02em;color:#f0ead8}#obCard p{margin:0;color:#c8ccd8;line-height:1.4;font-size:.92em}
+#obCard .ob-k{display:flex;gap:.3em;margin-top:.45em}#obCard kbd,#btTip kbd{padding:.05em .45em;border:1px solid #8fa0c8;border-bottom-width:2px;border-radius:.25em;font-size:.8em;color:#e8e8f0;background:#ffffff0c}
+#btTip{position:absolute;left:50%;bottom:12.5em;transform:translateX(-50%);max-width:26em;padding:.7em 1em;background:rgba(10,14,30,.94);border:1px solid #ffd27a88;border-radius:.45em;z-index:40;cursor:pointer;text-align:center;animation:obpulse 1.6s ease-in-out infinite}
+#btTip b{color:#ffd27a;font-family:Cinzel,serif}#btTip p{margin:.25em 0;color:#e8e4d8;font-size:.92em}#btTip small{color:#8fa0c8}
+@keyframes obpulse{50%{box-shadow:0 0 1.2em #ffd27a55}}
+#hintCard{position:absolute;right:1.6em;top:23em;width:18em;padding:.7em .85em;background:rgba(10,14,30,.94);border:1px solid #ffd27a66;border-radius:.45em;z-index:9;font-size:.9em}
+#hintCard.in{animation:hintin .35s ease-out}@keyframes hintin{from{opacity:0;transform:translateX(1em)}}
+#hintCard b{color:#ffd27a}#hintCard p{margin:.3em 0 .5em;color:#d8dce8;line-height:1.4}#hintCard button{background:#ffd27a22;border:1px solid #ffd27a88;color:#ffe9b0;border-radius:.3em;padding:.15em .8em;cursor:pointer}

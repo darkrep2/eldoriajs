@@ -71,7 +71,7 @@ function hashStr(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.char
   const t = v === 'zone' ? talkZone(n) : v === 'rumor' ? talkRumor(n) : talkSelf(n); G.npcSay = { id: n.id, t }; blip(520); renderNpc(); return; }
   return _a.apply(this, arguments); }; }
 // söylenti işareti: hedef okunda görünür, varınca kalkar
-{ const _h = hunts; hunts = function () { const L = _h.apply(this, arguments); try { const R = G.rumorMark, p = G.p; if (R && p) { if (Math.hypot(p.x - R.x, p.y - R.y) < 140) G.rumorMark = null; else L.push({ k: 'rumor', x: R.x, y: R.y, n: 'Söylenti: ' + R.n, c: '#9cf0ff', ic: '❝' }); } } catch (e) {} return L; }; }
+{ const _h = hunts; hunts = function () { const L = _h.apply(this, arguments); try { const R = G.rumorMark, p = G.p; if (R && p) { if (Math.hypot(p.x - R.x, p.y - R.y) < 140) G.rumorMark = null; else L.push({ k: 'rumor', x: R.x, y: R.y, n: (R.tag || 'Söylenti') + ': ' + R.n, c: R.tag ? '#3ff0c8' : '#9cf0ff', ic: R.tag ? '➤' : '❝' }); } } catch (e) {} return L; }; }
 setInterval(() => { try { if (G.rumorMark && !G.bt) { G.rumorMark.t -= 1; if (G.rumorMark.t <= 0) G.rumorMark = null; } } catch (e) {} }, 1000);
 
 // ---- kafa üstü balonlar ----
