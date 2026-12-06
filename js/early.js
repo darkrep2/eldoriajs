@@ -17,7 +17,7 @@ function starterPick() {
   P.addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const n = grantStarter(p, +b.dataset.st); b.classList.add('pick'); sfx('magic-holy-1', .6);
     setTimeout(() => { P.classList.add('off'); setTimeout(() => P.remove(), 500); if (n) banner('İlk yeteneğin: ' + n.n, 'Savaş çubuğunda hazır · Yetenekler (K)'); try { buildBar && buildBar(); } catch (e) {} saveGame(); }, 600); });
 }
-setInterval(() => { try { const p = G.p; if (!p || G.scene !== 'play' || G.bt || G.testFast) return; if (typeof DLG !== 'undefined' && DLG) return; if (needStarter(p)) starterPick(); } catch (e) {} }, 700);
+setInterval(() => { try { const p = G.p; if (G.bt && $('pStarter')) $('pStarter').remove(); if (!p || G.scene !== 'play' || G.bt || G.testFast) return; if (typeof DLG !== 'undefined' && DLG) return; if (needStarter(p)) starterPick(); } catch (e) {} }, 700);
 const EARLY = L => L >= 10 ? 1 : Math.min(1, .68 + Math.pow(L - 1, 1.3) * .02);
 { const _fs = foeStats; foeStats = function (d, L, elite) { const s = _fs.apply(this, arguments); if (L >= 10 || d.boss) return s; const m = EARLY(L);
   return Object.assign({}, s, { atk: Math.round(s.atk * m), maxHp: Math.round(s.maxHp * (.85 + (1 - .85) * (L - 1) / 9)) }); }; }
