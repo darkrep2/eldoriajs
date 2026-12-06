@@ -230,7 +230,7 @@ function msSideHTML(prof, T) {
       h += master ? '<p class="tl-next" style="color:' + RCP_RANK[master][1] + '">' + RCP_RANK[master][0] + ' tarif biliniyor</p>' : '<p class="tl-next">Usta tarifler bir üst nadirlik verir: Tarif Dükkânından alınır; sandıklardan, nadir yaratıklardan ve bosslardan düşer.</p>';
     } else h += '<p class="tl-desc">' + R.d + (R.kind === 'cook' ? ' · ' + (R.drink ? 'İçecek yuvası' : 'Yemek yuvası') : '') + '</p>';
     if (R.fish) { const [a, b, n] = R.fish, hv = fishHave(p, a, b); h += '<div class="ms-mats"><div class="' + (hv >= n ? 'ok' : 'dn') + '"><span>' + (a === b ? FRAR[a] : FRAR[a] + '+') + ' balık</span><b>' + hv + ' / ' + n + '</b></div></div>'; }
-    h += '<div class="ms-mats">' + Object.keys(M).map(m => { const hv = p.mats[m] || 0; return '<div class="' + (hv >= M[m] ? 'ok' : 'dn') + '">' + msIco(matIcon(m), 22) + '<span>' + m + '</span><b>' + hv + ' / ' + M[m] + '</b></div>'; }).join('') + '<div class="' + (p.gold >= R.cost ? 'ok' : 'dn') + '"><span>Altın</span><b>' + fmtN(R.cost) + '</b></div></div>';
+    h += '<div class="ms-mats">' + Object.keys(M).map(m => { const hv = p.mats[m] || 0; const src = matSrcTxt(m); return '<div class="' + (hv >= M[m] ? 'ok' : 'dn') + '"' + (src ? ' title="' + esc(src) + '"' : '') + '>' + msIco(matIcon(m), 22) + '<span>' + m + (src ? '<small class="ms-src">' + esc(src) + '</small>' : '') + '</span><b>' + hv + ' / ' + M[m] + '</b></div>'; }).join('') + '<div class="' + (p.gold >= R.cost ? 'ok' : 'dn') + '"><span>Altın</span><b>' + fmtN(R.cost) + '</b></div></div>';
     if (profGet(R.prof).lv < R.lv) h += '<p class="tl-why">' + PROFN[R.prof] + ' Sv ' + R.lv + ' gerekli (şu an ' + profGet(R.prof).lv + ')</p>';
     h += '<div class="ms-acts"><button class="tl-learn" data-act="msc:' + R.id + ':1"' + (ok ? '' : ' disabled') + '>Üret</button>' + (R.kind === 'use' ? '<button class="tl-learn ghost" data-act="msc:' + R.id + ':5"' + (ok ? '' : ' disabled') + '>×5</button>' : '') + '</div>';
     if (R.kind === 'cook' && (p.food || {})[R.n] > 0) h += '<button class="tl-learn eat" data-act="mse:' + R.n + '">' + (R.drink ? 'İç' : 'Ye') + ' (' + p.food[R.n] + ')</button>';
@@ -288,11 +288,11 @@ function msAct(k, v, v2, v3) {
   const ui = document.getElementById('ui');
   if (ui && !$('pProf')) { const d = document.createElement('div'); d.id = 'pProf'; d.className = 'panel'; d.innerHTML = '<button class="xbtn" data-act="close:pProf">✕</button><div id="profBody"></div>'; ui.appendChild(d); }
   if (!PANELS.includes('pProf')) PANELS.push('pProf');
-  const at = HUDM3.findIndex(m => m[0] === 'talents'); if (at >= 0 && !HUDM3.some(m => m[0] === 'prof')) HUDM3.splice(at + 1, 0, ['prof', 'Meslekler', 'P', 'items/anvil']);
+  // Meslekler sayfası yalnızca zanaatkâr NPC'den açılır (kısayol ve alt çubuk düğmesi yok)
 })();
 { const _a = act; act = function (a) {
   const ps = String(a).split(':'), k = ps[0];
-  if (k === 'prof') { togglePanel('pProf'); return; }
+  if (k === 'prof') return;
   if (/^ms[a-z]$/.test(k)) { msAct(k, ps[1], ps[2], ps[3]); return; }
   return _a.apply(this, arguments);
 }; }
@@ -303,5 +303,5 @@ window.addEventListener('keydown', e => { if (e.key && e.key.toLowerCase() === '
 // zanaatkârın görevi varsa önce konuşma penceresi açılır (görevler + Meslekler düğmesi), yoksa doğrudan Meslekler sayfası
 const craftHasQ = n => (n.quests || []).some(id => (G.p.q[id] && qReady(id)) || qAvail(id));
 { const _on = openNpc; openNpc = function (n) { if (n && n.role === 'craft' && !craftHasQ(n)) { G.openNpc = n; openPanel('pProf'); return; } return _on.apply(this, arguments); }; }
-{ const _ch = craftHTML; craftHTML = function () { const n = G.openNpc; if (n && n.role === 'craft') return '<div class="ms-acts"><button class="tl-learn" data-act="msopen">Meslekler sayfasını aç (P)</button></div>'; return _ch.apply(this, arguments); }; }
+{ const _ch = craftHTML; craftHTML = function () { const n = G.openNpc; if (n && n.role === 'craft') return '<div class="ms-acts"><button class="tl-learn" data-act="msopen">Meslekler sayfasını aç</button></div>'; return _ch.apply(this, arguments); }; }
 { const _a = act; act = function (a) { if (a === 'msopen') { closeAll(true); openPanel('pProf'); return; } return _a.apply(this, arguments); }; }

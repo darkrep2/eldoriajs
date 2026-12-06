@@ -80,9 +80,9 @@ MAT['Yemin Parçası'] = MAT['Yemin Parçası'] || { v: 0 };
 setInterval(() => { try { const p = G.p; if (!p || G.scene !== 'play' || G.bt || DLG || anyPanel() || (typeof DG !== 'undefined' && DG) || G.trans) return; p.story = p.story || {};
   if (G.testFast && !G.storyTest) return;
   if (G.stPend) { const f = G.stPend; G.stPend = null; f(); return; }
-  const zi = G.zi; if (!STORY[zi] || (p.story[zi] && p.story[zi].s)) return; if ((G._stT = (G._stT || 0) + 1) < 3) return; G._stT = 0;
+  const zi = G.zi; if (!STORY[zi] || (p.story[zi] && p.story[zi].s)) return; 
   storyIntro(zi);
-} catch (e) { console.warn(e); } }, 1000);
+} catch (e) { console.warn(e); } }, 250);
 // boss ilk kez düşünce bölüm kapanışı
 { const _eb = endBattle; endBattle = async function (r) { const p = G.p, k0 = p && p.bossK ? p.bossK[G.zi] || 0 : 0; const res = await _eb.apply(this, arguments);
   try { if (p && (p.bossK[G.zi] || 0) > k0) storyOutro(G.zi); } catch (e) { console.warn(e); } return res; }; }
@@ -101,3 +101,6 @@ function storyBookHTML() {
 { const _a = act; act = function (a) { const [k, v] = String(a).split(':'); if (k === 'stread') { const zi = +v, C = STORY[zi], s = (G.p.story || {})[zi] || {}; closeAll(true); dlgOpen(C.i.concat(s.d ? C.o : []), { zi, title: 'Bölüm ' + (zi + 1) + ': ' + C.t }); return; } return _a.apply(this, arguments); }; }
 // diyalog açıkken yaratıklar saldırmaz
 setInterval(() => { try { if (DLG && G.p) G.p.safeT = Math.max(G.p.safeT || 0, .6); } catch (e) {} }, 250);
+
+// hikâye penceresi açıkken NPC penceresi üstüne açılmaz; önce hikâye biter
+{ const _on = openNpc; openNpc = function () { if (DLG) { dlgNext(); return; } return _on.apply(this, arguments); }; }

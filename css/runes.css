@@ -364,3 +364,6 @@ button.ms-r:hover{box-shadow:inset 0 0 0 2px var(--rn-pas),inset 3px 0 0 var(--r
 #pDgGate .dgg-loot p{margin:.2em 0}
 #pDgGate .dgg-btn{display:flex;gap:.6em;justify-content:center;margin:1em 0 .4em}
 @media (max-width:640px){#pDgGate .dgg-g{grid-template-columns:1fr}}
+#pBes{position:relative}#pBes>.bcd-wrap{position:absolute;inset:0;z-index:20;border-radius:inherit}
+#pBes .bcd{overscroll-behavior:contain}
+.ms-src{display:block;font-size:.72em;color:#8fa0c8;line-height:1.2;white-space:normal}

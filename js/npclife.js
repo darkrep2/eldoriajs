@@ -110,3 +110,21 @@ setInterval(() => { try {
   if (inCamp && G.inCamp === false) feed('<b class="gold">⌂ ' + (W.camp.name || G.Z.name) + '</b> · ' + greetT() + ', burada güvendesin');
   G.inCamp = inCamp;
 } catch (e) {} }, 700);
+
+// ---- köylüler (gezgin halk) de NPC'ler gibi kafa üstü balonla konuşur ----
+function drawBubble(c, x, y, s, a) { c.save(); c.globalAlpha = a; c.font = '12px "Alegreya Sans",sans-serif';
+  const w = c.measureText(s).width + 16, bx = x - w / 2; c.fillStyle = 'rgba(14,18,34,.88)'; c.strokeStyle = 'rgba(200,210,255,.45)'; c.lineWidth = 1;
+  c.beginPath(); if (c.roundRect) c.roundRect(bx, y, w, 20, 6); else c.rect(bx, y, w, 20); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(x - 5, y + 20); c.lineTo(x, y + 26); c.lineTo(x + 5, y + 20); c.fill();
+  c.fillStyle = '#f0ead8'; c.textAlign = 'center'; c.fillText(s, x, y + 14); c.restore(); }
+{ const _ue = useEvent; useEvent = function (ev) {
+  if (ev && ev.k === 'folk') { const p = G.p; ev._bark = { s: ev.say || pick(FOLKSAY), t: 4 }; ev.say = pick(FOLKSAY); ev.wait = 3; ev.mv = false; ev.dir = Math.abs(p.x - ev.x) > Math.abs(p.y - ev.y) ? (p.x < ev.x ? 1 : 3) : (p.y < ev.y ? 0 : 2); return; }
+  return _ue.apply(this, arguments);
+}; }
+{ const _de = drawEvent; drawEvent = function (c, ev, hv) {
+  const r = _de.apply(this, arguments);
+  try { const b = ev && ev.k === 'folk' && ev._bark; if (b && b.t > 0) { b.t -= 1 / 60; drawBubble(c, ev.x, ev.y - 96, b.s, Math.min(1, b.t * 2)); } } catch (e) {}
+  return r;
+}; }
+setInterval(() => { try { const p = G.p; if (!p || G.bt || G.scene !== 'play' || !G.events) return; if (Math.random() < .5) return;
+  const L = G.events.filter(e => e.k === 'folk' && !(e._bark && e._bark.t > 0) && Math.hypot(e.x - p.x, e.y - p.y) < 300); if (L.length) { const e = pick(L); e._bark = { s: pick(FOLKSAY), t: 4 }; } } catch (e) {} }, 4000);

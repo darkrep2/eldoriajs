@@ -425,6 +425,7 @@ async function endBattle(r){
    const mt=f.d.mat;if(mt&&!f.added&&Math.random()<mt[1]*(f.elite?1.6:1)){addMat(mt[0],1);mats[mt[0]]=(mats[mt[0]]||0)+1;
     for(const id in p.q){const q=QS[id];if(q.kind==='col'&&q.mat===mt[0])seen[id]=1}syncCol();
     }
+   try{const mk=typeof meatFor==='function'&&meatFor(f);if(mk&&!f.added&&Math.random()<(f.boss||f.d.fb?1:f.elite?.6:.35)){addMat(mk,1);mats[mk]=(mats[mk]||0)+1}}catch(e){}
    if(!f.added&&Math.random()<(f.boss?1:f.d.rare?.6:f.elite?.25:.05)){const n=f.boss?ri(2,4):1;addMat('Güçlendirme Taşı',n);mats['Güçlendirme Taşı']=(mats['Güçlendirme Taşı']||0)+n}
    if(!f.added)for(const id in p.q){const q=QS[id],st=p.q[id];if((q.kind||'kill')==='kill'&&st.n<q.n&&q.en.includes(f.type)){st.n++;seen[id]=1}}
    if(f.aff&&!f.added&&!G.rift&&Math.random()<.18*f.aff.length){const it=genItem(f.lvl,rollW([0,40,45,13,2,0]),undefined,p.cls,{anyCls:1});drops.push(it)}

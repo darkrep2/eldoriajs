@@ -178,8 +178,8 @@ function dgWire(el){const cv=el.querySelector('#dgcv');
  cv.addEventListener('mousemove',e=>{const D=DG;if(!D)return;const r=cv.getBoundingClientRect();const z=cv._z||1;D.mx=(e.clientX-r.left)*cv.width/r.width/z+D.cx;D.my=(e.clientY-r.top)*cv.height/r.height/z+D.cy});
  el.addEventListener('click',e=>{const b=e.target.closest('[data-dg]');if(b&&b.dataset.dg==='exit'&&DG)dgUse(DG,{k:'exit'})});
  const KM={w:'w',arrowup:'w',s:'s',arrowdown:'s',a:'a',arrowleft:'a',d:'d',arrowright:'d'};
- window.addEventListener('keydown',e=>{if(!DG)return;const k=KM[e.key.toLowerCase()];if(k&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){(DG.keys=DG.keys||{})[k]=1;e.stopPropagation()}},true);
- window.addEventListener('keyup',e=>{if(!DG)return;const k=KM[e.key.toLowerCase()];if(k&&DG.keys)DG.keys[k]=0},true)}
+ window.addEventListener('keydown',e=>{if(!DG||G.bt)return;const k=KM[e.key.toLowerCase()];if(k&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){(DG.keys=DG.keys||{})[k]=1;e.stopPropagation()}},true);
+ window.addEventListener('keyup',e=>{if(!DG||G.bt)return;const k=KM[e.key.toLowerCase()];if(k&&DG.keys)DG.keys[k]=0},true)}
 /* ---- çizim ---- */
 function dgDraw(D){const cv=$('dgcv');if(!cv)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
  const z=1.25,vw=W/z,vh=H/z;D.cx=Math.max(0,Math.min(D.W*DGT-vw,D.px-vw/2));D.cy=Math.max(0,Math.min(D.H*DGT-vh,D.py-vh/2));

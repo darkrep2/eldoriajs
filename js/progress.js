@@ -56,14 +56,15 @@ function besCardHTML(k) {
   h += '<h5>Yetenekler</h5><div class="bcd-a">' + (known ? (d.a || []).filter(a => a && a.n).map(a => '<span><b>' + a.n + '</b>' + (a.pow ? ' güç ' + a.pow : '') + (a.el && a.el !== 'phys' ? ' · ' + elName(a.el) : '') + (a.st ? ' · ' + a.st.map(x => (ST[x[0]] || {}).n || x[0]).join(', ') : '') + (a.charge ? ' · güç toplar' : '') + '</span>').join('') : '<small class="mt">Yeteneklerini görmek için bir kez yen.</small>') + '</div>';
   const M = (d.mech || []).concat(Object.keys(MECH).filter(m => m.startsWith('b_' + k + '_')));
   if (M.length) h += '<h5>Mekanikler</h5><div class="bcd-a">' + M.filter(m => MECH[m]).map(m => '<span><b style="color:' + MECH[m].c + '">' + MECH[m].ic + ' ' + MECH[m].n + '</b> ' + MECH[m].d + '</span>').join('') + '</div>';
-  h += '<h5>Ganimet</h5><div class="bcd-a">' + (d.mat ? '<span>' + icoHTML(matIcon(d.mat[0]), 20) + ' <b>' + d.mat[0] + '</b> · %' + Math.round((d.mat[1] || .5) * 100) + ' şans</span>' : '') + '<span><b>Eşya</b> ' + D.ch + '</span><span>' + D.rs + '</span></div>';
+  h += '<h5>Ganimet</h5><div class="bcd-a">' + (d.mat ? '<span>' + icoHTML(matIcon(d.mat[0]), 20) + ' <b>' + d.mat[0] + '</b> · %' + Math.round((d.mat[1] || .5) * 100) + ' şans' + (matUse(d.mat[0]) ? ' · <i style="color:#9ad0ff;font-style:normal">' + matUse(d.mat[0]) + '</i>' : '') + '</span>' : '') + '<span><b>Eşya</b> ' + D.ch + '</span><span>' + D.rs + '</span></div>';
   if (hab.length) h += '<h5>Nerede yaşar</h5><div class="bcd-a">' + hab.map(x => '<span>' + (x.rn || 'Açık arazi') + ' · Sv ' + x.lv[0] + '–' + x.lv[1] + '</span>').join('') + '</div>';
   return h + '</div>';
 }
 { const _rb = renderBes; renderBes = function () {
   _rb.apply(this, arguments); const B = $('besBody'); if (!B) return;
   B.querySelectorAll('.bc2').forEach(el => { const cv = el.querySelector('canvas[data-bes2]'); if (cv && !el.classList.contains('unk')) { el.dataset.act = 'bescard:' + cv.dataset.bes2; el.classList.add('click'); } });
-  if (G.besCard) { const w = document.createElement('div'); w.className = 'bcd-wrap'; w.innerHTML = besCardHTML(G.besCard); B.appendChild(w); paintIcons && paintIcons(w);
+  const PB = $('pBes'); PB.querySelectorAll(':scope > .bcd-wrap').forEach(x => x.remove());
+  if (G.besCard) { const w = document.createElement('div'); w.className = 'bcd-wrap'; w.innerHTML = besCardHTML(G.besCard); PB.appendChild(w); w.addEventListener('wheel', e => { if (!e.target.closest('.bcd')) e.preventDefault(); }, { passive: false }); w.addEventListener('mousedown', e => { if (e.target === w) { G.besCard = null; renderBes(); } }); paintIcons && paintIcons(w);
     const cv = w.querySelector('canvas[data-bes3]'), d = EN[G.besCard], g = cv.getContext('2d'); monPre(d).then(() => { const s = Math.min(2.4, 110 / Math.max(monH(d, 1), monW(d, 1))); g.clearRect(0, 0, 128, 128); drawMon(g, d, 64, 122, s, -1, { t: 0 }); }).catch(() => {}); }
 }; }
 { const _a = act; act = function (a) { const [k, v] = String(a).split(':'); if (k === 'bescard') { G.besCard = v || null; renderBes(); return; } return _a.apply(this, arguments); }; }
@@ -77,3 +78,8 @@ const NPC_TITLE = { shop: ['Tüccar', '#f1cf62'], smith: ['Demirci', '#ffb070'],
   if (T) label(c, T[0], n.x, n.y - 45, T[1], 9);
   if (n.role === 'bounty') { const b = Math.sin(G.t * 4) * 2; c.font = 'bold 22px "Cinzel",serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText('⚜', n.x + 22, n.y - 72 + b); c.fillStyle = '#ffa040'; c.fillText('⚜', n.x + 22, n.y - 72 + b); }
 }; }
+
+// ---- meslek malzemesi kaynakları: hangi yaratık düşürür, hangi meslek kullanır ----
+function matSrcList(m) { const L = []; for (const k in EN) { const d = EN[k]; if (d.mat && d.mat[0] === m && !d.boss && !/^dg|^tw_/.test(k)) { const zi = ZONES.findIndex(Z => Z.mons.includes(k)); if (zi >= 0) L.push([d.n.split(',')[0], zi]); } } return L.sort((a, b) => a[1] - b[1]); }
+function matSrcTxt(m) { const L = matSrcList(m); if (!L.length) return ''; return 'Düşüren: ' + L.slice(0, 3).map(([n, zi]) => n + ' (' + ZONES[zi].name + ')').join(', ') + (L.length > 3 ? ' +' + (L.length - 3) : ''); }
+function matUse(m) { const u = []; if (COOKR.some(R => R[2] && R[2][m])) u.push('Aşçılık'); if (typeof RCP !== 'undefined' && RCP.some(R => R[4] && R[4][m])) u.push('Simya/Zanaat'); if (typeof WOODR !== 'undefined' && JSON.stringify(WOODR).includes('"' + m + '"')) u.push('Marangozluk'); if (typeof MSR !== 'undefined' && Object.values(MSR).some(R => { try { return msMats(R)[m]; } catch (e) { return false; } })) u.push('Demircilik/Mücevhercilik'); return [...new Set(u)].join(', ') ? 'meslek malzemesi: ' + [...new Set(u)].join(', ') : ''; }

@@ -60,7 +60,7 @@ setInterval(() => { try { const M = G.mushG; if (!M) return; const p = G.p, ev =
 } catch (e) {} }, 100);
 function _ueMushDone(ev) { ev._ok = 1; const before = Object.assign({}, G.p.mats); useEvent(ev); const got = Object.keys(G.p.mats).find(k => (G.p.mats[k] || 0) > (before[k] || 0));
   if (got && !(G.p.seenMush || {})[got]) { G.p.seenMush = G.p.seenMush || {}; G.p.seenMush[got] = 1; const uses = COOKR.filter(R => R[2][got]).map(R => R[0]).concat(RCP.filter(R => R[4] && R[4][got]).map(R => R[1])).slice(0, 4);
-    banner(got, 'Aşçılık malzemesi' + (uses.length ? ': ' + uses.join(', ') : '') + ' · Meslekler (P) → Aşçılık'); } }
+    banner(got, 'Aşçılık malzemesi' + (uses.length ? ': ' + uses.join(', ') : '') + ' · Zanaatkâr → Meslekler → Aşçılık'); } }
 // çizim: toplanırken mantarın üstünde ilerleme halkası
 { const _de = drawEvent; drawEvent = function (c, ev, hv) { const r = _de.apply(this, arguments); try { const M = G.mushG; if (M && M.ev === ev) { c.save(); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.arc(ev.x, ev.y - 34, 12, 0, TAU); c.stroke(); c.strokeStyle = '#e8a870'; c.beginPath(); c.arc(ev.x, ev.y - 34, 12, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, M.t / M.d)); c.stroke(); c.restore(); } } catch (e) {} return r; }; }
 
@@ -86,3 +86,15 @@ setInterval(() => { try { const p = G.p; if (!p || !G.chests || G.bt || !(p.chNo
 { const _mr = msRender; msRender = function () { try { return _mr.apply(this, arguments); } catch (e) { console.warn('meslek sayfası', e); G.msTab = null; G.msR = null; try { return _mr.apply(this, arguments); } catch (e2) { G.msSel = 'smith'; return _mr.apply(this, arguments); } } }; }
 // NPC penceresi oyun döngüsünün içinden açılır: bir hata döngüyü öldürüp oyunu dondurmasın
 { const _on = openNpc; openNpc = function () { try { return _on.apply(this, arguments); } catch (e) { console.warn('NPC penceresi açılamadı', e); try { closeAll(true); } catch (e2) {} toast('Bu pencere açılamadı'); } }; }
+
+// ---- et: av hayvanları ve canavarlar seviyelerine göre et düşürür (aşçılığın ana malzemesi) ----
+const MEAT_B = /^(wolf|boar|mudboar|bear|deer|rimehound|snake|frogman|lurker|hz_)/;
+function meatFor(f) { const d = f && f.d; if (!d) return null; const b = d.b || d.base || '';
+  if (/^dragon/.test(b) || /ejder|drake|wyvern/i.test(d.n)) return 'Ejder Eti';
+  if (!MEAT_B.test(b) && !/kurt|domuz|ayı|geyik|tilki|yaban|av|kaplan|aslan|yılan/i.test(d.n)) return null;
+  const L = f.lvl || 1; return L < 15 ? 'Av Eti' : L < 30 ? 'Yaban Bifteği' : L < 70 ? 'Canavar Eti' : 'Kadim Yaratık Eti'; }
+// malzeme kaynağı listeleri et için de yaratıkları gösterir
+{ const _ms = matSrcList; matSrcList = function (m) { const L = _ms.apply(this, arguments); if (L.length || !MEAT.includes(m)) return L;
+  const out = []; ZONES.forEach((Z, zi) => Z.mons.forEach(k => { const d = EN[k]; if (d && meatFor({ d, lvl: Z.lv[0] }) === m) out.push([d.n.split(',')[0], zi]); })); return out; }; }
+{ const _bc = besCardHTML; besCardHTML = function (k) { let h = _bc.apply(this, arguments); try { const d = EN[k], zi = ZONES.findIndex(Z => Z.mons.includes(k)), m = meatFor({ d, lvl: zi >= 0 ? ZONES[zi].lv[0] : 1 });
+  if (m) h = h.replace('<h5>Ganimet</h5><div class="bcd-a">', '<h5>Ganimet</h5><div class="bcd-a"><span>' + icoHTML(matIcon(m), 20) + ' <b>' + m + '</b> · %35 şans · <i style="color:#9ad0ff;font-style:normal">meslek malzemesi: Aşçılık</i></span>'); } catch (e) {} return h; }; }

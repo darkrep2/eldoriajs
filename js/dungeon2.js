@@ -54,7 +54,7 @@ function dgGateClose() { const P = $('pDgGate'); if (P) P.classList.remove('open
 // ---- giriş: zorluk, adlı boss, bekçi ----
 { const _de = dgEnter; dgEnter = function (E) {
   if (G.dgMode === 'h') E = Object.assign({}, E, { lv: Math.min(100, E.lv + 4), hero: 1 });
-  G.dgMode = null; const r = _de.call(this, E);
+  G.dgMode = null; try { hideTip(); if (G.mouse) G.mouse.over = null; } catch (e) {} const r = _de.call(this, E);
   try { if (DG) { DG.t0 = performance.now(); if (E.hero) { $('dgname').textContent += ' · Kahramanlık'; banner('⛫ ' + E.name + ' · Kahramanlık', 'Bütün yaratıklar elit'); } } } catch (e) {}
   return r;
 }; }
