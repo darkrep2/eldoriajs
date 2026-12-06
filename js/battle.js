@@ -34,7 +34,7 @@ async function startBattle(e,adv){if($('pPuz'))$('pPuz').classList.remove('open'
  G.scene='battleIntro';
  let group=e.custom?e.custom.map(g=>({type:g.type,lvl:g.lvl,elite:g.elite,cg:1})):[e];
  if(!e.custom&&(e.boss||e.d.fb)){(e.d.mm||[]).slice(0,2).forEach(t=>group.push({type:t,lvl:Math.max(1,e.lvl-2),extra:1}));if(e.d.mm&&e.d.mm.length===1)group.push({type:e.d.mm[0],lvl:Math.max(1,e.lvl-2),extra:1})}
- if(!e.custom&&!e.boss&&!e.d.fb&&!e.d.mimic&&!e.duel){const P=G.p,cand=G.enemies.filter(o=>o!==e&&!o.boss&&!o.d.fb&&!o.d.mimic&&!o.dead&&o.st!=='ret'&&(dst(o,e)<120||(o.st==='chase'&&dst(o,P)<230))).sort((a,b)=>dst(a,P)-dst(b,P));
+ if(!e.custom&&!e.solo&&!e.boss&&!e.d.fb&&!e.d.mimic&&!e.duel){const P=G.p,cand=G.enemies.filter(o=>o!==e&&!o.solo&&!o.boss&&!o.d.fb&&!o.d.mimic&&!o.dead&&o.st!=='ret'&&(dst(o,e)<120||(o.st==='chase'&&dst(o,P)<230))).sort((a,b)=>dst(a,P)-dst(b,P));
   for(const o of cand){if(group.length>=(typeof packCap==='function'?packCap():4))break;group.push(o)}}
  const foes=group.map(g=>g.extra?newFoe(g.type,g.lvl,false,true):g.cg?newFoe(g.type,g.lvl,g.elite,false,g.elite?rollAff(G.zi):null):Object.assign(newFoe(g.type,g.lvl,g.elite,false,g.aff),{map:g}));
  // kalabalık savaş: 2-4 düşmanlık gruplarda düşman başına hasar ve can azalır (tek düşmanla aynı tehlikeyi tutar)

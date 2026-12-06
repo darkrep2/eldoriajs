@@ -2,10 +2,15 @@
 const NODEK={ore:{n:'Maden Damarı',ic:'⛏',prop:'rock_grey_tall',c:'#c8d8ff',mats:['Bakır Cevheri','Demir Cevheri','Mithril Cevheri','Adamantit Cevheri','Yıldız Demiri'],sk:'Madencilik'},
  herb:{n:'Şifalı Ot',ic:'✿',prop:'fern',c:'#7be07b',mats:['Gümüşyaprak','Kanotu','Ay Çiçeği','Ejder Otu','Ruh Çiçeği'],sk:'Bitkicilik'},
  wood:{n:'Kadim Ağaç Kütüğü',ic:'⚒',prop:'stump_big',c:'#e0b070',mats:['Meşe Kütüğü','Kara Çam','Gümüş Huş','Kadim Kök','Dünya Ağacı Dalı'],sk:'Oduncu'}};
-const nodeTier=()=>Math.min(5,1+Math.floor(G.zi/5));
+// WoW gibi: düğüm kademesi bölgenin seviyesine bağlı (Bakır/Gümüşyaprak/Meşe Sv 1-14, Demir Sv 15-29, Mithril 30-44, Adamantit 45-64, Yıldız 65+)
+const NODE_LV=[1,15,30,45,65];
+const lvTier=L=>{let t=1;for(let i=0;i<NODE_LV.length;i++)if(L>=NODE_LV[i])t=i+1;return t};
+const nodeTier=()=>lvTier(G.Z?G.Z.lv[0]:1);
+// bölgenin üst seviyesi bir sonraki kademeye giriyorsa, kamptan uzak yerlerde o kademe de çıkar
+const nodeTierAt=(x,y)=>{const T=nodeTier(),T2=lvTier(G.Z.lv[1]),W=G.W;if(T2<=T||!W)return T;const d=Math.hypot(x-W.camp.x,y-W.camp.y)/Math.hypot(WZ.w,WZ.h);return d>.4&&Math.random()<.45?T2:T};
 function profGet(k){const p=G.p;p.prof=p.prof||{};return p.prof[k]||(p.prof[k]={lv:1,xp:0})}
 function profXp(k,n,label){const P=profGet(k);P.xp+=n;let up=false;while(P.lv<50&&P.xp>=P.lv*12){P.xp-=P.lv*12;P.lv++;up=true}if(up){toast(label+' seviye '+P.lv+'!',true);sfx('n/virix/Item2A',.45)}}
-function spawnNodes(){const W=G.W;G.nodes=[];if(!W)return;const T=nodeTier();for(const k of ['ore','herb','wood'])for(let i=0,t=0;i<14&&t<900;t++){const x=rnd(300,WZ.w-300),y=rnd(260,WZ.h-260);if(blockedAt(x,y,22)||Math.hypot(x-W.camp.x,y-W.camp.y)<W.camp.r+250||(W.towns||[]).some(t=>Math.hypot(x-t.x,y-t.y)<t.r+150))continue;if(G.nodes.some(n=>Math.hypot(n.x-x,n.y-y)<260))continue;G.nodes.push({k,x,y,tier:Math.min(5,T+(Math.random()<.2?1:0)),cd:0});i++}}
+function spawnNodes(){const W=G.W;G.nodes=[];if(!W)return;const T=nodeTier();for(const k of ['ore','herb','wood'])for(let i=0,t=0;i<14&&t<900;t++){const x=rnd(300,WZ.w-300),y=rnd(260,WZ.h-260);if(blockedAt(x,y,22)||Math.hypot(x-W.camp.x,y-W.camp.y)<W.camp.r+250||(W.towns||[]).some(t=>Math.hypot(x-t.x,y-t.y)<t.r+150))continue;if(G.nodes.some(n=>Math.hypot(n.x-x,n.y-y)<260))continue;G.nodes.push({k,x,y,tier:nodeTierAt(x,y),cd:0});i++}}
 let _svT=0;
 function p_saveSoon(){clearTimeout(_svT);_svT=setTimeout(()=>saveGame(),1500)}
 /* tarifler: [id,ad,beceri,lv,{malzeme:adet},altın,çıktı-fn,açıklama] */
@@ -451,7 +456,7 @@ function forageSprite(t){return pxCanvas('fr'+t,22,20,(P,R)=>{const [a,b,c]=FORA
  else if(t===3){for(const [x,y] of [[8,11],[13,10]]){for(let k=0;k<6;k++)P(x,y-k-2,c);P(x-1,y,b);P(x,y,a);P(x+1,y,b);P(x,y+1,a);P(x-1,y+1,b);P(x+1,y+1,b)}}
  else{for(let y=6;y<16;y++)for(let x=7;x<16;x++)if(((x-11)**2)/16+((y-11)**2)/25<1)P(x,y,(x+y)%3?b:a);P(10,9,c);P(11,12,c);P(11,4,'#5a3a1a');P(11,5,'#5a3a1a')}})}
 NODE_SP.forage=forageSprite;
-{const _sn=spawnNodes;spawnNodes=function(){const r=_sn.apply(this,arguments);try{const W=G.W,T=nodeTier();for(let i=0,t=0;i<11&&t<700;t++){const x=rnd(300,WZ.w-300),y=rnd(260,WZ.h-260);if(blockedAt(x,y,22)||Math.hypot(x-W.camp.x,y-W.camp.y)<W.camp.r+200||(W.towns||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+150))continue;if(G.nodes.some(n=>Math.hypot(n.x-x,n.y-y)<220))continue;G.nodes.push({k:'forage',x,y,tier:Math.min(5,T+(Math.random()<.2?1:0)),cd:0});i++}}catch(e){}return r}}
+{const _sn=spawnNodes;spawnNodes=function(){const r=_sn.apply(this,arguments);try{const W=G.W,T=nodeTier();for(let i=0,t=0;i<11&&t<700;t++){const x=rnd(300,WZ.w-300),y=rnd(260,WZ.h-260);if(blockedAt(x,y,22)||Math.hypot(x-W.camp.x,y-W.camp.y)<W.camp.r+200||(W.towns||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+150))continue;if(G.nodes.some(n=>Math.hypot(n.x-x,n.y-y)<220))continue;G.nodes.push({k:'forage',x,y,tier:nodeTierAt(x,y),cd:0});i++}}catch(e){}return r}}
 // yeni malzemelerle yemekler
 COOKR.forEach(R=>{if(R[0]==='Mantar Çorbası')R[2]={'Orman Mantarı':3}});
 COOKR.push(
