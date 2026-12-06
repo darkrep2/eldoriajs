@@ -11,7 +11,8 @@ module.exports = async (page, h) => {
     const front = bt.foes.find(f => f.row === 'front'), back = bt.foes.find(f => f.row === 'back');
     for (const f of bt.foes) f.hp = f.maxHp = 99999;
     const hero = bt.heroes[0];
-    await perform(hero, { kind: 'skill', skill: { n: 'Deneme', tgt: 'one', melee: true, cost: 0, do: [{ t: 'dmg', pow: 1 }] }, target: back });
+    const _r = Math.random; Math.random = () => .5; // ıska ihtimali testi titretmesin
+    try { await perform(hero, { kind: 'skill', skill: { n: 'Deneme', tgt: 'one', melee: true, cost: 0, do: [{ t: 'dmg', pow: 1 }] }, target: back }); } finally { Math.random = _r; }
     return [!!front && !!back, back.hp === back.maxHp, front.hp < front.maxHp];
   }), [true, true, true], 'arka_sira_korunur');
 };
