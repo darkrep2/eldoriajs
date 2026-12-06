@@ -128,7 +128,7 @@ function dgPath(D,fx,fy,tx,ty,adj){const k=(x,y)=>y*D.W+x,prev=new Map(),q=[[fx,
  while(q.length){const [x,y]=q.shift();if((x===tx&&y===ty)||(adj&&Math.abs(x-tx)+Math.abs(y-ty)===1)){end=[x,y];break}for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b;if(prev.has(k(X,Y)))continue;if(!dgWalk(D,X,Y)&&!(X===tx&&Y===ty&&!adj))continue;prev.set(k(X,Y),[x,y]);q.push([X,Y])}if(prev.size>4000)break}
  if(!end)return null;const P=[];let c=end;while(c){P.unshift([(c[0]+.5)*DGT,(c[1]+.5)*DGT]);c=prev.get(k(c[0],c[1]))}P.shift();return P}
 function dgGateCheck(D){for(const gt of D.gates){if(gt.open)continue;const pr=D.rooms[gt.prev];let ok=false;
-  if(gt.need==='plates')ok=D.objs.filter(o=>o.k==='plate'&&o.room===pr.i).every(o=>o.on);else if(gt.need==='seal')ok=D.objs.some(o=>o.k==='seal'&&o.room===pr.i&&o.done);else if(gt.need==='key')ok=D.key>0;else ok=!D.mons.some(m=>m.room===pr.i&&m.alive);
+  if(gt.need==='plates')ok=D.objs.filter(o=>o.k==='plate'&&o.room===pr.i).every(o=>o.on);else if(gt.need==='seal')ok=D.objs.some(o=>o.k==='seal'&&o.room===pr.i&&o.done);else if(gt.need==='key')ok=D.key>0;else if(gt.need==='lever')ok=D.objs.some(o=>o.k==='tablet'&&o.room===pr.i&&o.done);else ok=!D.mons.some(m=>m.room===pr.i&&m.alive);
   if(ok){gt.open=true;sfx('k:door',.6);shake&&shake(4);feed('⛫ Bir kapı gıcırdayarak açıldı.',1);if(gt.need==='key')D.key--}}}
 function dgStep(D,dt){D.t+=dt;const hidden=!!G.bt||G.scene!=='play';$('dg14').style.display=hidden?'none':'';if(hidden)return;
  const busy=['pPuz','pVic','pDead'].some(id=>$(id)&&$(id).classList.contains('open'));if(D.safe>0)D.safe-=dt;
@@ -136,14 +136,14 @@ function dgStep(D,dt){D.t+=dt;const hidden=!!G.bt||G.scene!=='play';$('dg14').st
  for(const o of D.objs)if(o.k==='seal'&&!o.done&&G.p.puz&&G.p.puz[D.runId+'_'+o.tx])o.done=1;dgGateCheck(D);
  if(busy)return;
  // hareket: klavye ya da yol
- const K=D.keys||{};let kx=(K.d?1:0)-(K.a?1:0),ky=(K.s?1:0)-(K.w?1:0);const sp=190;D.mv=false;
- if(kx||ky){D.path=[];D.tgt=null;const l=Math.hypot(kx,ky),nx=D.px+kx/l*sp*dt,ny=D.py+ky/l*sp*dt;if(dgWalk(D,Math.floor(nx/DGT),Math.floor(D.py/DGT)))D.px=nx;if(dgWalk(D,Math.floor(D.px/DGT),Math.floor(ny/DGT)))D.py=ny;D.mv=true;D.dir=Math.abs(kx)>Math.abs(ky)?(kx<0?1:3):(ky<0?0:2)}
+ const K=D.keys||{};let kx=(K.d?1:0)-(K.a?1:0),ky=(K.s?1:0)-(K.w?1:0);const sp=235;D.mv=false;
+ if(kx||ky){D.path=[];D.tgt=null;const l=Math.hypot(kx,ky),nx=D.px+kx/l*sp*dt,ny=D.py+ky/l*sp*dt;if(dgFree(D,nx,D.py))D.px=nx;if(dgFree(D,D.px,ny))D.py=ny;D.mv=true;D.dir=Math.abs(kx)>Math.abs(ky)?(kx<0?1:3):(ky<0?0:2)}
  else if(D.path.length){const [tx,ty]=D.path[0],dx=tx-D.px,dy=ty-D.py,d=Math.hypot(dx,dy);if(d<4){D.path.shift()}else{const s=Math.min(d,sp*dt);D.px+=dx/d*s;D.py+=dy/d*s;D.mv=true;D.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:3):(dy<0?0:2)}}
  const ptx=Math.floor(D.px/DGT),pty=Math.floor(D.py/DGT);
  // hedefe varınca etkileşim
  if(D.tgt&&Math.hypot(D.tgt.x-D.px,D.tgt.y-D.py)<70&&!D.path.length){const o=D.tgt;D.tgt=null;dgUse(D,o)}
  // bastırma levhaları, dikenler
- for(const o of D.objs){if(o.k==='plate'&&!o.on&&o.tx===ptx&&o.ty===pty){o.on=1;sfx('k:earth1',.5);feed('Taş levha yerine oturdu.',1)}
+ for(const o of D.objs){if(o.k==='plate'&&!o.on&&o.tx===ptx&&o.ty===pty&&!(o.cd>D.t)){if(typeof dgPlateStep==='function')dgPlateStep(D,o);else{o.on=1;sfx('k:earth1',.5);feed('Taş levha yerine oturdu.',1)}}
   if(o.k==='spike'){const ph=(D.t+o.off)%2.2,up=ph<.6;o.up=up;if(up&&o.tx===ptx&&o.ty===pty&&!(o.hitT>D.t)){o.hitT=D.t+1;const p=G.p,dmg=Math.max(1,Math.round(p.maxHp*(.07+D.E.tier*.02)));p.hp=Math.max(1,p.hp-dmg);txt&&dgPop(D,'-'+dmg,'#ff6a5a');sfx('k:hit1',.5);updHUD()}}}
  // yaratıklar
  const pr=D.rooms.find(r=>ptx>=r.x&&ptx<r.x+r.w&&pty>=r.y&&pty<r.y+r.h);
@@ -172,7 +172,7 @@ function dgBossDown(D){if(!D)return;const p=G.p,r=D.rooms[D.rooms.length-1],cx=r
 function dgWire(el){const cv=el.querySelector('#dgcv');
  cv.addEventListener('mousedown',e=>{const D=DG;if(!D||e.button!==0)return;const r=cv.getBoundingClientRect(),z=cv._z||1,wx=(e.clientX-r.left)*cv.width/r.width/z+D.cx,wy=(e.clientY-r.top)*cv.height/r.height/z+D.cy;
   const m=D.mons.find(m=>m.alive&&Math.hypot(m.x-wx,m.y-30-wy)<44);if(m){D.tgt=null;D.path=dgPath(D,Math.floor(D.px/DGT),Math.floor(D.py/DGT),Math.floor(m.x/DGT),Math.floor(m.y/DGT),true)||[];D.chase=m;if(Math.hypot(m.x-D.px,m.y-D.py)<110)dgFight(D,m,'player');return}
-  const o=D.objs.find(o=>['exit','portal','shrine','seal','chest'].includes(o.k)&&Math.hypot(o.x-wx,o.y-20-wy)<46);const tx=Math.floor((o?o.x:wx)/DGT),ty=Math.floor((o?o.y:wy)/DGT);
+  const o=D.objs.find(o=>['exit','portal','shrine','seal','chest','lever','tablet','brazier'].includes(o.k)&&Math.hypot(o.x-wx,o.y-20-wy)<46);const tx=Math.floor((o?o.x:wx)/DGT),ty=Math.floor((o?o.y:wy)/DGT);
   if(o){if(Math.hypot(o.x-D.px,o.y-D.py)<70){dgUse(D,o);return}D.tgt=o;D.path=dgPath(D,Math.floor(D.px/DGT),Math.floor(D.py/DGT),tx,ty,true)||[];return}
   D.tgt=null;const P=dgPath(D,Math.floor(D.px/DGT),Math.floor(D.py/DGT),tx,ty,false);if(P){D.path=P;D.mark={x:(tx+.5)*DGT,y:(ty+.5)*DGT,t:.5}}});
  cv.addEventListener('mousemove',e=>{const D=DG;if(!D)return;const r=cv.getBoundingClientRect();const z=cv._z||1;D.mx=(e.clientX-r.left)*cv.width/r.width/z+D.cx;D.my=(e.clientY-r.top)*cv.height/r.height/z+D.cy});
@@ -182,7 +182,7 @@ function dgWire(el){const cv=el.querySelector('#dgcv');
  window.addEventListener('keyup',e=>{if(!DG||G.bt)return;const k=KM[e.key.toLowerCase()];if(k&&DG.keys)DG.keys[k]=0},true)}
 /* ---- çizim ---- */
 function dgDraw(D){const cv=$('dgcv');if(!cv)return;const W=innerWidth,H=innerHeight;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
- const z=1.25,vw=W/z,vh=H/z;D.cx=Math.max(0,Math.min(D.W*DGT-vw,D.px-vw/2));D.cy=Math.max(0,Math.min(D.H*DGT-vh,D.py-vh/2));
+ const z=1.25,vw=W/z,vh=H/z;{const tx=Math.max(0,Math.min(D.W*DGT-vw,D.px-vw/2)),ty=Math.max(0,Math.min(D.H*DGT-vh,D.py-vh/2));if(D.cx==null||Math.abs(tx-D.cx)>vw){D.cx=tx;D.cy=ty}else{D.cx+=(tx-D.cx)*.14;D.cy+=(ty-D.cy)*.14}}
  c.setTransform(1,0,0,1,0,0);c.fillStyle='#050403';c.fillRect(0,0,W,H);c.setTransform(z,0,0,z,-D.cx*z,-D.cy*z);
  // dönüşüm sonrası tıklama koordinatı için ölçek
  cv._z=z;c.drawImage(D.img,0,0);const t=D.t,P=D.pal;
@@ -194,10 +194,11 @@ function dgDraw(D){const cv=$('dgcv');if(!cv)return;const W=innerWidth,H=innerHe
   if(it.m){const m=it.m,d=EN[m.type];if(m.boss)glowXY(c,m.x,m.y-40,90,'rgba(255,60,30,.25)');drawShadow(c,m.x,m.y,m.boss?30:14);drawMon(c,d,m.x,m.y,m.boss?1.25:1,m.face,{t:m.t,mv:m.mv,glow:m.boss?'#ff5a30':m.list.some(x=>x.elite)?'#ffcf4a':null});
    const hv=D.mx!=null&&Math.hypot(m.x-D.mx,m.y-30-D.my)<44;label(c,(m.boss?'☠ ':'')+d.n.split(',')[0]+(m.list.length>1?' +'+(m.list.length-1):'')+' · Sv '+m.list[0].lvl,m.x,m.y-monH(d,m.boss?1.25:1)-10,m.boss?'#ff8a6a':hv?'#ffe08a':lvlCol(m.list[0].lvl),11);continue}
   const o=it.o,x=o.x,y=o.y,hv=D.mx!=null&&Math.hypot(o.x-D.mx,o.y-20-D.my)<46;
-  if(o.k==='plate'){c.fillStyle='#1a1612';c.fillRect(x-18,y-14,36,28);c.fillStyle=o.on?'#8a7a50':'#a09888';c.fillRect(x-15,y-11+(o.on?3:0),30,22-(o.on?3:0));c.fillStyle=o.on?'#ffd27a':'#5a544c';c.fillRect(x-4,y-3,8,6)}
-  else if(o.k==='spike'){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x-20,y-16,40,32);c.fillStyle='#2a2622';for(let i=0;i<9;i++)c.fillRect(x-16+(i%3)*14,y-12+Math.floor(i/3)*12,4,4);if(o.up){c.fillStyle='#c8c4bc';for(let i=0;i<9;i++){const sx=x-16+(i%3)*14,sy=y-12+Math.floor(i/3)*12;c.beginPath();c.moveTo(sx,sy+4);c.lineTo(sx+2,sy-12);c.lineTo(sx+4,sy+4);c.fill()}}}
+  if(o.k==='plate'){c.fillStyle='#1a1612';c.fillRect(x-18,y-14,36,28);c.fillStyle=o.on?'#8a7a50':'#a09888';c.fillRect(x-15,y-11+(o.on?3:0),30,22-(o.on?3:0));c.fillStyle=(o.on||o.glow>0)?'#ffd27a':'#5a544c';c.fillRect(x-4,y-3,8,6);if(o.glow>0){c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y,46,'rgba(255,210,120,'+Math.min(.7,o.glow)+')');c.restore()}}
+  else if(o.k==='spike'){c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x-20,y-16,40,32);c.fillStyle='#2a2622';for(let i=0;i<9;i++)c.fillRect(x-16+(i%3)*14,y-12+Math.floor(i/3)*12,4,4);const ph=(D.t+o.off)%2.2;if(!o.up&&ph>1.75){c.fillStyle='rgba(255,70,40,'+(.25+Math.sin(D.t*40)*.15)+')';c.fillRect(x-20,y-16,40,32)}if(o.up){c.fillStyle='#c8c4bc';for(let i=0;i<9;i++){const sx=x-16+(i%3)*14,sy=y-12+Math.floor(i/3)*12;c.beginPath();c.moveTo(sx,sy+4);c.lineTo(sx+2,sy-12);c.lineTo(sx+4,sy+4);c.fill()}}}
   else if(o.k==='torch'){drawProp(c,'torch',x,y+30,1);drawFlame(c,x,y-4,.9,t+x)}
-  else if(o.k==='deco')drawProp(c,o.d,x,y,1);
+  else if(o.k==='deco')drawProp(c,o.d,x,y,o.s||1);
+  else if(typeof dgDrawObj==='function'&&dgDrawObj(c,o,t,hv,D)){}
   else if(o.k==='exit'){c.fillStyle='#0c0a08';c.fillRect(x-24,y-30,48,40);c.fillStyle=P.w[0];for(let i=0;i<4;i++)c.fillRect(x-22+i*3,y-26+i*9,44-i*6,6);label(c,'⇧ Çıkış',x,y-40,hv?'#ffe08a':'#c8b890',11)}
   else if(o.k==='portal'){c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y-30,70,'rgba(140,200,255,.45)');c.strokeStyle='#bfe6ff';c.lineWidth=3;c.beginPath();c.ellipse(x,y-30,22+Math.sin(t*3)*2,32,0,0,TAU);c.stroke();c.restore();label(c,'Dışarı Çık',x,y-72,'#bfe6ff',11)}
   else if(o.k==='shrine'){drawProp(c,'menhir',x,y+8,1.1);if(!o.used){c.save();c.globalCompositeOperation='lighter';glowXY(c,x,y-20,50,'rgba(120,255,160,.35)');c.restore()}label(c,o.used?'Sönmüş Sunak':'Şifa Sunağı',x,y-70,o.used?'#9a9080':'#7be07b',11)}
@@ -207,7 +208,7 @@ function dgDraw(D){const cv=$('dgcv');if(!cv)return;const W=innerWidth,H=innerHe
  // karanlık + ışıklar
  const dk=D.dk||(D.dk=document.createElement('canvas'));if(dk.width!==W||dk.height!==H){dk.width=W;dk.height=H}const g=dk.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.fillStyle='rgba(4,3,6,.84)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';g.setTransform(z,0,0,z,-D.cx*z,-D.cy*z);
  const hole=(x,y,r,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(.6,'rgba(0,0,0,'+a*.7+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
- hole(D.px,D.py-20,340,1);for(const o of D.objs){if(o.k==='torch')hole(o.x,o.y+20,170+Math.sin(t*8+o.x)*6,.85);else if(o.k==='seal'&&!o.done)hole(o.x,o.y-60,140,.6);else if(o.k==='portal'||o.k==='shrine')hole(o.x,o.y-20,150,.7)}for(const m of D.mons)if(m.alive&&m.boss)hole(m.x,m.y-30,130,.5);
+ hole(D.px,D.py-20,340,1);for(const o of D.objs){if(o.k==='torch')hole(o.x,o.y+20,170+Math.sin(t*8+o.x)*6,.85);else if(o.k==='seal'&&!o.done)hole(o.x,o.y-60,140,.6);else if(o.k==='portal'||o.k==='shrine')hole(o.x,o.y-20,150,.7);else if(o.k==='brazier')hole(o.x,o.y-20,o.lit?200:60,o.lit?.9:.4);else if(o.k==='vent'&&o.fire)hole(o.x,o.y-10,120,.8)}for(const m of D.mons)if(m.alive&&m.boss)hole(m.x,m.y-30,130,.5);
  c.setTransform(1,0,0,1,0,0);c.drawImage(dk,0,0);c.setTransform(z,0,0,z,-D.cx*z,-D.cy*z);
  for(const q of (D.pops||[])){q.a-=.016;q.y-=.6;c.globalAlpha=Math.max(0,Math.min(1,q.a));label(c,q.t,q.x,q.y,q.col,15);c.globalAlpha=1}D.pops=(D.pops||[]).filter(q=>q.a>0);
  c.setTransform(1,0,0,1,0,0)}
