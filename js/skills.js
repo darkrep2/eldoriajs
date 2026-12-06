@@ -17,7 +17,8 @@ const PAS_COST=[0,5,8,10,12,25];         // pasif: kademe → bedel (5 = imza)
 const TIER_GATE=[0,0,15,50,110,180];     // kademe → o ağaca harcanmış olması gereken puan
 const TRIP_N=3;                          // alt seçenek basamağı: n. basamak yetenek n. seviyeye gelince açılır
 const SLOTS_N=8;
-const talentPts=p=>Math.max(0,Math.min(100,p.lvl)-1)*PTS_PER_LV;
+const START_TP=4; // başlangıç yeteneği için: her sınıf ilk aktif yeteneğiyle başlar
+const talentPts=p=>Math.max(0,Math.min(100,p.lvl)-1)*PTS_PER_LV+START_TP;
 const nodeLv=(p,id)=>{const v=p.tree&&p.tree[id];return v===true?1:(v|0)};
 const nodeMax=n=>n.kind==='a'?SK_MAX:1;
 // bir sonraki seviyenin (ya da öğrenmenin) bedeli

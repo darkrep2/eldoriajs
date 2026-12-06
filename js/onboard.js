@@ -11,7 +11,7 @@ const OB_STEPS = [
   { id: 'fight', t: 'İlk savaşını kazan', d: 'Gri Kurt\'a tıkla. Savaşta önce yeteneğini, sonra hedefini seç.', mark: () => { const p = G.p, w = G.enemies.filter(e => !e.dead && (e.type === 'wolf' || !e.boss) && !e.d.fb).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; return w && { x: w.x, y: w.y, n: w.d.n.split(',')[0] }; } },
   { id: 'bag', t: 'Çantana bak', d: 'Karakter panelini aç (C). Düşen eşyaları buradan kuşanırsın; yeşil ok daha iyi olanı gösterir.', keys: ['C'] },
   { id: 'pot', t: 'İksir kullan', d: 'Canın azaldığında Z ile can iksiri iç. Savaşta da sağ alttaki iksirlere tıklayabilirsin.', keys: ['Z'] },
-  { id: 'skill', t: 'Yetenek puanını harca', d: 'Seviye atlayınca Yetenekler panelini aç (K) ve bir yetenek öğren. Öğrendiğin yetenek savaş çubuğuna eklenir.', keys: ['K'] },
+  { id: 'skill', t: 'Yeteneklerine göz at', d: 'Yetenekler panelini aç (K). Sınıfının ilk yeteneği zaten öğrenilmiş ve savaş çubuğunda. Seviye atladıkça puan kazanıp yenilerini açarsın.', keys: ['K'] },
   { id: 'turn', t: 'Görevini teslim et', d: 'Görev bitince görev verene dön; sarı ? işaretli kişiye tıkla ve ödülünü al.', mark: () => { const p = G.p; for (const id in p.q) if (qReady(id)) { const n = G.npcs.find(x => (x.quests || []).includes(id)); if (n) return { x: n.x, y: n.y, n: n.n }; } return null; } },
   { id: 'map', t: 'Haritayı aç', d: 'M ile bölge haritasını aç: görevler, manzaralar, mühürler ve zindan girişleri orada.', keys: ['M'] }
 ];
@@ -41,15 +41,14 @@ setInterval(() => { try { obRender(); if (!G.p || G.scene !== 'play' || G.bt) re
   if (S.mark && !(typeof DLG !== 'undefined' && DLG)) { const m = S.mark(); if (m) G.rumorMark = { x: m.x, y: m.y, n: m.n, t: 30, tag: 'Hedef' }; }
   const p = G.p; if (S.id === 'move') { G._obM = G._obM || { x: p.x, y: p.y }; if (Math.hypot(p.x - G._obM.x, p.y - G._obM.y) > 260) obDone('move'); }
   if (S.id === 'accept' && Object.keys(p.q).some(id => QS[id] && QS[id].z === G.zi && QS[id].kind !== 'ev')) obDone('accept');
-  if (S.id === 'skill' && p.lvl < 2 && Object.keys(p.tree || {}).length) obDone('skill');
 } catch (e) {} }, 500);
 { const _on = openNpc; openNpc = function (n) { const r = _on.apply(this, arguments); try { if (n && n.role === 'quest') obDone('talk'); } catch (e) {} return r; }; }
 { const _aq = acceptQ; acceptQ = function () { const r = _aq.apply(this, arguments); obDone('accept'); return r; }; }
 { const _tq = turnQ; turnQ = function () { const r = _tq.apply(this, arguments); obDone('turn'); return r; }; }
 { const _up = usePotMap; usePotMap = function () { const r = _up.apply(this, arguments); obDone('pot'); return r; }; }
 { const _ln = learnNode; learnNode = function () { const r = _ln.apply(this, arguments); if (r) obDone('skill'); return r; }; }
-{ const _tp = togglePanel; togglePanel = function (id) { const r = _tp.apply(this, arguments); try { if (id === 'pInv') obDone('bag'); if (id === 'pMap') obDone('map'); if (id === 'pTalents') hintOnce('talents'); } catch (e) {} return r; }; }
-{ const _op = openPanel; openPanel = function (id) { const r = _op.apply(this, arguments); try { if (id === 'pInv') obDone('bag'); if (id === 'pMap') obDone('map'); } catch (e) {} return r; }; }
+{ const _tp = togglePanel; togglePanel = function (id) { const r = _tp.apply(this, arguments); try { if (id === 'pInv') obDone('bag'); if (id === 'pMap') obDone('map'); if (id === 'pTalents') { obDone('skill'); hintOnce('talents'); } } catch (e) {} return r; }; }
+{ const _op = openPanel; openPanel = function (id) { const r = _op.apply(this, arguments); try { if (id === 'pInv') obDone('bag'); if (id === 'pMap') obDone('map'); if (id === 'pTalents') obDone('skill'); } catch (e) {} return r; }; }
 { const _eb = endBattle; endBattle = async function (r) { const res = await _eb.apply(this, arguments); try { if (r === 'win') obDone('fight'); obRender(); } catch (e) {} return res; }; }
 { const _a = act; act = function (a) { if (a === 'obskip') { askConfirm('Rehberi kapatmak istiyor musun? İpuçları ilk kez karşılaştığın şeylerde yine çıkar.', () => { G.p.ob.skip = 1; G.rumorMark = null; obRender(); saveGame(); }); return; } if (a === 'hintx') { hintClose(); return; } return _a.apply(this, arguments); }; }
 

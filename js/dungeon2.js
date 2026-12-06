@@ -80,7 +80,7 @@ function dgGateClose() { const P = $('pDgGate'); if (P) P.classList.remove('open
 { const _bd = dgBossDown; dgBossDown = function (D) {
   const r = _bd.apply(this, arguments);
   try { const p = G.p, E = D.E, lv = E.lv, n = E.hero ? 2 : 1;
-    for (let i = 0; i < n; i++) { const it = genItem(lv + 1, E.hero ? rollW([0, 0, 0, 55, 38, 7]) : rollW([0, 0, 50, 40, 10, 0]), undefined, p.cls); makeDset(it, dgSetId(E)); giveItem(it); D.got.items.push(it); feed('<b style="color:#3ff0c8">⬢ Zindan seti:</b> <span style="color:' + RAR[it.rar].c + '">' + esc(it.name) + '</span>', 1); }
+    for (let i = 0; i < n; i++) { const it = genItem(lv + 1, E.hero ? rollW([0, 0, 0, 55, 38, 7]) : rollW([0, 0, 50, 40, 10, 0]), undefined, p.cls); delete it.set; makeDset(it, dgSetId(E)); giveItem(it); D.got.items.push(it); feed('<b style="color:#3ff0c8">⬢ Zindan seti:</b> <span style="color:' + RAR[it.rar].c + '">' + esc(it.name) + '</span>', 1); }
     if (E.hero) { p.dgH = p.dgH || {}; p.dgH[E.id] = Date.now() + 20 * 3600 * 1000; addMat('Şeref Nişanı', 6 + E.tier * 3); addMat('Şans Tozu', 1); }
     const tm = performance.now() - (D.t0 || performance.now()), key = E.id + (E.hero ? 'H' : ''); p.dgBest = p.dgBest || {};
     if (!p.dgBest[key] || tm < p.dgBest[key]) { const old = p.dgBest[key]; p.dgBest[key] = Math.round(tm); if (old) banner('Yeni rekor: ' + mmssL(tm), E.name + (E.hero ? ' · Kahramanlık' : '')); }

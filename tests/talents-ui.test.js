@@ -15,7 +15,7 @@ module.exports = async (page, h) => {
   h.eq(await page.evaluate(() => { const P = $('pTalents'), B = $('talBody'); return [P.classList.contains('open'), B.scrollHeight > B.clientHeight]; }), [true, true], 'panel_acilir_kayar');
 
   // ogren_dugmesi: düğümü seç, öğren
-  const id = await page.evaluate(() => TREES.warrior[0].nodes.find(n => n.kind === 'a').id);
+  const id = await page.evaluate(() => TREES.warrior[0].nodes.find(n => n.kind === 'a' && !nodeLv(G.p, n.id) && canLearn(G.p, n).ok).id);
   await page.click(`[data-act="tnode:${id}"]`);
   await page.click(`[data-act="tlearn:${id}"]`);
   h.eq(await page.evaluate(i => G.p.tree[i] === 1, id), true, 'ogren_dugmesi');

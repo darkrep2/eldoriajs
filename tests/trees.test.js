@@ -14,7 +14,7 @@ module.exports = async (page, h) => {
   });
 
   // puan_hesabi: seviye başına 5
-  h.eq(await page.evaluate(() => [1, 10, 100].map(l => talentPts({ lvl: l, tree: {} }))), [0, 45, 495], 'puan_hesabi');
+  h.eq(await page.evaluate(() => [1, 10, 100].map(l => talentPts({ lvl: l, tree: {} }) - START_TP)), [0, 45, 495], 'puan_hesabi');
 
   // maliyet: aktif kademe 1 = 4/seviye, aktif kademe 2 = 5/seviye, imza pasif = 25
   h.eq(await page.evaluate(() => { const n = TREES.warrior.find(t => t.id === 'tt').nodes; return [nodeCost(n[0]), nodeCost(n[4]), nodeCost(n[5]), nodeCost(n[1])]; }), [4, 5, 25, 5], 'maliyet');
@@ -74,8 +74,8 @@ module.exports = async (page, h) => {
     Object.assign(o, { lvl: 12, tree: { w_nester: 1, w_okuma: 1 }, loadout: ['w_nester'] }); delete o.talv;
     const p = restorePlayer(o);
     const o2 = serialize(p); o2.tree = { w_nester: 3 }; const p2 = restorePlayer(o2);
-    return [Object.keys(p.tree).length, p.loadout.length, talentPts(p), p.talv, nodeLv(p2, 'w_nester')];
-  }), [0, 0, 55, 2, 3], 'eski_kayit_acilir');
+    return [Object.keys(p.tree).length, p.loadout.length, talentPts(p) - START_TP, p.talv, nodeLv(p2, 'w_nester')];
+  }), [1, 1, 55, 2, 3], 'eski_kayit_acilir'); // sıfırlanan ağaca başlangıç yeteneği verilir
 
   // pasifler savaşta kayıt olur: tt1b öğrenilince vuruşta Öfke artar
   await page.evaluate(() => { const p = G.p; p.tree = { tt1: 1, tt1b: 1 }; p.loadout = ['tt1']; });
