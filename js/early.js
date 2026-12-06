@@ -21,6 +21,6 @@ setInterval(() => { try { const p = G.p; if (G.bt && $('pStarter')) $('pStarter'
 const EARLY = L => L >= 10 ? 1 : Math.min(1, .68 + Math.pow(L - 1, 1.3) * .02);
 { const _fs = foeStats; foeStats = function (d, L, elite) { const s = _fs.apply(this, arguments); if (L >= 10 || d.boss) return s; const m = EARLY(L);
   return Object.assign({}, s, { atk: Math.round(s.atk * m), maxHp: Math.round(s.maxHp * (.85 + (1 - .85) * (L - 1) / 9)) }); }; }
-{ const _x = xpFor; xpFor = function () { return Math.round(_x.apply(this, arguments) * 1.25); }; }
+// (erken oyun tecrübe çarpanı kaldırıldı: seviye kasmak fazla kolaydı)
 { const _sb = startBattle; startBattle = function () { try { const p = G.p; if (p && CLS[p.cls].rage) p.rage = Math.max(p.rage || 0, 20); } catch (e) {} return _sb.apply(this, arguments); }; }
 setInterval(() => { try { if ($('pStarter') && G.p) G.p.safeT = Math.max(G.p.safeT || 0, .8); } catch (e) {} }, 300);

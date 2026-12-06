@@ -21,12 +21,12 @@ for (const k in EN) { const d = EN[k], t = d && FOE_TUNE[d.n]; if (t && !d._tune
    - Yüksek seviyeli düşman seviye başına %5 fazla (en fazla +%20); düşük seviyeli olan "sıfır fark" eşiğine göre azalır
    - Gri düşmanlar (çok düşük seviye) tecrübe vermez; renkler: kırmızı +5, turuncu +3, sarı ±2, yeşil, gri
    - Elit ×2, nadir ×5; dinlenmiş tecrübe öldürmelerde iki kat verir (kampta/kasabada ve oyun kapalıyken birikir) */
-const XP_K = L => 12 + .18 * L;
+const XP_K = L => 26 + .22 * L;
 // WoW'un "sıfır fark" tablosu (Sv 60 üstü her 10 seviyede +1)
 // bölgeler 9 seviye geniş: kendinden 5 seviye düşük yaratık gri (tecrübe yok), arası kademeli azalır
-const zeroDiff = L => 6;
+const zeroDiff = L => 5;
 // bu seviye ve altındaki düşmanlar gri: tecrübe vermez
-const grayLv = L => L <= 5 ? 0 : L - 5;
+const grayLv = L => L <= 4 ? 0 : L - 4;
 // görev tecrübesi: görevin çok üstüne çıktıysan azalır (WoW gibi)
 const qXpMul = q => { const d = (G.p ? G.p.lvl : 1) - (q.lv || 1); return d <= 2 ? 1 : d === 3 ? .8 : d === 4 ? .6 : d === 5 ? .4 : .15; };
 const qXpAmt = q => Math.round(need(q.lv) * q.xpf * qXpMul(q));
@@ -40,7 +40,7 @@ xpFor = function (d, L, elite, pl) {
 lvlCol = function (L) { const p = G.p; if (!p) return '#f6ecd0'; const d = L - p.lvl; return d >= 5 ? '#ff4a3a' : d >= 3 ? '#ff9a2a' : d >= -2 ? '#ffe14a' : L > grayLv(p.lvl) ? '#6fdc6f' : '#9a9a9a'; };
 
 // dinlenmiş tecrübe: kampta/kasabada her 10 saniyede seviyenin %1'i, oyun kapalıyken dakikada %0.5; en fazla 1.5 seviye
-const RESTED_CAP = 1.5;
+const RESTED_CAP = .6;
 function restedAdd(p, f) { if (p.lvl >= MAXLV) return; p.rested = Math.min(need(p.lvl) * RESTED_CAP, (p.rested || 0) + need(p.lvl) * f); }
 { let acc = 0; setInterval(() => { try { const p = G.p; if (!p || G.scene !== 'play' || G.bt) return; if (inSafe(p)) { acc += 1; if (acc >= 10) { acc = 0; restedAdd(p, .01); } } } catch (e) {} }, 1000); }
 // öldürme tecrübesi dinlenmişse iki katına çıkar (dinlenmiş havuzdan düşer)

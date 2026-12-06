@@ -431,7 +431,7 @@ async function endBattle(r){
    if(f.aff&&!f.added&&!G.rift&&Math.random()<.18*f.aff.length){const it=genItem(f.lvl,rollW([0,40,45,13,2,0]),undefined,p.cls,{anyCls:1});drops.push(it)}
    if(f.d.fb&&!f.added){p.fbK=p.fbK||{};if(!p.fbK[f.type]){p.fbK[f.type]=1;gGrant(1,'saha bossu ilk zafer');banner('☠ '+f.d.n.split(',')[0]+' düştü!','Saha bossu yenildi')}addMat('Güçlendirme Taşı',ri(2,4))}
    if(f.d.evt&&!f.added){addMat('Güçlendirme Taşı',ri(3,6));if(Math.random()<.35)gGrant(1,'hazine goblini');if(Math.random()<.4)addMat('Şans Tozu',1)}
-   if(f.d.rare&&Math.random()<.5)gGrant(1,'nadir yaratık');if(f.aff&&!f.added&&Math.random()<.025)gGrant(1,'elit');
+   if(f.d.rare&&!f.added){gGrant(ri(1,2),'nadir yaratık');const ri2=genItem(Math.max(f.lvl,p.lvl)+2,rollW([0,0,0,60,35,5]),undefined,p.cls);drops.push(ri2);addMat('Güçlendirme Taşı',ri(3,5));addMat('Şans Tozu',1);const rg=Math.round(goldFor(f.d,f.lvl,false)*8);gold+=rg;banner('★ '+f.d.n.split(',')[0]+' avlandı!','Nadir ganimet: '+ri2.name)}if(f.aff&&!f.added&&Math.random()<.025)gGrant(1,'elit');
    if(!f.added){const gc=f.boss?1:f.d.fb?.6:f.d.rare?.45:f.d.evt?.8:f.elite?.12:.012;if(Math.random()<gc){const gn=dropGem(f.d.rare||f.d.evt||f.d.mimic?evLv(f.lvl):f.lvl);mats[gn]=(mats[gn]||0)+1}}
    if(f.d.rare)p.rareK[f.type]=(p.rareK[f.type]||0)+1;
    if(p.bounty&&p.bounty.zi===G.zi&&!f.added)for(const bb of p.bounty.list){if(bb.done)continue;if((bb.kind==='kill'&&bb.en.includes(f.type))||(bb.kind==='elite'&&f.elite)||(bb.kind==='rare'&&f.d.rare))bb.prog++}

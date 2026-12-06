@@ -1,7 +1,7 @@
 /* ================= ETKİNLİKLER VE HAFTALIK İÇERİK =================
    Görev Günlüğü › Etkinlikler sekmesi
    - Mevsim şenliği: gerçek takvime göre (Kış/Bahar/Yaz/Hasat); yaratıklardan Şenlik Jetonu düşer, şenlik dükkânı
-   - Hafta sonu bereketi: Cumartesi-Pazar savaş tecrübesi +%50
+   - Hafta sonu bereketi: Cumartesi-Pazar Şenlik Jetonu iki kat düşer
    - Haftalık görevler: her hafta 3 büyük görev; her biri ödül, üçü birden +3 Yıldız Kristali */
 SAVEF.push('wk', 'fest');
 const FEST = [
@@ -28,15 +28,14 @@ function wkClaim(i) { const p = G.p, W = wkEnsure(), d = W.list[i]; if (!d || !d
   return true; }
 { const _da = dailyAdd; dailyAdd = function (k, n) { const r = _da.apply(this, arguments); try { const p = G.p; if (!p) return r; const W = wkEnsure();
     for (const d of W.list) if (d.k === k && !d.done) { d.prog = Math.min(d.n, d.prog + n); if (d.prog >= d.n) { d.done = 1; toast('Haftalık görev tamam: ' + d.t.split(':')[0] + ' (ödülünü Etkinlikler sekmesinden al)'); } }
-    if (k === 'kill' && Math.random() < .15) { addMat('Şenlik Jetonu', 1); if (!G._fjT || Date.now() - G._fjT > 4000) { G._fjT = Date.now(); feed('<span style="color:' + festNow().c + '">❄ Şenlik Jetonu</span>'); } }
+    if (k === 'kill' && Math.random() < .15) { addMat('Şenlik Jetonu', isWeekend() ? 2 : 1); if (!G._fjT || Date.now() - G._fjT > 4000) { G._fjT = Date.now(); feed('<span style="color:' + festNow().c + '">❄ Şenlik Jetonu</span>'); } }
   } catch (e) {} return r; }; }
-{ const _ax = addXp; addXp = function (n) { if (G.bt && n > 0 && isWeekend()) n = Math.round(n * 1.5); return _ax.call(this, n); }; }
 
 // ---- sekme ----
 function eventsHTML() { const p = G.p, F = festNow(), S = fest(), W = wkEnsure(), jt = p.mats['Şenlik Jetonu'] || 0, left = festEnds() - Date.now();
   let h = '<div class="ev-wrap"><section class="ev-fest" style="--fc:' + F.c + '"><div><h4>' + F.n + '</h4><p>' + F.d + '</p><small>Bitmesine ' + Math.ceil(left / 864e5) + ' gün · yaratıklardan Şenlik Jetonu düşer</small></div><b class="ev-jt">' + jt + '<small>jeton</small></b></section>';
   h += '<div class="ev-shop">' + FEST_SHOP.map(([k, n, d, c]) => { const lim = (k === 'krist' && S.kr >= 5) || (k === 'uniq' && S.it); return '<div class="' + (lim ? 'lim' : '') + '"><b>' + (k === 'uniq' ? F.it + ' eşyası' : n) + '</b><small>' + d + '</small><button class="btn sm' + (jt >= c && !lim ? ' gold' : '') + '" data-act="fbuy:' + k + '"' + (jt < c || lim ? ' disabled' : '') + '>' + (lim ? 'Alındı' : c + ' jeton') + '</button></div>'; }).join('') + '</div>';
-  h += '<section class="ev-wkend' + (isWeekend() ? ' on' : '') + '"><b>Hafta sonu bereketi</b><span>' + (isWeekend() ? 'Şu an etkin: savaş tecrübesi +%50' : 'Cumartesi ve Pazar savaş tecrübesi +%50') + '</span></section>';
+  h += '<section class="ev-wkend' + (isWeekend() ? ' on' : '') + '"><b>Hafta sonu bereketi</b><span>' + (isWeekend() ? 'Şu an etkin: Şenlik Jetonu iki kat düşer' : 'Cumartesi ve Pazar Şenlik Jetonu iki kat düşer') + '</span></section>';
   const R = wkReward(p);
   h += '<section class="ev-wk"><h4>Haftalık Görevler <small>her görev +' + fmtN(R.g) + ' altın, ' + R.s + ' Güçlendirme Taşı, ' + R.h + ' Şeref Nişanı · üçü birden +3 Yıldız Kristali ve bir Destansı eşya</small></h4>';
   W.list.forEach((d, i) => { h += '<div class="dq' + (d.done ? ' ok' : '') + '"><b>' + (d.cl ? '✔ ' : '') + d.t + '</b><span>' + (d.done && !d.cl ? '<button class="btn sm gold" data-act="wkclaim:' + i + '">Ödülü al</button>' : d.prog + ' / ' + d.n) + '</span><i style="width:' + Math.round(d.prog / d.n * 100) + '%"></i></div>'; });
@@ -52,4 +51,4 @@ QTABS.push(['ev', 'Etkinlikler']); QTAB_FN.ev = eventsHTML;
   return _a.apply(this, arguments); }; }
 // oyuna girişte bir kez şenlik duyurusu
 setInterval(() => { try { const p = G.p; if (!p || G.scene !== 'play' || G.bt || DLG || $('pStarter') || p.lvl < 3) return; const k = new Date().toDateString(); if (G._festAnn === k) return; G._festAnn = k; const F = festNow();
-  banner(F.n + ' başladı', 'Görev Günlüğü › Etkinlikler' + (isWeekend() ? ' · hafta sonu +%50 tecrübe' : '')); } catch (e) {} }, 3000);
+  banner(F.n + ' başladı', 'Görev Günlüğü › Etkinlikler' + (isWeekend() ? ' · hafta sonu jetonlar iki kat' : '')); } catch (e) {} }, 3000);
