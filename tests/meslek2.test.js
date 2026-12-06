@@ -8,7 +8,7 @@ module.exports = async (page, h) => {
     p.lvl = 70; p.bag = []; grantRecipe(4, 'ring', 3, 'test'); profGet('jewel').lv = 50; for (const m in msMats(MSR.g4_ring)) p.mats[m] = 99; msMake(MSR.g4_ring); p.lvl = 20; o.myth = p.bag[p.bag.length - 1].rar;
     o.rank = [rcpRank(p, 4, 'ring'), grantRecipe(4, 'ring', 1)];
     // tarif dükkânı sekmesi
-    G.msSel = 'smith'; G.msTab = 'rcp'; openPanel('pProf'); o.shop = document.querySelectorAll('#profBody [data-act^="rcpbuy:"]').length;
+    G.msSel = 'smith'; openPanel('pProf'); G.msTab = 'rcp'; msRender(); o.shop = document.querySelectorAll('#profBody [data-act^="rcpbuy:"]').length;
     const b = document.querySelector('#profBody [data-act^="rcpbuy:"]'); const k = b.dataset.act.split(':'); act(b.dataset.act); o.bought = rcpRank(p, +k[1], k[2]); closeAll(true);
     // kilit ustası: hazine haritası 3 sandık işaretler, altın maymuncuk ödülü yükseltir
     p.chSeen = {}; p.opened = []; act('lkbuy:map'); o.map = Object.keys(p.chSeen).length;

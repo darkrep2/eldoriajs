@@ -3,7 +3,7 @@ module.exports = async (page, h) => {
   await h.boot(page);
   const R = await page.evaluate(async () => {
     const p = G.p, o = {}; p.lvl = 20; recalc(p);
-    o.col = [lvlCol(15), lvlCol(16), lvlCol(20)]; const D = EN.wolf; o.xp = [xpFor(D, 15, false, 20), xpFor(D, 17, false, 20) > 0, xpFor(D, 20, false, 20) > xpFor(D, 17, false, 20)];
+    o.col = [lvlCol(16), lvlCol(17), lvlCol(20)]; const D = EN.wolf; o.xp = [xpFor(D, 16, false, 20), xpFor(D, 17, false, 20) > 0, xpFor(D, 20, false, 20) > xpFor(D, 17, false, 20)];
     const q = QS.q0_go; o.go = !!q && q.goZ === 1;
     o.qmul = [qXpMul({ lv: 20 }), qXpMul({ lv: 10 })];
     o.reac = Object.values(QS).some(x => x.ev === 'reac');
@@ -14,7 +14,7 @@ module.exports = async (page, h) => {
     p.lvl = 10; recalc(p); p.q.q0_go = { n: 0 }; const x0 = p.xp, l0 = p.lvl; await enterZone(1); o.done = [!p.q.q0_go, p.qdone.includes('q0_go'), p.xp > x0 || p.lvl > l0];
     return o;
   });
-  h.eq(R.col[0], '#9a9a9a', 'gri_15_20'); h.eq(R.col[1], '#6fdc6f', 'yesil_16_20');
+  h.eq(R.col[0], '#9a9a9a', 'gri_16_20'); h.eq(R.col[1], '#6fdc6f', 'yesil_17_20');
   h.eq(R.xp[0], 0, 'gri_tp_yok'); h.ok(R.xp[1] && R.xp[2], 'tp_kademeli');
   h.ok(R.go, 'yeni_ufuklar_gorevi'); h.eq(R.qmul, [1, .15], 'gorev_tp_azalir');
   h.ok(!R.reac, 'element_tepkimesi_kalkti'); h.ok(R.hab, 'zayif_tur_koye_yakin');

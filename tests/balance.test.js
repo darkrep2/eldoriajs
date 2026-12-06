@@ -10,8 +10,8 @@ module.exports = async (page, h) => {
   }), 'seviye_farki');
   // düşük seviyeli düşmanlar daha az tecrübe verir
   h.ok(await page.evaluate(() => xpFor(EN.wolf, 5, false, 10) < xpFor(EN.wolf, 10, false, 10) && xpFor(EN.wolf, 12, false, 10) > xpFor(EN.wolf, 10, false, 10)), 'tecrube_farki');
-  // WoW gibi: gri düşman tecrübe vermez, elit iki kat, yüksek seviye en fazla +%20, aynı seviyede ~12 düşman (Sv 1)
-  h.eq(await page.evaluate(() => [xpFor(EN.wolf, 10, false, 20), Math.abs(xpFor(EN.wolf, 20, true, 20) - 2 * xpFor(EN.wolf, 20, false, 20)) <= 1, xpFor(EN.wolf, 30, false, 20) === Math.round(xpFor(EN.wolf, 20, false, 20) * 1.2) || Math.abs(xpFor(EN.wolf, 30, false, 20) - xpFor(EN.wolf, 20, false, 20) * 1.2) < 2, (k => k >= 8 && k <= 12)(Math.round(need(1) / xpFor(EN.wolf, 1, false, 1)))]), [0, true, true, true], 'wow_tecrube');
+  // WoW gibi: gri düşman tecrübe vermez, elit iki kat, yüksek seviye en fazla +%20, aynı seviyede ~26 düşman (Sv 1)
+  h.eq(await page.evaluate(() => [xpFor(EN.wolf, 10, false, 20), Math.abs(xpFor(EN.wolf, 20, true, 20) - 2 * xpFor(EN.wolf, 20, false, 20)) <= 1, xpFor(EN.wolf, 30, false, 20) === Math.round(xpFor(EN.wolf, 20, false, 20) * 1.2) || Math.abs(xpFor(EN.wolf, 30, false, 20) - xpFor(EN.wolf, 20, false, 20) * 1.2) < 2, (k => k >= 22 && k <= 30)(Math.round(need(1) / xpFor(EN.wolf, 1, false, 1)))]), [0, true, true, true], 'wow_tecrube');
   // dinlenmiş tecrübe öldürme tecrübesini iki katına çıkarır, havuzdan düşer
   h.eq(await page.evaluate(() => { const p = G.p; p.rested = 50; const b = restedBonus(80); return [b, p.rested]; }), [50, 0], 'dinlenmis');
   // görev altını: ekranda yazan ile verilen aynı formül
